@@ -2,11 +2,12 @@
   "app": {
     // 签名配置：先在 DevEco Studio 里用开发者帐号 hw001929974 登录并生成调试
     // 证书 / Provision Profile 后，把这里的 signingConfig 名对上（见 README）。
-    "signingConfigs": [
+    "products": [
       {
         "name": "default",
-        "type": "HarmonyOS"
-        // "material": { ... } 由 DevEco 自动签名时回填，不要手写证书路径与口令。
+        "targetSdkVersion": "6.1.0(23)",
+        "compatibleSdkVersion": "6.1.0(23)",
+        "runtimeOS": "HarmonyOS"
       }
     ],
     "products": [

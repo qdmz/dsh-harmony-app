@@ -172,3 +172,16 @@ dsh-harmony-app/
   （`/sync/tickets` + 快照信封）的离线只读。
 - 其余契约端点按需接：新建会话（`/session/create`）、命令面板
   （`/commands`）、git 状态、定时任务、子代理、主机设置等。
+
+## 构建记录
+
+- 2026-11-25：在华为鸿蒙开发实践中心（HarmonyOS 6.1.0 / API 23）首次构建成功，
+  `hvigorw assembleHap --mode module -p module=entry -p product=default -p buildMode=debug --no-daemon`，
+  产出未签名 debug 包 `entry-default-unsigned.hap`（273,499 字节）。
+- 实践中心环境要点（本地 DevEco 构建不需要）：
+  - 需 `hvigor/hvigor-config.json5`：`{"modelVersion": "6.1.0", "dependencies": {"@ohos/hvigor-ohos-plugin": "file:/root/command-line-tools/hvigor/hvigor-ohos-plugin"}}`
+    （该插件不在 npmjs/ohpm 公共 registry，只能引环境本地路径）。
+  - 项目根 `.npmrc`：`@ohos:registry=https://ohpm.openharmony.cn/ohpm/` 与
+    `registry=https://registry.npmjs.org/`；用户目录下也需有 `.npmrc`。
+  - `build-profile.json5` 已移除占位的 signingConfigs（缺证书材料时 schema 校验不过）；
+    装机前需在 AGC 申请调试证书 + Profile 后回填签名配置，产出才会是 signed HAP。

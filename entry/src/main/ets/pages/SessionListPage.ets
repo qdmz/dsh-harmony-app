@@ -161,7 +161,7 @@ struct SessionListPage {
                 }
                 .width('100%')
                 if (s.lastMessage) {
-                  Text(s.lastMessage)
+                  Text(s.lastMessage.text ? s.lastMessage.text : '')
                     .fontSize(13)
                     .fontColor('#555555')
                     .maxLines(2)

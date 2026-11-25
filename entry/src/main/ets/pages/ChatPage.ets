@@ -16,7 +16,7 @@
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
 import promptAction from '@ohos.promptAction';
-import { ApiClient, SseConnection } from '../common/ApiClient';
+import { ApiClient, GetMessagesOpts, SseConnection } from '../common/ApiClient';
 import {
   ApiError, ChatMessage, DeviceIdentity, HostSession, MessagesResult
 } from '../common/Models';
@@ -105,7 +105,7 @@ struct ChatPage {
       return;
     }
     try {
-      const result: MessagesResult = await this.client.getMessages(this.sessionId, { limit: 50 });
+      const result: MessagesResult = await this.client.getMessages(this.sessionId, { limit: 50 } as GetMessagesOpts);
       this.messages = result.items;
       this.lastSeq = result.lastSeq;
       this.statusText = '';
@@ -122,7 +122,7 @@ struct ChatPage {
     }
     try {
       const result: MessagesResult = await this.client.getMessages(this.sessionId,
-        { afterSeq: this.lastSeq, limit: 100 });
+        { afterSeq: this.lastSeq, limit: 100 } as GetMessagesOpts);
       if (result.resyncRequired) {
         await this.reloadFull();
         return;

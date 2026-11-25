@@ -15,7 +15,7 @@
  * （电脑面板/终端能复制出同一串 dshpair:// 文本），与扫码共用同一条解析路径。
  */
 import http from '@ohos.net.http';
-import { ApiError, ConnectCandidate, HostSession, PairInvite, PairResultPlain } from './Models';
+import { ApiError, CandidateKind, ConnectCandidate, HostSession, PairInvite, PairResultPlain } from './Models';
 import { b64Decode, b64Encode, b64urlDecode, utf8Decode, utf8Encode } from './Bytes';
 import { derivePairKey, open, pairAad, seal } from './E2ee';
 
@@ -61,7 +61,7 @@ export function parseInvite(raw: string): PairInvite {
 export function candidatesOf(invite: PairInvite): ConnectCandidate[] {
   const out: ConnectCandidate[] = [];
   const seen: Set<string> = new Set<string>();
-  const push = (url: string | undefined, kind: ConnectCandidate['kind']): void => {
+  const push = (url: string | undefined, kind: CandidateKind): void => {
     if (typeof url !== 'string') {
       return;
     }

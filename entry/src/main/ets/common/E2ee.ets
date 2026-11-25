@@ -52,13 +52,13 @@ async function hkdf32(ikm: Uint8Array, salt: Uint8Array, info: string): Promise<
   const kdf = cryptoFramework.createKdf(KDF_ALG);
   const spec: cryptoFramework.HKDFSpec = {
     algName: KDF_ALG,
-    ikm: blob(ikm),
-    salt: blob(salt),
-    info: blob(utf8Encode(info)),
+    key: ikm,
+    salt: salt,
+    info: utf8Encode(info),
     keySize: KEY_BYTES
   };
-  const key: cryptoFramework.SymKey = await kdf.generateSecret(spec);
-  return key.getEncoded().data;
+  const derived: cryptoFramework.DataBlob = await kdf.generateSecret(spec);
+  return derived.data;
 }
 
 /** 票据 → 配对密钥：HKDF(ikm=ticket, salt=instanceId 的 UTF-8, info='dsh-pair-v2')。契约 §1.3。 */
@@ -139,7 +139,7 @@ export async function open(key: Uint8Array, sealed: Uint8Array, aad: string): Pr
 export async function sha256Hex(data: Uint8Array): Promise<string> {
   const md = cryptoFramework.createMd(MD_ALG);
   await md.update(blob(data));
-  const digest: cryptoFramework.DataBlob = await md.doFinal();
+  const digest: cryptoFramework.DataBlob = await md.digest();
   return hexEncode(digest.data); // 小写 hex 64 字符，不是 base64（契约 §2.3）
 }
 

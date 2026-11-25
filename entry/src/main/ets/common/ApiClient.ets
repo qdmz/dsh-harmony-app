@@ -18,7 +18,7 @@
 import http from '@ohos.net.http';
 import common from '@ohos.app.ability.common';
 import {
-  ApiError, DeviceIdentity, DirListing, HostSession, MessagesResult, SessionListResult
+  ApiError, ChatMessage, ContentBlock, DeviceIdentity, DirListing, HostSession, MessagesResult, SessionListResult, SessionSummary
 } from './Models';
 import {
   b64Decode, b64Encode, b64urlDecode, b64urlEncode, concatBytes, utf8Decode, utf8Encode
@@ -47,6 +47,12 @@ interface EnvelopeParts {
   nonce: string;
   path: string;
   method: string;
+}
+
+export interface GetMessagesOpts {
+  afterSeq?: number;
+  beforeSeq?: number;
+  limit?: number;
 }
 
 export class ApiClient {
@@ -255,16 +261,23 @@ export class ApiClient {
       if (envVal !== undefined && typeof envVal === 'object') {
         const inner: Record<string, Object> = await this.openEnvelope(
           envVal as Record<string, Object>, method, path, parts.ts, parts.nonce);
-        const merged: Record<string, Object> = { ...json, ...inner };
-        delete merged['env'];
-        return merged as T;
+        const merged: Record<string, Object> = {};
+        for (const key of Object.keys(json)) {
+          if (key !== 'env') {
+            merged[key] = json[key];
+          }
+        }
+        for (const key of Object.keys(inner)) {
+          merged[key] = inner[key];
+        }
+        return merged as Object as T;
       }
       // 整包信封。
       if (json['v'] === 2 && typeof json['c'] === 'string') {
-        return await this.openEnvelope(json, method, path, parts.ts, parts.nonce) as T;
+        return await this.openEnvelope(json, method, path, parts.ts, parts.nonce) as Object as T;
       }
       // 明文业务响应（个别只读端点的正常形状）。
-      return json as T;
+      return json as Object as T;
     }
     throw new ApiError(0, 'network', `所有连接地址都拨不通（最后错误：${lastNetError}）`);
   }
@@ -309,7 +322,7 @@ export class ApiClient {
       };
     }
     return {
-      items: json['items'] as unknown as SessionListResult['items'],
+      items: json['items'] as SessionSummary[],
       revision: typeof json['revision'] === 'string' ? json['revision'] as string : '',
       generatedAt: typeof json['generatedAt'] === 'number' ? json['generatedAt'] as number : Date.now(),
       unchanged: false
@@ -317,25 +330,24 @@ export class ApiClient {
   }
 
   /** 会话消息：首拉用 limit；增量用 afterSeq；往前翻用 beforeSeq。 */
-  async getMessages(sessionId: string, opts: {
-    afterSeq?: number;
-    beforeSeq?: number;
-    limit?: number;
-  } = {}): Promise<MessagesResult> {
+  async getMessages(sessionId: string, opts?: GetMessagesOpts): Promise<MessagesResult> {
+    const afterSeq: number | undefined = opts ? opts.afterSeq : undefined;
+    const beforeSeq: number | undefined = opts ? opts.beforeSeq : undefined;
+    const limit: number | undefined = opts ? opts.limit : undefined;
     const query: Array<[string, string]> = [['sessionId', sessionId]];
-    if (opts.afterSeq !== undefined) {
-      query.push(['afterSeq', String(opts.afterSeq)]);
+    if (afterSeq !== undefined) {
+      query.push(['afterSeq', String(afterSeq)]);
     }
-    if (opts.beforeSeq !== undefined) {
-      query.push(['beforeSeq', String(opts.beforeSeq)]);
+    if (beforeSeq !== undefined) {
+      query.push(['beforeSeq', String(beforeSeq)]);
     }
-    if (opts.limit !== undefined) {
-      query.push(['limit', String(opts.limit)]);
+    if (limit !== undefined) {
+      query.push(['limit', String(limit)]);
     }
     const json: Record<string, Object> = await this.request<Record<string, Object>>(
       'GET', API_PREFIX + '/session/messages', { publicQuery: query });
     return {
-      items: Array.isArray(json['items']) ? json['items'] as unknown as MessagesResult['items'] : [],
+      items: Array.isArray(json['items']) ? json['items'] as ChatMessage[] : [],
       lastSeq: typeof json['lastSeq'] === 'number' ? json['lastSeq'] as number : 0,
       hasMore: json['hasMore'] === true,
       resyncRequired: json['resyncRequired'] === true
@@ -344,9 +356,10 @@ export class ApiClient {
 
   /** 发送一条文本消息。clientMessageId 必带：宿主按它去重，网络重试不会让模型跑两遍。 */
   async sendMessage(sessionId: string, text: string, clientMessageId: string): Promise<void> {
+    const block: ContentBlock = { type: 'text', text: text };
     const body: Record<string, Object> = {
       'sessionId': sessionId,
-      'content': [{ 'type': 'text', 'text': text }] as Object[],
+      'content': [block] as Object[],
       'clientMessageId': clientMessageId,
       'mode': 'queue'
     };
@@ -377,7 +390,7 @@ export class ApiClient {
     if (listing === undefined || typeof listing !== 'object') {
       throw new ApiError(0, 'bad-response', '目录列表响应缺少 listing 字段');
     }
-    return listing as unknown as DirListing;
+    return listing as DirListing;
   }
 
   /* ── SSE 流式（GET /session/stream） ─────────────────────────────── */

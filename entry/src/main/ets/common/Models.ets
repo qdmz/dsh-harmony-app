@@ -195,4 +195,22 @@ export class ApiError extends Error {
     this.httpStatus = httpStatus;
     this.code = code;
   }
+
+  /** 由错误码映射出用户可读文案，各页统一调用。 */
+  userText(): string {
+    const map: Record<string, string> = {
+      'e2ee-clock-skew': '时钟偏差过大，已自动校准并重试',
+      'legacy-pairing-retired': '这张二维码已过期，请重新扫码',
+      'pair-not-sealed': '宿主回包不是 v2 密文，已拒绝按明文读取凭据',
+      'pair-open-failed': '配对回包解封失败（票据可能已过期），请重新扫码',
+      'pair-bad-payload': '配对回包缺少凭据字段',
+      'bad-envelope': '响应信封缺少 n/c 字段',
+      'compressed-unsupported': '宿主返回了压缩信封，第一期未实现解压',
+      'bad-response': '宿主回包格式异常',
+      'network': '网络不通，请确认连接地址可用',
+      '': this.message
+    };
+    const text: string | undefined = map[this.code];
+    return text !== undefined ? text : this.message;
+  }
 }

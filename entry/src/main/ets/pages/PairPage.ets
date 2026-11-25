@@ -16,6 +16,7 @@ import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
 import promptAction from '@ohos.promptAction';
 import { scanBarcode, scanCore } from '@kit.ScanKit';
+// 注意：ScanOptions 在 scanBarcode 命名空间下，不在 scanCore 下
 import { ApiClient } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession, PairInvite } from '../common/Models';
 import { candidatesOf, pairWithInvite, parseInvite } from '../common/Pairing';
@@ -38,7 +39,7 @@ struct PairPage {
 
   async startScan(): Promise<void> {
     try {
-      const options: scanCore.ScanOptions = {
+      const options: scanBarcode.ScanOptions = {
         scanTypes: [scanCore.ScanType.QR_CODE],
         enableMultiMode: true,
         enableAlbum: true
