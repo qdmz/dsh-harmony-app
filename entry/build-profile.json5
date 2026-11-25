@@ -1,0 +1,1 @@
+{"apiType":"stageMode","buildOption":{"resOptions":{"copyCode":false}},"buildOptionSet":[{"arkOptions":{"obfuscation":{"ruleOptions":{"enable":false}}},"name":"release"}],"targets":[{"name":"default","runtimeOS":"HarmonyOS"}]}

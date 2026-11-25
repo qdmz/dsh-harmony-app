@@ -1,0 +1,12 @@
+{
+  "app": {
+    // TODO(Wu): bundleName 可改。改了之后签名配置与 hdc 安装不受影响，但要与
+    // DevEco 里新建的签名 Profile 对应上。
+    "bundleName": "com.dsh.harmonyclient",
+    "vendor": "dsh",
+    "versionCode": 1000000,
+    "versionName": "1.0.0",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

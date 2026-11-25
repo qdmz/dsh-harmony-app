@@ -1,0 +1,1 @@
+{"dependencies":{},"description":"DSH 宿主移动客户端（HarmonyOS 原生，协议 v2）","devDependencies":{"@ohos/hypium":"1.0.24"},"modelVersion":"6.1.0","name":"dsh-harmony-app","version":"1.0.0"}
