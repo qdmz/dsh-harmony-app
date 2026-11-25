@@ -1,8 +1,9 @@
 {
   "app": {
-    // TODO(Wu): bundleName 可改。改了之后签名配置与 hdc 安装不受影响，但要与
-    // DevEco 里新建的签名 Profile 对应上。
-    "bundleName": "com.dsh.harmonyclient",
+    // 2026-11-25：原包名 com.dsh.harmonyclient 在华为平台已被他人占用（建 APP ID 时
+    // 华为警告「应用包名已存在」），Wu 拍板改用 com.qdmz.dshclient。改包名后须与
+    // AGC 里建的 APP ID / 签名 Profile 对应上。
+    "bundleName": "com.qdmz.dshclient",
     "vendor": "dsh",
     "versionCode": 1000000,
     "versionName": "1.0.0",

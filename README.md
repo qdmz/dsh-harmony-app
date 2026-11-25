@@ -93,7 +93,7 @@ ticket/deviceKey/instanceId 下的 pairKey、三把会话钥、签名样本）�
 
 ```
 dsh-harmony-app/
-├─ AppScope/app.json5                  应用级配置（bundleName com.dsh.harmonyclient）
+├─ AppScope/app.json5                  应用级配置（bundleName com.qdmz.dshclient）
 ├─ build-profile.json5                 构建/签名配置（签名待 DevEco 回填，见下）
 ├─ oh-package.json5 / hvigorfile.ts
 └─ entry/
