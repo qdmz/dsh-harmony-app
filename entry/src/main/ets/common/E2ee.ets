@@ -9,8 +9,10 @@
  *
  * ⚠️ DevEco 里要核对的 SDK 细节（本机无工具链，以下按 OpenHarmony cryptoFramework
  * 公开文档写，个别点必须实测确认，已在 TODO 处标出）：
- *  1. 算法名字符串：KDF 'HKDF|SHA256'、Cipher 'AES256|GCM|NoPadding'、
- *     Mac 'HMAC|SHA256'、Md 'SHA256'、SymKeyGenerator 'AES256' / 'HMAC'。
+ *  1. 算法名字符串：KDF createKdf 用 'HKDF|SHA256|EXTRACT_AND_EXPAND'（三段式，
+ *     缺模式段会报 build context fail，2026-11-27 真机实证）、HKDFSpec.algName 只写
+ *     'HKDF'；Cipher 'AES256|GCM|NoPadding'、Mac 'HMAC|SHA256'、Md 'SHA256'、
+ *     SymKeyGenerator 'AES256' / 'HMAC'。
  *  2. GCM 加密时 authTag 的取法（见 gcmEncrypt 的 TODO）。
  */
 import cryptoFramework from '@ohos.security.cryptoFramework';
@@ -20,7 +22,8 @@ export const NONCE_BYTES: number = 12;
 export const TAG_BYTES: number = 16;
 export const KEY_BYTES: number = 32;
 
-const KDF_ALG: string = 'HKDF|SHA256';
+const KDF_ALG: string = 'HKDF|SHA256|EXTRACT_AND_EXPAND';
+const KDF_SPEC_NAME: string = 'HKDF';
 const CIPHER_ALG: string = 'AES256|GCM|NoPadding';
 const MAC_ALG: string = 'HMAC|SHA256';
 const MD_ALG: string = 'SHA256';
@@ -51,7 +54,7 @@ export function randomBytes(len: number): Uint8Array {
 async function hkdf32(ikm: Uint8Array, salt: Uint8Array, info: string): Promise<Uint8Array> {
   const kdf = cryptoFramework.createKdf(KDF_ALG);
   const spec: cryptoFramework.HKDFSpec = {
-    algName: KDF_ALG,
+    algName: KDF_SPEC_NAME,
     key: ikm,
     salt: salt,
     info: utf8Encode(info),
