@@ -173,6 +173,11 @@ export function sseAad(path: string, ts: number, nonce: string, seq: number): st
   return `v2|down|sse|${path}|${ts}|${nonce}|${seq}`;
 }
 
+/** 分块信封（/file/read、/session/file 等二进制下载）每块的 AAD：v2|down|file|<path>|<请求nonce>|<块序号>。 */
+export function fileAad(path: string, nonce: string, seq: number): string {
+  return `v2|down|file|${path}|${nonce}|${seq}`;
+}
+
 export function paramsAad(ts: number, nonce: string): string {
   return `v2|params|${ts}|${nonce}`;
 }
