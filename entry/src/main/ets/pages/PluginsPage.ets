@@ -31,6 +31,14 @@ const PAGE_SIZE: number = 30;
 const POLL_MS: number = 1500;
 const POLL_MAX: number = 400; // 约 10 分钟
 
+function sleep(ms: number): Promise<void> {
+  return new Promise<void>((resolve) => {
+    setTimeout(() => {
+      resolve();
+    }, ms);
+  });
+}
+
 function opText(op: PluginOperation | null | undefined, verb: string): string {
   if (!op) {
     return `${verb}完成`;
@@ -188,9 +196,7 @@ struct PluginsPage {
   /** 等一次 202 任务跑完。返回 done 时的结果；超时 / 宿主重启（unknown）返回 undefined。 */
   private async waitTask(requestId: string, verb: string): Promise<PluginTaskResult | undefined> {
     for (let i = 0; i < POLL_MAX && this.alive; i++) {
-      await new Promise<void>((resolve: () => void) => {
-        setTimeout(() => resolve(), POLL_MS);
-      });
+      await sleep(POLL_MS);
       if (!this.client || this.busyRequestId !== requestId) {
         return undefined;
       }
