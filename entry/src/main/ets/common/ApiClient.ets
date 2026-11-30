@@ -18,9 +18,10 @@
 import http from '@ohos.net.http';
 import common from '@ohos.app.ability.common';
 import {
-  AgentPresetItem, ApiError, AttachmentData, ChatMessage, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing, FileBytes, HostSession,
-  MessagesResult, ModelEffort, ModelEntry, ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginBundle, PluginCatalogItem,
-  PluginCatalogPage, PluginInspect, PluginItem, PluginOperation, PluginProgress,
+  AgentPresetItem, ApiError, AttachmentData, ChatMessage, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing,
+  FileBytes, GitBranch, GitBranches, GitCommit, GitDiff, GitFileChange, GitLogPage, GitPushResult, GitRepoInfo, GitStatus, HostSession,
+  MessagesResult, ModelEffort, ModelEntry, ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage,
+  PluginBundle, PluginCatalogItem, PluginCatalogPage, PluginInspect, PluginItem, PluginOperation, PluginProgress,
   QuestionAnswer, ScheduleRecord, SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep,
   WorkspaceItem
 } from './Models';
@@ -973,6 +974,174 @@ export class ApiClient {
     return op !== undefined && op !== null && typeof op === 'object' ? op as PluginOperation : null;
   }
 
+  /* ── 工作区（/workspace/*、/directory/*） ─────────────────────────── */
+
+  /** 目录浏览（/directory/list，path 走 X-Dsh-Params；缺省 = 宿主主目录）。 */
+  async listDirs(path: string): Promise<DirListing> {
+    const opts: ApiRequestOptions = {};
+    if (path) {
+      opts.privateParams = { 'path': path };
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/directory/list', opts);
+    const listing: Object | undefined = json['listing'];
+    if (listing === undefined || typeof listing !== 'object') {
+      throw new ApiError(0, 'bad-response', '目录响应缺少 listing 字段');
+    }
+    return listing as DirListing;
+  }
+
+  /** 在宿主 path 下新建文件夹，返回新路径。 */
+  async createDirectory(path: string, name: string): Promise<string> {
+    const body: Record<string, Object> = { 'path': path, 'name': name };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/directory/create', { body: body });
+    return strOf(json['path']);
+  }
+
+  /** 把宿主目录采纳为工作区（已存在则返回现有项）。 */
+  async createWorkspace(path: string): Promise<WorkspaceItem | null> {
+    const body: Record<string, Object> = { 'path': path };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/workspace/create', { body: body });
+    const w: Object | undefined = json['workspace'];
+    return w !== undefined && w !== null && typeof w === 'object' ? w as WorkspaceItem : null;
+  }
+
+  async renameWorkspace(workspaceId: string, title: string): Promise<void> {
+    const body: Record<string, Object> = { 'workspaceId': workspaceId, 'title': title };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/workspace/rename', { body: body });
+  }
+
+  /** 删除工作区登记（宿主保留目录与会话日志）。 */
+  async deleteWorkspace(workspaceId: string): Promise<void> {
+    const body: Record<string, Object> = { 'workspaceId': workspaceId };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/workspace/delete', { body: body });
+  }
+
+  /* ── Git（/git/*，封闭动词；workspaceId + repo 定位仓库） ───────────── */
+
+  /** 读类 git 端点的公共查询串。repo（仓库根绝对路径）宿主只从 URL 读，不在 X-Dsh-Params 白名单里。 */
+  private gitQuery(workspaceId: string, repo: string): Array<[string, string]> {
+    const q: Array<[string, string]> = [['workspaceId', workspaceId]];
+    if (repo) {
+      q.push(['repo', repo]);
+    }
+    return q;
+  }
+
+  private gitBody(workspaceId: string, repo: string): Record<string, Object> {
+    const b: Record<string, Object> = { 'workspaceId': workspaceId };
+    if (repo) {
+      b['repo'] = repo;
+    }
+    return b;
+  }
+
+  async gitRepo(workspaceId: string, repo: string): Promise<GitRepoInfo> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/repo', { publicQuery: this.gitQuery(workspaceId, repo) });
+    return json as Object as GitRepoInfo;
+  }
+
+  async gitStatus(workspaceId: string, repo: string): Promise<GitStatus> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/status', { publicQuery: this.gitQuery(workspaceId, repo) });
+    return toGitStatus(json);
+  }
+
+  /** 单文件 diff：工作区（默认）/ 已暂存（staged）/ 某次提交（commit）。path 走 X-Dsh-Params。 */
+  async gitDiff(workspaceId: string, repo: string, path: string, staged: boolean, commit: string): Promise<GitDiff> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    if (staged) {
+      q.push(['staged', '1']);
+    }
+    if (commit) {
+      q.push(['commit', commit]);
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/diff', { publicQuery: q, privateParams: { 'path': path } });
+    return json as Object as GitDiff;
+  }
+
+  async gitLog(workspaceId: string, repo: string, skip: number, limit: number): Promise<GitLogPage> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    q.push(['limit', String(limit)]);
+    q.push(['skip', String(skip)]);
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/log', { publicQuery: q });
+    const page: GitLogPage = {
+      commits: Array.isArray(json['commits']) ? json['commits'] as GitCommit[] : [],
+      hasMore: json['hasMore'] === true
+    };
+    return page;
+  }
+
+  async gitShow(workspaceId: string, repo: string, hash: string): Promise<GitCommit> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    q.push(['hash', hash]);
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/show', { publicQuery: q });
+    const c: Object | undefined = json['commit'];
+    if (c === undefined || typeof c !== 'object') {
+      throw new ApiError(0, 'bad-response', '提交详情缺少 commit 字段');
+    }
+    return c as GitCommit;
+  }
+
+  async gitBranches(workspaceId: string, repo: string): Promise<GitBranches> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/branches', { publicQuery: this.gitQuery(workspaceId, repo) });
+    const b: GitBranches = {
+      current: typeof json['current'] === 'string' ? json['current'] as string : null,
+      detached: json['detached'] === true,
+      branches: Array.isArray(json['branches']) ? json['branches'] as GitBranch[] : []
+    };
+    return b;
+  }
+
+  /** 暂存 / 取消暂存：paths 为空表示全部（all）。回包带新的变更清单。 */
+  async gitStage(workspaceId: string, repo: string, paths: string[], unstage: boolean): Promise<GitStatus> {
+    const body: Record<string, Object> = this.gitBody(workspaceId, repo);
+    if (paths.length === 0) {
+      body['all'] = true;
+    } else {
+      body['paths'] = paths as Object[];
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + (unstage ? '/git/unstage' : '/git/stage'), { body: body });
+    const st: Object | undefined = json['status'];
+    return toGitStatus(st !== undefined && typeof st === 'object' ? st as Record<string, Object> : {});
+  }
+
+  /** 提交已暂存的改动，返回短提交号。 */
+  async gitCommit(workspaceId: string, repo: string, message: string): Promise<string> {
+    const body: Record<string, Object> = this.gitBody(workspaceId, repo);
+    body['message'] = message;
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/git/commit', { body: body });
+    return strOf(json['shortHash']) || strOf(json['hash']);
+  }
+
+  /** 切到已有本地分支或新建一条（有未提交改动时宿主 409 DIRTY）。 */
+  async gitCheckout(workspaceId: string, repo: string, branch: string, create: boolean): Promise<string> {
+    const body: Record<string, Object> = this.gitBody(workspaceId, repo);
+    body['branch'] = branch;
+    if (create) {
+      body['create'] = true;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/git/checkout', { body: body });
+    return strOf(json['branch']);
+  }
+
+  /** 把当前分支推到已有上游（永不强制；没上游 / 落后远端宿主都拒）。 */
+  async gitPush(workspaceId: string, repo: string): Promise<GitPushResult> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/git/push', { body: this.gitBody(workspaceId, repo) });
+    return json as Object as GitPushResult;
+  }
+
   /** 宿主当前公布的连接候选（局域网 / 直连 / 中转）。 */
   async getConnectionInfo(): Promise<ConnectionInfo> {
     const json: Record<string, Object> = await this.request<Record<string, Object>>(
@@ -1157,6 +1326,20 @@ function headerValue(headers: Record<string, Object>, name: string): string {
     }
   }
   return '';
+}
+
+function changesOf(v: Object | undefined): GitFileChange[] {
+  return Array.isArray(v) ? v as GitFileChange[] : [];
+}
+
+function toGitStatus(json: Record<string, Object>): GitStatus {
+  const st: GitStatus = {
+    staged: changesOf(json['staged']),
+    unstaged: changesOf(json['unstaged']),
+    untracked: changesOf(json['untracked']),
+    conflicted: changesOf(json['conflicted'])
+  };
+  return st;
 }
 
 function strOf(v: Object | undefined): string {

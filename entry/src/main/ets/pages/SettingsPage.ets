@@ -451,6 +451,10 @@ struct SettingsPage {
               router.pushUrl({ url: 'pages/AutomationPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('工作区与 Git', false, () => {
+              router.pushUrl({ url: 'pages/WorkspacesPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.actionRow('插件管理（安装 / 启停 / 市场）', false, () => {
               router.pushUrl({ url: 'pages/PluginsPage' });
             })

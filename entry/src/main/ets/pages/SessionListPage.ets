@@ -15,8 +15,8 @@ import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
 import promptAction from '@ohos.promptAction';
 import { ApiClient, SseConnection } from '../common/ApiClient';
-import { ApiError, DeviceIdentity, HostSession, SessionListResult, SessionSummary } from '../common/Models';
-import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
+import { ApiError, DeviceIdentity, HostSession, SessionListResult, SessionSummary, WorkspaceRef } from '../common/Models';
+import { getCurrentWorkspace, loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { loadSessions, saveSessions } from '../common/ChatCache';
 import { ensurePermission, isNotifyEnabled, notifyListChanges } from '../common/Notifier';
 import { FontSize, Radius, Size, Space } from '../common/Design';
@@ -326,7 +326,9 @@ struct SessionListPage {
     }
     this.creating = true;
     try {
-      const id: string = await this.client.newSession('');
+      // 本机记住的「当前工作区」（工作区页切换）作为新会话的工作目录；没选就用宿主默认。
+      const cur: WorkspaceRef | null = await getCurrentWorkspace(getContext(this) as common.UIAbilityContext);
+      const id: string = await this.client.newSession(cur !== null && cur.path ? cur.path : '');
       this.revision = '';
       router.pushUrl({ url: 'pages/ChatPage', params: { 'sessionId': id, 'title': '新会话' } });
     } catch (e) {
@@ -452,6 +454,16 @@ struct SessionListPage {
           }
           .layoutWeight(1)
           .alignItems(HorizontalAlign.Start)
+          Text('工作区')
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.text_primary'))
+            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CHIP)
+            .margin({ right: Space.XS })
+            .onClick(() => {
+              router.pushUrl({ url: 'pages/WorkspacesPage' });
+            })
           Text('文件')
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_primary'))

@@ -7,7 +7,7 @@
  */
 import preferences from '@ohos.data.preferences';
 import common from '@ohos.app.ability.common';
-import { DeviceIdentity, HostSession } from './Models';
+import { DeviceIdentity, HostSession, WorkspaceRef } from './Models';
 import { b64urlEncode, hexEncode } from './Bytes';
 import { randomBytes } from './E2ee';
 
@@ -91,4 +91,22 @@ export async function putSetting(context: common.Context, key: string, value: st
   const p: preferences.Preferences = await prefs(context);
   await p.put(KEY_SETTING_PREFIX + key, value);
   await p.flush();
+}
+
+/* ── 当前工作区（本机偏好：新建会话默认在这里开；Git 页默认打开它） ─────── */
+
+const KEY_CURRENT_WORKSPACE: string = 'current_workspace';
+
+export async function getCurrentWorkspace(context: common.Context): Promise<WorkspaceRef | null> {
+  return await getJson<WorkspaceRef>(context, KEY_CURRENT_WORKSPACE);
+}
+
+export async function setCurrentWorkspace(context: common.Context, ref: WorkspaceRef | null): Promise<void> {
+  if (ref === null) {
+    const p: preferences.Preferences = await prefs(context);
+    await p.delete(KEY_CURRENT_WORKSPACE);
+    await p.flush();
+    return;
+  }
+  await putJson(context, KEY_CURRENT_WORKSPACE, ref);
 }

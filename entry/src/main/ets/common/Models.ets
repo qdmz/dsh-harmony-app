@@ -627,3 +627,115 @@ export function localizedText(v: Object | null | undefined): string {
   }
   return '';
 }
+
+/* ── Git（宿主 lib/mobile/git.js + lib/git/read.js） ─────────────────────── */
+
+export interface GitRepoRef {
+  root: string;
+  name?: string;
+  relative?: string;
+  branch?: string | null;
+  main?: boolean;
+}
+
+/** GET /git/repo。 */
+export interface GitRepoInfo {
+  root: string;
+  name?: string;
+  branch?: string | null;
+  detached?: boolean;
+  head?: string | null;
+  upstream?: string | null;
+  ahead?: number | null;
+  behind?: number | null;
+  dirtyCount?: number;
+  conflictedCount?: number;
+  repos?: GitRepoRef[];
+}
+
+export interface GitFileChange {
+  path: string;
+  oldPath?: string;
+  status: string;
+  additions: number;
+  deletions: number;
+  binary: boolean;
+  stage: string; // staged | unstaged | untracked
+}
+
+/** GET /git/status（写操作回包里的 status 同形）。 */
+export interface GitStatus {
+  staged: GitFileChange[];
+  unstaged: GitFileChange[];
+  untracked: GitFileChange[];
+  conflicted: GitFileChange[];
+}
+
+export interface GitDiffLine {
+  kind: string; // add | del | context
+  text: string;
+}
+
+export interface GitDiffHunk {
+  header: string;
+  lines: GitDiffLine[];
+}
+
+/** GET /git/diff。 */
+export interface GitDiff {
+  path?: string;
+  binary: boolean;
+  truncated: boolean;
+  additions?: number;
+  deletions?: number;
+  hunks: GitDiffHunk[];
+}
+
+export interface GitBranch {
+  name: string;
+  remote: boolean;
+  current: boolean;
+  upstream?: string | null;
+  lastCommitShort?: string | null;
+  lastCommitTime?: string | null;
+  ahead?: number | null;
+  behind?: number | null;
+}
+
+export interface GitBranches {
+  current?: string | null;
+  detached?: boolean;
+  branches: GitBranch[];
+}
+
+export interface GitCommit {
+  hash: string;
+  shortHash: string;
+  author: string;
+  time: string;
+  subject: string;
+  message?: string;
+  filesChanged?: number;
+  additions?: number;
+  deletions?: number;
+  files?: GitFileChange[];
+}
+
+export interface GitLogPage {
+  commits: GitCommit[];
+  hasMore: boolean;
+}
+
+/** POST /git/push 回包。 */
+export interface GitPushResult {
+  branch?: string | null;
+  ahead?: number;
+  behind?: number;
+}
+
+/** 本机记住的「当前工作区」（新建会话默认在这里开）。 */
+export interface WorkspaceRef {
+  workspaceId: string;
+  path: string;
+  title: string;
+}
