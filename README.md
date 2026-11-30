@@ -185,3 +185,39 @@ dsh-harmony-app/
     `registry=https://registry.npmjs.org/`；用户目录下也需有 `.npmrc`。
   - `build-profile.json5` 已移除占位的 signingConfigs（缺证书材料时 schema 校验不过）；
     装机前需在 AGC 申请调试证书 + Profile 后回填签名配置，产出才会是 signed HAP。
+
+## 功能清单（feat/parity-with-reference）
+
+参考 [stlin256/DSH-Harmony](https://github.com/stlin256/DSH-Harmony) 的功能与交互设计（该项目为 AGPL-3.0，本工程**只借鉴设计，代码全部独立实现**，未复制其源码、图标或截图），后端仍走 WNLUO `dsh-mobile-plugin` 契约与 v2 E2EE。
+
+| 功能 | 状态 | 契约端点 |
+|---|---|---|
+| Markdown / 代码高亮 / 表格 / diff 渲染 | ✅ | — |
+| 工具过程折叠与步骤详情 | ✅ | `/session/step` |
+| 审批（允许一次 / 拒绝） | ✅ | `/approval/respond` |
+| 提问与计划评审 | ✅ | `/question/respond` |
+| 停止当前轮 | ✅ | `/session/stop` |
+| 输入栏图片附件（压缩后内联） | ✅ | `/session/send` 图片块 |
+| 模型选择 | ✅ | `modelSelection` |
+| SSE 断线重连、看门狗、轮询兜底 | ✅ | `/session/stream` |
+| 本地缓存 + 增量同步、阅读位置恢复 | ✅ | `afterSeq` / `beforeSeq` |
+| 文件只读预览（文本/代码/Markdown/图片） | ✅ | `/file/read` |
+| 会话列表即时刷新、搜索、置顶、归档、新建 | ✅ | `/events/stream` 等 |
+| 前台/后台本地通知 | ✅ | — |
+| 设置页（地址、凭据、重新配对、外观、自检、版本） | ✅ | — |
+| 亮暗模式 / 跟随系统 | ✅ | — |
+| 定时任务运行/暂停/恢复/删除 | ✅ | 自动化端点 |
+| 插件只读清单 | ✅ | 插件端点 |
+| 桌面卡片 2×2 / 2×4 | ✅（独立提交 ec22753，可回退） | — |
+| 定时任务新建表单、插件安装启停、子代理续写打断、git/工作区管理、宿主设置 | ⏳ 契约支持，待做 | — |
+| 远程推送（Push Kit） | ❌ 契约暂不支持（宿主仅 APNs 通道） | — |
+| 通用文件附件 / v3 分片上传 | ❌ 契约暂不支持（仅图片块；分片 AAD §5 待补） | — |
+
+### DevEco 验证要点
+
+1. 先跑协议自检（配对页、设置页均有入口），确认 E2EE 未受影响。
+2. ArkUI 编译风险点：Span 的 `onClick` / `textBackgroundStyle`；单页三个 `bindSheet` 与 `bindContextMenu`；`Refresh({ refreshing: $$this.pulling })`；子组件对象型 `@Prop`；卡片内无类型对象字面量。
+3. SSE：`requestInStream` 增量帧、断流重连、横幅。
+4. `/file/read`：响应头 `content-type`、`x-dsh-file-size` 能否读到。
+5. 图库选图与压缩、深色模式状态栏。
+6. 桌面卡片构建失败时 `git revert ec22753`。
