@@ -105,6 +105,8 @@ export interface SessionSummary {
   lastTurnError?: Record<string, Object> | null;
   origin?: string;
   parentSessionId?: string;
+  /** 挂着等人处理的卡：'approval' | 'plan-review' | 'question'（宿主 session-flags.js）。 */
+  pendingInteraction?: string;
 }
 
 export interface SessionListResult {
