@@ -3,9 +3,8 @@
  *
  * 数据：GET /schedule/catalog（全部任务，active + inactive）。操作：
  *  - 立即运行 POST /schedule/run、暂停 /schedule/pause、恢复 /schedule/resume、删除 /schedule/delete。
+ *  - 新建 / 编辑走 ScheduleEditPage（/schedule/create、/schedule/update）。
  * 宿主没有定时任务能力时回 503，页面如实提示「这台电脑没有这个功能」。
- * 新建任务的表单（规则、时区、投递目标）移动端暂不提供：在会话里让助手创建即可（schedule_create 工具），
- * 创建后会出现在这里。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
@@ -81,6 +80,23 @@ struct AutomationPage {
   @State errorText: string = '';
   @State busyId: string = '';
   private client: ApiClient | null = null;
+  private shown: boolean = false;
+
+  onPageShow(): void {
+    // 从新建 / 编辑页返回时刷新（首次进入由 aboutToAppear 负责）
+    if (this.shown && this.client) {
+      void this.load();
+    }
+    this.shown = true;
+  }
+
+  openEditor(r: ScheduleRecord | null): void {
+    if (r === null) {
+      router.pushUrl({ url: 'pages/ScheduleEditPage' });
+    } else {
+      router.pushUrl({ url: 'pages/ScheduleEditPage', params: { 'recordJson': JSON.stringify(r) } });
+    }
+  }
 
   private ctx(): common.UIAbilityContext {
     return getContext(this) as common.UIAbilityContext;
@@ -193,6 +209,13 @@ struct AutomationPage {
           .onClick(() => {
             void this.load();
           })
+        Text('新建')
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.accent'))
+          .padding(Space.S)
+          .onClick(() => {
+            this.openEditor(null);
+          })
       }
       .width('100%')
       .height(Size.HEADER)
@@ -209,7 +232,7 @@ struct AutomationPage {
       if (this.loading && this.records.length === 0) {
         LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
       } else if (this.records.length === 0 && !this.errorText) {
-        Text('还没有定时任务。可以在会话里让助手帮你创建（例如「每天早上 9 点总结昨天的提交」）。')
+        Text('还没有定时任务。点右上角「新建」，或在会话里让助手帮你创建（例如「每天早上 9 点总结昨天的提交」）。')
           .fontSize(FontSize.ROW)
           .fontColor($r('app.color.text_secondary'))
           .textAlign(TextAlign.Center)
@@ -250,6 +273,16 @@ struct AutomationPage {
                 }
                 Row() {
                   this.chip('立即运行', false, r, 'run')
+                  Text('编辑')
+                    .fontSize(FontSize.SECTION)
+                    .fontColor($r('app.color.text_primary'))
+                    .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+                    .backgroundColor($r('app.color.field'))
+                    .borderRadius(Radius.CHIP)
+                    .margin({ right: Space.S })
+                    .onClick(() => {
+                      this.openEditor(r);
+                    })
                   if (r.status === 'paused') {
                     this.chip('恢复', false, r, 'resume')
                   } else if (r.state === 'active') {

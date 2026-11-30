@@ -18,9 +18,10 @@
 import http from '@ohos.net.http';
 import common from '@ohos.app.ability.common';
 import {
-  ApiError, AttachmentData, ChatMessage, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing, FileBytes, HostSession,
+  AgentPresetItem, ApiError, AttachmentData, ChatMessage, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing, FileBytes, HostSession,
   MessagesResult, ModelEffort, ModelEntry, ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginItem,
-  QuestionAnswer, ScheduleRecord, SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep
+  QuestionAnswer, ScheduleRecord, SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep,
+  WorkspaceItem
 } from './Models';
 import {
   b64Decode, b64Encode, b64urlDecode, b64urlEncode, concatBytes, utf8Decode, utf8Encode
@@ -787,6 +788,63 @@ export class ApiClient {
       body['sessionId'] = sessionId;
     }
     await this.request<Record<string, Object>>('POST', API_PREFIX + '/schedule/delete', { body: body });
+  }
+
+  /**
+   * 新建定时任务（POST /schedule/create，宿主 schedule-edit.js）。
+   * timing 必须是宿主 wire 形状（snake_case）：
+   *   { kind:'every', every_seconds } | { kind:'cron', cron:{ expression, time_zone } } …
+   * target 缺省时宿主按 new_once 处理；create.cwd / create.agentPreset 决定新会话的工作目录与 Agent 预设。
+   * 宿主新建接口没有 active 字段：要「建好即停用」由调用方随后调 /schedule/pause。
+   */
+  async createSchedule(title: string, prompt: string, timing: Record<string, Object>,
+    target: Record<string, Object> | null): Promise<ScheduleRecord> {
+    const body: Record<string, Object> = { 'title': title, 'prompt': prompt, 'timing': timing };
+    if (target !== null) {
+      body['target'] = target;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/schedule/create', { body: body });
+    const rec: Object | undefined = json['record'];
+    if (rec === undefined || typeof rec !== 'object') {
+      throw new ApiError(0, 'bad-response', '新建定时任务没有返回任务');
+    }
+    return rec as ScheduleRecord;
+  }
+
+  /**
+   * 编辑定时任务（POST /schedule/update）。patch 是 { title, prompt, timing, target, active } 的任意子集；
+   * expectedUpdatedAt 原样回传做 CAS，别处改过时宿主回 409 schedule_conflict。
+   */
+  async updateSchedule(id: string, patch: Record<string, Object>, expectedUpdatedAt: string): Promise<ScheduleRecord> {
+    const body: Record<string, Object> = { 'id': id, 'patch': patch };
+    if (expectedUpdatedAt) {
+      body['expectedUpdatedAt'] = expectedUpdatedAt;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/schedule/update', { body: body });
+    const rec: Object | undefined = json['record'];
+    if (rec === undefined || typeof rec !== 'object') {
+      throw new ApiError(0, 'bad-response', '保存定时任务没有返回任务');
+    }
+    return rec as ScheduleRecord;
+  }
+
+  /** Agent 预设目录（GET /agent-presets）。 */
+  async getAgentPresets(): Promise<AgentPresetItem[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/agent-presets');
+    return Array.isArray(json['presets']) ? json['presets'] as AgentPresetItem[] : [];
+  }
+
+  /** 工作区清单（GET /workspaces；fresh=1 为写后刷新，跳过宿主仓库识别缓存）。 */
+  async getWorkspaces(fresh: boolean): Promise<WorkspaceItem[]> {
+    const query: Array<[string, string]> = [];
+    if (fresh) {
+      query.push(['fresh', '1']);
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/workspaces', { publicQuery: query });
+    return Array.isArray(json['items']) ? json['items'] as WorkspaceItem[] : [];
   }
 
   /** 宿主插件清单（只读）。 */

@@ -451,6 +451,50 @@ export interface ScheduleRecord {
   createdAt?: string;
   updatedAt?: string;
   executionActive?: boolean;
+  /** cron 表达式（kind=cron）。 */
+  expression?: string;
+  /** ISO 周几 1–7（kind=weekly）。 */
+  weekdays?: number[];
+  /** 投递目标（v2 宿主）：session / new_once / new。 */
+  target?: ScheduleTarget;
+  targetSessionId?: string;
+}
+
+/** 定时任务新建会话时的参数（宿主 ScheduleSessionCreateSpec）。 */
+export interface ScheduleCreateSpec {
+  cwd?: string;
+  agentPreset?: string;
+}
+
+/** 定时任务投递目标（宿主 schedule-edit.js normalizeTarget）。 */
+export interface ScheduleTarget {
+  kind: string; // 'session' | 'new_once' | 'new'
+  sessionId?: string;
+  create?: ScheduleCreateSpec;
+}
+
+/** GET /agent-presets 的一行。 */
+export interface AgentPresetItem {
+  id: string;
+  name?: string;
+  description?: string;
+  trust?: string;
+  isDefault?: boolean;
+}
+
+/** 工作区上挂的 Git 标记（workspaces.js attachGitMarkers）。 */
+export interface WorkspaceGitMark {
+  isRepo: boolean;
+  root?: string | null;
+  branch?: string | null;
+}
+
+/** GET /workspaces 的一行。 */
+export interface WorkspaceItem {
+  workspaceId: string;
+  path?: string;
+  title?: string;
+  git?: WorkspaceGitMark;
 }
 
 /** GET /plugins 的一行。 */
