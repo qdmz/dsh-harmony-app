@@ -74,3 +74,21 @@ export async function clearHostSession(context: common.Context): Promise<void> {
   await p.delete(KEY_HOST_SESSION);
   await p.flush();
 }
+
+/* ── 应用本地设置（外观、通知等，与宿主无关的 App 偏好） ───────────────── */
+
+const KEY_SETTING_PREFIX: string = 'setting_';
+
+/** 读一项本地设置（字符串）；没有时回默认值。 */
+export async function getSetting(context: common.Context, key: string, fallback: string): Promise<string> {
+  const p: preferences.Preferences = await prefs(context);
+  const raw: preferences.ValueType = await p.get(KEY_SETTING_PREFIX + key, fallback);
+  return typeof raw === 'string' ? raw : fallback;
+}
+
+/** 写一项本地设置（字符串）。 */
+export async function putSetting(context: common.Context, key: string, value: string): Promise<void> {
+  const p: preferences.Preferences = await prefs(context);
+  await p.put(KEY_SETTING_PREFIX + key, value);
+  await p.flush();
+}
