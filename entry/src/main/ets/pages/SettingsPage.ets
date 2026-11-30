@@ -451,7 +451,7 @@ struct SettingsPage {
               router.pushUrl({ url: 'pages/AutomationPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('宿主插件清单', false, () => {
+            this.actionRow('插件管理（安装 / 启停 / 市场）', false, () => {
               router.pushUrl({ url: 'pages/PluginsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })

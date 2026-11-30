@@ -19,7 +19,8 @@ import http from '@ohos.net.http';
 import common from '@ohos.app.ability.common';
 import {
   AgentPresetItem, ApiError, AttachmentData, ChatMessage, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing, FileBytes, HostSession,
-  MessagesResult, ModelEffort, ModelEntry, ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginItem,
+  MessagesResult, ModelEffort, ModelEntry, ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginBundle, PluginCatalogItem,
+  PluginCatalogPage, PluginInspect, PluginItem, PluginOperation, PluginProgress,
   QuestionAnswer, ScheduleRecord, SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep,
   WorkspaceItem
 } from './Models';
@@ -851,6 +852,79 @@ export class ApiClient {
   async getPlugins(): Promise<PluginItem[]> {
     const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/plugins');
     return Array.isArray(json['items']) ? json['items'] as PluginItem[] : [];
+  }
+
+  /* ── 插件管理（/plugin/market/*、/plugin/catalog） ──────────────────── */
+
+  /** 已装 / 可按需装的插件包（宿主插件管理器 listBundles）。老宿主回 503 plugin-market-unavailable。 */
+  async getPluginBundles(): Promise<PluginBundle[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/plugin/market');
+    return Array.isArray(json['bundles']) ? json['bundles'] as PluginBundle[] : [];
+  }
+
+  /**
+   * 插件市场（社区精选清单，宿主读外网后收窄、缓存 10 分钟）。
+   * 注意：宿主只从 URL 读 q（X-Dsh-Params 白名单只有 path/query/refs），所以搜索词留在 URL 上。
+   */
+  async getPluginCatalog(q: string, offset: number, limit: number): Promise<PluginCatalogPage> {
+    const query: Array<[string, string]> = [];
+    if (q.trim()) {
+      query.push(['q', q.trim()]);
+    }
+    query.push(['offset', String(offset)]);
+    query.push(['limit', String(limit)]);
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/plugin/catalog', { publicQuery: query });
+    const page: PluginCatalogPage = {
+      items: Array.isArray(json['items']) ? json['items'] as PluginCatalogItem[] : [],
+      total: typeof json['total'] === 'number' ? json['total'] as number : 0,
+      hasMore: json['hasMore'] === true
+    };
+    return page;
+  }
+
+  /** 装之前先问一句 spec 是什么。 */
+  async inspectPlugin(spec: string): Promise<PluginInspect> {
+    const body: Record<string, Object> = { 'spec': spec };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/market/inspect', { body: body });
+    return json as Object as PluginInspect;
+  }
+
+  /** 开始安装（宿主立即回 202 + requestId，结果用 pluginProgress 轮询）。 */
+  async installPlugin(spec: string, requestId: string): Promise<string> {
+    const body: Record<string, Object> = { 'spec': spec, 'requestId': requestId };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/market/install', { body: body });
+    return strOf(json['requestId']) || requestId;
+  }
+
+  /** 卸载（仅宿主标 removable 的包；本 App 依赖的 dsh-mobile-plugin 宿主一律拒绝）。 */
+  async removePlugin(name: string, requestId: string): Promise<string> {
+    const body: Record<string, Object> = { 'name': name, 'requestId': requestId };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/market/remove', { body: body });
+    return strOf(json['requestId']) || requestId;
+  }
+
+  async pluginProgress(requestId: string): Promise<PluginProgress> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/plugin/market/progress', { publicQuery: [['requestId', requestId]] });
+    return json as Object as PluginProgress;
+  }
+
+  async cancelPluginTask(requestId: string): Promise<void> {
+    const body: Record<string, Object> = { 'requestId': requestId };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/plugin/market/cancel', { body: body });
+  }
+
+  /** 启用 / 停用（依赖留着）。 */
+  async setPluginEnabled(name: string, enabled: boolean): Promise<PluginOperation | null> {
+    const body: Record<string, Object> = { 'name': name, 'enabled': enabled };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/market/enabled', { body: body });
+    const op: Object | undefined = json['operation'];
+    return op !== undefined && op !== null && typeof op === 'object' ? op as PluginOperation : null;
   }
 
   /** 宿主当前公布的连接候选（局域网 / 直连 / 中转）。 */

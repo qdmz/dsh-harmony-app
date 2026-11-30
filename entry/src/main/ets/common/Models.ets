@@ -514,3 +514,111 @@ export interface ConnectionInfo {
   directUrl?: string;
   cloudflareUrl?: string;
 }
+
+/* ── 插件管理（宿主 plugin-market.js / plugin-catalog.js） ─────────────── */
+
+/** 一次插件管理动作的错误。 */
+export interface PluginOpError {
+  code: string;
+  message?: string;
+}
+
+/** GET /plugin/market 的一行（normalizeBundle）。title / description 可能是字符串或多语言表。 */
+export interface PluginBundle {
+  name: string;
+  version?: string | null;
+  title?: Object | null;
+  description?: Object | null;
+  source?: string | null;
+  enabled: boolean;
+  installed: boolean;
+  official?: boolean;
+  optional?: boolean;
+  removable?: boolean;
+  protectedSelf?: boolean;
+  availability?: string | null;
+  error?: PluginOpError | null;
+}
+
+/** 管理动作结果（operationView）。application：applied / restart-required / failed / cancelled / … */
+export interface PluginOperation {
+  changed?: boolean;
+  application: string;
+  restartReason?: string | null;
+  version?: string | null;
+  enabled?: boolean;
+  error?: PluginOpError | null;
+}
+
+/** /plugin/market/progress 里 done 时的 result。 */
+export interface PluginTaskResult {
+  ok: boolean;
+  operation?: PluginOperation | null;
+  error?: PluginOpError | null;
+  spec?: string;
+}
+
+export interface PluginProgress {
+  state: string; // running | done | unknown
+  phase?: string;
+  kind?: string;
+  result?: PluginTaskResult;
+}
+
+/** GET /plugin/catalog 的一条（社区精选清单收窄后）。 */
+export interface PluginCatalogItem {
+  name: string;
+  owner: string;
+  repo: string;
+  category?: string;
+  title?: Object | null;
+  description?: Object | null;
+  npm?: string | null;
+  version?: string | null;
+  stars?: number;
+  downloads?: number | null;
+  installSpec: string;
+}
+
+export interface PluginCatalogPage {
+  items: PluginCatalogItem[];
+  total: number;
+  hasMore: boolean;
+}
+
+/** POST /plugin/market/inspect。 */
+export interface PluginInspect {
+  accepted: boolean;
+  name?: string | null;
+  version?: string | null;
+  description?: string | null;
+  reason?: string;
+  problem?: string;
+}
+
+/** title / description 取一句可显示的话：字符串直接用，多语言表优先中文。 */
+export function localizedText(v: Object | null | undefined): string {
+  if (v === null || v === undefined) {
+    return '';
+  }
+  if (typeof v === 'string') {
+    return v as string;
+  }
+  if (typeof v === 'object') {
+    const m: Record<string, Object> = v as Record<string, Object>;
+    const keys: string[] = ['zh-CN', 'zh', 'zh-Hans', 'en', 'en-US'];
+    for (const k of keys) {
+      const t: Object | undefined = m[k];
+      if (typeof t === 'string' && t) {
+        return t as string;
+      }
+    }
+    for (const k of Object.keys(m)) {
+      const t: Object | undefined = m[k];
+      if (typeof t === 'string' && t) {
+        return t as string;
+      }
+    }
+  }
+  return '';
+}
