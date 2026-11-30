@@ -62,6 +62,15 @@ interface KeyedAttachment {
   key: string;
 }
 
+function subagentLine(s: SubagentEntry): string {
+  if (s.kind !== 'child') {
+    return s.reason === 'corrupt' ? '记录损坏' : (s.reason === 'unsupported' ? '不受支持' : '不可用');
+  }
+  const mode: string = s.mode === 'continuable' ? '可继续' : (s.mode === 'one-shot' ? '一次性' :
+    (s.mode === 'external' ? '外部' : '模式未知'));
+  return `${s.activity === 'running' ? '运行中' : '空闲'} · ${mode}`;
+}
+
 const CONN_CONNECTING: string = 'connecting';
 const CONN_LIVE: string = 'live';
 const CONN_RECONNECTING: string = 'reconnecting';
@@ -184,6 +193,7 @@ struct ChatPage {
       return;
     }
     this.visible = true;
+    void this.loadSubagents(); // 从子代理页回来时活动状态可能变了
     // 从后台/别的页回来：流不在就立刻重连，并补一次增量
     if (this.stream === null) {
       this.reconnectAttempt = 0;
@@ -1018,6 +1028,18 @@ struct ChatPage {
     }
   }
 
+  private openSubagent(s: SubagentEntry): void {
+    if (s.kind !== 'child') {
+      promptAction.showToast({ message: s.reason === 'corrupt' ? '这个子代理的记录已损坏' : '这个子代理暂时不可用' });
+      return;
+    }
+    this.showMoreSheet = false;
+    router.pushUrl({
+      url: 'pages/SubagentPage',
+      params: { 'rootSessionId': this.sessionId, 'entryJson': JSON.stringify(s) }
+    });
+  }
+
   private openPath(path: string): void {
     router.pushUrl({
       url: 'pages/FilePreviewPage',
@@ -1455,7 +1477,7 @@ struct ChatPage {
               Text(s.label ? s.label : (s.name ? s.name : s.id))
                 .fontSize(FontSize.ROW)
                 .fontColor($r('app.color.text_primary'))
-              Text(`${s.activity ? s.activity : (s.reason ? s.reason : '')}${s.mode ? ' · ' + s.mode : ''}`)
+              Text(subagentLine(s))
                 .fontSize(FontSize.CAPTION)
                 .fontColor($r('app.color.text_tertiary'))
               if (s.description) {
@@ -1469,8 +1491,11 @@ struct ChatPage {
             .width('100%')
             .alignItems(HorizontalAlign.Start)
             .padding({ top: Space.S, bottom: Space.S })
-          }, (s: SubagentEntry) => s.id)
-          Text('子代理的对话与续写在电脑端查看（移动端暂为只读目录）')
+            .onClick(() => {
+              this.openSubagent(s);
+            })
+          }, (s: SubagentEntry) => `${s.id}:${s.activity ? s.activity : ''}`)
+          Text('点一个子代理查看对话；「可继续」的子代理可以续写或打断')
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')

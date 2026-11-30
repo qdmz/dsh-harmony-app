@@ -770,6 +770,52 @@ export class ApiClient {
     return Array.isArray(json['entries']) ? json['entries'] as SubagentEntry[] : [];
   }
 
+  /**
+   * 子代理会话的消息（/session/messages 带 durable 父地址 parentSessionId + mode，宿主 session-snapshot.js）。
+   * mode 只能是 'one-shot' | 'continuable'；unknown / external 宿主不给读。
+   */
+  async getSubagentMessages(childSessionId: string, parentSessionId: string, mode: string,
+    afterSeq: number, limit: number): Promise<MessagesResult> {
+    const query: Array<[string, string]> = [
+      ['sessionId', childSessionId], ['parentSessionId', parentSessionId], ['mode', mode]
+    ];
+    if (afterSeq > 0) {
+      query.push(['afterSeq', String(afterSeq)]);
+    }
+    query.push(['limit', String(limit)]);
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/session/messages', { publicQuery: query });
+    return {
+      items: Array.isArray(json['items']) ? json['items'] as ChatMessage[] : [],
+      lastSeq: typeof json['lastSeq'] === 'number' ? json['lastSeq'] as number : 0,
+      hasMore: json['hasMore'] === true,
+      resyncRequired: json['resyncRequired'] === true
+    };
+  }
+
+  /**
+   * 给可继续子代理续一条消息（POST /subagents/prompt）。宿主固定 mode=continuable；
+   * clientMessageId 让宿主去重，超时重试不会让子代理说两遍。delivery 默认 queue。
+   */
+  async promptSubagent(parentSessionId: string, childSessionId: string, text: string,
+    clientMessageId: string): Promise<void> {
+    const block: Record<string, Object> = { 'type': 'text', 'text': text };
+    const body: Record<string, Object> = {
+      'parentSessionId': parentSessionId,
+      'childSessionId': childSessionId,
+      'content': [block] as Object[],
+      'clientMessageId': clientMessageId,
+      'delivery': 'queue'
+    };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/subagents/prompt', { body: body });
+  }
+
+  /** 打断可继续子代理当前这一轮（POST /subagents/interrupt）。 */
+  async interruptSubagent(parentSessionId: string, childSessionId: string): Promise<void> {
+    const body: Record<string, Object> = { 'parentSessionId': parentSessionId, 'childSessionId': childSessionId };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/subagents/interrupt', { body: body });
+  }
+
   /** 全部定时任务（active + inactive）。宿主没有该能力时回 503。 */
   async getScheduleCatalog(): Promise<ScheduleRecord[]> {
     const json: Record<string, Object> = await this.request<Record<string, Object>>(

@@ -431,6 +431,11 @@ export interface SubagentEntry {
   description?: string;
   reason?: string;
   depth?: number;
+  /** 直接父会话（嵌套子代理时不是聊天页的会话）。 */
+  parentSessionId?: string;
+  hasChildren?: boolean;
+  /** 续话目标是否在线（仅 continuable；null/缺省 = 宿主没说）。 */
+  targetAvailable?: boolean | null;
 }
 
 /** schedule/catalog 的一行（宿主 schedule.js normalizeScheduleEntry）。 */
