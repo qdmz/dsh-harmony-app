@@ -120,6 +120,75 @@ export interface ContentBlock {
   type: string; // 'text' | 'image' | 'tool-call' | ...
   text?: string;
   name?: string;
+  /** tool-call：调用身份（与 turnProcess.steps[].callId 对应）。 */
+  callId?: string;
+  /** tool-call：参数原文。宿主只为 exit_plan_mode / extension_present / schedule_create 保留。 */
+  argsRaw?: string;
+  /** tool-call：'running' | 'ok' | 'error' | 'stopped'。 */
+  state?: string;
+  /** tool-call：结果正文（宿主只为 schedule_create 保留）。 */
+  output?: string;
+  /** tool-call：todo_write 的进度投影。 */
+  phase?: TodoPhase;
+  /** image 块（发送时用）。 */
+  mediaType?: string;
+  data?: string;
+}
+
+/** todo_write 的瘦身进度：第 index / total 步，当前那一步叫 label。 */
+export interface TodoPhase {
+  index: number;
+  total: number;
+  label: string;
+}
+
+/**
+ * 一轮里的一步「过程」（history-derive 的 turnProcess.steps[]，或 SSE session/live-steps 帧）：
+ * 只有摘要与位置，详情要用户点开时再按位置去 /session/step 取。
+ */
+export interface TurnStep {
+  kind: string; // 'tool' | 'think'
+  callId?: string;
+  name?: string;
+  summary?: string;
+  state?: string; // 'running' | 'ok' | 'error' | 'stopped'
+  seq?: number;
+  resultSeq?: number;
+  index?: number;
+}
+
+export interface TurnProcess {
+  count: number;
+  steps: TurnStep[];
+  startSeq?: number;
+}
+
+/** 工具结果里的单文件改动（meta.diffs[]）。 */
+export interface FileDiff {
+  path: string;
+  oldText?: string | null;
+  newText?: string | null;
+}
+
+/** GET /session/step 的 step。 */
+export interface StepDetail {
+  kind: string;
+  name?: string;
+  state?: string;
+  argsRaw?: string;
+  output?: string;
+  diffs?: FileDiff[];
+  text?: string;
+  truncated?: boolean;
+  live?: boolean;
+}
+
+/** 本轮模型声明交付的文件（presentedFiles[]）。 */
+export interface PresentedFile {
+  path: string;
+  name?: string;
+  size?: number;
+  mtime?: number;
 }
 
 export interface MessageImage {
@@ -151,6 +220,27 @@ export interface ChatMessage {
   name?: string; // kind=command 时的命令名
   status?: string;
   message?: string; // kind=turn-error 时的错误文案
+  /** 开启这一轮的那条消息上挂着本轮过程清单。 */
+  turnProcess?: TurnProcess;
+  presentedFiles?: PresentedFile[];
+  /** 本地乐观行的发送状态：'sending' | 'failed'（只在本机，不来自宿主）。 */
+  localState?: string;
+  /** kind=question-reply：一次提问与回答（宿主 question-reply.js）。 */
+  questionReply?: QuestionReply;
+  /** 引用模式下暂时取不回的图片。 */
+  unavailableImages?: MessageImage[];
+}
+
+export interface QuestionReplyItem {
+  id: string;
+  question: string;
+  header?: string;
+}
+
+export interface QuestionReply {
+  callId: string;
+  questions: QuestionReplyItem[];
+  answers: QuestionAnswer[];
 }
 
 export interface MessagesResult {
@@ -213,4 +303,168 @@ export class ApiError extends Error {
     const text: string | undefined = map[this.code];
     return text !== undefined ? text : this.message;
   }
+}
+
+/* ── 审批 / 提问（SSE 帧 approval/requested、question/requested） ───────── */
+
+/** approval/requested 帧（宿主 mobile/approvals.js cardFrame）。 */
+export interface ApprovalRequest {
+  sessionId: string;
+  rpcId: string;
+  approvalId: string;
+  toolName?: string;
+  reason?: string;
+  fact?: string;
+  factHighlight?: boolean;
+  command?: string;
+}
+
+export interface QuestionOption {
+  label: string;
+  description: string;
+}
+
+export interface QuestionItem {
+  id: string;
+  question: string;
+  header: string;
+  detail: string;
+  options: QuestionOption[];
+  multiSelect: boolean;
+  /** intent.kind：'plan-review' 时是计划评审，detail 为计划全文。 */
+  intentKind: string;
+  /** intent.approve：计划评审「同意」按钮要提交的那个选项文字。 */
+  intentApprove: string;
+}
+
+/** question/requested 帧（宿主 mobile/questions.js cardFrame）。 */
+export interface QuestionRequest {
+  sessionId: string;
+  rpcId: string;
+  questions: QuestionItem[];
+}
+
+export interface QuestionAnswer {
+  id: string;
+  selected: string[];
+  custom?: string;
+}
+
+/* ── 模型选择（GET /session/models） ───────────────────────────────────── */
+
+export interface ModelEffort {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+export interface ModelReasoning {
+  efforts: ModelEffort[];
+  defaultEffort?: string;
+}
+
+export interface ModelEntry {
+  id: string;
+  name: string;
+  description?: string;
+  reasoning?: ModelReasoning;
+}
+
+export interface ModelGroup {
+  id: string;
+  name: string;
+  models: ModelEntry[];
+}
+
+export interface ModelSelection {
+  provider: string;
+  model: string;
+  reasoningEffort?: string;
+}
+
+export interface ModelsInfo {
+  current?: ModelSelection;
+  groups: ModelGroup[];
+  routable?: boolean;
+}
+
+/* ── 附件 ─────────────────────────────────────────────────────────────── */
+
+/** 待发送的图片（内联 base64，宿主 /session/send 的 image 块）。 */
+export interface OutgoingImage {
+  id: string;
+  mediaType: string;
+  data: string;
+  name: string;
+  bytes: number;
+}
+
+/** /session/attachment 回包。 */
+export interface AttachmentData {
+  mediaType: string;
+  data: string;
+  name?: string;
+}
+
+/** /file/read 解开分块信封之后的结果。 */
+export interface FileBytes {
+  bytes: Uint8Array;
+  /** 宿主给的真实类型（x-dsh-content-type）。 */
+  mediaType: string;
+  /** 文件总大小（x-dsh-file-size）；拿不到时为 -1。 */
+  fileSize: number;
+  /** 只取了前一段。 */
+  truncated: boolean;
+}
+
+/* ── 子代理 / 定时任务 / 插件 ─────────────────────────────────────────── */
+
+export interface SubagentEntry {
+  kind: string; // 'child' | 'diagnostic'
+  id: string;
+  mode?: string; // 'continuable' | 'one-shot' | 'external' | 'unknown'
+  activity?: string;
+  name?: string;
+  label?: string;
+  description?: string;
+  reason?: string;
+  depth?: number;
+}
+
+/** schedule/catalog 的一行（宿主 schedule.js normalizeScheduleEntry）。 */
+export interface ScheduleRecord {
+  id: string;
+  sessionId?: string;
+  kind: string; // 'at' | 'after' | 'every' | 'rrule' | 'daily' ...
+  title: string;
+  prompt?: string;
+  state: string; // 'active' | 'inactive'
+  status: string; // 'active' | 'paused' | 'ended' | 'inactive'
+  scheduledAt?: string;
+  afterSeconds?: number;
+  everySeconds?: number;
+  rrule?: string;
+  time?: string;
+  timeZone?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  executionActive?: boolean;
+}
+
+/** GET /plugins 的一行。 */
+export interface PluginItem {
+  entryId: string;
+  moduleName: string;
+  enabled: boolean;
+  fiberPhase?: string | null;
+}
+
+/** GET /connection-info。 */
+export interface ConnectionInfo {
+  name?: string | null;
+  relayUrl?: string;
+  relayUrls?: string[];
+  lanUrls?: string[];
+  directUrl?: string;
+  cloudflareUrl?: string;
 }

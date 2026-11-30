@@ -75,6 +75,8 @@ export class Motion {
 
 /** 等宽字体族：鸿蒙系统自带等宽字体名称不固定，按常见名依次回退。 */
 export const MONO_FONT: string = 'HarmonyOS Sans Mono, monospace';
+/** 正文字体族（系统默认）。 */
+export const SANS_FONT: string = 'HarmonyOS Sans';
 
 /** 外观模式（设置页「外观」）。 */
 export const THEME_SYSTEM: string = 'system';
