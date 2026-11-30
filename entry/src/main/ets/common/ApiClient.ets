@@ -19,11 +19,11 @@ import http from '@ohos.net.http';
 import common from '@ohos.app.ability.common';
 import {
   AgentPresetItem, ApiError, AttachmentData, ChatMessage, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing,
-  FileBytes, GitBranch, GitBranches, GitCommit, GitDiff, GitFileChange, GitLogPage, GitPushResult, GitRepoInfo, GitStatus, HostSession,
-  MessagesResult, ModelEffort, ModelEntry, ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage,
-  PluginBundle, PluginCatalogItem, PluginCatalogPage, PluginInspect, PluginItem, PluginOperation, PluginProgress,
-  QuestionAnswer, ScheduleRecord, SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep,
-  WorkspaceItem
+  FileBytes, GitBranch, GitBranches, GitCommit, GitDiff, GitFileChange, GitLogPage, GitPushResult, GitRepoInfo,
+  GitStatus, HostSession, HostSettingsInfo, HostSettingsNamespace, MessagesResult, ModelEffort, ModelEntry,
+  ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginBundle, PluginCatalogItem,
+  PluginCatalogPage, PluginInspect, PluginItem, PluginOperation, PluginProgress, QuestionAnswer, ScheduleRecord,
+  SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep, WorkspaceItem
 } from './Models';
 import {
   b64Decode, b64Encode, b64urlDecode, b64urlEncode, concatBytes, utf8Decode, utf8Encode
@@ -1140,6 +1140,37 @@ export class ApiClient {
     const json: Record<string, Object> = await this.request<Record<string, Object>>(
       'POST', API_PREFIX + '/git/push', { body: this.gitBody(workspaceId, repo) });
     return json as Object as GitPushResult;
+  }
+
+  /* ── 宿主设置（/host-settings、/host-settings/mutate） ─────────────────── */
+
+  /** 宿主设置命名空间（只读、已脱敏：密钥只给路径与是否已设置）。 */
+  async getHostSettings(): Promise<HostSettingsInfo> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/host-settings');
+    const info: HostSettingsInfo = {
+      writable: json['writable'] === true,
+      namespaces: Array.isArray(json['namespaces']) ? json['namespaces'] as HostSettingsNamespace[] : []
+    };
+    return info;
+  }
+
+  /**
+   * 改一个设置字段：按路径 set（宿主 settings.mutate，绝不整段 replace）。
+   * expectedRevision 做乐观并发，别处改过时宿主回 settings-conflict。返回该命名空间的新视图。
+   */
+  async setHostSetting(ns: string, path: string[], value: Object, expectedRevision: number): Promise<HostSettingsNamespace> {
+    const op: Record<string, Object> = { 'op': 'set', 'path': path as Object[], 'value': value };
+    const body: Record<string, Object> = { 'ns': ns, 'ops': [op] as Object[] };
+    if (expectedRevision > 0) {
+      body['expectedRevision'] = expectedRevision;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/host-settings/mutate', { body: body });
+    const v: Object | undefined = json['namespace'];
+    if (v === undefined || typeof v !== 'object') {
+      throw new ApiError(0, 'bad-response', '宿主没有返回设置项的新视图');
+    }
+    return v as HostSettingsNamespace;
   }
 
   /** 宿主当前公布的连接候选（局域网 / 直连 / 中转）。 */

@@ -739,3 +739,37 @@ export interface WorkspaceRef {
   path: string;
   title: string;
 }
+
+/* ── 宿主设置（宿主 lib/mobile/host-settings.js） ────────────────────────── */
+
+/** 一个字段该画的控件（describeField）：boolean / string / number / enum；map 是一层键值映射。 */
+export interface HostSettingField {
+  key: string;
+  type: string;
+  options?: Object[];
+  min?: number;
+  max?: number;
+  step?: number;
+  required?: boolean;
+  fields?: HostSettingField[];
+}
+
+export interface HostSecretSlot {
+  path: string;
+  set: boolean;
+}
+
+/** 一个设置命名空间（normalizeNamespace）。value 是当前生效值（对象）。 */
+export interface HostSettingsNamespace {
+  ns: string;
+  value?: Object | null;
+  applies: string; // live | restart
+  revision: number;
+  secrets: HostSecretSlot[];
+  fields?: HostSettingField[];
+}
+
+export interface HostSettingsInfo {
+  writable: boolean;
+  namespaces: HostSettingsNamespace[];
+}

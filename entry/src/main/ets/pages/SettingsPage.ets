@@ -451,6 +451,10 @@ struct SettingsPage {
               router.pushUrl({ url: 'pages/AutomationPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('宿主设置（电脑上的 DSH）', false, () => {
+              router.pushUrl({ url: 'pages/HostSettingsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.actionRow('工作区与 Git', false, () => {
               router.pushUrl({ url: 'pages/WorkspacesPage' });
             })
