@@ -22,6 +22,7 @@ import { ensurePermission, isNotifyEnabled, notifyListChanges } from '../common/
 import { FontSize, Radius, Size, Space } from '../common/Design';
 import { baseName, copyText, formatRelative } from '../common/Util';
 import { markdownToPlain } from '../common/Markdown';
+import { updateCards } from '../common/CardData';
 
 const FAST_POLL_MS: number = 15000;
 const SLOW_POLL_MS: number = 60000;
@@ -205,6 +206,7 @@ struct SessionListPage {
         this.revision = result.revision;
         saveSessions(this.ctx(), result.items);
         void notifyListChanges(this.ctx(), prev, result.items);
+        updateCards(this.ctx(), this.hostName, result.items);
       }
       if (this.showArchived) {
         this.archived = await this.client.getArchivedSessions();
