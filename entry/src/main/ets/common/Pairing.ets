@@ -100,12 +100,18 @@ interface PairHttpResult {
 }
 
 /** 配对专用的一发 POST（还没凭据，不走 ApiClient 的信封层）。连不通时抛错，调用方换下一个候选。 */
-async function postPair(baseUrl: string, payload: Record<string, Object>): Promise<PairHttpResult> {
+async function postPair(baseUrl: string, payload: Record<string, Object>,
+  instanceId: string): Promise<PairHttpResult> {
   const req = http.createHttp();
   try {
+    // 走中转时 X-Dsh-Instance 必填（契约 §头部表），中转靠它路由到目标宿主；局域网直连带上也无害。
     const resp: http.HttpResponse = await req.request(baseUrl + PAIR_PATH, {
       method: http.RequestMethod.POST,
-      header: { 'Content-Type': 'application/json' },
+      header: {
+        'Content-Type': 'application/json',
+        'X-Dsh-Instance': instanceId,
+        'X-Dsh-Proto': '2'
+      } as Record<string, string>,
       extraData: JSON.stringify(payload),
       connectTimeout: 8000,
       readTimeout: 15000
@@ -155,7 +161,7 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
     const base: string = candidates[i].url;
     let result: PairHttpResult;
     try {
-      result = await postPair(base, payload);
+      result = await postPair(base, payload, invite.instanceId);
     } catch (e) {
       lastNetworkError = (e as Error).message || '网络不通';
       continue; // 换下一个候选
