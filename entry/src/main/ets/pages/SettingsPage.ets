@@ -195,7 +195,7 @@ struct SettingsPage {
     this.selfTestLines = ['自检运行中…'];
     try {
       const steps: SelfTestStep[] = await runE2eeSelfTest();
-      const lines: string[] = steps.map((s: SelfTestStep) => `${s.ok ? '通过' : '失败'} · ${s.name}`);
+      const lines: string[] = steps.map((s: SelfTestStep) => s.ok ? `通过 · ${s.name}` : `失败 · ${s.name}：${s.detail}`);
       const bad: SelfTestStep | undefined = steps.find((s: SelfTestStep) => !s.ok);
       if (bad) {
         lines.push('首个失败项的实际值：' + bad.detail);

@@ -83,8 +83,8 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     return 'ok';
   }));
 
-  steps.push(await step('raw.createMac HMAC|SHA256', async () => {
-    cryptoFramework.createMac('HMAC|SHA256');
+  steps.push(await step('raw.createMac SHA256', async () => {
+    cryptoFramework.createMac('SHA256');
     return 'ok';
   }));
 

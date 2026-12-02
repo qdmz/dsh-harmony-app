@@ -91,7 +91,7 @@ struct PairPage {
     this.selfTestLines = ['自检运行中…'];
     try {
       const steps: SelfTestStep[] = await runE2eeSelfTest();
-      this.selfTestLines = steps.map((s: SelfTestStep) => `${s.ok ? '通过' : '失败'} · ${s.name}`);
+      this.selfTestLines = steps.map((s: SelfTestStep) => s.ok ? `通过 · ${s.name}` : `失败 · ${s.name}：${s.detail}`);
       const bad: SelfTestStep | undefined = steps.find((s: SelfTestStep) => !s.ok);
       if (bad) {
         this.selfTestLines.push('首个失败项的实际值：' + bad.detail);
