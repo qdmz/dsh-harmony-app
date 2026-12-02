@@ -9,21 +9,13 @@
  *     params 四条密封全部与宿主向量逐字节比对），专抓字节口径错误。
  *
  * 任一步失败，detail 里带错误 message 原文与实际值，先修再联调。
- *
- * 2026-11-30 真机自检定位：HKDF 全通，失败从 raw.createMac 起，实际值
- * "create C obj failed"——老模块 '@ohos.security.cryptoFramework' 在该机
- * 创建 Mac/Cipher 原生对象失败。本版按 Wu 批准把 createMac/createCipher
- * 两颗 raw 探针改走 Kit 引用 '@kit.CryptoArchitectureKit'，并加两步 Kit
- * 功能校验（HMAC 签名、GCM 封 pair，均比对宿主向量），一轮自检即可判定
- * Kit 路径是否可用；可用再把 E2ee.ets 本体切过去。
  */
 import cryptoFramework from '@ohos.security.cryptoFramework';
-import { cryptoFramework as kitCryptoFramework } from '@kit.CryptoArchitectureKit';
 import {
   canonicalString, derivePairKey, deriveSessionKeys, downAad, open, pairAad, paramsAad,
   sealWithNonce, sha256Hex, signRequest, upAad
 } from './E2ee';
-import { b64Encode, b64urlEncode, concatBytes, hexDecode, hexEncode, utf8Decode, utf8Encode } from './Bytes';
+import { b64Encode, b64urlEncode, hexDecode, hexEncode, utf8Decode, utf8Encode } from './Bytes';
 
 export interface SelfTestStep {
   name: string;
@@ -86,8 +78,8 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     return 'ok';
   }));
 
-  steps.push(await step('raw.createCipher AES256|GCM|NoPadding (Kit)', async () => {
-    kitCryptoFramework.createCipher('AES256|GCM|NoPadding');
+  steps.push(await step('raw.createCipher AES256|GCM|NoPadding', async () => {
+    cryptoFramework.createCipher('AES256|GCM|NoPadding');
     return 'ok';
   }));
 
@@ -165,22 +157,6 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     return s;
   }));
 
-  /* Kit 路径功能校验：与 E2ee.ets 的 hmacSha256 完全相同的调用形状，只换命名空间。 */
-  steps.push(await step('kit.mac.signRequest', async () => {
-    const gen = kitCryptoFramework.createSymKeyGenerator('HMAC');
-    const symKey = await gen.convertKey({ data: sig });
-    const mac = kitCryptoFramework.createMac('HMAC|SHA256');
-    await mac.init(symKey);
-    await mac.update({ data: utf8Encode(expectedCanonical) });
-    const out = await mac.doFinal();
-    const s: string = b64urlEncode(out.data);
-    const expected: string = '62h639TTDANOTHuxyQ90rys19u8U_Vcu2NPNzEuXJaY';
-    if (s !== expected) {
-      throw new Error(`期望 ${expected}，实际 ${s}`);
-    }
-    return s;
-  }));
-
   const pairPlain: string =
     `{"deviceKey":"${b64urlEncode(deviceKey)}","keyId":"0011223344556677",` +
     '"device":{"name":"iPhone","platform":"ios"}}';
@@ -189,37 +165,6 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
 
   steps.push(await step('gcm.seal pair', async () => {
     const sealed: Uint8Array = await sealWithNonce(pairKey, pairNonce, utf8Encode(pairPlain), pairAad(instanceId));
-    const hex: string = hexEncode(sealed);
-    if (hex !== pairSealedHex) {
-      throw new Error(`期望 ${pairSealedHex}，实际 ${hex}`);
-    }
-    return hex;
-  }));
-
-  /* Kit 路径功能校验：与 E2ee.ets 的 gcmEncrypt 完全相同的调用形状（含 tag 两种口径），只换命名空间。 */
-  steps.push(await step('kit.gcm.seal pair', async () => {
-    const gen = kitCryptoFramework.createSymKeyGenerator('AES256');
-    const symKey = await gen.convertKey({ data: pairKey });
-    const cipher = kitCryptoFramework.createCipher('AES256|GCM|NoPadding');
-    const params: kitCryptoFramework.GcmParamsSpec = {
-      algName: 'GCM',
-      iv: { data: pairNonce },
-      aad: { data: utf8Encode(pairAad(instanceId)) },
-      authTag: { data: new Uint8Array(0) }
-    };
-    await cipher.init(kitCryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, params);
-    const plain: Uint8Array = utf8Encode(pairPlain);
-    const out = await cipher.doFinal({ data: plain });
-    let sealed: Uint8Array;
-    if (out.data.length === plain.length + 16) {
-      sealed = concatBytes(pairNonce, out.data);
-    } else {
-      const tag: Uint8Array = params.authTag ? params.authTag.data : new Uint8Array(0);
-      if (tag.length !== 16) {
-        throw new Error('gcm: authTag unavailable');
-      }
-      sealed = concatBytes(concatBytes(pairNonce, out.data), tag);
-    }
     const hex: string = hexEncode(sealed);
     if (hex !== pairSealedHex) {
       throw new Error(`期望 ${pairSealedHex}，实际 ${hex}`);
