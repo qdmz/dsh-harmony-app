@@ -11,7 +11,7 @@
  * 公开文档写，个别点必须实测确认，已在 TODO 处标出）：
  *  1. 算法名字符串：KDF createKdf 用 'HKDF|SHA256|EXTRACT_AND_EXPAND'（三段式，
  *     缺模式段会报 build context fail，2026-11-27 真机实证）、HKDFSpec.algName 只写
- *     'HKDF'；Cipher 'AES256|GCM|NoPadding'、Mac 'HMAC|SHA256'、Md 'SHA256'、
+ *     'HKDF'；Cipher 'AES256|GCM|NoPadding'、Mac 'SHA256'、Md 'SHA256'、
  *     SymKeyGenerator 'AES256' / 'HMAC'。
  *  2. GCM 加密时 authTag 的取法（见 gcmEncrypt 的 TODO）。
  */
@@ -25,7 +25,8 @@ export const KEY_BYTES: number = 32;
 const KDF_ALG: string = 'HKDF|SHA256|EXTRACT_AND_EXPAND';
 const KDF_SPEC_NAME: string = 'HKDF';
 const CIPHER_ALG: string = 'AES256|GCM|NoPadding';
-const MAC_ALG: string = 'HMAC|SHA256';
+// HarmonyOS createMac 的字符串形式只接受摘要名（'SHA256'），'HMAC|SHA256' 会报 create C obj failed。
+const MAC_ALG: string = 'SHA256';
 const MD_ALG: string = 'SHA256';
 const AES_KEYGEN_ALG: string = 'AES256';
 const HMAC_KEYGEN_ALG: string = 'HMAC';
@@ -77,32 +78,40 @@ export async function deriveSessionKeys(deviceKey: Uint8Array): Promise<SessionK
   return { up: up, down: down, sig: sig };
 }
 
+function blobBytes(b: cryptoFramework.DataBlob | null): Uint8Array {
+  return b && b.data ? b.data : new Uint8Array(0);
+}
+
+/**
+ * GCM 加密，按官方分段流程：update(明文) 得密文，doFinal(null) 得 authTag。
+ * 加密时 params.authTag 也要给 16 字节占位，否则 init 失败。
+ * 输出 nonce || 密文 || tag（与宿主 e2ee.js 同口径）。
+ */
 async function gcmEncrypt(key: Uint8Array, nonce: Uint8Array, plain: Uint8Array, aad: string): Promise<Uint8Array> {
   const symKey = await symKeyFromRaw(AES_KEYGEN_ALG, key);
   const cipher = cryptoFramework.createCipher(CIPHER_ALG);
   const params: cryptoFramework.GcmParamsSpec = {
-    algName: 'GCM',
+    algName: 'GcmParamsSpec',
     iv: blob(nonce),
     aad: blob(utf8Encode(aad)),
-    authTag: blob(new Uint8Array(0))
+    authTag: blob(new Uint8Array(TAG_BYTES))
   };
   await cipher.init(cryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, params);
-  const out: cryptoFramework.DataBlob = await cipher.doFinal(blob(plain));
-  const data: Uint8Array = out.data;
-  // TODO(DevEco 实测): GCM 加密后 authTag 的取法。OpenHarmony 的 doFinal 输出在
-  // 不同 SDK 版本上有两种口径：① 密文 || tag 拼接返回；② 只回密文、tag 回填到
-  // params.authTag。下面两种都兼容；用 E2eeSelfTest + 宿主向量（固定 nonce 复现
-  // pairSealed）确认走的是哪条后，把另一条删掉。
-  if (data.length === plain.length + TAG_BYTES) {
-    return concatBytes(nonce, data); // data 已是 密文||tag
+  let ct: Uint8Array = new Uint8Array(0);
+  if (plain.length > 0) {
+    ct = blobBytes(await cipher.update(blob(plain)));
   }
-  const tag: Uint8Array = params.authTag ? params.authTag.data : new Uint8Array(0);
-  if (tag.length !== TAG_BYTES) {
-    throw new Error('gcm: authTag unavailable, check SDK GCM tag convention');
+  const fin: Uint8Array = blobBytes(await cipher.doFinal(null));
+  // 正常情况：update 回全部密文，doFinal 只回 16 字节 tag。
+  // 兼容：若 doFinal 还带了剩余密文，则 tag 取其末 16 字节。
+  const all: Uint8Array = concatBytes(ct, fin);
+  if (all.length !== plain.length + TAG_BYTES) {
+    throw new Error(`gcm: 输出长度 ${all.length}（update ${ct.length} + doFinal ${fin.length}），期望 ${plain.length + TAG_BYTES}`);
   }
-  return concatBytes(concatBytes(nonce, data), tag);
+  return concatBytes(nonce, all);
 }
 
+/** GCM 解密：tag 放进 params.authTag，update(密文) 得明文，doFinal(null) 做认证（失败即抛错，不返回半截明文）。 */
 async function gcmDecrypt(key: Uint8Array, sealed: Uint8Array, aad: string): Promise<Uint8Array> {
   if (sealed.length < NONCE_BYTES + TAG_BYTES) {
     throw new Error('ciphertext too short');
@@ -113,15 +122,18 @@ async function gcmDecrypt(key: Uint8Array, sealed: Uint8Array, aad: string): Pro
   const symKey = await symKeyFromRaw(AES_KEYGEN_ALG, key);
   const cipher = cryptoFramework.createCipher(CIPHER_ALG);
   const params: cryptoFramework.GcmParamsSpec = {
-    algName: 'GCM',
+    algName: 'GcmParamsSpec',
     iv: blob(nonce),
     aad: blob(utf8Encode(aad)),
     authTag: blob(tag)
   };
   await cipher.init(cryptoFramework.CryptoMode.DECRYPT_MODE, symKey, params);
-  // 认证失败时 doFinal 抛错 —— 正合契约要求：整条失败，绝不返回半截明文。
-  const out: cryptoFramework.DataBlob = await cipher.doFinal(blob(body));
-  return out.data;
+  let pt: Uint8Array = new Uint8Array(0);
+  if (body.length > 0) {
+    pt = blobBytes(await cipher.update(blob(body)));
+  }
+  const fin: Uint8Array = blobBytes(await cipher.doFinal(null));
+  return concatBytes(pt, fin);
 }
 
 /** 封（自己产 nonce）：输出 nonce || 密文 || tag。 */
@@ -141,7 +153,11 @@ export async function open(key: Uint8Array, sealed: Uint8Array, aad: string): Pr
 
 export async function sha256Hex(data: Uint8Array): Promise<string> {
   const md = cryptoFramework.createMd(MD_ALG);
-  await md.update(blob(data));
+  // 鸿蒙 cryptoFramework 对空 DataBlob 的 update 直接抛 "update failed"（GET 请求体为空时必现），
+  // 空输入就不调 update，直接 digest 得空串摘要。
+  if (data.length > 0) {
+    await md.update(blob(data));
+  }
   const digest: cryptoFramework.DataBlob = await md.digest();
   return hexEncode(digest.data); // 小写 hex 64 字符，不是 base64（契约 §2.3）
 }
@@ -150,7 +166,9 @@ export async function hmacSha256(key: Uint8Array, data: Uint8Array): Promise<Uin
   const symKey = await symKeyFromRaw(HMAC_KEYGEN_ALG, key);
   const mac = cryptoFramework.createMac(MAC_ALG);
   await mac.init(symKey);
-  await mac.update(blob(data));
+  if (data.length > 0) {
+    await mac.update(blob(data));
+  }
   const out: cryptoFramework.DataBlob = await mac.doFinal();
   return out.data;
 }
@@ -171,6 +189,11 @@ export function downAad(method: string, path: string, ts: number, nonce: string)
 
 export function sseAad(path: string, ts: number, nonce: string, seq: number): string {
   return `v2|down|sse|${path}|${ts}|${nonce}|${seq}`;
+}
+
+/** 分块信封（/file/read、/session/file 等二进制下载）每块的 AAD：v2|down|file|<path>|<请求nonce>|<块序号>。 */
+export function fileAad(path: string, nonce: string, seq: number): string {
+  return `v2|down|file|${path}|${nonce}|${seq}`;
 }
 
 export function paramsAad(ts: number, nonce: string): string {

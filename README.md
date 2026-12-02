@@ -1,4 +1,92 @@
-# DSH 鸿蒙客户端（工程骨架）
+# DSH 鸿蒙客户端（HarmonyOS 原生）
+
+用手机连接并控制你电脑或服务器上的 DSH（DeepSeek Harness）。扫码或粘贴邀请即可与宿主配对：局域网直连，不在同一网络时自动走中转，中转只转发端到端加密的密文。
+
+- 当前版本：**1.0.3**（versionCode 1000003），包名 `com.qdmz.dshclient`
+- 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
+- 安装包：见 [Releases](../../releases)
+
+## 运行效果
+
+截图见 `docs/screenshots/`（模拟器 HarmonyOS 6.1，自建 DSH + 中转）。
+
+## 功能
+
+- 与 DSH 对话：流式回复、思考过程、工具调用与审批、追问排队、中途停止
+- 会话管理：新建、切换、搜索，离线缓存，断线自动重连
+- 模型选择、图片附件、文件预览
+- 定时任务、插件管理、工作区与 Git 浏览、宿主设置
+- 亮色/暗色主题，桌面卡片
+
+## 部署与使用
+
+### 1. 部署 DSH 宿主（电脑或 Linux 服务器）
+
+需要 Node.js 22+（推荐 24）。
+
+```bash
+mkdir -p ~/dsh && cd ~/dsh
+npm i @deepseek-ai/dsh dsh-mobile-plugin
+# 用 DeepSeek 官方 Key
+export DEEPSEEK_API_KEY=sk-...
+# 或者走自己的 OpenAI 兼容网关（例如 new-api），Key 填网关令牌
+# export DEEPSEEK_BASE_URL=https://your-newapi.example.com
+npx dsh web --no-open --port 3080
+```
+
+浏览器打开 `http://<宿主IP>:3080`，在「插件」里启用 **dsh-mobile-plugin**。长期运行建议用 systemd：
+
+```ini
+# /etc/systemd/system/dsh.service
+[Unit]
+Description=DSH host
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/dsh/app
+Environment=DSH_HOME=/opt/dsh/.dsh
+Environment=DEEPSEEK_BASE_URL=https://your-newapi.example.com
+EnvironmentFile=-/opt/dsh/env
+ExecStart=/usr/bin/node node_modules/@deepseek-ai/dsh/lib/bin.js web --no-open --port 3080
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+`systemctl enable --now dsh`。手机与宿主不在同一网络时，在插件的「远程访问」里填中转地址（自建中转或官方中转均可），中转只能看到密文。
+
+### 2. 安装 App
+
+- 应用市场公开测试（审核通过后可用），或
+- 从 Releases 下载 `.hap`，用 `hdc install -r dsh-harmony-1.0.3.hap` 安装（需开发者模式，签名需与设备匹配）。
+
+### 3. 配对
+
+1. 宿主网页 → 插件 → 移动配对，生成二维码/邀请（`dshpair://v1?data=…`，一次性、限时）。
+2. 手机打开 App，扫码，或复制邀请原文后点「用粘贴的内容配对」。
+3. 配对成功后自动进入会话列表；凭据过期或被吊销时会提示重新扫码。
+
+### 常见问题
+
+- **upstream error: tunnel closed**：1.0.2 及更早版本会发送中文设备名头导致宿主断连，升级到 1.0.3。
+- **503 that host is not connected to this relay**：宿主没在线或没连上中转，检查宿主进程和远程访问设置。
+- **e2ee-clock-skew**：手机与宿主时间相差超过 5 分钟，校准时间。
+
+## 从源码构建
+
+DevEco Studio 6.x 打开工程，或命令行：
+
+```bash
+hvigorw assembleHap --no-daemon -p buildMode=release
+```
+
+发布签名：`build-profile.json5` 的 signingConfigs 中密码需 ≥32 位（DevEco 加密形式）；也可构建未签名包后用 SDK 的 `hap-sign-tool.jar sign-app` 签名、`app_packing_tool.jar --mode app` 打包 `.app`。
+
+---
+
+## 开发说明（协议实现）
+
 
 按 WNLUO 的 `dsh-mobile-plugin` 仓库里的《移动端接口契约》
 （`docs/mobile-api-contract.md`，辅以 `lib/shared/e2ee*.js`、`lib/mobile/*.js`
@@ -114,7 +202,13 @@ dsh-harmony-app/
       │  ├─ PairPage.ets               扫码 / 粘贴邀请 / 协议自检
       │  ├─ SessionListPage.ets        会话列表（rev 条件刷新 + 15 秒轮询）
       │  ├─ ChatPage.ets               聊天（SSE 流式 + 轮询回落、发送、停止）
-      │  └─ FilesPage.ets              目录浏览（面包屑 + 下钻）
+      │  ├─ FilesPage.ets              目录浏览（面包屑 + 下钻）
+      │  ├─ ScheduleEditPage.ets       定时任务新建 / 编辑表单
+      │  ├─ PluginsPage.ets            插件管理（已安装 / 市场）
+      │  ├─ SubagentPage.ets           子代理对话、续写、打断
+      │  ├─ WorkspacesPage.ets         工作区列表、切换、新建、重命名、移除
+      │  ├─ GitPage.ets                Git 状态 / diff / 暂存 / 提交 / 分支 / 历史 / 推送
+      │  └─ HostSettingsPage.ets       宿主设置读取与按字段修改
       └─ resources/…                   字符串/颜色/页面清单/图标占位
 ```
 
@@ -185,3 +279,76 @@ dsh-harmony-app/
     `registry=https://registry.npmjs.org/`；用户目录下也需有 `.npmrc`。
   - `build-profile.json5` 已移除占位的 signingConfigs（缺证书材料时 schema 校验不过）；
     装机前需在 AGC 申请调试证书 + Profile 后回填签名配置，产出才会是 signed HAP。
+
+## 功能清单（feat/parity-with-reference）
+
+参考 [stlin256/DSH-Harmony](https://github.com/stlin256/DSH-Harmony) 的功能与交互设计（该项目为 AGPL-3.0，本工程**只借鉴设计，代码全部独立实现**，未复制其源码、图标或截图），后端仍走 WNLUO `dsh-mobile-plugin` 契约与 v2 E2EE。
+
+| 功能 | 状态 | 契约端点 |
+|---|---|---|
+| Markdown / 代码高亮 / 表格 / diff 渲染 | ✅ | — |
+| 工具过程折叠与步骤详情 | ✅ | `/session/step` |
+| 审批（允许一次 / 拒绝） | ✅ | `/approval/respond` |
+| 提问与计划评审 | ✅ | `/question/respond` |
+| 停止当前轮 | ✅ | `/session/stop` |
+| 输入栏图片附件（压缩后内联） | ✅ | `/session/send` 图片块 |
+| 模型选择 | ✅ | `modelSelection` |
+| SSE 断线重连、看门狗、轮询兜底 | ✅ | `/session/stream` |
+| 本地缓存 + 增量同步、阅读位置恢复 | ✅ | `afterSeq` / `beforeSeq` |
+| 文件只读预览（文本/代码/Markdown/图片） | ✅ | `/file/read` |
+| 会话列表即时刷新、搜索、置顶、归档、新建 | ✅ | `/events/stream` 等 |
+| 前台/后台本地通知 | ✅ | — |
+| 设置页（地址、凭据、重新配对、外观、自检、版本） | ✅ | — |
+| 亮暗模式 / 跟随系统 | ✅ | — |
+| 定时任务运行/暂停/恢复/删除 | ✅ | 自动化端点 |
+| 定时任务新建 / 编辑表单（名称、提示词、间隔或 cron、工作目录、Agent 预设、启用开关） | ✅ | `/schedule/create`、`/schedule/update`、`/agent-presets` |
+| 插件管理：已安装 / 市场、安装、卸载、启用停用、进度与取消 | ✅ | `/plugin/market*`、`/plugin/catalog` |
+| 子代理会话页：查看对话、续写、打断 | ✅ | `/subagents`、`/subagents/prompt`、`/subagents/interrupt`、`/session/messages`（带父地址） |
+| 工作区：列表、切换（本机当前工作区）、新建（目录浏览/新建文件夹）、重命名、移除 | ✅ | `/workspaces`、`/directory/list`、`/directory/create`、`/workspace/create|rename|delete` |
+| Git：状态、diff、暂存/取消暂存、提交、分支切换/新建、历史与提交详情、推送 | ✅ | `/git/repo|status|diff|log|show|branches|stage|unstage|commit|checkout|push` |
+| 宿主设置：读取与按字段修改 | ✅ | `/host-settings`、`/host-settings/mutate` |
+| 桌面卡片 2×2 / 2×4 | ✅（独立提交 ec22753，可回退） | — |
+| 远程推送（Push Kit） | ❌ 契约暂不支持（宿主仅 APNs 通道） | — |
+| 通用文件附件 / v3 分片上传 | ❌ 契约暂不支持（仅图片块；分片 AAD §5 待补） | — |
+
+### 契约不支持 / 只能部分实现的地方（本轮）
+
+- **定时任务「模型」**：`/schedule/create|update` 的字段只有 `title / prompt / timing / target`，没有 model。
+  表单改为选 **Agent 预设**（`target.create.agentPreset`），模型由预设或宿主默认决定；工作目录走
+  `target.create.cwd`，只对「新会话」类投递生效。新建接口没有 `active`，「建好即停用」= 新建后紧跟 `/schedule/pause`。
+  手机端只编辑「固定间隔」和「cron」两种规则，daily / weekly / at / rrule 编辑时保持原规则不动。
+- **Git 拉取（pull / fetch）**：宿主 `git.js` 明确不做 fetch、pull、merge、rebase、丢弃改动、强推、删远端分支，
+  契约里也没有对应端点，**未实现**；推送只推当前分支到已有上游（没上游 / 落后远端时宿主拒绝）。
+  AI 生成提交信息（`/git/commit-message`）需要选 provider/model，本轮未接；GitHub PR 相关端点（`/git/prs` 等）也未接。
+- **工作区「切换」**：契约没有宿主侧「当前工作区」概念。App 把选中的工作区记在本机，
+  新建会话时把它的目录作为 `/session/new` 的 `cwd`；Git 页按 workspaceId 打开。
+- **私密参数**：`path` 一律走 `X-Dsh-Params`；但宿主只把 `path / query / refs` 三个键从密文头搬回查询串，
+  所以 Git 的 `repo`（仓库根绝对路径）和插件市场的搜索词 `q` **只能留在 URL 上**（中转能看到这两个值，正文仍全程加密）。
+- **子代理实时流**：子会话没有给手机的独立 SSE 入口，子代理页用 3 秒一次的 `afterSeq` 轮询；
+  步骤详情（`/session/step`）没有子会话地址参数，子代理页点步骤只提示去电脑端看。子代理续写只发文本（宿主图片能力需探测，未接）。
+- **宿主设置**：只改宿主 `fields` 里根层的 boolean / enum / number / string 字段；`map` 型字段（如权限档 presets）、
+  没有 `fields` 的命名空间、密钥槽一律只读（契约不下发密钥值，手机端不写密钥）。宿主 `writable=false` 时整页只读。
+- **插件**：承载本 App 连接的 `dsh-mobile-plugin` 不给停用 / 卸载入口（宿主也会 403）；插件更新（`/plugin/market/update`）、
+  npm 源选择（`/registries`）、说明文档（`/detail`）、`/plugin/self*` 自更新本轮未接。
+
+### DevEco 验证要点
+
+1. 先跑协议自检（配对页、设置页均有入口），确认 E2EE 未受影响。
+2. ArkUI 编译风险点：Span 的 `onClick` / `textBackgroundStyle`；单页三个 `bindSheet` 与 `bindContextMenu`；`Refresh({ refreshing: $$this.pulling })`；子组件对象型 `@Prop`；卡片内无类型对象字面量。
+3. SSE：`requestInStream` 增量帧、断流重连、横幅。
+4. `/file/read`：响应头 `content-type`、`x-dsh-file-size` 能否读到。
+5. 图库选图与压缩、深色模式状态栏。
+6. 桌面卡片构建失败时 `git revert ec22753`。
+7. 本轮新增页面（ScheduleEditPage / SubagentPage / WorkspacesPage / GitPage / HostSettingsPage）与改版的 PluginsPage：
+   - ArkUI 风险点：`@Builder` 参数里传箭头函数（chip / smallChip / actionChip）；`Flex({ wrap: FlexWrap.Wrap })` 里混 `if` 与 builder 调用；
+     `ListItem` 内 if/else 分支；`TextInput.type(InputType.Number / NUMBER_DECIMAL)`；列表里 `Toggle` 的 `onChange` 在重建时是否误触发
+     （代码已用「新值 ≠ 当前值」守卫）；PluginsPage 的模块级 `sleep()`（`new Promise<void>((resolve) => …)`）。
+   - 定时任务：新建「每 1 天」与 cron `0 9 * * 1-5`、指定工作目录与 Agent 预设、关闭启用后保存 → 列表应显示「已暂停」；
+     电脑上改同一条后手机再保存应提示冲突（`schedule_conflict`）。
+   - 插件：市场页能否读到社区清单（宿主需能访问外网）；安装一个小插件看进度条与「需重启 / 已生效」提示；启停开关与取消确认后开关回弹；
+     卸载确认；`dsh-mobile-plugin` 行不应出现开关与卸载。
+   - 子代理：在派过子代理的会话「⋯」里点子代理 → 能看到对话；可继续子代理发一条、运行中点「打断」；一次性子代理只读。
+   - 工作区与 Git：添加工作区（浏览目录、新建文件夹、设为工作区）、重命名、移除确认；切换当前工作区后在会话列表新建会话，
+     会话 cwd 应为该目录；Git 页看 diff（未暂存 / 已暂存 / 历史提交内文件）、单文件与全部暂存、提交、新建并切换分支、
+     有改动时切分支应提示 DIRTY、推送确认（无上游时提示）。
+   - 宿主设置：切一个 boolean、点一个 enum、改一个 number（越界提示）；restart 生效项先弹确认；电脑端同时改动后应提示冲突并刷新。

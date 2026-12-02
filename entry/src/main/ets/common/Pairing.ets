@@ -100,12 +100,18 @@ interface PairHttpResult {
 }
 
 /** 配对专用的一发 POST（还没凭据，不走 ApiClient 的信封层）。连不通时抛错，调用方换下一个候选。 */
-async function postPair(baseUrl: string, payload: Record<string, Object>): Promise<PairHttpResult> {
+async function postPair(baseUrl: string, payload: Record<string, Object>,
+  instanceId: string): Promise<PairHttpResult> {
   const req = http.createHttp();
   try {
+    // 走中转时 X-Dsh-Instance 必填（契约 §头部表），中转靠它路由到目标宿主；局域网直连带上也无害。
     const resp: http.HttpResponse = await req.request(baseUrl + PAIR_PATH, {
       method: http.RequestMethod.POST,
-      header: { 'Content-Type': 'application/json' },
+      header: {
+        'Content-Type': 'application/json',
+        'X-Dsh-Instance': instanceId,
+        'X-Dsh-Proto': '2'
+      } as Record<string, string>,
       extraData: JSON.stringify(payload),
       connectTimeout: 8000,
       readTimeout: 15000
@@ -151,11 +157,12 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
   };
 
   let lastNetworkError: string = '';
+  let lastBadResponse: ApiError | null = null;
   for (let i = 0; i < candidates.length; i++) {
     const base: string = candidates[i].url;
     let result: PairHttpResult;
     try {
-      result = await postPair(base, payload);
+      result = await postPair(base, payload, invite.instanceId);
     } catch (e) {
       lastNetworkError = (e as Error).message || '网络不通';
       continue; // 换下一个候选
@@ -164,7 +171,16 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
     try {
       body = JSON.parse(result.bodyText) as Record<string, Object>;
     } catch (e) {
-      throw new ApiError(result.status, 'bad-response', '宿主回包不是合法 JSON');
+      // 回包不是 JSON：多半是这条线路本身不通（如 trycloudflare 隧道已失效回 502 HTML 页、
+      // 反代 404 页），不是宿主的应答。记下后换下一个候选，别让一条死线路挡住中转。
+      lastNetworkError = `${base} 回包不是 JSON（HTTP ${result.status}）`;
+      lastBadResponse = new ApiError(result.status, 'bad-response', '宿主回包不是合法 JSON');
+      continue;
+    }
+    if (result.status >= 500 && typeof body['ok'] !== 'boolean') {
+      // 网关类 5xx（非宿主 JSON 契约）同样视为线路故障，继续试下一条。
+      lastNetworkError = `${base} HTTP ${result.status}`;
+      continue;
     }
     if (result.status !== 200) {
       const code: string = typeof body['code'] === 'string' ? body['code'] as string : '';
@@ -215,6 +231,9 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
       historyKey: typeof plain.historyKey === 'string' ? plain.historyKey : ''
     };
     return session;
+  }
+  if (lastBadResponse !== null && candidates.length === 1) {
+    throw lastBadResponse;
   }
   throw new Error(`所有连接地址都拨不通（最后错误：${lastNetworkError}）。请确认电脑上 DSH 开着、中转显示已连接；手机不在同一 Wi-Fi 时局域网地址本就不通，需要走中转。`);
 }

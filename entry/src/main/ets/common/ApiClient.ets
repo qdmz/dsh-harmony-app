@@ -18,14 +18,19 @@
 import http from '@ohos.net.http';
 import common from '@ohos.app.ability.common';
 import {
-  ApiError, ChatMessage, ContentBlock, DeviceIdentity, DirListing, HostSession, MessagesResult, SessionListResult, SessionSummary
+  AgentPresetItem, ApiError, AttachmentData, ChatMessage, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing,
+  FileBytes, GitBranch, GitBranches, GitCommit, GitDiff, GitFileChange, GitLogPage, GitPushResult, GitRepoInfo,
+  GitStatus, HostSession, HostSettingsInfo, HostSettingsNamespace, MessagesResult, ModelEffort, ModelEntry,
+  ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginBundle, PluginCatalogItem,
+  PluginCatalogPage, PluginInspect, PluginItem, PluginOperation, PluginProgress, QuestionAnswer, ScheduleRecord,
+  SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep, WorkspaceItem
 } from './Models';
 import {
   b64Decode, b64Encode, b64urlDecode, b64urlEncode, concatBytes, utf8Decode, utf8Encode
 } from './Bytes';
 import {
-  SessionKeys, canonicalString, deriveSessionKeys, downAad, open, paramsAad, randomBytes, seal,
-  signRequest, sseAad, upAad
+  SessionKeys, canonicalString, deriveSessionKeys, downAad, fileAad, open, paramsAad, randomBytes, seal,
+  signRequest, sseAad, upAad, NONCE_BYTES, TAG_BYTES
 } from './E2ee';
 
 export const API_PREFIX: string = '/api/mobile/v1';
@@ -111,9 +116,8 @@ export class ApiClient {
       'X-Dsh-Instance': this.session.instanceId,
       'X-Dsh-Device-Credential': this.session.credential,
       'X-Dsh-Device': this.session.deviceId,
-      'X-Dsh-Device-Name': this.identity.deviceName,
       'X-Dsh-Platform': 'HarmonyOS',
-      'X-Dsh-App-Version': '1.0.0',
+      'X-Dsh-App-Version': '1.0.3',
       'X-Dsh-Key-Id': this.identity.keyId,
       'X-Dsh-Ts': String(ts),
       'X-Dsh-Nonce': nonce,
@@ -393,6 +397,794 @@ export class ApiClient {
     return listing as DirListing;
   }
 
+  /* ── 二期端点：过程详情、审批/提问、模型、附件、文件、会话管理、自动化、插件 ── */
+
+  /**
+   * 发一条请求、按「分块信封」读二进制回包（/file/read 等下载类端点，契约 §8.3(6)）。
+   *
+   * 块形状：[4 字节大端长度][12 字节 nonce][密文 + 16 字节 tag]，长度字段只算「密文 + tag」；
+   * 每块 AAD = fileAad(<签名路径>, <本次请求 nonce>, <块序号>)，块序号从 1 起（本工程只从文件头读，
+   * offset 恒为 0，所以首块序号恒为 1）。错误响应仍是明文 JSON，先按错误读。
+   */
+  async requestFileChunks(path: string, body: Record<string, Object>): Promise<FileBytes> {
+    const total: number = this.session.candidates.length;
+    let lastNetError: string = '';
+    for (let step = 0; step < total; step++) {
+      const idx: number = (this.session.activeCandidate + step) % total;
+      const base: string = this.session.candidates[idx].url;
+      const parts: EnvelopeParts = await this.buildRequest('POST', path, { body: body }, base);
+      const req = http.createHttp();
+      let status: number = 0;
+      let raw: ArrayBuffer = new ArrayBuffer(0);
+      let headers: Record<string, Object> = {};
+      try {
+        const resp: http.HttpResponse = await req.request(parts.url, {
+          method: http.RequestMethod.POST,
+          header: parts.header,
+          extraData: parts.extraData,
+          expectDataType: http.HttpDataType.ARRAY_BUFFER,
+          connectTimeout: 10000,
+          readTimeout: 60000
+        });
+        status = resp.responseCode;
+        if (resp.result instanceof ArrayBuffer) {
+          raw = resp.result as ArrayBuffer;
+        }
+        headers = resp.header as Record<string, Object>;
+      } catch (e) {
+        lastNetError = (e as Error).message || '网络不通';
+        continue;
+      } finally {
+        req.destroy();
+      }
+      if (idx !== this.session.activeCandidate) {
+        this.session.activeCandidate = idx;
+        this.onSessionChanged(this.session);
+      }
+      const bytes: Uint8Array = new Uint8Array(raw);
+      const contentType: string = headerValue(headers, 'content-type');
+      if (status >= 400 || contentType.indexOf('application/x-dsh-e2ee-chunks') < 0) {
+        // 明文错误（或意外的 JSON 信封）：按普通响应的口径报错。
+        let json: Record<string, Object> | null = null;
+        const text: string = utf8Decode(bytes);
+        try {
+          json = JSON.parse(text) as Record<string, Object>;
+        } catch (e) {
+          json = null;
+        }
+        if (status === 400 && json !== null) {
+          const err: ApiError = this.toApiError(status, json, text);
+          if (err.code === 'e2ee-clock-skew') {
+            const st: number = this.serverTimeOf(json);
+            if (st > 0) {
+              this.session.clockOffsetMs = st - Date.now();
+              this.onSessionChanged(this.session);
+              return await this.requestFileChunks(path, body);
+            }
+          }
+          throw err;
+        }
+        throw this.toApiError(status >= 400 ? status : 0, json, status >= 400 ? text : '宿主没有按分块信封回包');
+      }
+      const keys: SessionKeys = await this.ensureKeys();
+      const out: Uint8Array[] = [];
+      let outLen: number = 0;
+      let pos: number = 0;
+      let seq: number = 0;
+      while (pos + 4 <= bytes.length) {
+        const len: number = ((bytes[pos] << 24) >>> 0) + (bytes[pos + 1] << 16) + (bytes[pos + 2] << 8) + bytes[pos + 3];
+        const start: number = pos + 4;
+        const end: number = start + NONCE_BYTES + len;
+        if (len < TAG_BYTES || end > bytes.length) {
+          throw new ApiError(0, 'bad-response', '文件分块被截断');
+        }
+        seq += 1;
+        const plain: Uint8Array = await open(keys.down, bytes.subarray(start, end), fileAad(path, parts.nonce, seq));
+        out.push(plain);
+        outLen += plain.length;
+        pos = end;
+      }
+      const merged: Uint8Array = new Uint8Array(outLen);
+      let at: number = 0;
+      for (const chunk of out) {
+        merged.set(chunk, at);
+        at += chunk.length;
+      }
+      const sizeText: string = headerValue(headers, 'x-dsh-file-size');
+      const fileSize: number = sizeText ? Number(sizeText) : -1;
+      const result: FileBytes = {
+        bytes: merged,
+        mediaType: headerValue(headers, 'x-dsh-content-type'),
+        fileSize: isNaN(fileSize) ? -1 : fileSize,
+        truncated: !isNaN(fileSize) && fileSize > merged.length
+      };
+      return result;
+    }
+    throw new ApiError(0, 'network', `所有连接地址都拨不通（最后错误：${lastNetError}）`);
+  }
+
+  /**
+   * 读宿主文件的前 maxBytes 字节（只读预览）。宿主每段最多 2MiB、非尾段须按 64KiB 对齐，
+   * 这里按 2MiB 一段顺序取，直到读够或到文件尾。
+   * 宿主只放行「已登记工作区 ∪ 当前会话项目目录」里的文件（403 outside-allowed）。
+   */
+  async readFile(filePath: string, sessionId: string, maxBytes: number): Promise<FileBytes> {
+    const SEGMENT: number = 2 * 1024 * 1024;
+    const parts: Uint8Array[] = [];
+    let got: number = 0;
+    let fileSize: number = -1;
+    let mediaType: string = '';
+    let offset: number = 0;
+    while (got < maxBytes) {
+      const body: Record<string, Object> = { 'path': filePath, 'length': SEGMENT };
+      if (offset > 0) {
+        body['offset'] = offset;
+      }
+      if (sessionId) {
+        body['sessionId'] = sessionId;
+      }
+      const seg: FileBytes = await this.requestFileChunks(API_PREFIX + '/file/read', body);
+      if (seg.fileSize >= 0) {
+        fileSize = seg.fileSize;
+      }
+      if (seg.mediaType) {
+        mediaType = seg.mediaType;
+      }
+      parts.push(seg.bytes);
+      got += seg.bytes.length;
+      offset += seg.bytes.length;
+      if (seg.bytes.length < SEGMENT || (fileSize >= 0 && offset >= fileSize)) {
+        break;
+      }
+    }
+    const merged: Uint8Array = new Uint8Array(got);
+    let at: number = 0;
+    for (const p of parts) {
+      merged.set(p, at);
+      at += p.length;
+    }
+    const result: FileBytes = {
+      bytes: merged.length > maxBytes ? merged.subarray(0, maxBytes) : merged,
+      mediaType: mediaType,
+      fileSize: fileSize,
+      truncated: fileSize >= 0 ? fileSize > Math.min(merged.length, maxBytes) : merged.length > maxBytes
+    };
+    return result;
+  }
+
+  /** 一步过程的详情（/session/step）：清单只带摘要与位置，正文点开才取。 */
+  async getStep(sessionId: string, step: TurnStep): Promise<StepDetail> {
+    const query: Array<[string, string]> = [['sessionId', sessionId], ['kind', step.kind === 'think' ? 'think' : 'tool']];
+    if (step.callId) {
+      query.push(['callId', step.callId]);
+    }
+    if (step.index !== undefined) {
+      query.push(['index', String(step.index)]);
+    }
+    if (step.seq !== undefined) {
+      query.push(['seq', String(step.seq)]);
+    }
+    if (step.resultSeq !== undefined) {
+      query.push(['resultSeq', String(step.resultSeq)]);
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/session/step', { publicQuery: query });
+    const detail: Object | undefined = json['step'];
+    if (detail === undefined || typeof detail !== 'object') {
+      throw new ApiError(0, 'bad-response', '过程详情响应缺少 step 字段');
+    }
+    return detail as StepDetail;
+  }
+
+  /** 审批作答：outcome = 'allowed-once' | 'rejected'（宿主 approvals.js ANSWER_OUTCOMES）。 */
+  async respondApproval(rpcId: string, sessionId: string, approvalId: string, outcome: string,
+    reason: string): Promise<void> {
+    const body: Record<string, Object> = {
+      'rpcId': rpcId,
+      'sessionId': sessionId,
+      'approvalId': approvalId,
+      'outcome': outcome
+    };
+    if (reason) {
+      body['reason'] = reason;
+    }
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/approval/respond', { body: body });
+  }
+
+  /** 提问作答：每题恰好一条 { id, selected[], custom? }（宿主 questions.js normalizeAnswers）。 */
+  async respondQuestion(rpcId: string, sessionId: string, answers: QuestionAnswer[]): Promise<void> {
+    const list: Object[] = [];
+    for (const a of answers) {
+      const item: Record<string, Object> = { 'id': a.id, 'selected': a.selected as Object[] };
+      if (a.custom !== undefined) {
+        item['custom'] = a.custom;
+      }
+      list.push(item);
+    }
+    const answer: Record<string, Object> = { 'answers': list };
+    const body: Record<string, Object> = { 'rpcId': rpcId, 'sessionId': sessionId, 'answer': answer };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/question/respond', { body: body });
+  }
+
+  /**
+   * 发送（带图片与模型选择的完整形状）。图片走内联 base64（宿主 session-send.js 两种形状都认）；
+   * modelSelection 随消息带上，由宿主在提交 prompt 前落到会话（不单独发切换请求）。
+   * mode：'queue'（运行中排队）| 'steer'（运行中插话）。
+   */
+  async sendContent(sessionId: string, text: string, images: OutgoingImage[], clientMessageId: string,
+    mode: string, selection: ModelSelection | null): Promise<void> {
+    const content: Object[] = [];
+    for (const img of images) {
+      const block: Record<string, Object> = {
+        'type': 'image',
+        'mediaType': img.mediaType,
+        'data': img.data,
+        'name': img.name
+      };
+      content.push(block);
+    }
+    if (text.trim()) {
+      const t: Record<string, Object> = { 'type': 'text', 'text': text };
+      content.push(t);
+    }
+    const body: Record<string, Object> = {
+      'sessionId': sessionId,
+      'content': content,
+      'clientMessageId': clientMessageId,
+      'mode': mode
+    };
+    if (selection !== null) {
+      const sel: Record<string, Object> = { 'provider': selection.provider, 'model': selection.model };
+      if (selection.reasoningEffort) {
+        sel['reasoningEffort'] = selection.reasoningEffort;
+      }
+      body['modelSelection'] = sel;
+    }
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/send', { body: body });
+  }
+
+  /** 模型目录与当前选择（GET /session/models）。 */
+  async getModels(sessionId: string): Promise<ModelsInfo> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/session/models', { publicQuery: [['sessionId', sessionId]] });
+    const groups: ModelGroup[] = [];
+    const rawGroups: Object | undefined = json['groups'];
+    if (Array.isArray(rawGroups)) {
+      for (const g of rawGroups as Object[]) {
+        const gr: Record<string, Object> = g as Record<string, Object>;
+        const models: ModelEntry[] = [];
+        const rawModels: Object | undefined = gr['models'];
+        if (Array.isArray(rawModels)) {
+          for (const m of rawModels as Object[]) {
+            const mr: Record<string, Object> = m as Record<string, Object>;
+            const entry: ModelEntry = { id: strOf(mr['id']), name: strOf(mr['name']) };
+            if (typeof mr['description'] === 'string') {
+              entry.description = mr['description'] as string;
+            }
+            const rs: Object | undefined = mr['reasoning'];
+            if (rs !== undefined && typeof rs === 'object') {
+              const rr: Record<string, Object> = rs as Record<string, Object>;
+              const efforts: ModelEffort[] = [];
+              const rawEfforts: Object | undefined = rr['efforts'];
+              if (Array.isArray(rawEfforts)) {
+                for (const ef of rawEfforts as Object[]) {
+                  const er: Record<string, Object> = ef as Record<string, Object>;
+                  const effort: ModelEffort = { id: strOf(er['id']), name: strOf(er['name']) };
+                  efforts.push(effort);
+                }
+              }
+              const reasoning: ModelReasoning = { efforts: efforts };
+              if (typeof rr['defaultEffort'] === 'string') {
+                reasoning.defaultEffort = rr['defaultEffort'] as string;
+              }
+              entry.reasoning = reasoning;
+            }
+            if (entry.id) {
+              models.push(entry);
+            }
+          }
+        }
+        const group: ModelGroup = { id: strOf(gr['id']), name: strOf(gr['name']), models: models };
+        groups.push(group);
+      }
+    }
+    const info: ModelsInfo = { groups: groups };
+    const cur: Object | undefined = json['current'];
+    if (cur !== undefined && typeof cur === 'object') {
+      const cr: Record<string, Object> = cur as Record<string, Object>;
+      const sel: ModelSelection = { provider: strOf(cr['provider']), model: strOf(cr['model']) };
+      if (typeof cr['reasoningEffort'] === 'string') {
+        sel.reasoningEffort = cr['reasoningEffort'] as string;
+      }
+      info.current = sel;
+    }
+    if (typeof json['routable'] === 'boolean') {
+      info.routable = json['routable'] as boolean;
+    }
+    return info;
+  }
+
+  /** 单张附件图的字节（base64，宿主 /session/attachment 普通档）。 */
+  async getAttachment(sessionId: string, attachmentId: string): Promise<AttachmentData> {
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'attachmentId': attachmentId };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/session/attachment', { body: body });
+    const data: AttachmentData = { mediaType: strOf(json['mediaType']), data: strOf(json['data']) };
+    if (typeof json['name'] === 'string') {
+      data.name = json['name'] as string;
+    }
+    if (!data.data) {
+      throw new ApiError(404, 'not-found', '附件已不可读');
+    }
+    return data;
+  }
+
+  /** 新建会话（可选指定工作目录）。返回新会话 id。 */
+  async newSession(cwd: string): Promise<string> {
+    const body: Record<string, Object> = {};
+    if (cwd) {
+      body['cwd'] = cwd;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/session/new', { body: body });
+    const id: string = strOf(json['sessionId']);
+    if (!id) {
+      throw new ApiError(0, 'bad-response', '新建会话没有返回 sessionId');
+    }
+    return id;
+  }
+
+  async renameSession(sessionId: string, title: string): Promise<void> {
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'title': title };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/rename', { body: body });
+  }
+
+  /** 置顶 / 取消置顶。 */
+  async setPinned(sessionId: string, pinned: boolean): Promise<void> {
+    const body: Record<string, Object> = { 'sessionId': sessionId };
+    await this.request<Record<string, Object>>('POST',
+      API_PREFIX + (pinned ? '/workspace/pin-session' : '/workspace/unpin-session'), { body: body });
+  }
+
+  /** 归档 / 恢复。归档运行中的会话时宿主可能回 workspace/session-active，需要用户确认后带 stopActivity 重发。 */
+  async setArchived(sessionId: string, archived: boolean, stopActivity: boolean): Promise<void> {
+    const body: Record<string, Object> = { 'sessionId': sessionId };
+    if (archived && stopActivity) {
+      body['stopActivity'] = true;
+    }
+    await this.request<Record<string, Object>>('POST',
+      API_PREFIX + (archived ? '/workspace/archive-session' : '/workspace/unarchive-session'), { body: body });
+  }
+
+  /** 已归档会话（archived=1 子集）。 */
+  async getArchivedSessions(): Promise<SessionSummary[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/sessions', { publicQuery: [['archived', '1']] });
+    return Array.isArray(json['items']) ? json['items'] as SessionSummary[] : [];
+  }
+
+  /** 会话派出的子代理目录（只读）。 */
+  async getSubagents(sessionId: string): Promise<SubagentEntry[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/subagents', { publicQuery: [['sessionId', sessionId]] });
+    return Array.isArray(json['entries']) ? json['entries'] as SubagentEntry[] : [];
+  }
+
+  /**
+   * 子代理会话的消息（/session/messages 带 durable 父地址 parentSessionId + mode，宿主 session-snapshot.js）。
+   * mode 只能是 'one-shot' | 'continuable'；unknown / external 宿主不给读。
+   */
+  async getSubagentMessages(childSessionId: string, parentSessionId: string, mode: string,
+    afterSeq: number, limit: number): Promise<MessagesResult> {
+    const query: Array<[string, string]> = [
+      ['sessionId', childSessionId], ['parentSessionId', parentSessionId], ['mode', mode]
+    ];
+    if (afterSeq > 0) {
+      query.push(['afterSeq', String(afterSeq)]);
+    }
+    query.push(['limit', String(limit)]);
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/session/messages', { publicQuery: query });
+    return {
+      items: Array.isArray(json['items']) ? json['items'] as ChatMessage[] : [],
+      lastSeq: typeof json['lastSeq'] === 'number' ? json['lastSeq'] as number : 0,
+      hasMore: json['hasMore'] === true,
+      resyncRequired: json['resyncRequired'] === true
+    };
+  }
+
+  /**
+   * 给可继续子代理续一条消息（POST /subagents/prompt）。宿主固定 mode=continuable；
+   * clientMessageId 让宿主去重，超时重试不会让子代理说两遍。delivery 默认 queue。
+   */
+  async promptSubagent(parentSessionId: string, childSessionId: string, text: string,
+    clientMessageId: string): Promise<void> {
+    const block: Record<string, Object> = { 'type': 'text', 'text': text };
+    const body: Record<string, Object> = {
+      'parentSessionId': parentSessionId,
+      'childSessionId': childSessionId,
+      'content': [block] as Object[],
+      'clientMessageId': clientMessageId,
+      'delivery': 'queue'
+    };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/subagents/prompt', { body: body });
+  }
+
+  /** 打断可继续子代理当前这一轮（POST /subagents/interrupt）。 */
+  async interruptSubagent(parentSessionId: string, childSessionId: string): Promise<void> {
+    const body: Record<string, Object> = { 'parentSessionId': parentSessionId, 'childSessionId': childSessionId };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/subagents/interrupt', { body: body });
+  }
+
+  /** 全部定时任务（active + inactive）。宿主没有该能力时回 503。 */
+  async getScheduleCatalog(): Promise<ScheduleRecord[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/schedule/catalog');
+    return Array.isArray(json['records']) ? json['records'] as ScheduleRecord[] : [];
+  }
+
+  /** 定时任务操作：action = 'pause' | 'resume' | 'run'。 */
+  async scheduleAction(action: string, id: string): Promise<void> {
+    const body: Record<string, Object> = { 'id': id };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/schedule/' + action, { body: body });
+  }
+
+  async scheduleDelete(sessionId: string, id: string): Promise<void> {
+    const body: Record<string, Object> = { 'id': id };
+    if (sessionId) {
+      body['sessionId'] = sessionId;
+    }
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/schedule/delete', { body: body });
+  }
+
+  /**
+   * 新建定时任务（POST /schedule/create，宿主 schedule-edit.js）。
+   * timing 必须是宿主 wire 形状（snake_case）：
+   *   { kind:'every', every_seconds } | { kind:'cron', cron:{ expression, time_zone } } …
+   * target 缺省时宿主按 new_once 处理；create.cwd / create.agentPreset 决定新会话的工作目录与 Agent 预设。
+   * 宿主新建接口没有 active 字段：要「建好即停用」由调用方随后调 /schedule/pause。
+   */
+  async createSchedule(title: string, prompt: string, timing: Record<string, Object>,
+    target: Record<string, Object> | null): Promise<ScheduleRecord> {
+    const body: Record<string, Object> = { 'title': title, 'prompt': prompt, 'timing': timing };
+    if (target !== null) {
+      body['target'] = target;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/schedule/create', { body: body });
+    const rec: Object | undefined = json['record'];
+    if (rec === undefined || typeof rec !== 'object') {
+      throw new ApiError(0, 'bad-response', '新建定时任务没有返回任务');
+    }
+    return rec as ScheduleRecord;
+  }
+
+  /**
+   * 编辑定时任务（POST /schedule/update）。patch 是 { title, prompt, timing, target, active } 的任意子集；
+   * expectedUpdatedAt 原样回传做 CAS，别处改过时宿主回 409 schedule_conflict。
+   */
+  async updateSchedule(id: string, patch: Record<string, Object>, expectedUpdatedAt: string): Promise<ScheduleRecord> {
+    const body: Record<string, Object> = { 'id': id, 'patch': patch };
+    if (expectedUpdatedAt) {
+      body['expectedUpdatedAt'] = expectedUpdatedAt;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/schedule/update', { body: body });
+    const rec: Object | undefined = json['record'];
+    if (rec === undefined || typeof rec !== 'object') {
+      throw new ApiError(0, 'bad-response', '保存定时任务没有返回任务');
+    }
+    return rec as ScheduleRecord;
+  }
+
+  /** Agent 预设目录（GET /agent-presets）。 */
+  async getAgentPresets(): Promise<AgentPresetItem[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/agent-presets');
+    return Array.isArray(json['presets']) ? json['presets'] as AgentPresetItem[] : [];
+  }
+
+  /** 工作区清单（GET /workspaces；fresh=1 为写后刷新，跳过宿主仓库识别缓存）。 */
+  async getWorkspaces(fresh: boolean): Promise<WorkspaceItem[]> {
+    const query: Array<[string, string]> = [];
+    if (fresh) {
+      query.push(['fresh', '1']);
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/workspaces', { publicQuery: query });
+    return Array.isArray(json['items']) ? json['items'] as WorkspaceItem[] : [];
+  }
+
+  /** 宿主插件清单（只读）。 */
+  async getPlugins(): Promise<PluginItem[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/plugins');
+    return Array.isArray(json['items']) ? json['items'] as PluginItem[] : [];
+  }
+
+  /* ── 插件管理（/plugin/market/*、/plugin/catalog） ──────────────────── */
+
+  /** 已装 / 可按需装的插件包（宿主插件管理器 listBundles）。老宿主回 503 plugin-market-unavailable。 */
+  async getPluginBundles(): Promise<PluginBundle[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/plugin/market');
+    return Array.isArray(json['bundles']) ? json['bundles'] as PluginBundle[] : [];
+  }
+
+  /**
+   * 插件市场（社区精选清单，宿主读外网后收窄、缓存 10 分钟）。
+   * 注意：宿主只从 URL 读 q（X-Dsh-Params 白名单只有 path/query/refs），所以搜索词留在 URL 上。
+   */
+  async getPluginCatalog(q: string, offset: number, limit: number): Promise<PluginCatalogPage> {
+    const query: Array<[string, string]> = [];
+    if (q.trim()) {
+      query.push(['q', q.trim()]);
+    }
+    query.push(['offset', String(offset)]);
+    query.push(['limit', String(limit)]);
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/plugin/catalog', { publicQuery: query });
+    const page: PluginCatalogPage = {
+      items: Array.isArray(json['items']) ? json['items'] as PluginCatalogItem[] : [],
+      total: typeof json['total'] === 'number' ? json['total'] as number : 0,
+      hasMore: json['hasMore'] === true
+    };
+    return page;
+  }
+
+  /** 装之前先问一句 spec 是什么。 */
+  async inspectPlugin(spec: string): Promise<PluginInspect> {
+    const body: Record<string, Object> = { 'spec': spec };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/market/inspect', { body: body });
+    return json as Object as PluginInspect;
+  }
+
+  /** 开始安装（宿主立即回 202 + requestId，结果用 pluginProgress 轮询）。 */
+  async installPlugin(spec: string, requestId: string): Promise<string> {
+    const body: Record<string, Object> = { 'spec': spec, 'requestId': requestId };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/market/install', { body: body });
+    return strOf(json['requestId']) || requestId;
+  }
+
+  /** 卸载（仅宿主标 removable 的包；本 App 依赖的 dsh-mobile-plugin 宿主一律拒绝）。 */
+  async removePlugin(name: string, requestId: string): Promise<string> {
+    const body: Record<string, Object> = { 'name': name, 'requestId': requestId };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/market/remove', { body: body });
+    return strOf(json['requestId']) || requestId;
+  }
+
+  async pluginProgress(requestId: string): Promise<PluginProgress> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/plugin/market/progress', { publicQuery: [['requestId', requestId]] });
+    return json as Object as PluginProgress;
+  }
+
+  async cancelPluginTask(requestId: string): Promise<void> {
+    const body: Record<string, Object> = { 'requestId': requestId };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/plugin/market/cancel', { body: body });
+  }
+
+  /** 启用 / 停用（依赖留着）。 */
+  async setPluginEnabled(name: string, enabled: boolean): Promise<PluginOperation | null> {
+    const body: Record<string, Object> = { 'name': name, 'enabled': enabled };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/market/enabled', { body: body });
+    const op: Object | undefined = json['operation'];
+    return op !== undefined && op !== null && typeof op === 'object' ? op as PluginOperation : null;
+  }
+
+  /* ── 工作区（/workspace/*、/directory/*） ─────────────────────────── */
+
+  /** 目录浏览（/directory/list，path 走 X-Dsh-Params；缺省 = 宿主主目录）。 */
+  async listDirs(path: string): Promise<DirListing> {
+    const opts: ApiRequestOptions = {};
+    if (path) {
+      opts.privateParams = { 'path': path };
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/directory/list', opts);
+    const listing: Object | undefined = json['listing'];
+    if (listing === undefined || typeof listing !== 'object') {
+      throw new ApiError(0, 'bad-response', '目录响应缺少 listing 字段');
+    }
+    return listing as DirListing;
+  }
+
+  /** 在宿主 path 下新建文件夹，返回新路径。 */
+  async createDirectory(path: string, name: string): Promise<string> {
+    const body: Record<string, Object> = { 'path': path, 'name': name };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/directory/create', { body: body });
+    return strOf(json['path']);
+  }
+
+  /** 把宿主目录采纳为工作区（已存在则返回现有项）。 */
+  async createWorkspace(path: string): Promise<WorkspaceItem | null> {
+    const body: Record<string, Object> = { 'path': path };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/workspace/create', { body: body });
+    const w: Object | undefined = json['workspace'];
+    return w !== undefined && w !== null && typeof w === 'object' ? w as WorkspaceItem : null;
+  }
+
+  async renameWorkspace(workspaceId: string, title: string): Promise<void> {
+    const body: Record<string, Object> = { 'workspaceId': workspaceId, 'title': title };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/workspace/rename', { body: body });
+  }
+
+  /** 删除工作区登记（宿主保留目录与会话日志）。 */
+  async deleteWorkspace(workspaceId: string): Promise<void> {
+    const body: Record<string, Object> = { 'workspaceId': workspaceId };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/workspace/delete', { body: body });
+  }
+
+  /* ── Git（/git/*，封闭动词；workspaceId + repo 定位仓库） ───────────── */
+
+  /** 读类 git 端点的公共查询串。repo（仓库根绝对路径）宿主只从 URL 读，不在 X-Dsh-Params 白名单里。 */
+  private gitQuery(workspaceId: string, repo: string): Array<[string, string]> {
+    const q: Array<[string, string]> = [['workspaceId', workspaceId]];
+    if (repo) {
+      q.push(['repo', repo]);
+    }
+    return q;
+  }
+
+  private gitBody(workspaceId: string, repo: string): Record<string, Object> {
+    const b: Record<string, Object> = { 'workspaceId': workspaceId };
+    if (repo) {
+      b['repo'] = repo;
+    }
+    return b;
+  }
+
+  async gitRepo(workspaceId: string, repo: string): Promise<GitRepoInfo> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/repo', { publicQuery: this.gitQuery(workspaceId, repo) });
+    return json as Object as GitRepoInfo;
+  }
+
+  async gitStatus(workspaceId: string, repo: string): Promise<GitStatus> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/status', { publicQuery: this.gitQuery(workspaceId, repo) });
+    return toGitStatus(json);
+  }
+
+  /** 单文件 diff：工作区（默认）/ 已暂存（staged）/ 某次提交（commit）。path 走 X-Dsh-Params。 */
+  async gitDiff(workspaceId: string, repo: string, path: string, staged: boolean, commit: string): Promise<GitDiff> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    if (staged) {
+      q.push(['staged', '1']);
+    }
+    if (commit) {
+      q.push(['commit', commit]);
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/diff', { publicQuery: q, privateParams: { 'path': path } });
+    return json as Object as GitDiff;
+  }
+
+  async gitLog(workspaceId: string, repo: string, skip: number, limit: number): Promise<GitLogPage> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    q.push(['limit', String(limit)]);
+    q.push(['skip', String(skip)]);
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/log', { publicQuery: q });
+    const page: GitLogPage = {
+      commits: Array.isArray(json['commits']) ? json['commits'] as GitCommit[] : [],
+      hasMore: json['hasMore'] === true
+    };
+    return page;
+  }
+
+  async gitShow(workspaceId: string, repo: string, hash: string): Promise<GitCommit> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    q.push(['hash', hash]);
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/show', { publicQuery: q });
+    const c: Object | undefined = json['commit'];
+    if (c === undefined || typeof c !== 'object') {
+      throw new ApiError(0, 'bad-response', '提交详情缺少 commit 字段');
+    }
+    return c as GitCommit;
+  }
+
+  async gitBranches(workspaceId: string, repo: string): Promise<GitBranches> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/git/branches', { publicQuery: this.gitQuery(workspaceId, repo) });
+    const b: GitBranches = {
+      current: typeof json['current'] === 'string' ? json['current'] as string : null,
+      detached: json['detached'] === true,
+      branches: Array.isArray(json['branches']) ? json['branches'] as GitBranch[] : []
+    };
+    return b;
+  }
+
+  /** 暂存 / 取消暂存：paths 为空表示全部（all）。回包带新的变更清单。 */
+  async gitStage(workspaceId: string, repo: string, paths: string[], unstage: boolean): Promise<GitStatus> {
+    const body: Record<string, Object> = this.gitBody(workspaceId, repo);
+    if (paths.length === 0) {
+      body['all'] = true;
+    } else {
+      body['paths'] = paths as Object[];
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + (unstage ? '/git/unstage' : '/git/stage'), { body: body });
+    const st: Object | undefined = json['status'];
+    return toGitStatus(st !== undefined && typeof st === 'object' ? st as Record<string, Object> : {});
+  }
+
+  /** 提交已暂存的改动，返回短提交号。 */
+  async gitCommit(workspaceId: string, repo: string, message: string): Promise<string> {
+    const body: Record<string, Object> = this.gitBody(workspaceId, repo);
+    body['message'] = message;
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/git/commit', { body: body });
+    return strOf(json['shortHash']) || strOf(json['hash']);
+  }
+
+  /** 切到已有本地分支或新建一条（有未提交改动时宿主 409 DIRTY）。 */
+  async gitCheckout(workspaceId: string, repo: string, branch: string, create: boolean): Promise<string> {
+    const body: Record<string, Object> = this.gitBody(workspaceId, repo);
+    body['branch'] = branch;
+    if (create) {
+      body['create'] = true;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/git/checkout', { body: body });
+    return strOf(json['branch']);
+  }
+
+  /** 把当前分支推到已有上游（永不强制；没上游 / 落后远端宿主都拒）。 */
+  async gitPush(workspaceId: string, repo: string): Promise<GitPushResult> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/git/push', { body: this.gitBody(workspaceId, repo) });
+    return json as Object as GitPushResult;
+  }
+
+  /* ── 宿主设置（/host-settings、/host-settings/mutate） ─────────────────── */
+
+  /** 宿主设置命名空间（只读、已脱敏：密钥只给路径与是否已设置）。 */
+  async getHostSettings(): Promise<HostSettingsInfo> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/host-settings');
+    const info: HostSettingsInfo = {
+      writable: json['writable'] === true,
+      namespaces: Array.isArray(json['namespaces']) ? json['namespaces'] as HostSettingsNamespace[] : []
+    };
+    return info;
+  }
+
+  /**
+   * 改一个设置字段：按路径 set（宿主 settings.mutate，绝不整段 replace）。
+   * expectedRevision 做乐观并发，别处改过时宿主回 settings-conflict。返回该命名空间的新视图。
+   */
+  async setHostSetting(ns: string, path: string[], value: Object, expectedRevision: number): Promise<HostSettingsNamespace> {
+    const op: Record<string, Object> = { 'op': 'set', 'path': path as Object[], 'value': value };
+    const body: Record<string, Object> = { 'ns': ns, 'ops': [op] as Object[] };
+    if (expectedRevision > 0) {
+      body['expectedRevision'] = expectedRevision;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/host-settings/mutate', { body: body });
+    const v: Object | undefined = json['namespace'];
+    if (v === undefined || typeof v !== 'object') {
+      throw new ApiError(0, 'bad-response', '宿主没有返回设置项的新视图');
+    }
+    return v as HostSettingsNamespace;
+  }
+
+  /** 宿主当前公布的连接候选（局域网 / 直连 / 中转）。 */
+  async getConnectionInfo(): Promise<ConnectionInfo> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/connection-info');
+    return json as Object as ConnectionInfo;
+  }
+
+  /** 手机自解绑：吊销本机在宿主上的全部凭据（尽力而为，失败不挡本地清除）。 */
+  async revokeCredential(): Promise<void> {
+    const body: Record<string, Object> = {};
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/device-credential/revoke', { body: body });
+  }
+
   /* ── SSE 流式（GET /session/stream） ─────────────────────────────── */
 
   /**
@@ -405,11 +1197,24 @@ export class ApiClient {
    */
   async openSessionStream(sessionId: string, lastSeq: number,
     handlers: SseHandlers): Promise<SseConnection> {
-    const path: string = API_PREFIX + '/session/stream';
     const query: Array<[string, string]> = [['sessionId', sessionId]];
     if (lastSeq > 0) {
       query.push(['lastSeq', String(lastSeq)]);
     }
+    return await this.openStream(API_PREFIX + '/session/stream', query, handlers);
+  }
+
+  /**
+   * 设备级事件流（GET /events/stream）：只是「有东西变了」的信号（device/list-changed、
+   * device/session-activity、device/heartbeat），会话列表据此即时重拉，不必死等轮询。
+   * 帧封装与会话流同一口径（逐帧信封，AAD 绑这条流请求的 ts/nonce 与帧序号）。
+   */
+  async openEventsStream(handlers: SseHandlers): Promise<SseConnection> {
+    return await this.openStream(API_PREFIX + '/events/stream', [], handlers);
+  }
+
+  private async openStream(path: string, query: Array<[string, string]>,
+    handlers: SseHandlers): Promise<SseConnection> {
     const base: string = this.session.candidates[this.session.activeCandidate].url;
     const parts: EnvelopeParts = await this.buildRequest('GET', path, { publicQuery: query }, base);
     const keys: SessionKeys = await this.ensureKeys();
@@ -455,13 +1260,17 @@ export class ApiClient {
     // TODO(DevEco 实测): requestInStream 的事件名与回调签名按 SDK 文档核对
     // （'dataReceive' 回调 ArrayBuffer、'dataEnd' 收尾）。若该 API 在目标版本上
     // 形状不同，聊天页会自动回落到 /session/messages 轮询（见 ChatPage），不至于断档。
+    // 帧按到达顺序串行处理：解封是异步的，并发处理可能让后到的帧先交给页面。
+    let queue: Promise<void> = Promise.resolve();
     req.on('dataReceive', (data: ArrayBuffer) => {
       buffer += decoder.decode(new Uint8Array(data));
+      buffer = buffer.split('\r').join('');
       let at: number = buffer.indexOf('\n\n');
       while (at >= 0) {
         const record: string = buffer.substring(0, at);
         buffer = buffer.substring(at + 2);
-        void handleRecord(record.replace(/\r/g, ''));
+        queue = queue.then(() => handleRecord(record)).catch(() => {
+        });
         at = buffer.indexOf('\n\n');
       }
     });
@@ -529,4 +1338,40 @@ class TextDecoderShim {
     this.pending = merged.subarray(end);
     return utf8Decode(merged.subarray(0, end));
   }
+}
+
+/** 响应头取值（大小写不敏感；值可能是字符串或数组）。 */
+function headerValue(headers: Record<string, Object>, name: string): string {
+  const want: string = name.toLowerCase();
+  for (const key of Object.keys(headers)) {
+    if (key.toLowerCase() === want) {
+      const v: Object = headers[key];
+      if (typeof v === 'string') {
+        return v as string;
+      }
+      if (Array.isArray(v) && (v as Object[]).length > 0) {
+        return String((v as Object[])[0]);
+      }
+      return String(v);
+    }
+  }
+  return '';
+}
+
+function changesOf(v: Object | undefined): GitFileChange[] {
+  return Array.isArray(v) ? v as GitFileChange[] : [];
+}
+
+function toGitStatus(json: Record<string, Object>): GitStatus {
+  const st: GitStatus = {
+    staged: changesOf(json['staged']),
+    unstaged: changesOf(json['unstaged']),
+    untracked: changesOf(json['untracked']),
+    conflicted: changesOf(json['conflicted'])
+  };
+  return st;
+}
+
+function strOf(v: Object | undefined): string {
+  return typeof v === 'string' ? v as string : '';
 }
