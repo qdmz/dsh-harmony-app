@@ -4,7 +4,7 @@
 
 - 当前版本：**1.0.3**（versionCode 1000003），包名 `com.qdmz.dshclient`
 - 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
-- 安装包：见 [Releases](../../releases)
+- 安装包：[release/1.0.3](release/1.0.3)（发布签名 .app / .hap），说明见 [v1.0.3 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.3)
 
 ## 运行效果
 
@@ -59,7 +59,7 @@ WantedBy=multi-user.target
 ### 2. 安装 App
 
 - 应用市场公开测试（审核通过后可用），或
-- 从 Releases 下载 `.hap`，用 `hdc install -r dsh-harmony-1.0.3.hap` 安装（需开发者模式，签名需与设备匹配）。
+- 从 `release/1.0.3` 下载 `.hap`，用 `hdc install -r dsh-harmony-1.0.3.hap` 安装（需开发者模式，签名需与设备匹配）。
 
 ### 3. 配对
 
