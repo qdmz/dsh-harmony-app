@@ -1,4 +1,92 @@
-# DSH 鸿蒙客户端（工程骨架）
+# DSH 鸿蒙客户端（HarmonyOS 原生）
+
+用手机连接并控制你电脑或服务器上的 DSH（DeepSeek Harness）。扫码或粘贴邀请即可与宿主配对：局域网直连，不在同一网络时自动走中转，中转只转发端到端加密的密文。
+
+- 当前版本：**1.0.3**（versionCode 1000003），包名 `com.qdmz.dshclient`
+- 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
+- 安装包：见 [Releases](../../releases)
+
+## 运行效果
+
+截图见 `docs/screenshots/`（模拟器 HarmonyOS 6.1，自建 DSH + 中转）。
+
+## 功能
+
+- 与 DSH 对话：流式回复、思考过程、工具调用与审批、追问排队、中途停止
+- 会话管理：新建、切换、搜索，离线缓存，断线自动重连
+- 模型选择、图片附件、文件预览
+- 定时任务、插件管理、工作区与 Git 浏览、宿主设置
+- 亮色/暗色主题，桌面卡片
+
+## 部署与使用
+
+### 1. 部署 DSH 宿主（电脑或 Linux 服务器）
+
+需要 Node.js 22+（推荐 24）。
+
+```bash
+mkdir -p ~/dsh && cd ~/dsh
+npm i @deepseek-ai/dsh dsh-mobile-plugin
+# 用 DeepSeek 官方 Key
+export DEEPSEEK_API_KEY=sk-...
+# 或者走自己的 OpenAI 兼容网关（例如 new-api），Key 填网关令牌
+# export DEEPSEEK_BASE_URL=https://your-newapi.example.com
+npx dsh web --no-open --port 3080
+```
+
+浏览器打开 `http://<宿主IP>:3080`，在「插件」里启用 **dsh-mobile-plugin**。长期运行建议用 systemd：
+
+```ini
+# /etc/systemd/system/dsh.service
+[Unit]
+Description=DSH host
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/dsh/app
+Environment=DSH_HOME=/opt/dsh/.dsh
+Environment=DEEPSEEK_BASE_URL=https://your-newapi.example.com
+EnvironmentFile=-/opt/dsh/env
+ExecStart=/usr/bin/node node_modules/@deepseek-ai/dsh/lib/bin.js web --no-open --port 3080
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+`systemctl enable --now dsh`。手机与宿主不在同一网络时，在插件的「远程访问」里填中转地址（自建中转或官方中转均可），中转只能看到密文。
+
+### 2. 安装 App
+
+- 应用市场公开测试（审核通过后可用），或
+- 从 Releases 下载 `.hap`，用 `hdc install -r dsh-harmony-1.0.3.hap` 安装（需开发者模式，签名需与设备匹配）。
+
+### 3. 配对
+
+1. 宿主网页 → 插件 → 移动配对，生成二维码/邀请（`dshpair://v1?data=…`，一次性、限时）。
+2. 手机打开 App，扫码，或复制邀请原文后点「用粘贴的内容配对」。
+3. 配对成功后自动进入会话列表；凭据过期或被吊销时会提示重新扫码。
+
+### 常见问题
+
+- **upstream error: tunnel closed**：1.0.2 及更早版本会发送中文设备名头导致宿主断连，升级到 1.0.3。
+- **503 that host is not connected to this relay**：宿主没在线或没连上中转，检查宿主进程和远程访问设置。
+- **e2ee-clock-skew**：手机与宿主时间相差超过 5 分钟，校准时间。
+
+## 从源码构建
+
+DevEco Studio 6.x 打开工程，或命令行：
+
+```bash
+hvigorw assembleHap --no-daemon -p buildMode=release
+```
+
+发布签名：`build-profile.json5` 的 signingConfigs 中密码需 ≥32 位（DevEco 加密形式）；也可构建未签名包后用 SDK 的 `hap-sign-tool.jar sign-app` 签名、`app_packing_tool.jar --mode app` 打包 `.app`。
+
+---
+
+## 开发说明（协议实现）
+
 
 按 WNLUO 的 `dsh-mobile-plugin` 仓库里的《移动端接口契约》
 （`docs/mobile-api-contract.md`，辅以 `lib/shared/e2ee*.js`、`lib/mobile/*.js`
