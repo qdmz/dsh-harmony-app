@@ -153,7 +153,11 @@ export async function open(key: Uint8Array, sealed: Uint8Array, aad: string): Pr
 
 export async function sha256Hex(data: Uint8Array): Promise<string> {
   const md = cryptoFramework.createMd(MD_ALG);
-  await md.update(blob(data));
+  // 鸿蒙 cryptoFramework 对空 DataBlob 的 update 直接抛 "update failed"（GET 请求体为空时必现），
+  // 空输入就不调 update，直接 digest 得空串摘要。
+  if (data.length > 0) {
+    await md.update(blob(data));
+  }
   const digest: cryptoFramework.DataBlob = await md.digest();
   return hexEncode(digest.data); // 小写 hex 64 字符，不是 base64（契约 §2.3）
 }
@@ -162,7 +166,9 @@ export async function hmacSha256(key: Uint8Array, data: Uint8Array): Promise<Uin
   const symKey = await symKeyFromRaw(HMAC_KEYGEN_ALG, key);
   const mac = cryptoFramework.createMac(MAC_ALG);
   await mac.init(symKey);
-  await mac.update(blob(data));
+  if (data.length > 0) {
+    await mac.update(blob(data));
+  }
   const out: cryptoFramework.DataBlob = await mac.doFinal();
   return out.data;
 }
