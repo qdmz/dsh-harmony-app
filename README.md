@@ -4,11 +4,15 @@
 
 - 当前版本：**1.0.3**（versionCode 1000003），包名 `com.qdmz.dshclient`
 - 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
-- 安装包：[release/1.0.3](release/1.0.3)（发布签名 .app / .hap），说明见 [v1.0.3 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.3)
+- 安装包：[release/1.0.3](release/1.0.3)（`.app` 为上架用发布包，已被应用市场接收；发布签名的 `.hap` 只能经应用市场分发，不能直接装机），说明见 [v1.0.3 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.3)
 
 ## 运行效果
 
-截图见 `docs/screenshots/`（模拟器 HarmonyOS 6.1，自建 DSH + 中转）。
+模拟器 HarmonyOS 6.1，连接自建 DSH（经中转），模型 DeepSeek-V4.1-Flash：
+
+| 会话列表（已连接） | 对话：自我介绍 | 对话：效率建议 | 桌面图标 |
+|---|---|---|---|
+| ![会话列表](docs/screenshots/01-sessions.jpg) | ![对话1](docs/screenshots/02-chat-intro.jpg) | ![对话2](docs/screenshots/03-chat-tips.jpg) | ![桌面](docs/screenshots/04-home.jpg) |
 
 ## 功能
 
@@ -58,8 +62,8 @@ WantedBy=multi-user.target
 
 ### 2. 安装 App
 
-- 应用市场公开测试（审核通过后可用），或
-- 从 `release/1.0.3` 下载 `.hap`，用 `hdc install -r dsh-harmony-1.0.3.hap` 安装（需开发者模式，签名需与设备匹配）。
+- 应用市场公开测试：1.0.3 已提交，审核中，通过后在应用市场测试专区可用；
+- 自行编译：克隆本仓库，`ohpm install` 后 `hvigorw assembleHap --mode module -p product=default`，用自己的调试证书签名后 `hdc install -r` 安装（需开发者模式）。仓库里发布签名的包无法直接装到个人设备。
 
 ### 3. 配对
 
