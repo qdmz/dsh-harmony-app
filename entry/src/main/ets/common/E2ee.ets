@@ -7,6 +7,11 @@
  * 正确性裁判是宿主仓库的 test/e2ee-vectors.json；本文件配套 E2eeSelfTest.ets，
  * 先在真机/模拟器上把自检跑绿，再谈联调（见 README）。
  *
+ * 2026-12-14 合并 parity 时本体切到 Kit 引用 '@kit.CryptoArchitectureKit'：
+ * 2026-11-30 真机定位老模块 '@ohos.security.cryptoFramework' 创建 Mac/Cipher
+ * 原生对象失败（create C obj failed），1.0.3 只改了自检探针，本版把配对/会话
+ * 加密本体一并切过去，调用形状与算法串不变，待真机自检向量复验。
+ *
  * ⚠️ DevEco 里要核对的 SDK 细节（本机无工具链，以下按 OpenHarmony cryptoFramework
  * 公开文档写，个别点必须实测确认，已在 TODO 处标出）：
  *  1. 算法名字符串：KDF createKdf 用 'HKDF|SHA256|EXTRACT_AND_EXPAND'（三段式，
@@ -15,7 +20,7 @@
  *     SymKeyGenerator 'AES256' / 'HMAC'。
  *  2. GCM 加密时 authTag 的取法（见 gcmEncrypt 的 TODO）。
  */
-import cryptoFramework from '@ohos.security.cryptoFramework';
+import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { b64urlEncode, concatBytes, hexEncode, utf8Encode } from './Bytes';
 
 export const NONCE_BYTES: number = 12;
@@ -171,6 +176,11 @@ export function downAad(method: string, path: string, ts: number, nonce: string)
 
 export function sseAad(path: string, ts: number, nonce: string, seq: number): string {
   return `v2|down|sse|${path}|${ts}|${nonce}|${seq}`;
+}
+
+/** 分块信封（/file/read、/session/file 等二进制下载）每块的 AAD：v2|down|file|<path>|<请求nonce>|<块序号>。 */
+export function fileAad(path: string, nonce: string, seq: number): string {
+  return `v2|down|file|${path}|${nonce}|${seq}`;
 }
 
 export function paramsAad(ts: number, nonce: string): string {

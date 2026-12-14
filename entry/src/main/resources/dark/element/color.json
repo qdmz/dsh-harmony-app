@@ -1,0 +1,152 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#151517"
+    },
+    {
+      "name": "bg",
+      "value": "#151517"
+    },
+    {
+      "name": "bg_subtle",
+      "value": "#1C1D20"
+    },
+    {
+      "name": "surface",
+      "value": "#1C1D20"
+    },
+    {
+      "name": "surface_raised",
+      "value": "#242528"
+    },
+    {
+      "name": "field",
+      "value": "#2F3034"
+    },
+    {
+      "name": "selection",
+      "value": "#35363A"
+    },
+    {
+      "name": "border",
+      "value": "#404146"
+    },
+    {
+      "name": "divider",
+      "value": "#2E2F33"
+    },
+    {
+      "name": "text_primary",
+      "value": "#F5F6F8"
+    },
+    {
+      "name": "text_secondary",
+      "value": "#B4B7BC"
+    },
+    {
+      "name": "text_tertiary",
+      "value": "#8E9197"
+    },
+    {
+      "name": "text_on_accent",
+      "value": "#0E1A33"
+    },
+    {
+      "name": "accent",
+      "value": "#8AB4FF"
+    },
+    {
+      "name": "accent_surface",
+      "value": "#1F2B44"
+    },
+    {
+      "name": "success",
+      "value": "#7FE0A4"
+    },
+    {
+      "name": "success_surface",
+      "value": "#17301F"
+    },
+    {
+      "name": "warning",
+      "value": "#F0B84A"
+    },
+    {
+      "name": "warning_surface",
+      "value": "#33280F"
+    },
+    {
+      "name": "danger",
+      "value": "#FF9C9C"
+    },
+    {
+      "name": "danger_surface",
+      "value": "#3A1C1C"
+    },
+    {
+      "name": "user_bubble",
+      "value": "#2A2C31"
+    },
+    {
+      "name": "code_bg",
+      "value": "#1F2023"
+    },
+    {
+      "name": "code_border",
+      "value": "#323338"
+    },
+    {
+      "name": "inline_code_bg",
+      "value": "#2C2D31"
+    },
+    {
+      "name": "code_keyword",
+      "value": "#D59CF6"
+    },
+    {
+      "name": "code_string",
+      "value": "#A5D68A"
+    },
+    {
+      "name": "code_comment",
+      "value": "#7E838A"
+    },
+    {
+      "name": "code_number",
+      "value": "#F2B66B"
+    },
+    {
+      "name": "code_type",
+      "value": "#7CC4FF"
+    },
+    {
+      "name": "diff_add_bg",
+      "value": "#163222"
+    },
+    {
+      "name": "diff_add_text",
+      "value": "#8BE3A9"
+    },
+    {
+      "name": "diff_del_bg",
+      "value": "#3A1D1D"
+    },
+    {
+      "name": "diff_del_text",
+      "value": "#FFA3A3"
+    },
+    {
+      "name": "diff_hunk_text",
+      "value": "#9DA1A7"
+    },
+    {
+      "name": "quote_bar",
+      "value": "#4A4C52"
+    },
+    {
+      "name": "scrim",
+      "value": "#99000000"
+    }
+  ]
+}

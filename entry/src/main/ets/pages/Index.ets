@@ -28,7 +28,7 @@ struct Index {
         .fontWeight(FontWeight.Bold)
       Text(this.hint)
         .fontSize(14)
-        .fontColor('#666666')
+        .fontColor($r('app.color.text_secondary'))
         .margin({ top: 8 })
     }
     .width('100%')

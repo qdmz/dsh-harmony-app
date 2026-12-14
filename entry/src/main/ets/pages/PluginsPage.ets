@@ -1,0 +1,708 @@
+/**
+ * 插件管理：已安装 / 市场两页。
+ *
+ * 契约（宿主 lib/mobile/plugin-market.js、plugin-catalog.js），全部走 ApiClient 的 v2 信封：
+ *  - 已安装  GET  /plugin/market → { bundles }（宿主插件管理器 listBundles 的投影）
+ *  - 市场    GET  /plugin/catalog?q=&offset=&limit=（社区精选清单，宿主收窄、缓存 10 分钟）
+ *  - 安装    POST /plugin/market/inspect { spec } 先问是什么 → POST /plugin/market/install { spec, requestId }（202）
+ *  - 卸载    POST /plugin/market/remove { name, requestId }（202，仅 removable 的包）
+ *  - 进度    GET  /plugin/market/progress?requestId=（running / done / unknown）
+ *  - 启停    POST /plugin/market/enabled { name, enabled }
+ * 生效与否完全照宿主回的 application 说（applied / restart-required / failed / cancelled）。
+ * 承载本 App 连接的 dsh-mobile-plugin（protectedSelf）不给停用 / 卸载入口，宿主也会 403。
+ * 老宿主没有插件管理器（503）时回落到只读的 GET /plugins 清单。
+ */
+import router from '@ohos.router';
+import common from '@ohos.app.ability.common';
+import promptAction from '@ohos.promptAction';
+import { ApiClient } from '../common/ApiClient';
+import { openClient } from '../common/ClientFactory';
+import {
+  ApiError, localizedText, PluginBundle, PluginCatalogItem, PluginCatalogPage, PluginInspect, PluginItem,
+  PluginOperation, PluginProgress, PluginTaskResult
+} from '../common/Models';
+import { b64urlEncode } from '../common/Bytes';
+import { randomBytes } from '../common/E2ee';
+import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
+
+const TAB_INSTALLED: number = 0;
+const TAB_MARKET: number = 1;
+const PAGE_SIZE: number = 30;
+const POLL_MS: number = 1500;
+const POLL_MAX: number = 400; // 约 10 分钟
+
+function sleep(ms: number): Promise<void> {
+  return new Promise<void>((resolve) => {
+    setTimeout(() => {
+      resolve();
+    }, ms);
+  });
+}
+
+function opText(op: PluginOperation | null | undefined, verb: string): string {
+  if (!op) {
+    return `${verb}完成`;
+  }
+  if (op.application === 'applied') {
+    return `${verb}完成，已生效`;
+  }
+  if (op.application === 'restart-required') {
+    return `${verb}完成，需在电脑上重启 DSH 后生效`;
+  }
+  if (op.application === 'cancelled') {
+    return `${verb}已取消`;
+  }
+  if (op.application === 'failed') {
+    const why: string = op.error && op.error.message ? op.error.message : (op.error ? op.error.code : '');
+    return `${verb}失败${why ? '：' + why : ''}`;
+  }
+  return `${verb}已提交（宿主未说明是否已生效）`;
+}
+
+function resultText(r: PluginTaskResult | undefined, verb: string): string {
+  if (!r) {
+    return `${verb}结果未知，请刷新列表确认`;
+  }
+  if (!r.ok) {
+    const why: string = r.error ? (r.error.message ? r.error.message : r.error.code) : '';
+    return `${verb}失败${why ? '：' + why : ''}`;
+  }
+  return opText(r.operation, verb);
+}
+
+function bundleTitle(b: PluginBundle): string {
+  const t: string = localizedText(b.title);
+  return t ? t : b.name;
+}
+
+function catalogTitle(c: PluginCatalogItem): string {
+  const t: string = localizedText(c.title);
+  return t ? t : c.name;
+}
+
+@Entry
+@Component
+struct PluginsPage {
+  @State tab: number = TAB_INSTALLED;
+  @State bundles: PluginBundle[] = [];
+  @State legacy: PluginItem[] = [];
+  @State legacyMode: boolean = false;
+  @State loading: boolean = true;
+  @State errorText: string = '';
+  @State catalog: PluginCatalogItem[] = [];
+  @State catalogTotal: number = 0;
+  @State catalogMore: boolean = false;
+  @State catalogLoading: boolean = false;
+  @State catalogError: string = '';
+  @State searchText: string = '';
+  @State specText: string = '';
+  // 进行中的那一项（同一时间只跑一个管理动作）
+  @State busyName: string = '';
+  @State busyText: string = '';
+  @State lastResult: string = '';
+  private client: ApiClient | null = null;
+  private busyRequestId: string = '';
+  private alive: boolean = true;
+
+  private ctx(): common.UIAbilityContext {
+    return getContext(this) as common.UIAbilityContext;
+  }
+
+  async aboutToAppear(): Promise<void> {
+    this.client = await openClient(this.ctx());
+    if (!this.client) {
+      router.replaceUrl({ url: 'pages/PairPage' });
+      return;
+    }
+    await this.load();
+  }
+
+  aboutToDisappear(): void {
+    this.alive = false;
+  }
+
+  async load(): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    this.loading = true;
+    try {
+      this.bundles = await this.client.getPluginBundles();
+      this.legacyMode = false;
+      this.errorText = '';
+    } catch (e) {
+      if (e instanceof ApiError && e.httpStatus === 503) {
+        // 老宿主：没有插件管理器，退回只读清单
+        this.legacyMode = true;
+        try {
+          this.legacy = await this.client.getPlugins();
+          this.errorText = '这台电脑的 DSH 版本较旧，没有插件管理服务：只能查看清单';
+        } catch (e2) {
+          this.errorText = e2 instanceof ApiError ? e2.userText() : '读取失败';
+        }
+      } else {
+        this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+      }
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  async loadCatalog(reset: boolean): Promise<void> {
+    if (!this.client || this.catalogLoading) {
+      return;
+    }
+    this.catalogLoading = true;
+    try {
+      const offset: number = reset ? 0 : this.catalog.length;
+      const page: PluginCatalogPage = await this.client.getPluginCatalog(this.searchText, offset, PAGE_SIZE);
+      this.catalog = reset ? page.items : this.catalog.concat(page.items);
+      this.catalogTotal = page.total;
+      this.catalogMore = page.hasMore;
+      this.catalogError = '';
+    } catch (e) {
+      this.catalogError = e instanceof ApiError ?
+        (e.code === 'catalog-unavailable' ? '电脑读不到插件市场清单（需能访问外网）：' + e.message : e.userText()) :
+        '读取失败';
+    } finally {
+      this.catalogLoading = false;
+    }
+  }
+
+  private installedNames(): string[] {
+    return this.bundles.filter((b: PluginBundle) => b.installed).map((b: PluginBundle) => b.name);
+  }
+
+  private newRequestId(prefix: string): string {
+    return `harmony-${prefix}-${Date.now()}-${b64urlEncode(randomBytes(6))}`;
+  }
+
+  private async confirm(title: string, message: string, ok: string, danger: boolean): Promise<boolean> {
+    try {
+      const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
+        title: title,
+        message: message,
+        buttons: [
+          { text: '取消', color: '#7A7D83' },
+          { text: ok, color: danger ? '#B3261E' : '#2F6FEB' }
+        ]
+      });
+      return res.index === 1;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** 等一次 202 任务跑完。返回 done 时的结果；超时 / 宿主重启（unknown）返回 undefined。 */
+  private async waitTask(requestId: string, verb: string): Promise<PluginTaskResult | undefined> {
+    for (let i = 0; i < POLL_MAX && this.alive; i++) {
+      await sleep(POLL_MS);
+      if (!this.client || this.busyRequestId !== requestId) {
+        return undefined;
+      }
+      let p: PluginProgress;
+      try {
+        p = await this.client.pluginProgress(requestId);
+      } catch (e) {
+        continue; // 网络抖动：继续等
+      }
+      if (p.state === 'done') {
+        return p.result;
+      }
+      if (p.state === 'unknown') {
+        return undefined;
+      }
+      this.busyText = `${verb}中${p.phase ? '（' + p.phase + '）' : ''}…`;
+    }
+    return undefined;
+  }
+
+  async install(spec: string, label: string): Promise<void> {
+    if (!this.client || this.busyName) {
+      return;
+    }
+    const s: string = spec.trim();
+    if (!s) {
+      promptAction.showToast({ message: '先填包名或 Git 地址' });
+      return;
+    }
+    this.busyName = s;
+    this.busyText = '正在确认这个包…';
+    this.lastResult = '';
+    try {
+      const info: PluginInspect = await this.client.inspectPlugin(s);
+      if (!info.accepted) {
+        this.lastResult = `宿主拒绝安装 ${s}：${info.reason ? info.reason : (info.problem ? info.problem : '未知原因')}`;
+        return;
+      }
+      const name: string = info.name ? info.name : label;
+      const ok: boolean = await this.confirm('安装插件',
+        `在电脑上的 DSH 里安装「${name}」${info.version ? ' ' + info.version : ''}？\n` +
+          `${info.description ? info.description + '\n' : ''}插件会在电脑上运行，请只装信任的来源。`,
+        '安装', false);
+      if (!ok) {
+        return;
+      }
+      const rid: string = this.newRequestId('install');
+      this.busyRequestId = rid;
+      this.busyText = '安装中…';
+      await this.client.installPlugin(s, rid);
+      const r: PluginTaskResult | undefined = await this.waitTask(rid, '安装');
+      this.lastResult = `${name}：${resultText(r, '安装')}`;
+      promptAction.showToast({ message: resultText(r, '安装') });
+      await this.load();
+    } catch (e) {
+      this.lastResult = e instanceof ApiError ? e.userText() : ('安装失败：' + (e as Error).message);
+    } finally {
+      this.busyName = '';
+      this.busyText = '';
+      this.busyRequestId = '';
+    }
+  }
+
+  async remove(b: PluginBundle): Promise<void> {
+    if (!this.client || this.busyName) {
+      return;
+    }
+    const ok: boolean = await this.confirm('卸载插件',
+      `卸载「${bundleTitle(b)}」？卸载后要等电脑上下次启动 DSH 才会彻底移除，依赖它的功能会失效。`, '卸载', true);
+    if (!ok) {
+      return;
+    }
+    this.busyName = b.name;
+    this.busyText = '卸载中…';
+    this.lastResult = '';
+    try {
+      const rid: string = this.newRequestId('remove');
+      this.busyRequestId = rid;
+      await this.client.removePlugin(b.name, rid);
+      const r: PluginTaskResult | undefined = await this.waitTask(rid, '卸载');
+      this.lastResult = `${bundleTitle(b)}：${resultText(r, '卸载')}`;
+      promptAction.showToast({ message: resultText(r, '卸载') });
+      await this.load();
+    } catch (e) {
+      this.lastResult = e instanceof ApiError ? e.userText() : ('卸载失败：' + (e as Error).message);
+    } finally {
+      this.busyName = '';
+      this.busyText = '';
+      this.busyRequestId = '';
+    }
+  }
+
+  async toggle(b: PluginBundle, on: boolean): Promise<void> {
+    if (!this.client || this.busyName) {
+      return;
+    }
+    if (!on) {
+      const ok: boolean = await this.confirm('停用插件', `停用「${bundleTitle(b)}」？依赖它的功能会暂时不可用，随时可以再启用。`,
+        '停用', true);
+      if (!ok) {
+        await this.load(); // 把开关拨回去
+        return;
+      }
+    }
+    this.busyName = b.name;
+    this.busyText = on ? '启用中…' : '停用中…';
+    this.lastResult = '';
+    try {
+      const op: PluginOperation | null = await this.client.setPluginEnabled(b.name, on);
+      const text: string = opText(op, on ? '启用' : '停用');
+      this.lastResult = `${bundleTitle(b)}：${text}`;
+      promptAction.showToast({ message: text });
+    } catch (e) {
+      this.lastResult = e instanceof ApiError ? e.userText() : '操作失败';
+    } finally {
+      this.busyName = '';
+      this.busyText = '';
+      await this.load();
+    }
+  }
+
+  async cancelBusy(): Promise<void> {
+    if (!this.client || !this.busyRequestId) {
+      return;
+    }
+    try {
+      await this.client.cancelPluginTask(this.busyRequestId);
+      promptAction.showToast({ message: '已请求取消' });
+    } catch (e) {
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '取消失败' });
+    }
+  }
+
+  @Builder
+  tabButton(label: string, index: number) {
+    Text(label)
+      .fontSize(FontSize.ROW)
+      .fontColor(this.tab === index ? $r('app.color.text_on_accent') : $r('app.color.text_primary'))
+      .backgroundColor(this.tab === index ? $r('app.color.accent') : $r('app.color.field'))
+      .borderRadius(Radius.CHIP)
+      .padding({ left: Space.L, right: Space.L, top: 6, bottom: 6 })
+      .margin({ right: Space.S })
+      .onClick(() => {
+        this.tab = index;
+        if (index === TAB_MARKET && this.catalog.length === 0) {
+          void this.loadCatalog(true);
+        }
+      })
+  }
+
+  @Builder
+  badge(text: string, good: boolean) {
+    Text(text)
+      .fontSize(FontSize.MICRO)
+      .fontColor(good ? $r('app.color.success') : $r('app.color.text_tertiary'))
+      .backgroundColor(good ? $r('app.color.success_surface') : $r('app.color.field'))
+      .borderRadius(Radius.BADGE)
+      .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+      .margin({ left: Space.XS })
+  }
+
+  @Builder
+  installedList() {
+    List() {
+      ForEach(this.bundles, (b: PluginBundle) => {
+        ListItem() {
+          Column() {
+            Row() {
+              Column() {
+                Text(bundleTitle(b))
+                  .fontSize(FontSize.ROW)
+                  .fontColor($r('app.color.text_primary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                Text(`${b.name}${b.version ? ' · ' + b.version : ''}`)
+                  .fontSize(FontSize.CAPTION)
+                  .fontFamily(MONO_FONT)
+                  .fontColor($r('app.color.text_tertiary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+              if (b.official) {
+                this.badge('官方', false)
+              }
+              if (!b.installed) {
+                this.badge('未安装', false)
+              }
+              if (b.installed && !b.protectedSelf) {
+                Toggle({ type: ToggleType.Switch, isOn: b.enabled })
+                  .selectedColor($r('app.color.accent'))
+                  .enabled(this.busyName === '')
+                  .margin({ left: Space.S })
+                  .onChange((on: boolean) => {
+                    if (on !== b.enabled) {
+                      void this.toggle(b, on);
+                    }
+                  })
+              } else if (b.protectedSelf) {
+                this.badge('本 App 连接所需', true)
+              }
+            }
+            .width('100%')
+            if (localizedText(b.description)) {
+              Text(localizedText(b.description))
+                .fontSize(FontSize.SECTION)
+                .fontColor($r('app.color.text_secondary'))
+                .maxLines(2)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .width('100%')
+                .margin({ top: Space.XS })
+            }
+            if (b.error && b.error.message) {
+              Text(b.error.message)
+                .fontSize(FontSize.SECTION)
+                .fontColor($r('app.color.danger'))
+                .width('100%')
+                .margin({ top: Space.XS })
+            }
+            if (this.busyName === b.name) {
+              Text(this.busyText)
+                .fontSize(FontSize.SECTION)
+                .fontColor($r('app.color.accent'))
+                .width('100%')
+                .margin({ top: Space.XS })
+            }
+            Row() {
+              if (!b.installed && b.optional) {
+                this.actionChip('安装', false, () => {
+                  void this.install(b.name, bundleTitle(b));
+                })
+              }
+              if (b.installed && b.removable && !b.protectedSelf) {
+                this.actionChip('卸载', true, () => {
+                  void this.remove(b);
+                })
+              }
+            }
+            .width('100%')
+            .margin({ top: Space.XS })
+          }
+          .width('100%')
+          .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M, bottom: Space.M })
+        }
+      }, (b: PluginBundle) => `${b.name}:${b.enabled}:${b.installed}:${b.version ? b.version : ''}`)
+    }
+    .layoutWeight(1)
+    .width('100%')
+    .divider({ strokeWidth: 0.5, color: $r('app.color.divider'), startMargin: Space.PAGE, endMargin: Space.PAGE })
+  }
+
+  @Builder
+  actionChip(label: string, danger: boolean, action: () => void) {
+    Text(label)
+      .fontSize(FontSize.SECTION)
+      .fontColor(danger ? $r('app.color.danger') : $r('app.color.accent'))
+      .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+      .backgroundColor($r('app.color.field'))
+      .borderRadius(Radius.CHIP)
+      .margin({ right: Space.S })
+      .opacity(this.busyName ? 0.4 : 1)
+      .onClick(() => {
+        if (!this.busyName) {
+          action();
+        }
+      })
+  }
+
+  @Builder
+  marketList() {
+    Column() {
+      Row() {
+        TextInput({ placeholder: '搜索插件', text: this.searchText })
+          .layoutWeight(1)
+          .height(Size.INLINE)
+          .backgroundColor($r('app.color.field'))
+          .borderRadius(Radius.CONTROL)
+          .enterKeyType(EnterKeyType.Search)
+          .onChange((v: string) => {
+            this.searchText = v;
+          })
+          .onSubmit(() => {
+            void this.loadCatalog(true);
+          })
+        Text('搜索')
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.accent'))
+          .padding(Space.S)
+          .onClick(() => {
+            void this.loadCatalog(true);
+          })
+      }
+      .width('100%')
+      .padding({ left: Space.PAGE, right: Space.PAGE })
+
+      Row() {
+        TextInput({ placeholder: '按包名 / Git 地址安装', text: this.specText })
+          .layoutWeight(1)
+          .height(Size.INLINE)
+          .backgroundColor($r('app.color.field'))
+          .borderRadius(Radius.CONTROL)
+          .onChange((v: string) => {
+            this.specText = v;
+          })
+        Text('安装')
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.accent'))
+          .padding(Space.S)
+          .opacity(this.busyName ? 0.4 : 1)
+          .onClick(() => {
+            void this.install(this.specText, this.specText);
+          })
+      }
+      .width('100%')
+      .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
+
+      if (this.catalogError) {
+        Text(this.catalogError)
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.danger'))
+          .width('100%')
+          .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
+      }
+      if (this.catalogLoading && this.catalog.length === 0) {
+        LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
+      } else {
+        List() {
+          ForEach(this.catalog, (c: PluginCatalogItem) => {
+            ListItem() {
+              Column() {
+                Row() {
+                  Column() {
+                    Text(catalogTitle(c))
+                      .fontSize(FontSize.ROW)
+                      .fontColor($r('app.color.text_primary'))
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    Text(`${c.owner}/${c.name}${c.version ? ' · ' + c.version : ''}${c.stars ? ' · ★' + c.stars : ''}`)
+                      .fontSize(FontSize.CAPTION)
+                      .fontColor($r('app.color.text_tertiary'))
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  }
+                  .layoutWeight(1)
+                  .alignItems(HorizontalAlign.Start)
+                  if (this.installedNames().indexOf(c.npm ? c.npm : c.name) >= 0) {
+                    this.badge('已安装', true)
+                  } else {
+                    this.actionChip(this.busyName === c.installSpec ? '安装中' : '安装', false, () => {
+                      void this.install(c.installSpec, catalogTitle(c));
+                    })
+                  }
+                }
+                .width('100%')
+                if (localizedText(c.description)) {
+                  Text(localizedText(c.description))
+                    .fontSize(FontSize.SECTION)
+                    .fontColor($r('app.color.text_secondary'))
+                    .maxLines(2)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .width('100%')
+                    .margin({ top: Space.XS })
+                }
+                if (this.busyName === c.installSpec) {
+                  Text(this.busyText)
+                    .fontSize(FontSize.SECTION)
+                    .fontColor($r('app.color.accent'))
+                    .width('100%')
+                    .margin({ top: Space.XS })
+                }
+              }
+              .width('100%')
+              .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M, bottom: Space.M })
+            }
+          }, (c: PluginCatalogItem) => `${c.owner}/${c.name}`)
+          if (this.catalogMore) {
+            ListItem() {
+              Text(this.catalogLoading ? '加载中…' : `加载更多（共 ${this.catalogTotal}）`)
+                .fontSize(FontSize.COMPACT)
+                .fontColor($r('app.color.accent'))
+                .width('100%')
+                .textAlign(TextAlign.Center)
+                .padding(Space.M)
+                .onClick(() => {
+                  void this.loadCatalog(false);
+                })
+            }
+          }
+        }
+        .layoutWeight(1)
+        .width('100%')
+        .divider({ strokeWidth: 0.5, color: $r('app.color.divider'), startMargin: Space.PAGE, endMargin: Space.PAGE })
+      }
+    }
+    .layoutWeight(1)
+    .width('100%')
+  }
+
+  build() {
+    Column() {
+      Row() {
+        Text('‹')
+          .fontSize(28)
+          .fontColor($r('app.color.text_primary'))
+          .width(Size.ICON_HIT)
+          .height(Size.ICON_HIT)
+          .textAlign(TextAlign.Center)
+          .onClick(() => {
+            router.back();
+          })
+        Text('插件')
+          .fontSize(FontSize.HEADER)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .layoutWeight(1)
+        Text('刷新')
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.accent'))
+          .padding(Space.S)
+          .onClick(() => {
+            if (this.tab === TAB_MARKET) {
+              void this.loadCatalog(true);
+            } else {
+              void this.load();
+            }
+          })
+      }
+      .width('100%')
+      .height(Size.HEADER)
+      .padding({ left: Space.XS, right: Space.S })
+
+      if (!this.legacyMode) {
+        Row() {
+          this.tabButton('已安装', TAB_INSTALLED)
+          this.tabButton('市场', TAB_MARKET)
+        }
+        .width('100%')
+        .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
+      }
+
+      if (this.busyRequestId) {
+        Row() {
+          Text(this.busyText)
+            .fontSize(FontSize.SECTION)
+            .fontColor($r('app.color.accent'))
+            .layoutWeight(1)
+          Text('取消')
+            .fontSize(FontSize.SECTION)
+            .fontColor($r('app.color.danger'))
+            .padding(Space.XS)
+            .onClick(() => {
+              void this.cancelBusy();
+            })
+        }
+        .width('100%')
+        .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
+      }
+      if (this.lastResult) {
+        Text(this.lastResult)
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.text_secondary'))
+          .width('100%')
+          .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
+      }
+      if (this.errorText) {
+        Text(this.errorText)
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.danger'))
+          .width('100%')
+          .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
+      }
+
+      if (this.legacyMode) {
+        List() {
+          ForEach(this.legacy, (p: PluginItem) => {
+            ListItem() {
+              Row() {
+                Text(p.moduleName)
+                  .fontSize(FontSize.ROW)
+                  .fontColor($r('app.color.text_primary'))
+                  .layoutWeight(1)
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                this.badge(p.enabled ? '已启用' : '已停用', p.enabled)
+              }
+              .width('100%')
+              .height(Size.ROW_STD)
+              .padding({ left: Space.PAGE, right: Space.PAGE })
+            }
+          }, (p: PluginItem) => `${p.entryId}:${p.enabled}`)
+        }
+        .layoutWeight(1)
+        .width('100%')
+      } else if (this.tab === TAB_INSTALLED) {
+        if (this.loading && this.bundles.length === 0) {
+          LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
+        } else {
+          this.installedList()
+        }
+      } else {
+        this.marketList()
+      }
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('app.color.bg'))
+  }
+}

@@ -110,7 +110,7 @@ struct PairPage {
           .margin({ top: 24, bottom: 8 })
         Text('在电脑的 DSH 插件页打开「移动端配对」，扫一扫二维码即可。本机与电脑不在同一 Wi-Fi 时会走中转（只转发密文）。')
           .fontSize(14)
-          .fontColor('#555555')
+          .fontColor($r('app.color.text_secondary'))
           .margin({ bottom: 20 })
 
         Button(this.busy ? '处理中…' : '扫码配对')
@@ -123,7 +123,7 @@ struct PairPage {
 
         Text('或粘贴邀请原文（dshpair:// 开头的一整串）')
           .fontSize(14)
-          .fontColor('#555555')
+          .fontColor($r('app.color.text_secondary'))
           .margin({ top: 24, bottom: 8 })
         TextArea({ placeholder: 'dshpair://v1?data=…', text: this.inviteText })
           .width('100%')
@@ -143,7 +143,7 @@ struct PairPage {
         if (this.statusText) {
           Text(this.statusText)
             .fontSize(14)
-            .fontColor('#B00020')
+            .fontColor($r('app.color.danger'))
             .margin({ top: 18 })
         }
 
@@ -157,7 +157,7 @@ struct PairPage {
         ForEach(this.selfTestLines, (line: string) => {
           Text(line)
             .fontSize(12)
-            .fontColor('#333333')
+            .fontColor($r('app.color.text_primary'))
             .margin({ top: 4 })
         }, (line: string) => line)
       }
@@ -166,5 +166,6 @@ struct PairPage {
     }
     .width('100%')
     .height('100%')
+    .backgroundColor($r('app.color.bg'))
   }
 }

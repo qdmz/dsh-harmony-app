@@ -7,7 +7,7 @@
  */
 import preferences from '@ohos.data.preferences';
 import common from '@ohos.app.ability.common';
-import { DeviceIdentity, HostSession } from './Models';
+import { DeviceIdentity, HostSession, WorkspaceRef } from './Models';
 import { b64urlEncode, hexEncode } from './Bytes';
 import { randomBytes } from './E2ee';
 
@@ -73,4 +73,40 @@ export async function clearHostSession(context: common.Context): Promise<void> {
   const p: preferences.Preferences = await prefs(context);
   await p.delete(KEY_HOST_SESSION);
   await p.flush();
+}
+
+/* ── 应用本地设置（外观、通知等，与宿主无关的 App 偏好） ───────────────── */
+
+const KEY_SETTING_PREFIX: string = 'setting_';
+
+/** 读一项本地设置（字符串）；没有时回默认值。 */
+export async function getSetting(context: common.Context, key: string, fallback: string): Promise<string> {
+  const p: preferences.Preferences = await prefs(context);
+  const raw: preferences.ValueType = await p.get(KEY_SETTING_PREFIX + key, fallback);
+  return typeof raw === 'string' ? raw : fallback;
+}
+
+/** 写一项本地设置（字符串）。 */
+export async function putSetting(context: common.Context, key: string, value: string): Promise<void> {
+  const p: preferences.Preferences = await prefs(context);
+  await p.put(KEY_SETTING_PREFIX + key, value);
+  await p.flush();
+}
+
+/* ── 当前工作区（本机偏好：新建会话默认在这里开；Git 页默认打开它） ─────── */
+
+const KEY_CURRENT_WORKSPACE: string = 'current_workspace';
+
+export async function getCurrentWorkspace(context: common.Context): Promise<WorkspaceRef | null> {
+  return await getJson<WorkspaceRef>(context, KEY_CURRENT_WORKSPACE);
+}
+
+export async function setCurrentWorkspace(context: common.Context, ref: WorkspaceRef | null): Promise<void> {
+  if (ref === null) {
+    const p: preferences.Preferences = await prefs(context);
+    await p.delete(KEY_CURRENT_WORKSPACE);
+    await p.flush();
+    return;
+  }
+  await putJson(context, KEY_CURRENT_WORKSPACE, ref);
 }

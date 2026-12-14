@@ -33,6 +33,22 @@
         ]
       }
     ],
+    "extensionAbilities": [
+      {
+        // 桌面卡片：只显示 App 推送的会话摘要，不自己联网（见 common/CardData.ets）
+        "name": "EntryFormAbility",
+        "srcEntry": "./ets/entryformability/EntryFormAbility.ets",
+        "label": "$string:EntryFormAbility_label",
+        "description": "$string:EntryFormAbility_desc",
+        "type": "form",
+        "metadata": [
+          {
+            "name": "ohos.extension.form",
+            "resource": "$profile:form_config"
+          }
+        ]
+      }
+    ],
     "requestPermissions": [
       {
         "name": "ohos.permission.INTERNET"

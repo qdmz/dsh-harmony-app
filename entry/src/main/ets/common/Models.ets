@@ -105,6 +105,8 @@ export interface SessionSummary {
   lastTurnError?: Record<string, Object> | null;
   origin?: string;
   parentSessionId?: string;
+  /** 挂着等人处理的卡：'approval' | 'plan-review' | 'question'（宿主 session-flags.js）。 */
+  pendingInteraction?: string;
 }
 
 export interface SessionListResult {
@@ -120,6 +122,75 @@ export interface ContentBlock {
   type: string; // 'text' | 'image' | 'tool-call' | ...
   text?: string;
   name?: string;
+  /** tool-call：调用身份（与 turnProcess.steps[].callId 对应）。 */
+  callId?: string;
+  /** tool-call：参数原文。宿主只为 exit_plan_mode / extension_present / schedule_create 保留。 */
+  argsRaw?: string;
+  /** tool-call：'running' | 'ok' | 'error' | 'stopped'。 */
+  state?: string;
+  /** tool-call：结果正文（宿主只为 schedule_create 保留）。 */
+  output?: string;
+  /** tool-call：todo_write 的进度投影。 */
+  phase?: TodoPhase;
+  /** image 块（发送时用）。 */
+  mediaType?: string;
+  data?: string;
+}
+
+/** todo_write 的瘦身进度：第 index / total 步，当前那一步叫 label。 */
+export interface TodoPhase {
+  index: number;
+  total: number;
+  label: string;
+}
+
+/**
+ * 一轮里的一步「过程」（history-derive 的 turnProcess.steps[]，或 SSE session/live-steps 帧）：
+ * 只有摘要与位置，详情要用户点开时再按位置去 /session/step 取。
+ */
+export interface TurnStep {
+  kind: string; // 'tool' | 'think'
+  callId?: string;
+  name?: string;
+  summary?: string;
+  state?: string; // 'running' | 'ok' | 'error' | 'stopped'
+  seq?: number;
+  resultSeq?: number;
+  index?: number;
+}
+
+export interface TurnProcess {
+  count: number;
+  steps: TurnStep[];
+  startSeq?: number;
+}
+
+/** 工具结果里的单文件改动（meta.diffs[]）。 */
+export interface FileDiff {
+  path: string;
+  oldText?: string | null;
+  newText?: string | null;
+}
+
+/** GET /session/step 的 step。 */
+export interface StepDetail {
+  kind: string;
+  name?: string;
+  state?: string;
+  argsRaw?: string;
+  output?: string;
+  diffs?: FileDiff[];
+  text?: string;
+  truncated?: boolean;
+  live?: boolean;
+}
+
+/** 本轮模型声明交付的文件（presentedFiles[]）。 */
+export interface PresentedFile {
+  path: string;
+  name?: string;
+  size?: number;
+  mtime?: number;
 }
 
 export interface MessageImage {
@@ -151,6 +222,27 @@ export interface ChatMessage {
   name?: string; // kind=command 时的命令名
   status?: string;
   message?: string; // kind=turn-error 时的错误文案
+  /** 开启这一轮的那条消息上挂着本轮过程清单。 */
+  turnProcess?: TurnProcess;
+  presentedFiles?: PresentedFile[];
+  /** 本地乐观行的发送状态：'sending' | 'failed'（只在本机，不来自宿主）。 */
+  localState?: string;
+  /** kind=question-reply：一次提问与回答（宿主 question-reply.js）。 */
+  questionReply?: QuestionReply;
+  /** 引用模式下暂时取不回的图片。 */
+  unavailableImages?: MessageImage[];
+}
+
+export interface QuestionReplyItem {
+  id: string;
+  question: string;
+  header?: string;
+}
+
+export interface QuestionReply {
+  callId: string;
+  questions: QuestionReplyItem[];
+  answers: QuestionAnswer[];
 }
 
 export interface MessagesResult {
@@ -213,4 +305,471 @@ export class ApiError extends Error {
     const text: string | undefined = map[this.code];
     return text !== undefined ? text : this.message;
   }
+}
+
+/* ── 审批 / 提问（SSE 帧 approval/requested、question/requested） ───────── */
+
+/** approval/requested 帧（宿主 mobile/approvals.js cardFrame）。 */
+export interface ApprovalRequest {
+  sessionId: string;
+  rpcId: string;
+  approvalId: string;
+  toolName?: string;
+  reason?: string;
+  fact?: string;
+  factHighlight?: boolean;
+  command?: string;
+}
+
+export interface QuestionOption {
+  label: string;
+  description: string;
+}
+
+export interface QuestionItem {
+  id: string;
+  question: string;
+  header: string;
+  detail: string;
+  options: QuestionOption[];
+  multiSelect: boolean;
+  /** intent.kind：'plan-review' 时是计划评审，detail 为计划全文。 */
+  intentKind: string;
+  /** intent.approve：计划评审「同意」按钮要提交的那个选项文字。 */
+  intentApprove: string;
+}
+
+/** question/requested 帧（宿主 mobile/questions.js cardFrame）。 */
+export interface QuestionRequest {
+  sessionId: string;
+  rpcId: string;
+  questions: QuestionItem[];
+}
+
+export interface QuestionAnswer {
+  id: string;
+  selected: string[];
+  custom?: string;
+}
+
+/* ── 模型选择（GET /session/models） ───────────────────────────────────── */
+
+export interface ModelEffort {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+export interface ModelReasoning {
+  efforts: ModelEffort[];
+  defaultEffort?: string;
+}
+
+export interface ModelEntry {
+  id: string;
+  name: string;
+  description?: string;
+  reasoning?: ModelReasoning;
+}
+
+export interface ModelGroup {
+  id: string;
+  name: string;
+  models: ModelEntry[];
+}
+
+export interface ModelSelection {
+  provider: string;
+  model: string;
+  reasoningEffort?: string;
+}
+
+export interface ModelsInfo {
+  current?: ModelSelection;
+  groups: ModelGroup[];
+  routable?: boolean;
+}
+
+/* ── 附件 ─────────────────────────────────────────────────────────────── */
+
+/** 待发送的图片（内联 base64，宿主 /session/send 的 image 块）。 */
+export interface OutgoingImage {
+  id: string;
+  mediaType: string;
+  data: string;
+  name: string;
+  bytes: number;
+}
+
+/** /session/attachment 回包。 */
+export interface AttachmentData {
+  mediaType: string;
+  data: string;
+  name?: string;
+}
+
+/** /file/read 解开分块信封之后的结果。 */
+export interface FileBytes {
+  bytes: Uint8Array;
+  /** 宿主给的真实类型（x-dsh-content-type）。 */
+  mediaType: string;
+  /** 文件总大小（x-dsh-file-size）；拿不到时为 -1。 */
+  fileSize: number;
+  /** 只取了前一段。 */
+  truncated: boolean;
+}
+
+/* ── 子代理 / 定时任务 / 插件 ─────────────────────────────────────────── */
+
+export interface SubagentEntry {
+  kind: string; // 'child' | 'diagnostic'
+  id: string;
+  mode?: string; // 'continuable' | 'one-shot' | 'external' | 'unknown'
+  activity?: string;
+  name?: string;
+  label?: string;
+  description?: string;
+  reason?: string;
+  depth?: number;
+  /** 直接父会话（嵌套子代理时不是聊天页的会话）。 */
+  parentSessionId?: string;
+  hasChildren?: boolean;
+  /** 续话目标是否在线（仅 continuable；null/缺省 = 宿主没说）。 */
+  targetAvailable?: boolean | null;
+}
+
+/** schedule/catalog 的一行（宿主 schedule.js normalizeScheduleEntry）。 */
+export interface ScheduleRecord {
+  id: string;
+  sessionId?: string;
+  kind: string; // 'at' | 'after' | 'every' | 'rrule' | 'daily' ...
+  title: string;
+  prompt?: string;
+  state: string; // 'active' | 'inactive'
+  status: string; // 'active' | 'paused' | 'ended' | 'inactive'
+  scheduledAt?: string;
+  afterSeconds?: number;
+  everySeconds?: number;
+  rrule?: string;
+  time?: string;
+  timeZone?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  executionActive?: boolean;
+  /** cron 表达式（kind=cron）。 */
+  expression?: string;
+  /** ISO 周几 1–7（kind=weekly）。 */
+  weekdays?: number[];
+  /** 投递目标（v2 宿主）：session / new_once / new。 */
+  target?: ScheduleTarget;
+  targetSessionId?: string;
+}
+
+/** 定时任务新建会话时的参数（宿主 ScheduleSessionCreateSpec）。 */
+export interface ScheduleCreateSpec {
+  cwd?: string;
+  agentPreset?: string;
+}
+
+/** 定时任务投递目标（宿主 schedule-edit.js normalizeTarget）。 */
+export interface ScheduleTarget {
+  kind: string; // 'session' | 'new_once' | 'new'
+  sessionId?: string;
+  create?: ScheduleCreateSpec;
+}
+
+/** GET /agent-presets 的一行。 */
+export interface AgentPresetItem {
+  id: string;
+  name?: string;
+  description?: string;
+  trust?: string;
+  isDefault?: boolean;
+}
+
+/** 工作区上挂的 Git 标记（workspaces.js attachGitMarkers）。 */
+export interface WorkspaceGitMark {
+  isRepo: boolean;
+  root?: string | null;
+  branch?: string | null;
+}
+
+/** GET /workspaces 的一行。 */
+export interface WorkspaceItem {
+  workspaceId: string;
+  path?: string;
+  title?: string;
+  git?: WorkspaceGitMark;
+}
+
+/** GET /plugins 的一行。 */
+export interface PluginItem {
+  entryId: string;
+  moduleName: string;
+  enabled: boolean;
+  fiberPhase?: string | null;
+}
+
+/** GET /connection-info。 */
+export interface ConnectionInfo {
+  name?: string | null;
+  relayUrl?: string;
+  relayUrls?: string[];
+  lanUrls?: string[];
+  directUrl?: string;
+  cloudflareUrl?: string;
+}
+
+/* ── 插件管理（宿主 plugin-market.js / plugin-catalog.js） ─────────────── */
+
+/** 一次插件管理动作的错误。 */
+export interface PluginOpError {
+  code: string;
+  message?: string;
+}
+
+/** GET /plugin/market 的一行（normalizeBundle）。title / description 可能是字符串或多语言表。 */
+export interface PluginBundle {
+  name: string;
+  version?: string | null;
+  title?: Object | null;
+  description?: Object | null;
+  source?: string | null;
+  enabled: boolean;
+  installed: boolean;
+  official?: boolean;
+  optional?: boolean;
+  removable?: boolean;
+  protectedSelf?: boolean;
+  availability?: string | null;
+  error?: PluginOpError | null;
+}
+
+/** 管理动作结果（operationView）。application：applied / restart-required / failed / cancelled / … */
+export interface PluginOperation {
+  changed?: boolean;
+  application: string;
+  restartReason?: string | null;
+  version?: string | null;
+  enabled?: boolean;
+  error?: PluginOpError | null;
+}
+
+/** /plugin/market/progress 里 done 时的 result。 */
+export interface PluginTaskResult {
+  ok: boolean;
+  operation?: PluginOperation | null;
+  error?: PluginOpError | null;
+  spec?: string;
+}
+
+export interface PluginProgress {
+  state: string; // running | done | unknown
+  phase?: string;
+  kind?: string;
+  result?: PluginTaskResult;
+}
+
+/** GET /plugin/catalog 的一条（社区精选清单收窄后）。 */
+export interface PluginCatalogItem {
+  name: string;
+  owner: string;
+  repo: string;
+  category?: string;
+  title?: Object | null;
+  description?: Object | null;
+  npm?: string | null;
+  version?: string | null;
+  stars?: number;
+  downloads?: number | null;
+  installSpec: string;
+}
+
+export interface PluginCatalogPage {
+  items: PluginCatalogItem[];
+  total: number;
+  hasMore: boolean;
+}
+
+/** POST /plugin/market/inspect。 */
+export interface PluginInspect {
+  accepted: boolean;
+  name?: string | null;
+  version?: string | null;
+  description?: string | null;
+  reason?: string;
+  problem?: string;
+}
+
+/** title / description 取一句可显示的话：字符串直接用，多语言表优先中文。 */
+export function localizedText(v: Object | null | undefined): string {
+  if (v === null || v === undefined) {
+    return '';
+  }
+  if (typeof v === 'string') {
+    return v as string;
+  }
+  if (typeof v === 'object') {
+    const m: Record<string, Object> = v as Record<string, Object>;
+    const keys: string[] = ['zh-CN', 'zh', 'zh-Hans', 'en', 'en-US'];
+    for (const k of keys) {
+      const t: Object | undefined = m[k];
+      if (typeof t === 'string' && t) {
+        return t as string;
+      }
+    }
+    for (const k of Object.keys(m)) {
+      const t: Object | undefined = m[k];
+      if (typeof t === 'string' && t) {
+        return t as string;
+      }
+    }
+  }
+  return '';
+}
+
+/* ── Git（宿主 lib/mobile/git.js + lib/git/read.js） ─────────────────────── */
+
+export interface GitRepoRef {
+  root: string;
+  name?: string;
+  relative?: string;
+  branch?: string | null;
+  main?: boolean;
+}
+
+/** GET /git/repo。 */
+export interface GitRepoInfo {
+  root: string;
+  name?: string;
+  branch?: string | null;
+  detached?: boolean;
+  head?: string | null;
+  upstream?: string | null;
+  ahead?: number | null;
+  behind?: number | null;
+  dirtyCount?: number;
+  conflictedCount?: number;
+  repos?: GitRepoRef[];
+}
+
+export interface GitFileChange {
+  path: string;
+  oldPath?: string;
+  status: string;
+  additions: number;
+  deletions: number;
+  binary: boolean;
+  stage: string; // staged | unstaged | untracked
+}
+
+/** GET /git/status（写操作回包里的 status 同形）。 */
+export interface GitStatus {
+  staged: GitFileChange[];
+  unstaged: GitFileChange[];
+  untracked: GitFileChange[];
+  conflicted: GitFileChange[];
+}
+
+export interface GitDiffLine {
+  kind: string; // add | del | context
+  text: string;
+}
+
+export interface GitDiffHunk {
+  header: string;
+  lines: GitDiffLine[];
+}
+
+/** GET /git/diff。 */
+export interface GitDiff {
+  path?: string;
+  binary: boolean;
+  truncated: boolean;
+  additions?: number;
+  deletions?: number;
+  hunks: GitDiffHunk[];
+}
+
+export interface GitBranch {
+  name: string;
+  remote: boolean;
+  current: boolean;
+  upstream?: string | null;
+  lastCommitShort?: string | null;
+  lastCommitTime?: string | null;
+  ahead?: number | null;
+  behind?: number | null;
+}
+
+export interface GitBranches {
+  current?: string | null;
+  detached?: boolean;
+  branches: GitBranch[];
+}
+
+export interface GitCommit {
+  hash: string;
+  shortHash: string;
+  author: string;
+  time: string;
+  subject: string;
+  message?: string;
+  filesChanged?: number;
+  additions?: number;
+  deletions?: number;
+  files?: GitFileChange[];
+}
+
+export interface GitLogPage {
+  commits: GitCommit[];
+  hasMore: boolean;
+}
+
+/** POST /git/push 回包。 */
+export interface GitPushResult {
+  branch?: string | null;
+  ahead?: number;
+  behind?: number;
+}
+
+/** 本机记住的「当前工作区」（新建会话默认在这里开）。 */
+export interface WorkspaceRef {
+  workspaceId: string;
+  path: string;
+  title: string;
+}
+
+/* ── 宿主设置（宿主 lib/mobile/host-settings.js） ────────────────────────── */
+
+/** 一个字段该画的控件（describeField）：boolean / string / number / enum；map 是一层键值映射。 */
+export interface HostSettingField {
+  key: string;
+  type: string;
+  options?: Object[];
+  min?: number;
+  max?: number;
+  step?: number;
+  required?: boolean;
+  fields?: HostSettingField[];
+}
+
+export interface HostSecretSlot {
+  path: string;
+  set: boolean;
+}
+
+/** 一个设置命名空间（normalizeNamespace）。value 是当前生效值（对象）。 */
+export interface HostSettingsNamespace {
+  ns: string;
+  value?: Object | null;
+  applies: string; // live | restart
+  revision: number;
+  secrets: HostSecretSlot[];
+  fields?: HostSettingField[];
+}
+
+export interface HostSettingsInfo {
+  writable: boolean;
+  namespaces: HostSettingsNamespace[];
 }
