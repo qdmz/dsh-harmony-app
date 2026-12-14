@@ -117,7 +117,8 @@ dsh-harmony-app/
       │  ├─ PairPage.ets               扫码 / 粘贴邀请 / 协议自检
       │  ├─ SessionListPage.ets        会话列表（rev 条件刷新 + 15 秒轮询）
       │  ├─ ChatPage.ets               聊天（SSE 流式 + 轮询回落、发送、停止）
-      │  ├─ FilesPage.ets              目录浏览（面包屑 + 下钻）
+      │  ├─ FilesPage.ets              目录浏览 + 文件管理（新建/改名/删除/上传）
+│  ├─ HostWebPage.ets            电脑网页版（一次性令牌）/ 内置浏览器
       │  ├─ ScheduleEditPage.ets       定时任务新建 / 编辑表单
       │  ├─ PluginsPage.ets            插件管理（已安装 / 市场）
       │  ├─ SubagentPage.ets           子代理对话、续写、打断
@@ -224,7 +225,9 @@ dsh-harmony-app/
 | 宿主设置：读取与按字段修改 | ✅ | `/host-settings`、`/host-settings/mutate` |
 | 桌面卡片 2×2 / 2×4 | ✅（独立提交 ec22753，可回退） | — |
 | 远程推送（Push Kit） | ❌ 契约暂不支持（宿主仅 APNs 通道） | — |
-| 通用文件附件 / v3 分片上传 | ❌ 契约暂不支持（仅图片块；分片 AAD §5 待补） | — |
+| 通用文件附件 / v3 分片上传 | ❌ 聊天附件仍仅图片块；工作区上传走 v2 分片（见下行） | — |
+| 电脑网页版 / 内置浏览器 | ✅（2026-12-14 新增，未真机验证） | `/host-web` |
+| 工作区文件管理：新建文件/文件夹、改名、删除、上传到当前目录 | ✅（2026-12-14 新增，未真机验证） | `/file/create|rename|delete`、`/directory/create`、`/upload/begin|chunk|finish|abort` |
 
 ### 契约不支持 / 只能部分实现的地方（本轮）
 
@@ -267,3 +270,24 @@ dsh-harmony-app/
      会话 cwd 应为该目录；Git 页看 diff（未暂存 / 已暂存 / 历史提交内文件）、单文件与全部暂存、提交、新建并切换分支、
      有改动时切分支应提示 DIRTY、推送确认（无上游时提示）。
    - 宿主设置：切一个 boolean、点一个 enum、改一个 number（越界提示）；restart 生效项先弹确认；电脑端同时改动后应提示冲突并刷新。
+
+### 2026-12-14 新增：网页版 / 浏览器 / 文件管理（待实践中心构建 + 真机验证）
+
+- **电脑网页版**：会话列表「网页版」与设置页「工具」均有入口。经加密通道
+  `GET /host-web` 现取宿主 web 端口与一次性登录令牌（guarded，只有已配对设备
+  拿得到），拼地址在 ArkWeb 里以已登录身份打开；令牌只活内存、不落盘不进日志、
+  地址栏不显示。宿主回 `available=false`（no-port / no-launch-token）时如实提示
+  并退回「请在电脑上打开网页版」。局域网/直连候选换端口直达；中转候选拼中转
+  源站，中转是否转发网页版**未实测**（宿主另有 preview 管道 `mode=webapp`
+  本地代理方案，本轮未实现），打不开时可用「系统浏览器打开」或回电脑打开。
+- **浏览器**：同一页地址栏输入任意网址打开（无协议自动补 http/https），
+  「系统浏览器打开」经 `openLink` 交给系统浏览器；网页版地址也可这样打开，
+  但带一次性令牌，不要转发分享。
+- **工作区文件管理**：文件页工具栏新建文件（可带初始内容）、新建文件夹、
+  上传到当前目录（系统文件选择器选任意文件，v2 base64 分片带 `destPath`，
+  上限 64MB，重名宿主自动加后缀）；文件行「改名 / 删除」（删除二次确认）。
+  宿主只改/删文件不动车目录，目录行无此入口；同名 409 确认后才覆盖；
+  写操作只在允许区（已登记工作区 ∪ 会话项目目录），越界 403 如实显示。
+- ArkUI 风险点：`@kit.ArkWeb` Web 组件属性/事件签名、`@kit.CoreFileKit`
+  DocumentViewPicker、`fs.readSync` 带 offset/length 选项、`ClickEvent.stopPropagation`，
+  均待实践中心构建核对。

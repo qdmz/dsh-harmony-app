@@ -18,12 +18,12 @@
 import http from '@ohos.net.http';
 import common from '@ohos.app.ability.common';
 import {
-  AgentPresetItem, ApiError, AttachmentData, ChatMessage, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing,
+  AgentPresetItem, ApiError, AttachmentData, ChatMessage, ConnectCandidate, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing,
   FileBytes, GitBranch, GitBranches, GitCommit, GitDiff, GitFileChange, GitLogPage, GitPushResult, GitRepoInfo,
-  GitStatus, HostSession, HostSettingsInfo, HostSettingsNamespace, MessagesResult, ModelEffort, ModelEntry,
+  GitStatus, HostSession, HostWebInfo, HostSettingsInfo, HostSettingsNamespace, MessagesResult, ModelEffort, ModelEntry,
   ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginBundle, PluginCatalogItem,
   PluginCatalogPage, PluginInspect, PluginItem, PluginOperation, PluginProgress, QuestionAnswer, ScheduleRecord,
-  SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep, WorkspaceItem
+  SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep, UploadResult, WorkspaceItem
 } from './Models';
 import {
   b64Decode, b64Encode, b64urlDecode, b64urlEncode, concatBytes, utf8Decode, utf8Encode
@@ -1290,6 +1290,135 @@ export class ApiClient {
       handlers.onError('流连接失败：' + e.message);
     });
     return conn;
+  }
+
+  /* ── 网页版 / 浏览器（/host-web）与工作区文件管理（/file/*、/upload/*） ── */
+
+  /**
+   * 宿主网页版入口（GET /host-web，guarded，只有已配对设备拿得到）。
+   * 回 { available:true, port, token } 或 { available:false, reason }——取不到不是错误，
+   * 调用方应提示「请在电脑上打开网页版」。token 是凭据：不落日志、不持久化、用完即弃。
+   */
+  async getHostWeb(): Promise<HostWebInfo> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/host-web');
+    const info: HostWebInfo = {
+      available: json['available'] === true,
+      port: typeof json['port'] === 'number' ? json['port'] as number : 0,
+      token: strOf(json['token']),
+      reason: strOf(json['reason'])
+    };
+    return info;
+  }
+
+  /**
+   * 把 host-web 的 port+token 拼成手机能打开的网页版地址。
+   * 宿主 web 只绑环回端口：局域网/直连候选把端口换成网页版端口即可直达；
+   * 中转候选没有可换的端口，只能用中转源站拼（中转是否转发网页版未实测，
+   * 打不开时页面会如实报错并给系统浏览器/电脑打开的退路）。
+   * 返回空串表示拼不出（无候选或 token/port 缺失）。
+   */
+  hostWebUrl(info: HostWebInfo): string {
+    if (!info.available || !info.token || info.port <= 0 || this.session.candidates.length === 0) {
+      return '';
+    }
+    const cand: ConnectCandidate = this.session.candidates[this.session.activeCandidate];
+    const base: string = cand.url.replace(/\/+$/, '');
+    const sep: number = base.indexOf('://');
+    if (sep <= 0) {
+      return '';
+    }
+    const scheme: string = base.substring(0, sep);
+    if (scheme !== 'http' && scheme !== 'https') {
+      return '';
+    }
+    const rest: string = base.substring(sep + 3);
+    const hostPort: string = rest.split('/')[0];
+    const host: string = hostPort.split(':')[0];
+    if (!host) {
+      return '';
+    }
+    const origin: string = cand.kind === 'relay' ? `${scheme}://${host}` : `${scheme}://${host}:${info.port}`;
+    return `${origin}/?token=${encodeURIComponent(info.token)}`;
+  }
+
+  /** 新建文本文件（POST /file/create）。path 绝对、只在允许区；已存在默认 409，overwrite 才覆盖。 */
+  async createFile(path: string, content: string, overwrite: boolean): Promise<string> {
+    const body: Record<string, Object> = { 'path': path, 'content': content };
+    if (overwrite) {
+      body['overwrite'] = true;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/file/create', { body: body });
+    return strOf(json['path']) || path;
+  }
+
+  /** 删除文件（POST /file/delete）。宿主只删文件：目录/符号链接一律拒绝并回明文原因。 */
+  async deleteFile(path: string): Promise<void> {
+    const body: Record<string, Object> = { 'path': path };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/file/delete', { body: body });
+  }
+
+  /** 同目录重命名文件（POST /file/rename，name 是单个文件名）。目录不改名，目标已存在默认 409。 */
+  async renameFile(path: string, name: string, overwrite: boolean): Promise<string> {
+    const body: Record<string, Object> = { 'path': path, 'name': name };
+    if (overwrite) {
+      body['overwrite'] = true;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/file/rename', { body: body });
+    return strOf(json['path']);
+  }
+
+  /**
+   * 上传任意文件到宿主指定目录（/upload/begin|chunk|finish，v2 base64 分片）。
+   * destPath 必须是允许区内已存在的目录；重名时宿主自动加后缀，不覆盖。
+   * onProgress(sent, total) 每片后回调；失败时尽力 abort 清暂存，再把原错误抛出。
+   */
+  async uploadFileToDir(name: string, bytes: Uint8Array, destPath: string,
+    onProgress: (sent: number, total: number) => void): Promise<UploadResult> {
+    const beginBody: Record<string, Object> = { 'name': name, 'size': bytes.length, 'destPath': destPath };
+    const begin: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/upload/begin', { body: beginBody });
+    const uploadId: string = strOf(begin['uploadId']);
+    if (!uploadId) {
+      throw new ApiError(0, 'bad-response', '上传开始没有返回 uploadId');
+    }
+    const chunkSize: number = typeof begin['chunkSize'] === 'number' && (begin['chunkSize'] as number) > 0 ?
+      Math.min(begin['chunkSize'] as number, 256 * 1024) : 256 * 1024;
+    try {
+      let index: number = 0;
+      let sent: number = 0;
+      while (sent < bytes.length) {
+        const end: number = Math.min(sent + chunkSize, bytes.length);
+        const chunkBody: Record<string, Object> = {
+          'uploadId': uploadId,
+          'index': index,
+          'data': b64Encode(bytes.subarray(sent, end))
+        };
+        await this.request<Record<string, Object>>('POST', API_PREFIX + '/upload/chunk', { body: chunkBody });
+        sent = end;
+        index += 1;
+        onProgress(sent, bytes.length);
+      }
+      const finishBody: Record<string, Object> = { 'uploadId': uploadId };
+      const fin: Record<string, Object> = await this.request<Record<string, Object>>(
+        'POST', API_PREFIX + '/upload/finish', { body: finishBody });
+      const result: UploadResult = {
+        path: strOf(fin['path']),
+        name: strOf(fin['name']) || name,
+        bytes: typeof fin['bytes'] === 'number' ? fin['bytes'] as number : bytes.length
+      };
+      return result;
+    } catch (e) {
+      try {
+        const abortBody: Record<string, Object> = { 'uploadId': uploadId };
+        await this.request<Record<string, Object>>('POST', API_PREFIX + '/upload/abort', { body: abortBody });
+      } catch (ignored) {
+        // abort 失败不掩盖原错误，暂存残片宿主会按龄清理。
+      }
+      throw e;
+    }
   }
 }
 

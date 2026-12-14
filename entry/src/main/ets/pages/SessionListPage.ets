@@ -473,6 +473,16 @@ struct SessionListPage {
             .onClick(() => {
               router.pushUrl({ url: 'pages/FilesPage' });
             })
+          Text('网页版')
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.text_primary'))
+            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CHIP)
+            .margin({ left: Space.XS })
+            .onClick(() => {
+              router.pushUrl({ url: 'pages/HostWebPage' });
+            })
           Text('⚙')
             .fontSize(20)
             .fontColor($r('app.color.text_primary'))

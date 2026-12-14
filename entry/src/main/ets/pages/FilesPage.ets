@@ -7,6 +7,9 @@
  * X-Dsh-Params，不进 URL（ApiClient.listDirectory 已处理）。
  *
  * 点文件 → 只读预览页（/file/read）；当前目录可「在此新建会话」（/session/new 带 cwd）。
+ * 文件管理（只在宿主允许区内）：新建文件 /file/create、新建文件夹 /directory/create、
+ * 上传到当前目录 /upload/*（destPath）、文件重命名 /file/rename、删除 /file/delete。
+ * 宿主只改/删文件不动车目录，目录行不给改名/删除入口；同名默认 409，确认后才覆盖。
  * 目录历史：页内维护一个路径栈，系统返回先回上一级目录，回到起点再退出页面。
  */
 import router from '@ohos.router';
@@ -18,6 +21,7 @@ import {
 } from '../common/Models';
 import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { FontSize, Radius, Size, Space } from '../common/Design';
+import { PickedFile, pickDocumentFile } from '../common/MediaPick';
 import { baseName, formatSize, formatTime } from '../common/Util';
 
 interface FilesParams {
@@ -32,6 +36,12 @@ struct FilesPage {
   @State errorText: string = '';
   @State showHidden: boolean = false;
   @State creating: boolean = false;
+  @State busy: boolean = false;
+  @State panel: string = ''; // '' | 'newFile' | 'newFolder' | 'rename'
+  @State nameText: string = '';
+  @State contentText: string = '';
+  @State progressText: string = '';
+  private target: DirEntry | null = null;
   private client: ApiClient | null = null;
   private history: string[] = [];
 
@@ -119,6 +129,165 @@ struct FilesPage {
     }
   }
 
+
+  private joinPath(name: string): string {
+    const dir: string = this.listing ? this.listing.path : '';
+    return dir.endsWith('/') ? dir + name : dir + '/' + name;
+  }
+
+  private validName(name: string): boolean {
+    if (!name || name === '.' || name === '..' || name.indexOf('/') >= 0 || name.indexOf('\\') >= 0) {
+      promptAction.showToast({ message: '名字不能为空，也不能带 / 或 \\' });
+      return false;
+    }
+    return true;
+  }
+
+  private async confirmOverwrite(message: string): Promise<boolean> {
+    try {
+      const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
+        title: '同名已存在',
+        message: message,
+        buttons: [
+          { text: '取消', color: '#7A7D83' },
+          { text: '覆盖', color: '#B3261E' }
+        ]
+      });
+      return res.index === 1;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  private async reload(): Promise<void> {
+    if (this.listing) {
+      await this.load(this.listing.path, false);
+    }
+  }
+
+  async submitPanel(): Promise<void> {
+    const name: string = this.nameText.trim();
+    if (!this.client || !this.listing || this.busy || !this.validName(name)) {
+      return;
+    }
+    this.busy = true;
+    try {
+      if (this.panel === 'newFolder') {
+        await this.client.createDirectory(this.listing.path, name);
+        promptAction.showToast({ message: '文件夹已建好' });
+      } else if (this.panel === 'newFile') {
+        try {
+          await this.client.createFile(this.joinPath(name), this.contentText, false);
+        } catch (e) {
+          if (e instanceof ApiError && e.code === 'file-exists' &&
+            await this.confirmOverwrite(`「${name}」已经存在，覆盖它？原内容会被替换。`)) {
+            await this.client.createFile(this.joinPath(name), this.contentText, true);
+          } else {
+            throw e;
+          }
+        }
+        promptAction.showToast({ message: '文件已建好' });
+      } else if (this.panel === 'rename' && this.target !== null) {
+        try {
+          await this.client.renameFile(this.target.path, name, false);
+        } catch (e) {
+          if (e instanceof ApiError && e.code === 'file-exists' &&
+            await this.confirmOverwrite(`目标名字「${name}」已经有文件了，覆盖它？`)) {
+            await this.client.renameFile(this.target.path, name, true);
+          } else {
+            throw e;
+          }
+        }
+        promptAction.showToast({ message: '已重命名' });
+      }
+      this.panel = '';
+      this.nameText = '';
+      this.contentText = '';
+      this.target = null;
+      await this.reload();
+    } catch (e) {
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '操作失败' });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async deleteEntry(entry: DirEntry): Promise<void> {
+    if (!this.client || this.busy) {
+      return;
+    }
+    let ok: boolean = false;
+    try {
+      const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
+        title: '删除文件',
+        message: `删除电脑上的「${entry.name}」？\n删掉就找不回来了。`,
+        buttons: [
+          { text: '取消', color: '#7A7D83' },
+          { text: '删除', color: '#B3261E' }
+        ]
+      });
+      ok = res.index === 1;
+    } catch (e) {
+      ok = false;
+    }
+    if (!ok) {
+      return;
+    }
+    this.busy = true;
+    try {
+      await this.client.deleteFile(entry.path);
+      promptAction.showToast({ message: '已删除' });
+      await this.reload();
+    } catch (e) {
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '删除失败' });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async uploadHere(): Promise<void> {
+    if (!this.client || !this.listing || this.busy) {
+      return;
+    }
+    let picked: PickedFile | null = null;
+    try {
+      picked = await pickDocumentFile(this.ctx());
+    } catch (e) {
+      promptAction.showToast({ message: '打开文件选择器失败' });
+      return;
+    }
+    if (picked === null) {
+      return;
+    }
+    const file: PickedFile = picked;
+    if (file.bytes.length > 64 * 1024 * 1024) {
+      promptAction.showToast({ message: '文件超过 64MB，手机上传先不支持这么大的' });
+      return;
+    }
+    this.busy = true;
+    this.progressText = `正在上传 ${file.name}…`;
+    try {
+      const result = await this.client.uploadFileToDir(file.name, file.bytes, this.listing.path,
+        (sent: number, total: number) => {
+          this.progressText = `正在上传 ${file.name}（${formatSize(sent)} / ${formatSize(total)}）`;
+        });
+      promptAction.showToast({ message: `已上传 ${result.name}` });
+      await this.reload();
+    } catch (e) {
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '上传失败' });
+    } finally {
+      this.busy = false;
+      this.progressText = '';
+    }
+  }
+
+  private openPanel(panel: string, entry: DirEntry | null): void {
+    this.panel = panel;
+    this.target = entry;
+    this.nameText = panel === 'rename' && entry !== null ? entry.name : '';
+    this.contentText = '';
+  }
+
   build() {
     Column() {
       Row() {
@@ -155,6 +324,107 @@ struct FilesPage {
       .width('100%')
       .height(Size.HEADER)
       .padding({ left: Space.XS, right: Space.S })
+
+
+      if (this.listing) {
+        Row() {
+          Text('＋ 新建文件')
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.text_primary'))
+            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CHIP)
+            .margin({ right: Space.XS })
+            .onClick(() => {
+              this.openPanel('newFile', null);
+            })
+          Text('＋ 新建文件夹')
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.text_primary'))
+            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CHIP)
+            .margin({ right: Space.XS })
+            .onClick(() => {
+              this.openPanel('newFolder', null);
+            })
+          Text(this.busy ? '处理中…' : '⬆ 上传到此目录')
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.text_primary'))
+            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CHIP)
+            .enabled(!this.busy)
+            .onClick(() => {
+              void this.uploadHere();
+            })
+        }
+        .width('100%')
+        .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
+      }
+
+      if (this.progressText) {
+        Text(this.progressText)
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+          .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
+      }
+
+      if (this.panel) {
+        Column() {
+          Text(this.panel === 'newFile' ? '新建文件' : this.panel === 'newFolder' ? '新建文件夹' : '重命名')
+            .fontSize(FontSize.TITLE)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          TextInput({
+            placeholder: this.panel === 'newFolder' ? '文件夹名' : '文件名，如 notes.md',
+            text: this.nameText
+          })
+            .width('100%')
+            .height(Size.INLINE)
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CONTROL)
+            .margin({ top: Space.S })
+            .onChange((v: string) => {
+              this.nameText = v;
+            })
+          if (this.panel === 'newFile') {
+            TextArea({ placeholder: '初始内容（可选）', text: this.contentText })
+              .width('100%')
+              .height(80)
+              .backgroundColor($r('app.color.field'))
+              .borderRadius(Radius.CONTROL)
+              .margin({ top: Space.S })
+              .onChange((v: string) => {
+                this.contentText = v;
+              })
+          }
+          Row() {
+            Text('取消')
+              .fontSize(FontSize.COMPACT)
+              .fontColor($r('app.color.text_tertiary'))
+              .padding(Space.S)
+              .onClick(() => {
+                this.panel = '';
+                this.target = null;
+              })
+            Text(this.busy ? '处理中…' : '确定')
+              .fontSize(FontSize.COMPACT)
+              .fontColor($r('app.color.accent'))
+              .padding(Space.S)
+              .enabled(!this.busy)
+              .onClick(() => {
+                void this.submitPanel();
+              })
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.End)
+        }
+        .width('100%')
+        .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
+      }
 
       if (this.listing) {
         // 面包屑：点任意一级跳回该级目录
@@ -227,9 +497,28 @@ struct FilesPage {
                 }
                 .layoutWeight(1)
                 .alignItems(HorizontalAlign.Start)
-                Text('›')
-                  .fontSize(FontSize.ROW)
-                  .fontColor($r('app.color.text_tertiary'))
+                if (e.kind === 'file') {
+                  Text('改名')
+                    .fontSize(FontSize.SECTION)
+                    .fontColor($r('app.color.accent'))
+                    .padding(Space.S)
+                    .onClick((event: ClickEvent) => {
+                      event.stopPropagation();
+                      this.openPanel('rename', e);
+                    })
+                  Text('删除')
+                    .fontSize(FontSize.SECTION)
+                    .fontColor($r('app.color.danger'))
+                    .padding(Space.S)
+                    .onClick((event: ClickEvent) => {
+                      event.stopPropagation();
+                      void this.deleteEntry(e);
+                    })
+                } else {
+                  Text('›')
+                    .fontSize(FontSize.ROW)
+                    .fontColor($r('app.color.text_tertiary'))
+                }
               }
               .width('100%')
               .constraintSize({ minHeight: Size.ROW_STD })

@@ -277,6 +277,24 @@ export interface DirListing {
   truncated: boolean;
 }
 
+/** GET /api/mobile/v1/host-web：宿主网页版入口。token 是一次性登录凭据，不落盘、不进日志。 */
+export interface HostWebInfo {
+  available: boolean;
+  /** 宿主 web 服务真正在听的端口（available 时给）。 */
+  port: number;
+  /** 一次性登录令牌（available 时给，用完即弃）。 */
+  token: string;
+  /** 不可用原因：'no-port' | 'no-launch-token'（available=false 时给）。 */
+  reason: string;
+}
+
+/** POST /api/mobile/v1/upload/finish 的回执。 */
+export interface UploadResult {
+  path: string;
+  name: string;
+  bytes: number;
+}
+
 /** 统一的 API 错误：HTTP 状态 + 宿主 code（明文错误响应才有）。 */
 export class ApiError extends Error {
   httpStatus: number;

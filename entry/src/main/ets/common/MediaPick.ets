@@ -8,6 +8,8 @@
  * 本工程暂不实现，见 README。
  */
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
+import { picker } from '@kit.CoreFileKit';
+import common from '@ohos.app.ability.common';
 import fs from '@ohos.file.fs';
 import image from '@ohos.multimedia.image';
 import { b64Encode } from './Bytes';
@@ -77,4 +79,61 @@ export async function loadImageForSend(uri: string): Promise<OutgoingImage> {
     }
     fs.closeSync(file);
   }
+}
+
+/* ── 任意文件选择（工作区上传用） ─────────────────────────────────── */
+
+/** 文件选择器选中的一个文件（字节已全量读入内存，调用方按大小把关）。 */
+export interface PickedFile {
+  name: string;
+  bytes: Uint8Array;
+}
+
+/**
+ * 打开系统文件选择器选一个任意文件，读出字节与文件名；用户取消返回 null。
+ * DocumentViewPicker 不需要存储权限，选中文件经 uri 只读打开。
+ */
+export async function pickDocumentFile(context: common.UIAbilityContext): Promise<PickedFile | null> {
+  const documentPicker: picker.DocumentViewPicker = new picker.DocumentViewPicker(context);
+  const options: picker.DocumentSelectOptions = new picker.DocumentSelectOptions();
+  options.maxSelectNumber = 1;
+  const uris: string[] = await documentPicker.select(options);
+  if (!uris || uris.length === 0) {
+    return null;
+  }
+  const uri: string = uris[0];
+  const file: fs.File = fs.openSync(uri, fs.OpenMode.READ_ONLY);
+  try {
+    const stat: fs.Stat = fs.statSync(file.fd);
+    const size: number = stat.size;
+    const bytes: Uint8Array = new Uint8Array(size);
+    let offset: number = 0;
+    while (offset < size) {
+      const read: number = fs.readSync(file.fd, bytes.buffer, { offset: offset, length: size - offset });
+      if (read <= 0) {
+        break;
+      }
+      offset += read;
+    }
+    const picked: PickedFile = {
+      name: documentNameOf(uri),
+      bytes: offset === size ? bytes : bytes.subarray(0, offset)
+    };
+    return picked;
+  } finally {
+    fs.closeSync(file);
+  }
+}
+
+/** 从文件 uri 取显示名（解码百分号编码；取不到给兜底名）。 */
+function documentNameOf(uri: string): string {
+  const at: number = uri.lastIndexOf('/');
+  const raw: string = at >= 0 ? uri.substring(at + 1) : uri;
+  let name: string = raw;
+  try {
+    name = decodeURIComponent(raw);
+  } catch (e) {
+    name = raw;
+  }
+  return name ? name : 'upload.bin';
 }
