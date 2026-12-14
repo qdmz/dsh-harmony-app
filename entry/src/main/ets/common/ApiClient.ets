@@ -1417,7 +1417,10 @@ export class ApiClient {
       } catch (ignored) {
         // abort 失败不掩盖原错误，暂存残片宿主会按龄清理。
       }
-      throw e;
+      if (e instanceof ApiError) {
+        throw e;
+      }
+      throw new Error('上传失败');
     }
   }
 }

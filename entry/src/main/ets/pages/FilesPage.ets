@@ -182,8 +182,10 @@ struct FilesPage {
           if (e instanceof ApiError && e.code === 'file-exists' &&
             await this.confirmOverwrite(`「${name}」已经存在，覆盖它？原内容会被替换。`)) {
             await this.client.createFile(this.joinPath(name), this.contentText, true);
-          } else {
+          } else if (e instanceof ApiError) {
             throw e;
+          } else {
+            throw new Error('操作失败');
           }
         }
         promptAction.showToast({ message: '文件已建好' });
@@ -194,8 +196,10 @@ struct FilesPage {
           if (e instanceof ApiError && e.code === 'file-exists' &&
             await this.confirmOverwrite(`目标名字「${name}」已经有文件了，覆盖它？`)) {
             await this.client.renameFile(this.target.path, name, true);
-          } else {
+          } else if (e instanceof ApiError) {
             throw e;
+          } else {
+            throw new Error('操作失败');
           }
         }
         promptAction.showToast({ message: '已重命名' });
@@ -502,16 +506,14 @@ struct FilesPage {
                     .fontSize(FontSize.SECTION)
                     .fontColor($r('app.color.accent'))
                     .padding(Space.S)
-                    .onClick((event: ClickEvent) => {
-                      event.stopPropagation();
+                    .onClick(() => {
                       this.openPanel('rename', e);
                     })
                   Text('删除')
                     .fontSize(FontSize.SECTION)
                     .fontColor($r('app.color.danger'))
                     .padding(Space.S)
-                    .onClick((event: ClickEvent) => {
-                      event.stopPropagation();
+                    .onClick(() => {
                       void this.deleteEntry(e);
                     })
                 } else {
