@@ -2,3 +2,12 @@ dist/
 entry/build/
 .hvigor/
 signing/
+# 签名与凭据（无论放在哪个目录都不入库）
+*.p12
+*.keystore
+*.jks
+keystore-password.txt
+build-profile.release.json5
+*.hap
+*.app
+oh_modules/
