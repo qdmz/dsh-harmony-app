@@ -91,8 +91,8 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     return 'ok';
   }));
 
-  steps.push(await step('raw.createMac HMAC|SHA256 (Kit)', async () => {
-    cryptoFramework.createMac('HMAC|SHA256');
+  steps.push(await step('raw.createMac SHA256 (Kit)', async () => {
+    cryptoFramework.createMac('SHA256');
     return 'ok';
   }));
 
@@ -153,7 +153,7 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
   }));
 
   const expectedCanonical: string =
-    'v2\nPOST\n/api/mobile/v1/session/send\n?fresh=1\n1761292800123\nRERERERERERERE\n' +
+    'v2\nPOST\n/api/mobile/v1/session/send\n?fresh=1\n1761292800123\nRERERERERERERERE\n' +
     '39abbda0fa1406570963b69ea850f349b6c3e340ad106a8865478b9b011ab1b3';
 
   steps.push(await step('mac.signRequest', async () => {
@@ -169,7 +169,7 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
   steps.push(await step('kit.mac.signRequest', async () => {
     const gen = cryptoFramework.createSymKeyGenerator('HMAC');
     const symKey = await gen.convertKey({ data: sig });
-    const mac = cryptoFramework.createMac('HMAC|SHA256');
+    const mac = cryptoFramework.createMac('SHA256');
     await mac.init(symKey);
     await mac.update({ data: utf8Encode(expectedCanonical) });
     const out = await mac.doFinal();
