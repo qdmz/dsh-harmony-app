@@ -18,9 +18,11 @@
 import http from '@ohos.net.http';
 import common from '@ohos.app.ability.common';
 import {
-  AgentPresetItem, ApiError, AttachmentData, ChatMessage, ConnectCandidate, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing,
+  AgentPresetItem, ApiError, AttachmentData, Channel, ChannelModel, ChannelSaveInput, ChannelsInfo, ChatMessage,
+  ConnectCandidate, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing, DiscoverResult,
   FileBytes, GitBranch, GitBranches, GitCommit, GitDiff, GitFileChange, GitLogPage, GitPushResult, GitRepoInfo,
-  GitStatus, HostSession, HostWebInfo, HostSettingsInfo, HostSettingsNamespace, MessagesResult, ModelEffort, ModelEntry,
+  GitStatus, HostSession, HostWebInfo, HostSettingsInfo, HostSettingsNamespace, LlmModelEntry, LlmModelGroup,
+  LlmProvider, MessagesResult, ModelEffort, ModelEntry,
   ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginBundle, PluginCatalogItem,
   PluginCatalogPage, PluginInspect, PluginItem, PluginOperation, PluginProgress, QuestionAnswer, ScheduleRecord,
   SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep, UploadResult, WorkspaceItem
@@ -698,6 +700,17 @@ export class ApiClient {
       }
       info.current = sel;
     }
+    const def: Object | undefined = json['defaultModel'];
+    if (def !== undefined && def !== null && typeof def === 'object') {
+      const dr: Record<string, Object> = def as Record<string, Object>;
+      const sel: ModelSelection = { provider: strOf(dr['provider']), model: strOf(dr['model']) };
+      if (sel.provider && sel.model) {
+        if (typeof dr['reasoningEffort'] === 'string') {
+          sel.reasoningEffort = dr['reasoningEffort'] as string;
+        }
+        info.defaultModel = sel;
+      }
+    }
     if (typeof json['routable'] === 'boolean') {
       info.routable = json['routable'] as boolean;
     }
@@ -1172,6 +1185,209 @@ export class ApiClient {
     return v as HostSettingsNamespace;
   }
 
+  /**
+   * 一次改同一命名空间的多个字段（默认模型要 provider+model 一起落，不能分两发）。
+   * ops 是 [{ path, value }]，宿主按 set 逐条应用；expectedRevision 做乐观并发。
+   */
+  async setHostSettings(ns: string, ops: Array<[string[], Object]>, expectedRevision: number):
+    Promise<HostSettingsNamespace> {
+    const list: Object[] = [];
+    for (const kv of ops) {
+      const op: Record<string, Object> = { 'op': 'set', 'path': kv[0] as Object[], 'value': kv[1] };
+      list.push(op);
+    }
+    const body: Record<string, Object> = { 'ns': ns, 'ops': list };
+    if (expectedRevision > 0) {
+      body['expectedRevision'] = expectedRevision;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/host-settings/mutate', { body: body });
+    const v: Object | undefined = json['namespace'];
+    if (v === undefined || typeof v !== 'object') {
+      throw new ApiError(0, 'bad-response', '宿主没有返回设置项的新视图');
+    }
+    return v as HostSettingsNamespace;
+  }
+
+  /* ── 模型渠道（/channels、/channels/discover|save|delete、/llm/*） ─────── */
+
+  /** 渠道清单（自建 + 外部）。带上次 revision 时宿主可能只回 unchanged。 */
+  async getChannels(revision?: string): Promise<ChannelsInfo> {
+    const query: Array<[string, string]> = [];
+    if (revision) {
+      query.push(['rev', revision]);
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/channels', { publicQuery: query });
+    const rev: string = typeof json['revision'] === 'string' ? json['revision'] as string :
+      (revision ? revision : '');
+    if (json['unchanged'] === true || !Array.isArray(json['channels'])) {
+      return { channels: [], revision: rev, unchanged: true };
+    }
+    const channels: Channel[] = [];
+    for (const c of json['channels'] as Object[]) {
+      const ch: Channel | null = parseChannel(c);
+      if (ch !== null) {
+        channels.push(ch);
+      }
+    }
+    return { channels: channels, revision: rev, unchanged: false };
+  }
+
+  /**
+   * 让宿主代取模型清单（渠道端点常常只有电脑能直连）。
+   * id 是编辑中的渠道：宿主按路由名取原来那把 Key；新建不带。
+   * 回包 baseUrl 是问通的那个（OpenAI 系可能被补了 /v1），保存时要写它。
+   * llm 服务缺失回 503 unsupported，取不到回 422 discover-failed（中文 message）。
+   */
+  async discoverChannel(id: string, protocol: string, baseUrl: string): Promise<DiscoverResult> {
+    const body: Record<string, Object> = { 'protocol': protocol, 'baseUrl': baseUrl };
+    if (id) {
+      body['id'] = id;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/channels/discover', { body: body });
+    const models: ChannelModel[] = [];
+    if (Array.isArray(json['models'])) {
+      for (const m of json['models'] as Object[]) {
+        const model: ChannelModel | null = parseChannelModel(m);
+        if (model !== null) {
+          models.push(model);
+        }
+      }
+    }
+    return { baseUrl: strOf(json['baseUrl']) || baseUrl, models: models };
+  }
+
+  /**
+   * 保存渠道：无 id 新建（id 由宿主按名称生成），有 id 编辑（不在自建清单回 404）。
+   * 不收 API Key：宿主把 profile 的 apiKeyEnv 写成 OFM_<ID>_KEY，Key 须在电脑上另设，
+   * 没设之前这条渠道对话会鉴权失败。返回宿主落盘后的渠道（含生成的 id）。
+   */
+  async saveChannel(input: ChannelSaveInput): Promise<Channel> {
+    const models: Object[] = [];
+    for (const m of input.models) {
+      const row: Record<string, Object> = { 'id': m.id };
+      if (m.name && m.name !== m.id) {
+        row['name'] = m.name;
+      }
+      if (m.contextWindow !== undefined && m.contextWindow > 0) {
+        row['contextWindow'] = Math.trunc(m.contextWindow);
+      }
+      if (m.maxTokens !== undefined && m.maxTokens > 0) {
+        row['maxTokens'] = Math.trunc(m.maxTokens);
+      }
+      if (m.vision === true) {
+        row['vision'] = true;
+      }
+      models.push(row);
+    }
+    const body: Record<string, Object> = {
+      'name': input.name, 'protocol': input.protocol, 'baseUrl': input.baseUrl, 'models': models
+    };
+    if (input.id) {
+      body['id'] = input.id;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/channels/save', { body: body });
+    const ch: Channel | null = parseChannel(json['channel']);
+    if (ch === null) {
+      throw new ApiError(0, 'bad-response', '宿主没有返回保存后的渠道');
+    }
+    return ch;
+  }
+
+  /** 删除一条自建渠道（非自建回 404）。 */
+  async deleteChannel(id: string): Promise<void> {
+    await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/channels/delete', { body: { 'id': id } });
+  }
+
+  /** 宿主模型目录（与会话无关）：每个提供方下真正可请求的模型。 */
+  async getLlmModels(): Promise<LlmModelGroup[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/llm/models');
+    const groups: LlmModelGroup[] = [];
+    if (Array.isArray(json['groups'])) {
+      for (const g of json['groups'] as Object[]) {
+        if (g === null || typeof g !== 'object') {
+          continue;
+        }
+        const gr: Record<string, Object> = g as Record<string, Object>;
+        const provider: string = strOf(gr['provider']);
+        if (!provider) {
+          continue;
+        }
+        const models: LlmModelEntry[] = [];
+        if (Array.isArray(gr['models'])) {
+          for (const m of gr['models'] as Object[]) {
+            if (m === null || typeof m !== 'object') {
+              continue;
+            }
+            const mr: Record<string, Object> = m as Record<string, Object>;
+            const id: string = strOf(mr['id']);
+            if (!id) {
+              continue;
+            }
+            const entry: LlmModelEntry = { id: id, name: strOf(mr['name']) || id };
+            if (Array.isArray(mr['reasoningEfforts'])) {
+              const efforts: string[] = [];
+              for (const e of mr['reasoningEfforts'] as Object[]) {
+                if (typeof e === 'string' && e !== '') {
+                  efforts.push(e as string);
+                }
+              }
+              if (efforts.length > 0) {
+                entry.reasoningEfforts = efforts;
+              }
+            }
+            models.push(entry);
+          }
+        }
+        groups.push({
+          provider: provider,
+          displayName: strOf(gr['displayName']) || provider,
+          models: models
+        });
+      }
+    }
+    return groups;
+  }
+
+  /** 宿主模型提供方名单（只读）：哪些 provider 存在、哪个在生效。 */
+  async getLlmProviders(): Promise<LlmProvider[]> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/llm/providers');
+    const providers: LlmProvider[] = [];
+    if (Array.isArray(json['providers'])) {
+      for (const p of json['providers'] as Object[]) {
+        if (p === null || typeof p !== 'object') {
+          continue;
+        }
+        const pr: Record<string, Object> = p as Record<string, Object>;
+        const provider: string = strOf(pr['provider']);
+        if (!provider) {
+          continue;
+        }
+        providers.push({
+          provider: provider,
+          displayName: strOf(pr['displayName']) || provider,
+          active: pr['active'] === true
+        });
+      }
+    }
+    return providers;
+  }
+
+  /**
+   * 全局默认模型（新会话会用的那个）。走 /session/models 的 defaultModel，
+   * 不带 sessionId 时宿主只回全局目录与默认；读不到 / 没设默认回 null。
+   */
+  async getDefaultModel(): Promise<ModelSelection | null> {
+    const info: ModelsInfo = await this.getModels('');
+    return info.defaultModel ? info.defaultModel : null;
+  }
+
   /** 宿主当前公布的连接候选（局域网 / 直连 / 中转）。 */
   async getConnectionInfo(): Promise<ConnectionInfo> {
     const json: Record<string, Object> = await this.request<Record<string, Object>>(
@@ -1506,4 +1722,68 @@ function toGitStatus(json: Record<string, Object>): GitStatus {
 
 function strOf(v: Object | undefined): string {
   return typeof v === 'string' ? v as string : '';
+}
+
+function parseChannelModel(v: Object | undefined): ChannelModel | null {
+  if (v === undefined || v === null || typeof v !== 'object') {
+    return null;
+  }
+  const r: Record<string, Object> = v as Record<string, Object>;
+  const id: string = strOf(r['id']);
+  if (!id) {
+    return null;
+  }
+  const model: ChannelModel = { id: id, name: strOf(r['name']) || id };
+  if (typeof r['contextWindow'] === 'number' && (r['contextWindow'] as number) > 0) {
+    model.contextWindow = Math.trunc(r['contextWindow'] as number);
+  }
+  if (typeof r['maxTokens'] === 'number' && (r['maxTokens'] as number) > 0) {
+    model.maxTokens = Math.trunc(r['maxTokens'] as number);
+  }
+  if (r['vision'] === true) {
+    model.vision = true;
+  }
+  return model;
+}
+
+function parseChannel(v: Object | undefined): Channel | null {
+  if (v === undefined || v === null || typeof v !== 'object') {
+    return null;
+  }
+  const r: Record<string, Object> = v as Record<string, Object>;
+  const id: string = strOf(r['id']);
+  if (!id) {
+    return null;
+  }
+  const models: ChannelModel[] = [];
+  if (Array.isArray(r['models'])) {
+    for (const m of r['models'] as Object[]) {
+      const model: ChannelModel | null = parseChannelModel(m);
+      if (model !== null) {
+        models.push(model);
+      }
+    }
+  }
+  const ch: Channel = {
+    id: id,
+    source: strOf(r['source']) || 'external',
+    name: strOf(r['name']) || id,
+    models: models
+  };
+  if (typeof r['active'] === 'boolean') {
+    ch.active = r['active'] as boolean;
+  }
+  if (typeof r['protocol'] === 'string' && r['protocol'] !== '') {
+    ch.protocol = r['protocol'] as string;
+  }
+  if (typeof r['baseUrl'] === 'string' && r['baseUrl'] !== '') {
+    ch.baseUrl = r['baseUrl'] as string;
+  }
+  if (r['importable'] === true) {
+    ch.importable = true;
+  }
+  if (typeof r['keySet'] === 'boolean') {
+    ch.keySet = r['keySet'] as boolean;
+  }
+  return ch;
 }

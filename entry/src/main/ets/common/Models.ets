@@ -404,6 +404,8 @@ export interface ModelSelection {
 
 export interface ModelsInfo {
   current?: ModelSelection;
+  /** 全局默认（新会话会用的那个），宿主单独下发；没有就不给。 */
+  defaultModel?: ModelSelection;
   groups: ModelGroup[];
   routable?: boolean;
 }
@@ -790,4 +792,73 @@ export interface HostSettingsNamespace {
 export interface HostSettingsInfo {
   writable: boolean;
   namespaces: HostSettingsNamespace[];
+}
+
+/* ── 模型渠道（宿主 lib/mobile/channels.js） ─────────────────────────────── */
+
+/** 渠道下的一个模型；能力字段只在拉取清单 / 保存时出现，列表里只有 id 与 name。 */
+export interface ChannelModel {
+  id: string;
+  name: string;
+  contextWindow?: number;
+  maxTokens?: number;
+  vision?: boolean;
+}
+
+/**
+ * 一条渠道。source='custom' 是本机自建（在 llm-pi-ai 的 providers 里），可编辑/删除；
+ * source='external' 是别的插件 / 宿主提供的，只读。keySet 宿主查不到凭据状态时不给，
+ * 按「未知」处理，别谎报未设置。
+ */
+export interface Channel {
+  id: string;
+  source: string;
+  name: string;
+  active?: boolean;
+  protocol?: string;
+  baseUrl?: string;
+  models: ChannelModel[];
+  importable?: boolean;
+  keySet?: boolean;
+}
+
+export interface ChannelsInfo {
+  channels: Channel[];
+  revision: string;
+  unchanged: boolean;
+}
+
+/** POST /channels/discover 的回包；baseUrl 是问通的那个（可能被补了 /v1），保存要写它。 */
+export interface DiscoverResult {
+  baseUrl: string;
+  models: ChannelModel[];
+}
+
+/** 保存渠道的入参（不带 API Key：Key 在宿主凭据侧按 OFM_<ID>_KEY 另设）。 */
+export interface ChannelSaveInput {
+  id?: string;
+  name: string;
+  protocol: string;
+  baseUrl: string;
+  models: ChannelModel[];
+}
+
+/* ── LLM 目录（宿主 lib/mobile/host-settings.js 的 /llm/*） ──────────────── */
+
+export interface LlmProvider {
+  provider: string;
+  displayName: string;
+  active: boolean;
+}
+
+export interface LlmModelEntry {
+  id: string;
+  name: string;
+  reasoningEfforts?: string[];
+}
+
+export interface LlmModelGroup {
+  provider: string;
+  displayName: string;
+  models: LlmModelEntry[];
 }

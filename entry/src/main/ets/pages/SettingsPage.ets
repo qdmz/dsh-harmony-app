@@ -605,6 +605,10 @@ struct SettingsPage {
               router.pushUrl({ url: 'pages/HostSettingsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('模型渠道与默认模型', false, () => {
+              router.pushUrl({ url: 'pages/ChannelsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.actionRow('电脑网页版 / 浏览器', false, () => {
               router.pushUrl({ url: 'pages/HostWebPage' });
             })
