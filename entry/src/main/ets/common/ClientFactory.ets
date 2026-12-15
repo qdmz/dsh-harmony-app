@@ -1,6 +1,9 @@
 /**
- * 页面共用：从本地存储取出配对记录与设备身份，组一个 ApiClient。
- * 没配对时返回 null，由调用页决定跳回配对页。
+ * 页面共用：从本地存储取出当前宿主的配对记录与设备身份，组一个 ApiClient。
+ * 多宿主下 loadHostSession 返回当前宿主，所以经这里打开的页面天然跟随切换；
+ * 没配对任何宿主时返回 null，由调用页决定跳回配对页。
+ * client 回调 saveHostSession 只 upsert 该条、不动当前指针，
+ * 后台旧 client 的迟到回调不会把当前宿主切回去，也不会复活已删除的宿主。
  */
 import common from '@ohos.app.ability.common';
 import i18n from '@ohos.i18n';

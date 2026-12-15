@@ -121,6 +121,8 @@ struct ChatPage {
   @State lightboxUri: string = '';
 
   private sessionId: string = '';
+  /** 本页会话所属宿主 instanceId：消息缓存/阅读位置按它隔离。 */
+  private hostId: string = '';
   private client: ApiClient | null = null;
   private lastSeq: number = 0;
   private streamSeq: number = 0;
@@ -157,6 +159,7 @@ struct ChatPage {
       router.replaceUrl({ url: 'pages/PairPage' });
       return;
     }
+    this.hostId = session.instanceId;
     const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
     const client: ApiClient = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
@@ -167,7 +170,7 @@ struct ChatPage {
       return client.getAttachment(sessionId, attachmentId);
     });
     // 1) 缓存秒开
-    const cached: CachedChat | null = loadChat(ctx, sid);
+    const cached: CachedChat | null = loadChat(ctx, session.instanceId, sid);
     if (cached !== null && cached.items.length > 0) {
       this.messages = cached.items;
       this.lastSeq = cached.lastSeq;
@@ -277,11 +280,11 @@ struct ChatPage {
       atBottom: this.followTail,
       anchorId: this.messages.length > 0 ? this.messages[idx].id : ''
     };
-    setScrollMemo(this.sessionId, memo);
+    setScrollMemo(this.hostId, this.sessionId, memo);
   }
 
   private restoreScroll(): void {
-    const memo: ScrollMemo | null = getScrollMemo(this.sessionId);
+    const memo: ScrollMemo | null = getScrollMemo(this.hostId, this.sessionId);
     setTimeout(() => {
       if (memo === null || memo.atBottom) {
         this.followTail = true;
@@ -413,7 +416,7 @@ struct ChatPage {
 
   private persistNow(): void {
     if (this.sessionId && this.messages.length > 0) {
-      saveChat(this.ctx(), this.sessionId, this.messages, this.lastSeq);
+      saveChat(this.ctx(), this.hostId, this.sessionId, this.messages, this.lastSeq);
     }
   }
 

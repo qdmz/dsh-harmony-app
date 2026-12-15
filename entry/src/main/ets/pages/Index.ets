@@ -1,5 +1,5 @@
 /**
- * 启动分发页：本机存有宿主会话（已配对）→ 会话列表；没有 → 配对页。
+ * 启动分发页：本机存有当前宿主会话（已配对至少一台，含旧版单宿主迁移）→ 会话列表；没有 → 配对页。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';

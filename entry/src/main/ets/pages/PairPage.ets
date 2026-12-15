@@ -11,6 +11,9 @@
  *
  * 配对成功后立刻用新凭据真打一发 GET /status（全信封往返）验证可用，再进列表页——
  * 存下凭据 ≠ 能用，必须验过才算配上（知识库口径：credential 段之后还有 verify）。
+ *
+ * 多宿主：配对成功的新宿主按 instanceId upsert 进已配对列表并设为当前，
+ * 已配对的其它电脑原样保留、不被覆盖。从设置「配对另一台电脑」进来时可返回取消。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
@@ -20,7 +23,7 @@ import { scanBarcode, scanCore } from '@kit.ScanKit';
 import { ApiClient } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession, PairInvite } from '../common/Models';
 import { candidatesOf, pairWithInvite, parseInvite } from '../common/Pairing';
-import { loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
+import { listHostSessions, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { runE2eeSelfTest, SelfTestStep } from '../common/E2eeSelfTest';
 
 const DEVICE_DISPLAY_NAME: string = 'HarmonyOS 手机';
@@ -32,9 +35,23 @@ struct PairPage {
   @State busy: boolean = false;
   @State statusText: string = '';
   @State selfTestLines: string[] = [];
+  /** 栈里还有上一页（从设置进来配对另一台/重新配对）时给返回入口。 */
+  @State canGoBack: boolean = false;
+  /** 本机已有已配对宿主：这次是再配一台，文案与首次配对区分。 */
+  @State addingAnother: boolean = false;
 
   private ctx(): common.UIAbilityContext {
     return getContext(this) as common.UIAbilityContext;
+  }
+
+  async aboutToAppear(): Promise<void> {
+    try {
+      this.canGoBack = router.getState().index > 0;
+    } catch (e) {
+      this.canGoBack = false;
+    }
+    const hosts: HostSession[] = await listHostSessions(this.ctx());
+    this.addingAnother = hosts.length > 0;
   }
 
   async startScan(): Promise<void> {
@@ -67,7 +84,8 @@ struct PairPage {
       const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(this.ctx(), DEVICE_DISPLAY_NAME);
       const session: HostSession = await pairWithInvite(invite, identity.deviceKey, identity.keyId,
         identity.deviceName);
-      await saveHostSession(this.ctx(), session);
+      // upsert 并设为当前：已配对的其它电脑保留不动（同 instanceId 重配则原地更新）。
+      await saveHostSession(this.ctx(), session, true);
       // 凭据真验一发：全信封打 /status，能解回来才算配对完成。
       this.statusText = '配对成功，正在验证凭据…';
       const client = new ApiClient(this.ctx(), session, identity, (s: HostSession) => {
@@ -104,11 +122,23 @@ struct PairPage {
   build() {
     Scroll() {
       Column() {
-        Text('连接你的电脑')
+        if (this.canGoBack) {
+          Text('‹ 返回')
+            .fontSize(16)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+            .margin({ top: 16 })
+            .onClick(() => {
+              router.back();
+            })
+        }
+        Text(this.addingAnother ? '配对另一台电脑' : '连接你的电脑')
           .fontSize(24)
           .fontWeight(FontWeight.Bold)
           .margin({ top: 24, bottom: 8 })
-        Text('在电脑的 DSH 插件页打开「移动端配对」，扫一扫二维码即可。本机与电脑不在同一 Wi-Fi 时会走中转（只转发密文）。')
+        Text(this.addingAnother ?
+          '在另一台电脑的 DSH 插件页打开「移动端配对」，扫一扫二维码即可。配对成功后它会加入已配对列表并成为当前电脑，原来配对的电脑保留不动。' :
+          '在电脑的 DSH 插件页打开「移动端配对」，扫一扫二维码即可。本机与电脑不在同一 Wi-Fi 时会走中转（只转发密文）。')
           .fontSize(14)
           .fontColor($r('app.color.text_secondary'))
           .margin({ bottom: 20 })

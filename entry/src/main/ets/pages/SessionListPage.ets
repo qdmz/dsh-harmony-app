@@ -10,13 +10,17 @@
  *  - 空会话（blank）与子代理会话（origin=subagent）不进列表；运行中的空会话保留。
  *  - 长按：置顶/取消置顶、归档/恢复、复制 ID。归档运行中的会话需确认「停止并归档」。
  *  - 列表变化时（App 不在前台）发本地通知：完成 / 出错 / 待处理。
+ *  - 多宿主：本页绑定 Store 的当前宿主；从设置切回时若当前宿主变了，整页重绑
+ *    （清旧列表/事件流，画新宿主自己的缓存），不残留旧宿主会话。标题下宿主名可点进设置切换。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
 import promptAction from '@ohos.promptAction';
 import { ApiClient, SseConnection } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession, SessionListResult, SessionSummary, WorkspaceRef } from '../common/Models';
-import { getCurrentWorkspace, loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
+import {
+  getCurrentWorkspace, listHostSessions, loadHostSession, loadOrCreateDeviceIdentity, saveHostSession
+} from '../common/Store';
 import { loadSessions, saveSessions } from '../common/ChatCache';
 import { ensurePermission, isNotifyEnabled, notifyListChanges } from '../common/Notifier';
 import { FontSize, Radius, Size, Space } from '../common/Design';
@@ -41,6 +45,8 @@ struct SessionListPage {
   @State creating: boolean = false;
   @State pulling: boolean = false;
   private client: ApiClient | null = null;
+  /** 本页当前绑定的宿主 instanceId；切回本页时与 Store 的当前宿主比对，不同就重绑。 */
+  private hostId: string = '';
   private revision: string = '';
   private timer: number = -1;
   private pollMs: number = 0;
@@ -49,6 +55,8 @@ struct SessionListPage {
   private eventsRetry: number = -1;
   private refreshTimer: number = -1;
   private refreshing: boolean = false;
+  /** 正在刷新的宿主；切宿主后新宿主的刷新不被旧宿主的在途刷新挡住。 */
+  private refreshingHostId: string = '';
 
   private ctx(): common.UIAbilityContext {
     return getContext(this) as common.UIAbilityContext;
@@ -61,12 +69,35 @@ struct SessionListPage {
       router.replaceUrl({ url: 'pages/PairPage' });
       return;
     }
-    this.hostName = session.hostName ? session.hostName : session.instanceId;
-    const cached: SessionSummary[] = loadSessions(ctx);
-    if (cached.length > 0) {
-      this.sessions = cached;
-      this.loading = false;
+    await this.bindHost(session);
+    if (await isNotifyEnabled(ctx)) {
+      void ensurePermission(ctx);
     }
+  }
+
+  /**
+   * 把本页绑到一台宿主：清掉上一台的列表/归档/revision/事件流，
+   * 先画这台宿主自己的缓存，再拉真数据。首次进入与切换宿主后切回都走这里，
+   * 保证不残留旧宿主的会话。
+   */
+  private async bindHost(session: HostSession): Promise<void> {
+    const ctx = this.ctx();
+    this.closeEvents();
+    if (this.eventsRetry >= 0) {
+      clearTimeout(this.eventsRetry);
+      this.eventsRetry = -1;
+    }
+    this.hostId = session.instanceId;
+    this.hostName = session.hostName ? session.hostName : session.instanceId;
+    this.revision = '';
+    this.errorText = '';
+    this.archived = [];
+    this.showArchived = false;
+    this.query = '';
+    this.streamLive = false;
+    const cached: SessionSummary[] = loadSessions(ctx, session.instanceId);
+    this.sessions = cached;
+    this.loading = cached.length === 0;
     const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
     this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
@@ -74,21 +105,37 @@ struct SessionListPage {
     await this.refresh();
     this.setPoll(FAST_POLL_MS);
     this.openEvents();
-    if (await isNotifyEnabled(ctx)) {
-      void ensurePermission(ctx);
-    }
   }
 
   onPageShow(): void {
-    if (this.client) {
-      // 从聊天页回来：已读状态、标题可能变了
-      this.revision = '';
-      void this.refresh();
-      if (this.events === null) {
-        this.openEvents();
-      }
+    if (!this.client) {
+      return;
+    }
+    void this.checkHostOnShow();
+  }
+
+  /** 切回本页：当前宿主变了（在设置里切换/配对了另一台）就重绑；没变只刷新。 */
+  private async checkHostOnShow(): Promise<void> {
+    const session: HostSession | null = await loadHostSession(this.ctx());
+    if (!session) {
+      router.replaceUrl({ url: 'pages/PairPage' });
+      return;
+    }
+    if (session.instanceId !== this.hostId) {
+      await this.bindHost(session);
+      return;
+    }
+    // 从聊天页回来：已读状态、标题可能变了
+    this.revision = '';
+    void this.refresh();
+    if (this.pollMs === 0) {
+      this.setPoll(this.streamLive ? SLOW_POLL_MS : FAST_POLL_MS);
+    }
+    if (this.events === null) {
+      this.openEvents();
     }
   }
+
 
   aboutToDisappear(): void {
     this.setPoll(0);
@@ -193,37 +240,73 @@ struct SessionListPage {
   /* ── 数据 ───────────────────────────────────────────────────── */
 
   async refresh(): Promise<void> {
-    if (!this.client || this.refreshing) {
+    if (!this.client || (this.refreshing && this.refreshingHostId === this.hostId)) {
       return;
     }
+    // 记下发起时的宿主：刷新途中切了宿主，旧宿主的结果不许写进新宿主的列表/缓存。
+    const client: ApiClient = this.client;
+    const hid: string = this.hostId;
     this.refreshing = true;
+    this.refreshingHostId = hid;
     try {
-      const result: SessionListResult = await this.client.getSessions(this.revision);
+      const result: SessionListResult = await client.getSessions(this.revision);
+      if (hid !== this.hostId) {
+        return;
+      }
       this.errorText = '';
       if (!result.unchanged) {
         const prev: SessionSummary[] = this.sessions;
         this.sessions = result.items;
         this.revision = result.revision;
-        saveSessions(this.ctx(), result.items);
+        saveSessions(this.ctx(), hid, result.items);
         void notifyListChanges(this.ctx(), prev, result.items);
-        updateCards(this.ctx(), this.hostName, result.items);
+        // 桌面卡片只跟当前宿主：本页还绑着旧宿主在后台刷时，不许把卡片翻回旧宿主。
+        const cur: HostSession | null = await loadHostSession(this.ctx());
+        if (cur && cur.instanceId === hid && hid === this.hostId) {
+          updateCards(this.ctx(), this.hostName, result.items);
+        }
       }
       if (this.showArchived) {
-        this.archived = await this.client.getArchivedSessions();
+        const archived: SessionSummary[] = await client.getArchivedSessions();
+        if (hid === this.hostId) {
+          this.archived = archived;
+        }
       }
     } catch (e) {
+      if (hid !== this.hostId) {
+        return;
+      }
       if (e instanceof ApiError) {
         this.errorText = e.userText();
         if (e.httpStatus === 401) {
-          // 凭据吊销/过期：宿主明确说不要盲目重连，送回配对页重扫码。
-          router.replaceUrl({ url: 'pages/PairPage' });
+          // 凭据吊销/过期：宿主明确说不要盲目重连。
+          const cur: HostSession | null = await loadHostSession(this.ctx());
+          if (!cur || cur.instanceId !== hid) {
+            // 这台已被切换走/删除（本页还在后台拿旧 client 刷）：静默停掉，
+            // 切回本页时 checkHostOnShow 会重绑到当前宿主。
+            this.setPoll(0);
+            this.closeEvents();
+          } else {
+            const hosts: HostSession[] = await listHostSessions(this.ctx());
+            if (hosts.length <= 1) {
+              router.replaceUrl({ url: 'pages/PairPage' });
+            } else {
+              // 多台时停轮询并提示去设置切换/重新配对，不把人困在配对页回不来。
+              this.errorText = '这台电脑的凭据已失效。到「设置」切换到另一台，或重新配对这台。';
+              this.setPoll(0);
+              this.closeEvents();
+            }
+          }
         }
       } else {
         this.errorText = '刷新失败：' + (e as Error).message;
       }
     } finally {
-      this.loading = false;
-      this.refreshing = false;
+      if (this.refreshingHostId === hid) {
+        this.loading = false;
+        this.refreshing = false;
+        this.refreshingHostId = '';
+      }
     }
   }
 
@@ -444,12 +527,15 @@ struct SessionListPage {
                 .height(6)
                 .fill(this.errorText ? $r('app.color.danger') :
                   (this.streamLive ? $r('app.color.success') : $r('app.color.text_tertiary')))
-              Text(this.hostName)
+              Text(this.hostName + ' ›')
                 .fontSize(FontSize.CAPTION)
                 .fontColor($r('app.color.text_tertiary'))
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
                 .margin({ left: Space.XS })
+                .onClick(() => {
+                  router.pushUrl({ url: 'pages/SettingsPage' });
+                })
             }
           }
           .layoutWeight(1)

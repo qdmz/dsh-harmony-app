@@ -43,6 +43,9 @@ struct FilesPage {
   @State progressText: string = '';
   private target: DirEntry | null = null;
   private client: ApiClient | null = null;
+  /** 本页当前绑定的宿主 instanceId；切回本页时与 Store 的当前宿主比对。 */
+  private hostId: string = '';
+  private shown: boolean = false;
   private history: string[] = [];
 
   private ctx(): common.UIAbilityContext {
@@ -56,12 +59,43 @@ struct FilesPage {
       router.replaceUrl({ url: 'pages/PairPage' });
       return;
     }
+    this.hostId = session.instanceId;
     const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
     this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
     });
     const params = router.getParams() as FilesParams;
     await this.load(params && params.path ? params.path : undefined, false);
+  }
+
+  onPageShow(): void {
+    // 切回本页时若当前宿主变了（在设置里切换/配对了另一台），
+    // 旧宿主的目录路径在新宿主上无意义：重绑 client 并回新宿主主目录。
+    if (this.shown && this.client) {
+      void this.checkHostOnShow();
+    }
+    this.shown = true;
+  }
+
+  private async checkHostOnShow(): Promise<void> {
+    const ctx = this.ctx();
+    const session: HostSession | null = await loadHostSession(ctx);
+    if (!session) {
+      router.replaceUrl({ url: 'pages/PairPage' });
+      return;
+    }
+    if (session.instanceId === this.hostId) {
+      return;
+    }
+    this.hostId = session.instanceId;
+    this.history = [];
+    this.listing = null;
+    this.panel = '';
+    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+    this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
+      void saveHostSession(ctx, s);
+    });
+    await this.load(undefined, false);
   }
 
   onBackPress(): boolean {

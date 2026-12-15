@@ -1,9 +1,13 @@
 /**
  * 设置页（纵向分组，系统返回先关二级内容再退页）。
  *
- *  - 连接：电脑名、实例 ID、当前地址；候选地址列表（点选切换首选），从宿主 /connection-info 刷新候选；
- *    「测试连接」打一发全信封 /status 并给出耗时。
- *  - 凭据：设备 ID、密钥标识、凭据到期时间；重新配对（尽力吊销本机凭据 → 清本地会话与缓存 → 回配对页）。
+ *  - 已配对的电脑（多宿主）：列表显示全部已配对宿主与当前标记，点选切换当前宿主；
+ *    「配对另一台电脑」进配对页（新宿主加入列表并设为当前，不覆盖旧的）；
+ *    每条可单独删除（二次确认，只删该条凭据与它的缓存；删当前条则切到剩余第一条）。
+ *  - 当前连接：当前宿主的电脑名、实例 ID、当前地址；候选地址列表（点选切换首选），
+ *    从宿主 /connection-info 刷新候选；「测试连接」打一发全信封 /status 并给出耗时。
+ *  - 凭据：当前宿主的设备 ID、密钥标识、凭据到期时间；重新配对只影响当前条
+ *    （尽力吊销本机凭据 → 删该条与它的缓存 → 回配对页重扫；其它宿主不动）。
  *  - 外观：跟随系统 / 浅色 / 深色。通知：完成与待处理提醒开关。
  *  - 工具：协议自检（官方测试向量）、自动化（定时任务）、宿主插件清单。
  *  - 关于：版本号、协议版本、契约来源与设计参考声明。
@@ -14,8 +18,10 @@ import promptAction from '@ohos.promptAction';
 import bundleManager from '@ohos.bundle.bundleManager';
 import { ApiClient } from '../common/ApiClient';
 import { ApiError, ConnectCandidate, ConnectionInfo, DeviceIdentity, HostSession } from '../common/Models';
-import { clearHostSession, loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
-import { clearAllCache } from '../common/ChatCache';
+import {
+  listHostSessions, loadHostSession, loadOrCreateDeviceIdentity, removeHostSession, saveHostSession, setCurrentHost
+} from '../common/Store';
+import { clearHostCache } from '../common/ChatCache';
 import { runE2eeSelfTest, SelfTestStep } from '../common/E2eeSelfTest';
 import { loadAndApplyTheme, saveTheme } from '../common/Theme';
 import { isNotifyEnabled, setNotifyEnabled } from '../common/Notifier';
@@ -37,6 +43,7 @@ interface ThemeChoice {
 @Component
 struct SettingsPage {
   @State host: HostSession | null = null;
+  @State hosts: HostSession[] = [];
   @State identity: DeviceIdentity | null = null;
   @State themeMode: string = THEME_SYSTEM;
   @State notifyOn: boolean = true;
@@ -45,6 +52,7 @@ struct SettingsPage {
   @State busy: boolean = false;
   @State versionText: string = '';
   private client: ApiClient | null = null;
+  private shown: boolean = false;
 
   private ctx(): common.UIAbilityContext {
     return getContext(this) as common.UIAbilityContext;
@@ -61,16 +69,79 @@ struct SettingsPage {
     }
     this.themeMode = await loadAndApplyTheme(ctx);
     this.notifyOn = await isNotifyEnabled(ctx);
-    const session: HostSession | null = await loadHostSession(ctx);
-    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
-    this.identity = identity;
-    this.host = session;
-    if (session) {
-      this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
-        void saveHostSession(ctx, s);
-        this.host = s;
-      });
+    this.identity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+    await this.reloadHosts();
+  }
+
+  onPageShow(): void {
+    // 从配对页/子页回来时当前宿主可能已变（配对了另一台）：重读列表与当前条。
+    if (this.shown) {
+      void this.reloadHosts();
     }
+    this.shown = true;
+  }
+
+  /** 重读宿主列表与当前宿主，并按当前宿主重建 client。 */
+  private async reloadHosts(): Promise<void> {
+    const ctx = this.ctx();
+    const prevId: string = this.host ? this.host.instanceId : '';
+    this.hosts = await listHostSessions(ctx);
+    this.host = await loadHostSession(ctx);
+    if (!this.host || this.host.instanceId !== prevId) {
+      this.pingText = '';
+    }
+    await this.rebuildClient();
+  }
+
+  private hostLabel(h: HostSession): string {
+    return h.hostName ? h.hostName : '未命名电脑';
+  }
+
+  /** 点选切换当前宿主；本页的连接/地址/凭据组随即跟随新当前条。 */
+  async switchHost(h: HostSession): Promise<void> {
+    if (this.host && this.host.instanceId === h.instanceId) {
+      return;
+    }
+    const ok: boolean = await setCurrentHost(this.ctx(), h.instanceId);
+    if (!ok) {
+      promptAction.showToast({ message: '这台电脑已不在列表里' });
+      await this.reloadHosts();
+      return;
+    }
+    await this.reloadHosts();
+    promptAction.showToast({ message: `已切换到「${this.hostLabel(h)}」` });
+  }
+
+  /** 删除一条宿主：二次确认，只删该条凭据与它的本地缓存。 */
+  async deleteHost(h: HostSession): Promise<void> {
+    const isCurrent: boolean = this.host !== null && this.host.instanceId === h.instanceId;
+    const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
+      title: '删除这台电脑',
+      message: `删除「${this.hostLabel(h)}」的配对凭据与本机缓存？` +
+        (isCurrent ? '它是当前电脑，删除后会自动切换到列表里的另一台（没有剩余时回到配对页）。' :
+          '其它已配对的电脑不受影响。') +
+        '之后想再连这台，需要重新扫码配对。',
+      buttons: [
+        { text: '取消', color: '#7A7D83' },
+        { text: '删除', color: '#B3261E' }
+      ]
+    });
+    if (res.index !== 1) {
+      return;
+    }
+    const ctx = this.ctx();
+    const next: HostSession | null = await removeHostSession(ctx, h.instanceId);
+    clearHostCache(ctx, h.instanceId);
+    if (!next) {
+      router.clear();
+      router.replaceUrl({ url: 'pages/PairPage' });
+      return;
+    }
+    await this.reloadHosts();
+    promptAction.showToast({
+      message: isCurrent ? `已删除「${this.hostLabel(h)}」，已切换到「${this.hostLabel(next)}」` :
+        `已删除「${this.hostLabel(h)}」`
+    });
   }
 
   private candidates(): KeyedCandidate[] {
@@ -107,8 +178,12 @@ struct SettingsPage {
     if (this.host && this.identity) {
       this.client = new ApiClient(ctx, this.host, this.identity, (s: HostSession) => {
         void saveHostSession(ctx, s);
-        this.host = s;
+        if (this.host && this.host.instanceId === s.instanceId) {
+          this.host = s;
+        }
       });
+    } else {
+      this.client = null;
     }
   }
 
@@ -207,9 +282,15 @@ struct SettingsPage {
   }
 
   async repair(): Promise<void> {
+    if (!this.host) {
+      return;
+    }
+    const target: HostSession = this.host;
+    const others: number = this.hosts.length - 1;
     const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-      title: '重新配对',
-      message: '会断开与这台电脑的连接，并清除本机的会话缓存。之后需要在电脑上重新扫码。',
+      title: '重新配对这台电脑',
+      message: `会断开与「${this.hostLabel(target)}」的连接，并清除它在本机的会话缓存，之后需要在电脑上重新扫码。` +
+        (others > 0 ? `其它 ${others} 台已配对的电脑不受影响。` : ''),
       buttons: [
         { text: '取消', color: '#7A7D83' },
         { text: '重新配对', color: '#B3261E' }
@@ -227,10 +308,16 @@ struct SettingsPage {
       }
     }
     const ctx = this.ctx();
-    await clearHostSession(ctx);
-    clearAllCache(ctx);
-    router.clear();
-    router.replaceUrl({ url: 'pages/PairPage' });
+    // 只删当前这一条与其缓存；还有剩余宿主时当前指针已切过去，
+    // 配对页重扫成功后这台会重新加入列表并设为当前。
+    const next: HostSession | null = await removeHostSession(ctx, target.instanceId);
+    clearHostCache(ctx, target.instanceId);
+    if (!next) {
+      router.clear();
+      router.replaceUrl({ url: 'pages/PairPage' });
+    } else {
+      router.pushUrl({ url: 'pages/PairPage' });
+    }
   }
 
   private themeChoices(): ThemeChoice[] {
@@ -317,8 +404,71 @@ struct SettingsPage {
 
       Scroll() {
         Column() {
-          // 连接
-          this.sectionTitle('连接')
+          // 已配对的电脑（多宿主切换）
+          this.sectionTitle('已配对的电脑')
+          Column() {
+            ForEach(this.hosts, (h: HostSession) => {
+              Row() {
+                Row() {
+                  Text(this.host && this.host.instanceId === h.instanceId ? '◉' : '○')
+                    .fontSize(FontSize.ROW)
+                    .fontColor(this.host && this.host.instanceId === h.instanceId ?
+                      $r('app.color.accent') : $r('app.color.text_tertiary'))
+                    .width(24)
+                  Column() {
+                    Text(this.hostLabel(h))
+                      .fontSize(FontSize.ROW)
+                      .fontColor($r('app.color.text_primary'))
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    Text(h.hostPlatform ? h.hostPlatform : h.instanceId)
+                      .fontSize(FontSize.CAPTION)
+                      .fontColor($r('app.color.text_tertiary'))
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  }
+                  .layoutWeight(1)
+                  .alignItems(HorizontalAlign.Start)
+                  if (this.host && this.host.instanceId === h.instanceId) {
+                    Text('当前')
+                      .fontSize(FontSize.MICRO)
+                      .fontColor($r('app.color.accent'))
+                      .backgroundColor($r('app.color.accent_surface'))
+                      .borderRadius(Radius.BADGE)
+                      .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+                      .margin({ right: Space.S })
+                  }
+                }
+                .layoutWeight(1)
+                .height('100%')
+                .onClick(() => {
+                  void this.switchHost(h);
+                })
+                Text('删除')
+                  .fontSize(FontSize.COMPACT)
+                  .fontColor($r('app.color.danger'))
+                  .padding({ left: Space.S, right: Space.XS, top: Space.S, bottom: Space.S })
+                  .onClick(() => {
+                    void this.deleteHost(h);
+                  })
+              }
+              .width('100%')
+              .height(Size.ROW_STD)
+              .padding({ left: Space.M, right: Space.M })
+            }, (h: HostSession) => h.instanceId)
+            if (this.hosts.length > 0) {
+              Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            }
+            this.actionRow('配对另一台电脑', false, () => {
+              router.pushUrl({ url: 'pages/PairPage' });
+            })
+          }
+          .backgroundColor($r('app.color.surface_raised'))
+          .borderRadius(Radius.GROUP)
+          .margin({ left: Space.PAGE, right: Space.PAGE })
+
+          // 当前连接
+          this.sectionTitle('当前连接')
           Column() {
             this.infoRow('电脑', this.host ? (this.host.hostName ? this.host.hostName : '未命名') : '未配对', false)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
@@ -388,7 +538,7 @@ struct SettingsPage {
             this.infoRow('凭据到期', this.host && this.host.credentialExpiresAt ?
               formatTime(this.host.credentialExpiresAt) : '—', false)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('重新配对', true, () => {
+            this.actionRow('重新配对这台电脑', true, () => {
               void this.repair();
             })
           }

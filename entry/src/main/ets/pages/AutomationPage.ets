@@ -80,14 +80,35 @@ struct AutomationPage {
   @State errorText: string = '';
   @State busyId: string = '';
   private client: ApiClient | null = null;
+  /** 本页当前绑定的宿主 instanceId；切回本页时与 Store 的当前宿主比对。 */
+  private hostId: string = '';
   private shown: boolean = false;
 
   onPageShow(): void {
-    // 从新建 / 编辑页返回时刷新（首次进入由 aboutToAppear 负责）
+    // 从新建 / 编辑页返回时刷新（首次进入由 aboutToAppear 负责）；
+    // 当前宿主变了则先重绑 client，不显示旧宿主的定时任务。
     if (this.shown && this.client) {
-      void this.load();
+      void this.checkHostOnShow();
     }
     this.shown = true;
+  }
+
+  private async checkHostOnShow(): Promise<void> {
+    const ctx = this.ctx();
+    const session: HostSession | null = await loadHostSession(ctx);
+    if (!session) {
+      router.replaceUrl({ url: 'pages/PairPage' });
+      return;
+    }
+    if (session.instanceId !== this.hostId) {
+      this.hostId = session.instanceId;
+      this.records = [];
+      const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+      this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
+        void saveHostSession(ctx, s);
+      });
+    }
+    await this.load();
   }
 
   openEditor(r: ScheduleRecord | null): void {
@@ -109,6 +130,7 @@ struct AutomationPage {
       router.replaceUrl({ url: 'pages/PairPage' });
       return;
     }
+    this.hostId = session.instanceId;
     const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
     this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
