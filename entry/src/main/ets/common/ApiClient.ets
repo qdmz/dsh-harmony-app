@@ -24,7 +24,8 @@ import {
   GitStatus, HostSession, HostWebInfo, HostSettingsInfo, HostSettingsNamespace, LlmModelEntry, LlmModelGroup,
   LlmProvider, MessagesResult, ModelEffort, ModelEntry,
   ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginBundle, PluginCatalogItem,
-  PluginCatalogPage, PluginInspect, PluginItem, PluginOperation, PluginProgress, QuestionAnswer, ScheduleRecord,
+  PluginCatalogPage, PluginInspect, PluginItem, PluginLastApply, PluginOperation, PluginProgress,
+  PluginSelfInfo, PluginUpdateCheckResult, PluginUpdateInfo, PluginUpdateStatus, QuestionAnswer, ScheduleRecord,
   SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep, UploadResult, WorkspaceItem
 } from './Models';
 import {
@@ -218,7 +219,7 @@ export class ApiClient {
       let text: string = '';
       try {
         const resp: http.HttpResponse = await req.request(parts.url, {
-          method: method === 'POST' ? http.RequestMethod.POST : http.RequestMethod.GET,
+          method: httpMethodOf(method),
           header: parts.header,
           extraData: parts.extraData === '' ? undefined : parts.extraData,
           connectTimeout: 10000,
@@ -986,6 +987,81 @@ export class ApiClient {
     return op !== undefined && op !== null && typeof op === 'object' ? op as PluginOperation : null;
   }
 
+  /* ── 插件自更新（/plugin/self、/plugin/update/*，宿主 0.5.187） ─────── */
+
+  /**
+   * 本 App 连接所靠的宿主插件自身状态。无自更新外壳时 supported=false 仍回 200，
+   * 调用方只读展示、不要当错误。老宿主没有这个端点时会回 404，同样按只读降级。
+   */
+  async getPluginSelf(): Promise<PluginSelfInfo> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/plugin/self');
+    return parsePluginSelf(json['plugin']);
+  }
+
+  /** 开关自动更新。无外壳时宿主回 409 plugin_auto_unavailable，中文文案在 ApiError 里。 */
+  async setPluginAutoUpdate(enabled: boolean): Promise<PluginSelfInfo> {
+    const body: Record<string, Object> = { 'enabled': enabled };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/self/auto', { body: body });
+    return parsePluginSelf(json['plugin']);
+  }
+
+  /** 自更新任务状态（apply 后轮询它直到不忙 / lastApply 变化）。 */
+  async getPluginUpdateStatus(): Promise<PluginUpdateStatus | null> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/plugin/update/status');
+    const st: PluginUpdateStatus | null = parsePluginUpdateStatus(json['status']);
+    return st !== null ? st : parsePluginUpdateStatus(json as Object);
+  }
+
+  /** 立即查一次有没有新版。回 update（latest / 是否有更新 / 更新说明）与当前 status。 */
+  async checkPluginUpdate(): Promise<PluginUpdateCheckResult> {
+    const body: Record<string, Object> = {};
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/update/check', { body: body });
+    const u: Record<string, Object> = json['update'] !== undefined && json['update'] !== null &&
+      typeof json['update'] === 'object' ? json['update'] as Record<string, Object> : {};
+    const update: PluginUpdateInfo = {
+      installedVersion: strOf(u['installedVersion']),
+      latestVersion: strOf(u['latestVersion']),
+      updateAvailable: u['updateAvailable'] === true
+    };
+    if (strOf(u['releaseNotes'])) {
+      update.releaseNotes = strOf(u['releaseNotes']);
+    }
+    const checkedAt: number | undefined = numOf(u['checkedAt']);
+    if (checkedAt !== undefined) {
+      update.checkedAt = checkedAt;
+    }
+    return { update: update, status: parsePluginUpdateStatus(json['status']) };
+  }
+
+  /**
+   * 立即应用更新：宿主马上回包、后台跑，调用方轮询 getPluginUpdateStatus 看结果。
+   * force=true 时即使宿主觉得已是最新也重装一遍（界面默认不带）。
+   */
+  async applyPluginUpdate(force: boolean): Promise<PluginUpdateStatus | null> {
+    const body: Record<string, Object> = {};
+    if (force) {
+      body['force'] = true;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/update/apply', { body: body });
+    return parsePluginUpdateStatus(json['status']);
+  }
+
+  /** 推迟自动更新提醒 / 应用（minutes 缺省由宿主定）。 */
+  async deferPluginUpdate(minutes: number): Promise<PluginUpdateStatus | null> {
+    const body: Record<string, Object> = {};
+    if (minutes > 0) {
+      body['minutes'] = Math.trunc(minutes);
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/plugin/update/defer', { body: body });
+    return parsePluginUpdateStatus(json['status']);
+  }
+
   /* ── 工作区（/workspace/*、/directory/*） ─────────────────────────── */
 
   /** 目录浏览（/directory/list，path 走 X-Dsh-Params；缺省 = 宿主主目录）。 */
@@ -1722,6 +1798,152 @@ function toGitStatus(json: Record<string, Object>): GitStatus {
 
 function strOf(v: Object | undefined): string {
   return typeof v === 'string' ? v as string : '';
+}
+
+/**
+ * 方法名 → http 枚举。业务端点只用 GET / POST；接口控制台的自定义请求可带
+ * PUT / DELETE / HEAD / OPTIONS，原样发出（签名与 AAD 都按传入的方法名算），
+ * 宿主认不认由它回错误码，不在这里把写操作悄悄降成 GET。
+ */
+function httpMethodOf(method: string): http.RequestMethod {
+  if (method === 'POST') {
+    return http.RequestMethod.POST;
+  }
+  if (method === 'PUT') {
+    return http.RequestMethod.PUT;
+  }
+  if (method === 'DELETE') {
+    return http.RequestMethod.DELETE;
+  }
+  if (method === 'HEAD') {
+    return http.RequestMethod.HEAD;
+  }
+  if (method === 'OPTIONS') {
+    return http.RequestMethod.OPTIONS;
+  }
+  return http.RequestMethod.GET;
+}
+
+function numOf(v: Object | undefined): number | undefined {
+  return typeof v === 'number' ? v as number : undefined;
+}
+
+function parseLastApply(v: Object | undefined): PluginLastApply | null {
+  if (v === undefined || v === null || typeof v !== 'object') {
+    return null;
+  }
+  const r: Record<string, Object> = v as Record<string, Object>;
+  const out: PluginLastApply = {};
+  if (typeof r['ok'] === 'boolean') {
+    out.ok = r['ok'] as boolean;
+  } else if (typeof r['success'] === 'boolean') {
+    out.ok = r['success'] as boolean;
+  }
+  const version: string = strOf(r['version']) || strOf(r['toVersion']) || strOf(r['installedVersion']);
+  if (version) {
+    out.version = version;
+  }
+  const fromVersion: string = strOf(r['fromVersion']) || strOf(r['previousVersion']);
+  if (fromVersion) {
+    out.fromVersion = fromVersion;
+  }
+  const at: number | undefined = numOf(r['at']) !== undefined ? numOf(r['at']) :
+    (numOf(r['appliedAt']) !== undefined ? numOf(r['appliedAt']) : numOf(r['time']));
+  if (at !== undefined) {
+    out.at = at;
+  }
+  if (strOf(r['message'])) {
+    out.message = strOf(r['message']);
+  }
+  const err: Object | undefined = r['error'];
+  if (typeof err === 'string' && err !== '') {
+    out.error = err as string;
+  } else if (err !== undefined && err !== null && typeof err === 'object') {
+    const er: Record<string, Object> = err as Record<string, Object>;
+    const text: string = strOf(er['message']) || strOf(er['code']);
+    if (text) {
+      out.error = text;
+    }
+  }
+  return out;
+}
+
+function parsePluginSelf(v: Object | undefined): PluginSelfInfo {
+  const r: Record<string, Object> = v !== undefined && v !== null && typeof v === 'object' ?
+    v as Record<string, Object> : {};
+  const info: PluginSelfInfo = {
+    supported: r['supported'] === true,
+    runningVersion: strOf(r['runningVersion']),
+    installedVersion: strOf(r['installedVersion']),
+    autoUpdate: r['autoUpdate'] === true
+  };
+  if (strOf(r['source'])) {
+    info.source = strOf(r['source']);
+  }
+  const appliedAt: number | undefined = numOf(r['appliedAt']);
+  if (appliedAt !== undefined) {
+    info.appliedAt = appliedAt;
+  }
+  info.lastApply = parseLastApply(r['lastApply']);
+  if (r['shellChanged'] === true) {
+    info.shellChanged = true;
+  }
+  const interval: number | undefined = numOf(r['autoIntervalMs']);
+  if (interval !== undefined && interval > 0) {
+    info.autoIntervalMs = interval;
+  }
+  if (r['firstInstallPendingRestart'] === true) {
+    info.firstInstallPendingRestart = true;
+  }
+  return info;
+}
+
+function parsePluginUpdateStatus(v: Object | undefined): PluginUpdateStatus | null {
+  if (v === undefined || v === null || typeof v !== 'object') {
+    return null;
+  }
+  const r: Record<string, Object> = v as Record<string, Object>;
+  const st: PluginUpdateStatus = {};
+  if (strOf(r['state'])) {
+    st.state = strOf(r['state']);
+  }
+  if (strOf(r['phase'])) {
+    st.phase = strOf(r['phase']);
+  }
+  if (typeof r['applying'] === 'boolean') {
+    st.applying = r['applying'] as boolean;
+  }
+  if (typeof r['pending'] === 'boolean') {
+    st.pending = r['pending'] as boolean;
+  }
+  if (typeof r['updateAvailable'] === 'boolean') {
+    st.updateAvailable = r['updateAvailable'] as boolean;
+  }
+  if (strOf(r['latestVersion'])) {
+    st.latestVersion = strOf(r['latestVersion']);
+  }
+  if (strOf(r['installedVersion'])) {
+    st.installedVersion = strOf(r['installedVersion']);
+  }
+  const checkedAt: number | undefined = numOf(r['checkedAt']);
+  if (checkedAt !== undefined) {
+    st.checkedAt = checkedAt;
+  }
+  if (strOf(r['message'])) {
+    st.message = strOf(r['message']);
+  }
+  const err: Object | undefined = r['error'];
+  if (typeof err === 'string' && err !== '') {
+    st.error = err as string;
+  } else if (err !== undefined && err !== null && typeof err === 'object') {
+    const er: Record<string, Object> = err as Record<string, Object>;
+    const text: string = strOf(er['message']) || strOf(er['code']);
+    if (text) {
+      st.error = text;
+    }
+  }
+  st.lastApply = parseLastApply(r['lastApply']);
+  return st;
 }
 
 function parseChannelModel(v: Object | undefined): ChannelModel | null {

@@ -225,8 +225,10 @@ export interface ChatMessage {
   /** 开启这一轮的那条消息上挂着本轮过程清单。 */
   turnProcess?: TurnProcess;
   presentedFiles?: PresentedFile[];
-  /** 本地乐观行的发送状态：'sending' | 'failed'（只在本机，不来自宿主）。 */
+  /** 本地乐观行的发送状态：'sending' | 'sent' | 'failed'（只在本机，不来自宿主）。 */
   localState?: string;
+  /** 本地乐观行运行中发送的模式：'queue'（排队）| 'steer'（插话）；非运行中发送不设。 */
+  localMode?: string;
   /** kind=question-reply：一次提问与回答（宿主 question-reply.js）。 */
   questionReply?: QuestionReply;
   /** 引用模式下暂时取不回的图片。 */
@@ -317,6 +319,7 @@ export class ApiError extends Error {
       'bad-envelope': '响应信封缺少 n/c 字段',
       'compressed-unsupported': '宿主返回了压缩信封，第一期未实现解压',
       'bad-response': '宿主回包格式异常',
+      'plugin_auto_unavailable': '这台电脑的 DSH 没有自更新外壳，无法开启自动更新',
       'network': '网络不通，请确认连接地址可用',
       '': this.message
     };
@@ -619,6 +622,68 @@ export interface PluginInspect {
   description?: string | null;
   reason?: string;
   problem?: string;
+}
+
+/* ── 插件自更新（宿主 0.5.187：/plugin/self、/plugin/update/*） ────────── */
+
+/** 最近一次自更新应用结果（plugin.lastApply / status.lastApply，字段按宿主回包宽容解析）。 */
+export interface PluginLastApply {
+  ok?: boolean;
+  version?: string;
+  fromVersion?: string;
+  at?: number;
+  message?: string;
+  error?: string;
+}
+
+/**
+ * GET /plugin/self 的 plugin 字段。无自更新外壳时 supported=false（仍回 200，只读展示）。
+ * runningVersion = 正在跑的版本，installedVersion = 磁盘上已装的版本（更新后未重启时两者不同）。
+ */
+export interface PluginSelfInfo {
+  supported: boolean;
+  runningVersion: string;
+  installedVersion: string;
+  source?: string;
+  appliedAt?: number;
+  lastApply?: PluginLastApply | null;
+  shellChanged?: boolean;
+  autoUpdate: boolean;
+  autoIntervalMs?: number;
+  firstInstallPendingRestart?: boolean;
+}
+
+/** POST /plugin/update/check 的 update 字段。 */
+export interface PluginUpdateInfo {
+  installedVersion: string;
+  latestVersion: string;
+  updateAvailable: boolean;
+  releaseNotes?: string;
+  checkedAt?: number;
+}
+
+/**
+ * GET /plugin/update/status（check / apply 回包里的 status 同形）。
+ * state / phase 的取值由宿主定，客户端只认「忙 / 不忙」两类判断轮询是否结束。
+ */
+export interface PluginUpdateStatus {
+  state?: string;
+  phase?: string;
+  applying?: boolean;
+  pending?: boolean;
+  updateAvailable?: boolean;
+  latestVersion?: string;
+  installedVersion?: string;
+  checkedAt?: number;
+  message?: string;
+  error?: string;
+  lastApply?: PluginLastApply | null;
+}
+
+/** POST /plugin/update/check 的完整回包投影。 */
+export interface PluginUpdateCheckResult {
+  update: PluginUpdateInfo;
+  status: PluginUpdateStatus | null;
 }
 
 /** title / description 取一句可显示的话：字符串直接用，多语言表优先中文。 */

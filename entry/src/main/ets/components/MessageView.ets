@@ -339,7 +339,14 @@ export struct MessageView {
               .borderRadius(Radius.GROUP)
           }
           if (this.message.localState === 'sending') {
-            Text('发送中…')
+            Text(this.message.localMode === 'steer' ? '插话发送中…' :
+              (this.message.localMode === 'queue' ? '排队发送中…' : '发送中…'))
+              .fontSize(FontSize.CAPTION)
+              .fontColor($r('app.color.text_tertiary'))
+              .margin({ top: 2 })
+          } else if (this.message.localState === 'sent' && this.message.localMode) {
+            // 宿主行到达后本地行会被替换掉，这个标记只在等待确认期间短暂存在
+            Text(this.message.localMode === 'steer' ? '已插话注入' : '已排队，等本轮结束')
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .margin({ top: 2 })

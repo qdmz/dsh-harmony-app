@@ -11,6 +11,11 @@
  * 生效与否完全照宿主回的 application 说（applied / restart-required / failed / cancelled）。
  * 承载本 App 连接的 dsh-mobile-plugin（protectedSelf）不给停用 / 卸载入口，宿主也会 403。
  * 老宿主没有插件管理器（503）时回落到只读的 GET /plugins 清单。
+ * 页顶自更新卡片（宿主 0.5.187）：GET /plugin/self 看运行 / 已装版本与自动更新开关
+ * （POST /plugin/self/auto，无外壳 409）；POST /plugin/update/check 查新版，
+ * 有更新时 POST /plugin/update/apply 立即更新并轮询 GET /plugin/update/status 到完成 / 失败。
+ * supported=false（无自更新外壳）只读说明、不报错；老宿主无此端点（404）同样只读降级。
+ * 进页 openClient 取当前宿主，多宿主切换后重进本页即跟随。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
@@ -19,8 +24,10 @@ import { ApiClient } from '../common/ApiClient';
 import { openClient } from '../common/ClientFactory';
 import {
   ApiError, localizedText, PluginBundle, PluginCatalogItem, PluginCatalogPage, PluginInspect, PluginItem,
-  PluginOperation, PluginProgress, PluginTaskResult
+  PluginLastApply, PluginOperation, PluginProgress, PluginSelfInfo, PluginTaskResult, PluginUpdateCheckResult,
+  PluginUpdateInfo, PluginUpdateStatus
 } from '../common/Models';
+import { formatTime } from '../common/Util';
 import { b64urlEncode } from '../common/Bytes';
 import { randomBytes } from '../common/E2ee';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
@@ -30,6 +37,8 @@ const TAB_MARKET: number = 1;
 const PAGE_SIZE: number = 30;
 const POLL_MS: number = 1500;
 const POLL_MAX: number = 400; // 约 10 分钟
+const APPLY_POLL_MS: number = 2000;
+const APPLY_POLL_MAX: number = 150; // 约 5 分钟
 
 function sleep(ms: number): Promise<void> {
   return new Promise<void>((resolve) => {
@@ -80,6 +89,67 @@ function catalogTitle(c: PluginCatalogItem): string {
   return t ? t : c.name;
 }
 
+/** 上次自更新结果一句话：成功 / 失败 + 版本 + 时间 + 宿主说明。 */
+function lastApplyText(la: PluginLastApply | null | undefined): string {
+  if (!la) {
+    return '';
+  }
+  const parts: string[] = [];
+  if (la.ok === true) {
+    parts.push('上次更新成功');
+  } else if (la.ok === false) {
+    parts.push('上次更新失败');
+  } else {
+    parts.push('上次更新');
+  }
+  if (la.fromVersion && la.version) {
+    parts.push(`${la.fromVersion} → ${la.version}`);
+  } else if (la.version) {
+    parts.push(la.version);
+  }
+  if (la.at) {
+    parts.push(formatTime(la.at));
+  }
+  const why: string = la.error ? la.error : (la.message ? la.message : '');
+  if (why) {
+    parts.push(why);
+  }
+  return parts.join(' · ');
+}
+
+/** lastApply 的指纹：apply 轮询时靠它判断「这一次」的结果落没落。 */
+function lastApplyKey(la: PluginLastApply | null | undefined): string {
+  if (!la) {
+    return '';
+  }
+  return `${la.ok ? '1' : '0'}|${la.version ? la.version : ''}|${la.at ? la.at : 0}|${la.error ? la.error : ''}`;
+}
+
+/** 更新任务是否还在跑：applying 标志或 state / phase 处于进行中取值。 */
+function updateBusy(st: PluginUpdateStatus | null): boolean {
+  if (!st) {
+    return false;
+  }
+  if (st.applying === true) {
+    return true;
+  }
+  const s: string = `${st.state ? st.state : ''} ${st.phase ? st.phase : ''}`.toLowerCase();
+  return s.indexOf('applying') >= 0 || s.indexOf('running') >= 0 || s.indexOf('updating') >= 0 ||
+    s.indexOf('installing') >= 0 || s.indexOf('downloading') >= 0 || s.indexOf('in-progress') >= 0 ||
+    s.indexOf('checking') >= 0;
+}
+
+function intervalText(ms: number | undefined): string {
+  if (!ms || ms <= 0) {
+    return '';
+  }
+  if (ms >= 3600000) {
+    const h: number = Math.round(ms / 360000) / 10;
+    return `约每 ${h} 小时检查一次`;
+  }
+  return `约每 ${Math.max(1, Math.round(ms / 60000))} 分钟检查一次`;
+}
+
 @Entry
 @Component
 struct PluginsPage {
@@ -100,6 +170,16 @@ struct PluginsPage {
   @State busyName: string = '';
   @State busyText: string = '';
   @State lastResult: string = '';
+  // 插件自更新卡片
+  @State selfInfo: PluginSelfInfo | null = null;
+  @State selfLoading: boolean = true;
+  @State selfError: string = '';
+  @State updateInfo: PluginUpdateInfo | null = null;
+  @State updateStatus: PluginUpdateStatus | null = null;
+  @State autoBusy: boolean = false;
+  @State checking: boolean = false;
+  @State applying: boolean = false;
+  @State selfResult: string = '';
   private client: ApiClient | null = null;
   private busyRequestId: string = '';
   private alive: boolean = true;
@@ -114,6 +194,7 @@ struct PluginsPage {
       router.replaceUrl({ url: 'pages/PairPage' });
       return;
     }
+    void this.loadSelf();
     await this.load();
   }
 
@@ -330,6 +411,149 @@ struct PluginsPage {
     }
   }
 
+  /* ── 插件自更新 ─────────────────────────────────────────────────── */
+
+  async loadSelf(): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    this.selfLoading = true;
+    try {
+      this.selfInfo = await this.client.getPluginSelf();
+      this.selfError = '';
+    } catch (e) {
+      // 老宿主没有 /plugin/self：只读降级说明，不当故障刷红
+      this.selfInfo = null;
+      this.selfError = e instanceof ApiError && e.httpStatus === 404 ?
+        '这台电脑的 DSH 版本较旧，没有插件自更新接口：只能在电脑上手动更新' :
+        (e instanceof ApiError ? e.userText() : '读取自更新状态失败');
+    } finally {
+      this.selfLoading = false;
+    }
+  }
+
+  async toggleAuto(on: boolean): Promise<void> {
+    if (!this.client || this.autoBusy || !this.selfInfo || !this.selfInfo.supported) {
+      return;
+    }
+    this.autoBusy = true;
+    this.selfResult = '';
+    try {
+      this.selfInfo = await this.client.setPluginAutoUpdate(on);
+      promptAction.showToast({ message: on ? '已开启自动更新' : '已关闭自动更新' });
+    } catch (e) {
+      // 409 plugin_auto_unavailable 等：中文透传，并重读把开关拨回宿主真值
+      this.selfResult = e instanceof ApiError ? e.userText() : '设置自动更新失败';
+      await this.loadSelf();
+    } finally {
+      this.autoBusy = false;
+    }
+  }
+
+  async checkUpdate(): Promise<void> {
+    if (!this.client || this.checking || this.applying) {
+      return;
+    }
+    this.checking = true;
+    this.selfResult = '';
+    try {
+      const r: PluginUpdateCheckResult = await this.client.checkPluginUpdate();
+      this.updateInfo = r.update;
+      if (r.status !== null) {
+        this.updateStatus = r.status;
+      }
+      if (!r.update.updateAvailable) {
+        promptAction.showToast({
+          message: `已是最新版本${r.update.latestVersion ? '（' + r.update.latestVersion + '）' : ''}`
+        });
+      }
+      await this.loadSelf();
+    } catch (e) {
+      this.selfResult = e instanceof ApiError ? e.userText() : ('检查更新失败：' + (e as Error).message);
+    } finally {
+      this.checking = false;
+    }
+  }
+
+  async applyUpdate(): Promise<void> {
+    if (!this.client || this.applying || this.checking || !this.updateInfo ||
+      !this.updateInfo.updateAvailable) {
+      return;
+    }
+    const target: string = this.updateInfo.latestVersion ? this.updateInfo.latestVersion : '最新版';
+    const ok: boolean = await this.confirm('立即更新宿主插件',
+      `把电脑上承载本 App 连接的插件更新到 ${target}？更新期间连接可能短暂中断，` +
+        '更新后可能需要在电脑上重启 DSH 才完全生效。', '立即更新', false);
+    if (!ok) {
+      return;
+    }
+    this.applying = true;
+    this.selfResult = '正在更新…';
+    const beforeKey: string = lastApplyKey(this.selfInfo ? this.selfInfo.lastApply : null);
+    try {
+      const st: PluginUpdateStatus | null = await this.client.applyPluginUpdate(false);
+      if (st !== null) {
+        this.updateStatus = st;
+      }
+      await this.pollApply(beforeKey);
+    } catch (e) {
+      this.selfResult = e instanceof ApiError ? e.userText() : ('更新失败：' + (e as Error).message);
+    } finally {
+      this.applying = false;
+    }
+  }
+
+  /**
+   * apply 后轮询 status 直到这一次的结果落定：lastApply 指纹变化、或任务由忙转闲，
+   * 都算结束；随后重读 self 展示 lastApply。超时只说「仍在更新」，不谎报成功。
+   */
+  private async pollApply(beforeKey: string): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    let seenBusy: boolean = updateBusy(this.updateStatus);
+    for (let i = 0; i < APPLY_POLL_MAX && this.alive; i++) {
+      await sleep(APPLY_POLL_MS);
+      if (!this.client) {
+        return;
+      }
+      try {
+        const st: PluginUpdateStatus | null = await this.client.getPluginUpdateStatus();
+        if (st !== null) {
+          this.updateStatus = st;
+        }
+        const info: PluginSelfInfo = await this.client.getPluginSelf();
+        this.selfInfo = info;
+        const busy: boolean = updateBusy(st);
+        if (busy) {
+          seenBusy = true;
+          this.selfResult = `正在更新${st && st.phase ? '（' + st.phase + '）' : ''}…`;
+          continue;
+        }
+        const key: string = lastApplyKey(info.lastApply);
+        if ((key !== '' && key !== beforeKey) || seenBusy) {
+          const text: string = lastApplyText(info.lastApply);
+          this.selfResult = text ? text : '更新已完成';
+          if (info.lastApply && info.lastApply.ok === false) {
+            promptAction.showToast({ message: '更新失败，详情见卡片' });
+          } else {
+            promptAction.showToast({ message: '宿主插件已更新' });
+            this.updateInfo = null; // 已装上，收起「立即更新」
+          }
+          await this.load();
+          return;
+        }
+        // 任务还没露头（apply 刚受理）：继续等下一轮
+      } catch (e) {
+        // 更新中宿主可能短暂重启 / 断连：继续轮询，不判失败
+        this.selfResult = '正在更新（连接短暂中断，继续等待）…';
+      }
+    }
+    if (this.alive) {
+      this.selfResult = '更新仍在进行，稍后点「刷新」查看结果';
+    }
+  }
+
   @Builder
   tabButton(label: string, index: number) {
     Text(label)
@@ -356,6 +580,201 @@ struct PluginsPage {
       .borderRadius(Radius.BADGE)
       .padding({ left: 6, right: 6, top: 2, bottom: 2 })
       .margin({ left: Space.XS })
+  }
+
+  @Builder
+  selfChip(label: string, primary: boolean, enabled: boolean, action: () => void) {
+    Text(label)
+      .fontSize(FontSize.SECTION)
+      .fontColor(primary ? $r('app.color.text_on_accent') : $r('app.color.accent'))
+      .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+      .backgroundColor(primary ? $r('app.color.accent') : $r('app.color.field'))
+      .borderRadius(Radius.CHIP)
+      .margin({ right: Space.S })
+      .opacity(enabled ? 1 : 0.4)
+      .onClick(() => {
+        if (enabled) {
+          action();
+        }
+      })
+  }
+
+  @Builder
+  selfInfoRow(label: string, value: string) {
+    Row() {
+      Text(label)
+        .fontSize(FontSize.SECTION)
+        .fontColor($r('app.color.text_tertiary'))
+        .width(84)
+      Text(value)
+        .fontSize(FontSize.SECTION)
+        .fontColor($r('app.color.text_primary'))
+        .layoutWeight(1)
+    }
+    .width('100%')
+    .margin({ top: Space.XS })
+  }
+
+  @Builder
+  selfUpdateBody(info: PluginSelfInfo, update: PluginUpdateInfo | null) {
+    Column() {
+      this.selfInfoRow('运行版本', info.runningVersion ? info.runningVersion : '未知')
+      this.selfInfoRow('已装版本', info.installedVersion ? info.installedVersion : '未知')
+      if (info.runningVersion && info.installedVersion &&
+        info.runningVersion !== info.installedVersion) {
+        Text('已装版本与运行版本不同：新版已落盘，需在电脑上重启 DSH 后生效。')
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.warning'))
+          .width('100%')
+          .margin({ top: Space.XS })
+      }
+      if (info.source) {
+        this.selfInfoRow('来源', info.source)
+      }
+      if (info.appliedAt) {
+        this.selfInfoRow('最近应用', formatTime(info.appliedAt))
+      }
+      if (lastApplyText(info.lastApply)) {
+        Text(lastApplyText(info.lastApply))
+          .fontSize(FontSize.SECTION)
+          .fontColor(info.lastApply && info.lastApply.ok === false ?
+            $r('app.color.danger') : $r('app.color.text_secondary'))
+          .width('100%')
+          .margin({ top: Space.XS })
+      }
+      if (info.firstInstallPendingRestart) {
+        Text('首次安装待重启：需在电脑上重启 DSH 后，自更新才会生效。')
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.warning'))
+          .width('100%')
+          .margin({ top: Space.XS })
+      }
+      if (info.shellChanged) {
+        Text('自更新外壳已变更：需在电脑上重启 DSH 后生效。')
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.warning'))
+          .width('100%')
+          .margin({ top: Space.XS })
+      }
+      if (!info.supported) {
+        Text('这台电脑的 DSH 没有自更新外壳，这里只能查看版本；更新需在电脑上手动进行。')
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.text_secondary'))
+          .width('100%')
+          .margin({ top: Space.S })
+      } else {
+        Row() {
+          Column() {
+            Text('自动更新')
+              .fontSize(FontSize.ROW)
+              .fontColor($r('app.color.text_primary'))
+            Text(intervalText(info.autoIntervalMs) ?
+              intervalText(info.autoIntervalMs) : '宿主定期检查并自动应用新版')
+              .fontSize(FontSize.CAPTION)
+              .fontColor($r('app.color.text_tertiary'))
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+          Toggle({ type: ToggleType.Switch, isOn: info.autoUpdate })
+            .selectedColor($r('app.color.accent'))
+            .enabled(!this.autoBusy && !this.applying)
+            .margin({ left: Space.S })
+            .onChange((on: boolean) => {
+              if (info && on !== info.autoUpdate) {
+                void this.toggleAuto(on);
+              }
+            })
+        }
+        .width('100%')
+        .margin({ top: Space.M })
+        if (update) {
+          if (update.updateAvailable) {
+            Text(`有新版本：${update.latestVersion ? update.latestVersion : '未知版本'}` +
+              `${update.checkedAt ? ' · 检查于 ' + formatTime(update.checkedAt) : ''}`)
+              .fontSize(FontSize.SECTION)
+              .fontColor($r('app.color.accent'))
+              .width('100%')
+              .margin({ top: Space.S })
+            if (update.releaseNotes) {
+              Text(update.releaseNotes)
+                .fontSize(FontSize.SECTION)
+                .fontColor($r('app.color.text_secondary'))
+                .width('100%')
+                .margin({ top: Space.XS })
+            }
+          } else {
+            Text(`已是最新版本${update.latestVersion ? '（' + update.latestVersion + '）' : ''}` +
+              `${update.checkedAt ? ' · 检查于 ' + formatTime(update.checkedAt) : ''}`)
+              .fontSize(FontSize.SECTION)
+              .fontColor($r('app.color.success'))
+              .width('100%')
+              .margin({ top: Space.S })
+          }
+        }
+        Row() {
+          this.selfChip(this.checking ? '检查中…' : '检查更新', false,
+            !this.checking && !this.applying, () => {
+              void this.checkUpdate();
+            })
+          if (update && update.updateAvailable) {
+            this.selfChip(this.applying ? '更新中…' : '立即更新', true,
+              !this.applying && !this.checking, () => {
+                void this.applyUpdate();
+              })
+          }
+        }
+        .width('100%')
+        .margin({ top: Space.M })
+      }
+    }
+    .width('100%')
+  }
+
+  /** 页顶自更新卡片：版本 / 自动更新开关 / 检查与立即更新；无外壳时只读说明。 */
+  @Builder
+  selfUpdateCard() {
+    Column() {
+      Row() {
+        Text('宿主插件自更新')
+          .fontSize(FontSize.ROW)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .layoutWeight(1)
+        if (this.selfInfo && this.selfInfo.supported) {
+          this.badge('可自更新', true)
+        } else if (this.selfInfo) {
+          this.badge('只读', false)
+        }
+      }
+      .width('100%')
+      if (this.selfLoading && !this.selfInfo) {
+        Text('正在读取自更新状态…')
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.text_tertiary'))
+          .width('100%')
+          .margin({ top: Space.S })
+      } else if (!this.selfInfo) {
+        Text(this.selfError ? this.selfError : '读不到自更新状态')
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.text_secondary'))
+          .width('100%')
+          .margin({ top: Space.S })
+      } else {
+        this.selfUpdateBody(this.selfInfo as PluginSelfInfo, this.updateInfo)
+      }
+      if (this.selfResult) {
+        Text(this.selfResult)
+          .fontSize(FontSize.SECTION)
+          .fontColor(this.applying ? $r('app.color.accent') : $r('app.color.text_secondary'))
+          .width('100%')
+          .margin({ top: Space.S })
+      }
+    }
+    .width('100%')
+    .padding(Space.M)
+    .backgroundColor($r('app.color.surface_raised'))
+    .borderRadius(Radius.GROUP)
+    .margin({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
   }
 
   @Builder
@@ -618,6 +1037,7 @@ struct PluginsPage {
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
           .onClick(() => {
+            void this.loadSelf();
             if (this.tab === TAB_MARKET) {
               void this.loadCatalog(true);
             } else {
@@ -628,6 +1048,8 @@ struct PluginsPage {
       .width('100%')
       .height(Size.HEADER)
       .padding({ left: Space.XS, right: Space.S })
+
+      this.selfUpdateCard()
 
       if (!this.legacyMode) {
         Row() {

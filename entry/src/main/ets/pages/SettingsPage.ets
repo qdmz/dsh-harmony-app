@@ -9,7 +9,8 @@
  *  - 凭据：当前宿主的设备 ID、密钥标识、凭据到期时间；重新配对只影响当前条
  *    （尽力吊销本机凭据 → 删该条与它的缓存 → 回配对页重扫；其它宿主不动）。
  *  - 外观：跟随系统 / 浅色 / 深色。通知：完成与待处理提醒开关。
- *  - 工具：协议自检（官方测试向量）、自动化（定时任务）、宿主插件清单。
+ *  - 工具：自动化、宿主设置、模型渠道、接口控制台、网页版、工作区与 Git、
+ *    插件管理（含自更新）、协议自检（官方测试向量）。
  *  - 关于：版本号、协议版本、契约来源与设计参考声明。
  */
 import router from '@ohos.router';
@@ -609,6 +610,10 @@ struct SettingsPage {
               router.pushUrl({ url: 'pages/ChannelsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('接口控制台（宿主 API 调试）', false, () => {
+              router.pushUrl({ url: 'pages/ApiConsolePage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.actionRow('电脑网页版 / 浏览器', false, () => {
               router.pushUrl({ url: 'pages/HostWebPage' });
             })
@@ -617,7 +622,7 @@ struct SettingsPage {
               router.pushUrl({ url: 'pages/WorkspacesPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('插件管理（安装 / 启停 / 市场）', false, () => {
+            this.actionRow('插件管理（自更新 / 安装 / 启停 / 市场）', false, () => {
               router.pushUrl({ url: 'pages/PluginsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })

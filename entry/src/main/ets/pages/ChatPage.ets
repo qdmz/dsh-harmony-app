@@ -13,7 +13,8 @@
  *
  * 写：
  *  - /session/send 必带 clientMessageId（宿主按它去重）；乐观上屏一条本地行，失败可原样重试
- *    （同一个 clientMessageId，不会让模型跑两遍）。运行中发送按 queue 排队。
+ *    （同一个 clientMessageId，不会让模型跑两遍）。运行中发送二选一：queue 排队（等本轮
+ *    结束再发）或 steer 插话（立即打断当前轮次注入）；非运行中保持原发送（queue）。
  *  - 输入栏附件：系统图库选图，压缩后内联发送；模型选择随下一条消息带上（modelSelection）。
  *  - 审批 /approval/respond、提问 /question/respond、停止 /session/stop。
  */
@@ -89,6 +90,8 @@ struct ChatPage {
   @State sending: boolean = false;
   @State streamingText: string = '';
   @State running: boolean = false;
+  /** 运行中发送模式：'queue' 排队（默认）| 'steer' 插话。发出 / 本轮结束即复位回 queue。 */
+  @State sendMode: string = 'queue';
   @State stopping: boolean = false;
   @State connState: string = CONN_CONNECTING;
   @State errorText: string = '';
@@ -353,7 +356,7 @@ struct ChatPage {
     const text: number = messageText(m).length;
     const imgs: number = m.images ? m.images.length : 0;
     const files: number = m.presentedFiles ? m.presentedFiles.length : 0;
-    return `${m.id}|${m.seq ? m.seq : 0}|${text}|${steps}|${imgs}|${files}|${m.localState ? m.localState : ''}|${m.status ? m.status : ''}`;
+    return `${m.id}|${m.seq ? m.seq : 0}|${text}|${steps}|${imgs}|${files}|${m.localState ? m.localState : ''}|${m.localMode ? m.localMode : ''}|${m.status ? m.status : ''}`;
   }
 
   /** 把一批消息并进列表：同 id 覆盖（过程清单等会在原行上更新），新 id 追加；对上 clientMessageId 的乐观行被替换。 */
@@ -721,6 +724,7 @@ struct ChatPage {
     }
     if (type === 'turn/end') {
       this.running = false;
+      this.sendMode = 'queue';
       this.stopping = false;
       this.streamingText = '';
       this.liveSteps = [];
@@ -766,6 +770,9 @@ struct ChatPage {
       const mi: MessageImage = { mediaType: img.mediaType, data: img.data, name: img.name };
       shown.push(mi);
     }
+    // 模式只在运行中才有区别：非运行中一律原发送（queue），不带插话标记。
+    const wasRunning: boolean = this.running;
+    const mode: string = wasRunning && this.sendMode === 'steer' ? 'steer' : 'queue';
     const optimistic: ChatMessage = {
       id: 'local-' + clientMessageId,
       role: 'user',
@@ -773,29 +780,37 @@ struct ChatPage {
       clientMessageId: clientMessageId,
       time: Date.now(),
       images: shown.length > 0 ? shown : undefined,
-      localState: 'sending'
+      localState: 'sending',
+      localMode: wasRunning ? mode : undefined
     };
     this.pendingImages.set(clientMessageId, images);
     this.messages = this.messages.concat([optimistic]);
     this.inputText = '';
     this.attachments = [];
+    this.sendMode = 'queue'; // 发出即复位，下一条不会误带插话
     this.followTail = true;
     this.onNewContent();
-    await this.deliver(optimistic, text, images);
+    await this.deliver(optimistic, text, images, mode, wasRunning);
   }
 
-  /** 真正发出（首次与重试共用同一个 clientMessageId）。 */
-  private async deliver(local: ChatMessage, text: string, images: OutgoingImage[]): Promise<void> {
+  /** 真正发出（首次与重试共用同一个 clientMessageId 与同一个 mode）。 */
+  private async deliver(local: ChatMessage, text: string, images: OutgoingImage[], mode: string,
+    wasRunning: boolean): Promise<void> {
     if (!this.client) {
       return;
     }
     this.sending = true;
     const cmId: string = local.clientMessageId ? local.clientMessageId : '';
     try {
-      await this.client.sendContent(this.sessionId, text, images, cmId, 'queue', this.pendingSel);
+      await this.client.sendContent(this.sessionId, text, images, cmId, mode, this.pendingSel);
       this.pendingSel = null;
       this.running = true;
       this.setLocalState(cmId, 'sent');
+      if (wasRunning) {
+        promptAction.showToast({
+          message: mode === 'steer' ? '已插话：立即注入当前轮次' : '已排队：等本轮结束再发送'
+        });
+      }
       await this.pullIncremental();
       void this.loadModels();
     } catch (e) {
@@ -818,7 +833,8 @@ struct ChatPage {
           images: m.images,
           clientMessageId: m.clientMessageId,
           time: m.time,
-          localState: state
+          localState: state,
+          localMode: m.localMode
         };
         return copy;
       }
@@ -830,7 +846,9 @@ struct ChatPage {
     const cmId: string = m.clientMessageId ? m.clientMessageId : '';
     const images: OutgoingImage[] | undefined = this.pendingImages.get(cmId);
     this.setLocalState(cmId, 'sending');
-    await this.deliver(m, m.text ? m.text : '', images !== undefined ? images : []);
+    // 重试沿用当初的模式；但本轮已经结束时插话无从打断，按普通发送走。
+    const mode: string = this.running && m.localMode === 'steer' ? 'steer' : 'queue';
+    await this.deliver(m, m.text ? m.text : '', images !== undefined ? images : [], mode, this.running);
   }
 
   async stop(): Promise<void> {
@@ -1214,6 +1232,21 @@ struct ChatPage {
     }
   }
 
+  /** 运行中发送模式二选一：排队等本轮结束 / 插话立即打断当前轮次注入。 */
+  @Builder
+  sendModeChip(label: string, mode: string) {
+    Text(label)
+      .fontSize(FontSize.CAPTION)
+      .fontColor(this.sendMode === mode ? $r('app.color.text_on_accent') : $r('app.color.text_secondary'))
+      .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+      .backgroundColor(this.sendMode === mode ? $r('app.color.accent') : $r('app.color.field'))
+      .borderRadius(Radius.CHIP)
+      .margin({ right: Space.S })
+      .onClick(() => {
+        this.sendMode = mode;
+      })
+  }
+
   @Builder
   inputBar() {
     Column() {
@@ -1269,6 +1302,14 @@ struct ChatPage {
         .width('100%')
         .padding({ left: Space.M, right: Space.M, top: Space.S })
       }
+      if (this.running) {
+        Row() {
+          this.sendModeChip('排队 · 等本轮结束', 'queue')
+          this.sendModeChip('插话 · 立即打断注入', 'steer')
+        }
+        .width('100%')
+        .padding({ left: Space.M, right: Space.M, top: Space.S })
+      }
       Row() {
         Text('＋')
           .fontSize(22)
@@ -1279,7 +1320,11 @@ struct ChatPage {
           .onClick(() => {
             void this.pickImages();
           })
-        TextArea({ placeholder: this.running ? '补充一句（会排队发送）' : '发消息…', text: this.inputText })
+        TextArea({
+          placeholder: this.running ?
+            (this.sendMode === 'steer' ? '插话一句（立即打断当前轮次注入）' : '补充一句（排队，等本轮结束）') : '发消息…',
+          text: this.inputText
+        })
           .layoutWeight(1)
           .constraintSize({ minHeight: 40, maxHeight: 132 })
           .fontSize(FontSize.BODY)
