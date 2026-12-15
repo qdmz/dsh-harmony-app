@@ -2,9 +2,17 @@
 
 用手机连接并控制你电脑或服务器上的 DSH（DeepSeek Harness）。扫码或粘贴邀请即可与宿主配对：局域网直连，不在同一网络时自动走中转，中转只转发端到端加密的密文。
 
-- 当前版本：**1.0.3**（versionCode 1000003），包名 `com.qdmz.dshclient`
+- 当前版本：**1.0.5**（versionCode 1000005，开发中），包名 `com.qdmz.dshclient`
 - 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
-- 安装包：[release/1.0.3](release/1.0.3)（`.app` 为上架用发布包，已被应用市场接收；发布签名的 `.hap` 只能经应用市场分发，不能直接装机），说明见 [v1.0.3 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.3)
+- 安装包：最新已发布包为 [release/1.0.3](release/1.0.3)（`.app` 为上架用发布包，已被应用市场接收；发布签名的 `.hap` 只能经应用市场分发，不能直接装机），说明见 [v1.0.3 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.3)；1.0.4 已提交应用市场公开测试
+
+## 1.0.5 计划功能（开发中）
+
+- 多宿主切换：保存多台已配对宿主并在 App 内切换
+- 模型渠道管理：查看/增删改宿主的模型渠道、拉取模型清单、设默认模型
+- steer 插话：对话进行中插入引导消息
+- 接口控制台：查看宿主接口与调用结果，便于联调排查
+- 插件自更新卡片：提示并触发宿主插件自更新
 
 ## 运行效果
 
@@ -62,7 +70,7 @@ WantedBy=multi-user.target
 
 ### 2. 安装 App
 
-- 应用市场公开测试：1.0.3 已提交，审核中，通过后在应用市场测试专区可用；
+- 应用市场公开测试：1.0.4 已于 2026-12-14 提交公开测试，通过后在应用市场测试专区可用；
 - 自行编译：克隆本仓库，`ohpm install` 后 `hvigorw assembleHap --mode module -p product=default`，用自己的调试证书签名后 `hdc install -r` 安装（需开发者模式）。仓库里发布签名的包无法直接装到个人设备。
 
 ### 3. 配对
@@ -98,12 +106,14 @@ hvigorw assembleHap --no-daemon -p buildMode=release
 (API 23)**，ArkTS + ArkUI。它连的是电脑上的 DSH 宿主插件：安卓/iOS 官方 App
 未开源，本工程是按同一份契约独立实现的第三个端。
 
-> 状态：1.0.4 (1000004)。2026-12-14 合并 parity 分支（插件管理、定时任务、
-> Git/工作区、子代理、宿主设置、桌面卡片、会话缓存/事件流、Markdown 渲染等），
-> 并把配对/会话加密本体 E2ee.ets 与协议自检统一切到
-> `@kit.CryptoArchitectureKit`（老模块在真机创建 Mac/Cipher 失败）。
-> 本机没有 DevEco/hvigor 工具链，**未在本机编译过**；下一步在实践中心构建、
-> 真机跑协议自检与扫码配对，再发布签名提审 AGC。
+> 状态：1.0.5 (1000005) 开发中。1.0.4 于 2026-12-14 合并 parity 分支
+> （插件管理、定时任务、Git/工作区、子代理、宿主设置、桌面卡片、会话缓存/
+> 事件流、Markdown 渲染等），并把配对/会话加密本体 E2ee.ets 与协议自检统一
+> 切到 `@kit.CryptoArchitectureKit`（老模块在真机创建 Mac/Cipher 失败），
+> 已提交应用市场公开测试。1.0.5 计划功能（开发中）：多宿主切换、模型渠道
+> 管理、steer 插话、接口控制台、插件自更新卡片。
+> 本机没有 DevEco/hvigor 工具链，**未在本机编译过**；构建走实践中心，
+> 发布前须真机跑协议自检与扫码配对，再发布签名提审 AGC。
 
 ## 契约要点（实现依据）
 

@@ -117,7 +117,7 @@ export class ApiClient {
       'X-Dsh-Device-Credential': this.session.credential,
       'X-Dsh-Device': this.session.deviceId,
       'X-Dsh-Platform': 'HarmonyOS',
-      'X-Dsh-App-Version': '1.0.3',
+      'X-Dsh-App-Version': '1.0.5',
       'X-Dsh-Key-Id': this.identity.keyId,
       'X-Dsh-Ts': String(ts),
       'X-Dsh-Nonce': nonce,
