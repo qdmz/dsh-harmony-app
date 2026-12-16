@@ -307,7 +307,7 @@ struct HostSettingsPage {
         if (this.editingKey === r.key) {
           Row() {
             TextInput({ text: this.draft })
-              .type(r.field.type === 'number' ? InputType.Number_DECIMAL : InputType.Normal)
+              .type(r.field.type === 'number' ? InputType.NUMBER_DECIMAL : InputType.Normal)
               .layoutWeight(1)
               .height(Size.INLINE)
               .backgroundColor($r('app.color.field'))
