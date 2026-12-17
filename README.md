@@ -2,10 +2,28 @@
 
 用手机连接并控制你电脑或服务器上的 DSH（DeepSeek Harness）。扫码或粘贴邀请即可与宿主配对：局域网直连，不在同一网络时自动走中转，中转只转发端到端加密的密文。
 
-- 当前版本：**1.0.5**（versionCode 1000005，2026-12-16 发布），包名 `com.qdmz.dshclient`
+- 当前版本：**1.0.6**（versionCode 1000006，2026-12-17，main 已合并，**尚未编译 / 上架**；上一版 1.0.5 在应用市场邀请测试预审中），包名 `com.qdmz.dshclient`
 - 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
-- 安装包：最新已发布包为 [release/1.0.5](release/1.0.5)（`.app` 为上架用发布签名包，即提交应用市场的同一份；发布签名的包只能经应用市场分发，不能直接装机），说明见 [v1.0.5 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.5)。**1.0.4 加密层有回退（真机协议自检 HMAC/GCM 失败、无法新建会话），请勿使用**
-- 应用市场：1.0.5 已于 2026-12-16 提交**邀请测试**替换 1.0.4（测试期至 2027-03-16），1.0.3 邀请测试仍可用（至 2027-03-03）。公开测试/正式上架需先办 APP 备案（鸿蒙平台、包名 `com.qdmz.dshclient`）与 AI 生成合成服务安全评估，暂未开放
+- 安装包：最新已打包的是 [release/1.0.5](release/1.0.5)（`.app` 为上架用发布签名包；发布签名的包只能经应用市场分发，不能直接装机），说明见 [v1.0.5 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.5)。**1.0.4 加密层有回退，请勿使用**
+- 应用市场：1.0.5 已于 2026-12-16 提交**邀请测试**（测试期至 2027-03-16），1.0.3 邀请测试仍可用（至 2027-03-03）。公开测试/正式上架需先办 APP 备案（鸿蒙平台、包名 `com.qdmz.dshclient`）与 AI 生成合成服务安全评估，暂未开放
+- English: [README.en.md](README.en.md) · 版本说明：[RELEASE_NOTES.md](RELEASE_NOTES.md)
+- 觉得好用？去 GitHub 点个 Star ⭐ https://github.com/qdmz/dsh-harmony-app
+
+## 1.0.6 更新内容（2026-12-17，对齐安卓 1.0.12）
+
+- **修复协议自检**：1.0.5 真机自检唯一一条失败「kit.gcm.seal pair：build context for init failed!」——这一步自检用的是旧调用形状（algName `GCM` + 0 字节 authTag），鸿蒙 GCM 加密 init 要求 16 字节 authTag 占位。业务加密（`E2ee.ets` 的 gcmEncrypt）本来就是正确写法，**配对 / 对话不受影响**；自检已改成与业务代码逐行一致，并新增「GCM 加密 init 参数」「空明文封/解」两项。`E2ee.ets` 未改动
+- **消息通道**（设置 → 消息通道，或会话页顶部「通道」）：管理 DSH 插件 [dsh-mobile-channels](https://github.com/qdmz/dsh-mobile-channels)——企业微信 / 飞书 / 微信 ClawBot / 钉钉 / Telegram 的消息进 DSH 会话。能力探测区分「没装 / 已加载但没登记到手机 / 加载失败 / 没重启」，给一键安装命令与 profile 手动命令；通道列表（启停、状态、收发计数、待审批角标、24 小时窗口提醒、另一 DSH 进程持有时的 standby 提示）；配置表单（凭据只写，钉钉 / Telegram 代理与消息格式）；扫码绑定（二维码在手机本地画出，微信需要时输入 PIN）；谁可以对话 + 一次性配对码；待审批 同意 / 拒绝（3 秒刷新）；日志；测试推送；会话跳转
+- **QQ 机器人**（腾讯官方插件）：生成二维码扫码绑定、AppID / AppSecret 只写表单、群聊 @ / 流式 / 访问模式设置、配对码、解绑；服务器插件早于 0.2.2 时显示升级命令（表单仍显示但禁用）；状态词中文化
+- **服务器扩展包 DSH Mobile Companion**（能力探测；纯 DSH 时显示「需要安装扩展包」与命令，不报错）：
+  - 凭据安全卡：只存手机 / 服务器自用 / 两者并存；手机端秘密存系统关键资产存储，进入 / 查看 / 批准前系统身份认证；TOTP 现算；agent 请求「只存手机」凭据时在「审批」里批准，一次性下发；审计；一键把凭据 MCP 加到 DSH
+  - 连接器：GitHub、Gmail / Google Drive、阿里云盘（连接、测试、断开、加到 DSH）
+  - 终端（经 DSH 加密通道，xterm.js）：多标签、Esc/Tab/方向键/Ctrl/Alt 等键栏、复制、粘贴（系统粘贴按钮）、字号、重连
+  - 服务器浏览器：查看 / 操作宿主上的 Chromium，读状态，一键把 Playwright MCP 加到 DSH，安装与管理命令、示例提示词
+- **预览管道**：新增 `/api/mobile/v1/preview` 客户端（WebSocket 字节管道 + 手机本机回环代理），扩展包、终端、服务器浏览器都走它；「电脑网页版」改为优先经管道打开（中转线路也能用），失败回落旧方式
+- **界面**：靛蓝主色 #4F5BD5 亮 / 暗两套配色与语义色，卡片描边、提示条、空状态、状态药丸、命令框等共享组件；亮 / 暗 / 跟随系统切换沿用设置页「外观」
+- **关于页**：项目地址与 Star、消息通道插件、扩展包说明与安装命令
+- 未做（下一版）：排队消息编辑 / 撤回、本轮摘要卡、宿主语音识别、旁问 / 团队模式 / Git 概览 / 移动会话、英文界面、凭据审批的全局弹窗
+- 截图：沙箱无模拟器，待编译后补到 [docs/screenshots/v1.0.6](docs/screenshots/v1.0.6)
 
 ## 1.0.5 更新内容（2026-12-16）
 
@@ -39,12 +57,21 @@
 
 ## 功能
 
-- 与 DSH 对话：流式回复、思考过程、工具调用与审批、追问排队、中途停止
+- 与 DSH 对话：流式回复、思考过程、工具调用与审批、追问排队 / 插话、中途停止
 - 会话管理：新建、切换、搜索，离线缓存，断线自动重连
-- 多宿主：可配对多台电脑并在设置里切换当前宿主，每台的凭据、会话缓存与当前工作区互相隔离，删除/重新配对只影响单台
-- 模型选择、图片附件、文件预览
-- 定时任务、插件管理、工作区与 Git 浏览、宿主设置、模型渠道管理与默认模型
-- 亮色/暗色主题，桌面卡片
+- 多宿主：可配对多台电脑并在设置里切换当前宿主，每台的凭据、会话缓存与当前工作区互相隔离
+- 模型选择、图片附件、文件预览；定时任务、插件管理（含自更新）、工作区与 Git、宿主设置、模型渠道与默认模型、接口控制台
+- 消息通道（企业微信 / 飞书 / 微信 ClawBot / 钉钉 / Telegram）与 QQ 机器人——需要 DSH 插件 dsh-mobile-channels
+- 凭据安全卡、连接器、终端、服务器浏览器——需要服务器扩展包 DSH Mobile Companion
+- 电脑网页版（经加密预览管道）、亮 / 暗 / 跟随系统主题、桌面卡片、协议自检
+
+### 纯 DSH 与插件 / 扩展包的功能差异
+
+| 功能 | 只装 DSH + 移动端插件 | 另装 dsh-mobile-channels | 另装扩展包 Companion |
+|---|---|---|---|
+| 会话、文件、工作区 / Git、插件、模型、定时任务、宿主设置、网页版 | ✅ | ✅ | ✅ |
+| 消息通道、QQ 机器人 | 显示安装命令 | ✅ | — |
+| 凭据（服务器端）、连接器、终端、服务器浏览器 | 显示安装命令（凭据可「只存手机」） | — | ✅ |
 
 ## 部署与使用
 
@@ -95,7 +122,31 @@ WantedBy=multi-user.target
 2. 手机打开 App，扫码，或复制邀请原文后点「用粘贴的内容配对」。
 3. 配对成功后自动进入会话列表；凭据过期或被吊销时会提示重新扫码。
 
+### 4. 可选：消息通道插件（企业微信 / 飞书 / 微信 / 钉钉 / Telegram / QQ）
+
+在 DSH 所在电脑上，以运行 DSH 的普通用户执行（不要 sudo；脚本自动识别装了移动端插件的 profile）：
+
+```bash
+curl -fsSL https://github.com/qdmz/dsh-mobile-channels/releases/latest/download/install.sh | bash
+```
+
+装好后重启 DSH（移动宿主服务如 `sudo systemctl restart dsh-host`），App 里「消息通道」点「重新检测」。改配置 / 审批需要这台手机在 DSH 设备管理里有写权限（files.write）。说明见 https://github.com/qdmz/dsh-mobile-channels
+
+### 5. 可选：服务器扩展包 DSH Mobile Companion（凭据、连接器、终端、服务器浏览器）
+
+在 DSH 所在 Linux 服务器上（root）：
+
+```bash
+curl -fsSL https://cdn.jsdelivr.net/gh/qdmz/dsh-android-app@main/host-tools/companion/install.sh | sudo bash -s -- --all
+```
+
+jsDelivr 不通时把地址换成 `https://raw.githubusercontent.com/qdmz/dsh-android-app/main/host-tools/companion/install.sh`。全部端口只绑 127.0.0.1，App 经加密预览管道访问。第一次打开相关页面时自动与扩展包配对；换手机后在服务器上执行 `sudo dsh-companion reset-pairing`。说明见 https://github.com/qdmz/dsh-android-app/tree/main/host-tools/companion
+
 ### 常见问题
+
+- **协议自检「kit.gcm.seal pair：build context for init failed!」**：1.0.5 自检本身的写法问题（不影响配对与对话），1.0.6 已修复。
+- **消息通道页「插件已运行，但没有登记到手机」**：插件没装在移动端插件所在的 profile，按页面上的命令重装并重启 DSH。
+- **扩展包页面「连不上」/ 预览管道握手失败**：经中转时，中转需放行 WebSocket 升级（nginx 配 `Upgrade` / `Connection` 头）。
 
 - **upstream error: tunnel closed**：1.0.2 及更早版本会发送中文设备名头导致宿主断连，升级到 1.0.3。
 - **503 that host is not connected to this relay**：宿主没在线或没连上中转，检查宿主进程和远程访问设置。
