@@ -1,0 +1,49 @@
+# DSH HarmonyOS Client (native)
+
+Control the DSH (DeepSeek Harness) running on your computer or server from a HarmonyOS phone. Pair by scanning or pasting an invite: direct on the LAN, through a relay otherwise — the relay only ever sees end-to-end encrypted ciphertext.
+
+- Version: **1.0.6** (versionCode 1000006, 2026-12-17, merged to main, **not yet built / submitted**; 1.0.5 is in AppGallery invite-test pre-review). Bundle `com.qdmz.dshclient`
+- Platform: HarmonyOS 6.1.0 (API 23), ArkTS + ArkUI
+- 中文说明：[README.md](README.md) · Release notes: [RELEASE_NOTES.md](RELEASE_NOTES.md)
+- Like it? Star it on GitHub ⭐ https://github.com/qdmz/dsh-harmony-app
+
+## What's new in 1.0.6 (parity with Android 1.0.12)
+
+- **Protocol self-test fix**: the one failing step on a 1.0.5 device, "kit.gcm.seal pair: build context for init failed!", used a stale call shape (algName `GCM` + 0-byte authTag); HarmonyOS GCM encrypt-mode `init` needs a 16-byte authTag placeholder. The production cipher (`E2ee.ets` gcmEncrypt) already used the correct shape, so **pairing and chat were not affected**. The step now mirrors gcmEncrypt exactly; two new steps cover encrypt-init parameters and empty-plaintext seal/open. `E2ee.ets` is unchanged.
+- **Message channels** for the DSH plugin [dsh-mobile-channels](https://github.com/qdmz/dsh-mobile-channels) (WeCom / Feishu / WeChat ClawBot / DingTalk / Telegram): probe that tells "not installed / loaded but not registered / failed / not restarted" apart with install commands; channel list (enable, state, counters, pending badges, 24-h window, standby notice); write-only credential forms (DingTalk, Telegram proxy & parse mode); QR binding drawn on the phone + WeChat PIN; access mode + one-time pair codes; approvals Approve / Reject (3 s refresh); logs; test send; sessions.
+- **QQ bot** (Tencent's official plugin): Generate-QR binding, write-only AppID / AppSecret, settings, pair codes, unbind; upgrade prompt for channels plugin < 0.2.2; localized status words.
+- **Server companion (DSH Mobile Companion)** with capability probe — pure-DSH hosts get an install command instead of an error: credentials vault (phone-only / server / both; phone secrets in the system Asset store behind user authentication; TOTP; approvals; audit; one-tap credentials MCP), connectors (GitHub, Gmail / Drive, Aliyun Drive), terminal (PTY over the DSH channel, xterm.js, tabs, key bar, copy / paste, font size, reconnect), server browser (view / control the host's Chromium, status, one-tap Playwright MCP).
+- **Preview pipe**: client for `/api/mobile/v1/preview` (WebSocket byte pipe + local loopback proxy) used by the companion pages; the computer web UI now opens through the pipe first (works over relays), falling back to the old direct URL.
+- **UI**: indigo #4F5BD5 light / dark palettes with semantic colours, shared cards / banners / empty states / status chips / command boxes; Light / Dark / System switch in Settings.
+- **About** page: project link + Star, channels plugin, companion guide and install commands.
+- Not yet: queued-message edit / withdraw, turn summary card, host speech recognition, side question / team mode / git overview / move session, English UI, global credential-approval popup.
+
+## Features vs. what the host has installed
+
+| Feature | DSH + mobile plugin only | + dsh-mobile-channels | + Companion |
+|---|---|---|---|
+| Sessions, files, workspaces / Git, plugins, models, schedules, host settings, web UI | ✅ | ✅ | ✅ |
+| Message channels, QQ bot | install command shown | ✅ | — |
+| Credentials (server side), connectors, terminal, server browser | install command shown (phone-only credentials work) | — | ✅ |
+
+## Deployment
+
+1. Host: Node.js 22+, `npm i @deepseek-ai/dsh dsh-mobile-plugin`, run `npx dsh web --no-open --port 3080`, enable **dsh-mobile-plugin**, pair from the plugin's mobile pairing page (details in the Chinese README).
+2. Optional — message channels (run as the user that runs DSH, no sudo):
+   ```bash
+   curl -fsSL https://github.com/qdmz/dsh-mobile-channels/releases/latest/download/install.sh | bash
+   ```
+   then restart DSH (e.g. `sudo systemctl restart dsh-host`). The phone needs write permission (files.write) to change settings or approve.
+3. Optional — server companion (root, Linux):
+   ```bash
+   curl -fsSL https://cdn.jsdelivr.net/gh/qdmz/dsh-android-app@main/host-tools/companion/install.sh | sudo bash -s -- --all
+   ```
+   If jsDelivr is blocked use `https://raw.githubusercontent.com/qdmz/dsh-android-app/main/host-tools/companion/install.sh`. All ports bind 127.0.0.1; the app reaches them through the encrypted preview pipe. A relay must pass WebSocket upgrades.
+
+## Build
+
+DevEco Studio 6.x, or `hvigorw assembleHap --mode module -p product=default -p buildMode=release --no-daemon` (release mode is required for AppGallery). Release-signed packages can only be distributed through AppGallery.
+
+## Screenshots
+
+To be captured after the 1.0.6 build — see [docs/screenshots/v1.0.6](docs/screenshots/v1.0.6). Earlier screenshots: [docs/screenshots](docs/screenshots).

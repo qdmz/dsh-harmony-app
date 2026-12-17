@@ -19,6 +19,7 @@ import { ApiClient } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession, HostWebInfo } from '../common/Models';
 import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { FontSize, Radius, Size, Space } from '../common/Design';
+import { LocalPipeProxy } from '../common/PreviewPipe';
 
 interface HostWebParams {
   mode?: string; // 'host'（默认，打开网页版）| 'browser'（空白浏览器）
@@ -36,6 +37,37 @@ struct HostWebPage {
   private controller: webview.WebviewController = new webview.WebviewController();
   /** 当前页是不是宿主网页版（地址栏显示时要遮掉令牌）。 */
   private isHostWeb: boolean = false;
+  /** 1.0.6：网页版优先经加密预览管道（mode=webapp）打开，中转线路也能用；本机端口与电脑 web 端口同号。 */
+  private webProxy: LocalPipeProxy | null = null;
+
+  aboutToDisappear(): void {
+    const p: LocalPipeProxy | null = this.webProxy;
+    this.webProxy = null;
+    if (p) {
+      void p.stop();
+    }
+  }
+
+  /** 经管道开网页版：返回 http://localhost:<web 端口>/?token=…；管道开不了返回空串（回落旧方式）。 */
+  private async pipeUrl(info: HostWebInfo): Promise<string> {
+    if (!this.client || info.port <= 0 || !info.token) {
+      return '';
+    }
+    try {
+      if (!this.webProxy || this.webProxy.targetPort !== info.port) {
+        if (this.webProxy) {
+          await this.webProxy.stop();
+          this.webProxy = null;
+        }
+        const p: LocalPipeProxy = new LocalPipeProxy(this.client, info.port, true, info.port);
+        await p.start();
+        this.webProxy = p;
+      }
+      return `http://localhost:${info.port}/?token=${encodeURIComponent(info.token)}`;
+    } catch (e) {
+      return '';
+    }
+  }
 
   private ctx(): common.UIAbilityContext {
     return getContext(this) as common.UIAbilityContext;
@@ -76,7 +108,10 @@ struct HostWebPage {
           '请在电脑上打开网页版，或稍后重试。';
         return;
       }
-      const url: string = this.client.hostWebUrl(info);
+      let url: string = await this.pipeUrl(info);
+      if (!url) {
+        url = this.client.hostWebUrl(info);
+      }
       if (!url) {
         this.statusText = '';
         this.errorText = '拼不出网页版地址（连接候选不可用）。请在电脑上打开网页版。';

@@ -25,6 +25,16 @@ import {
 } from './E2ee';
 import { b64Encode, b64urlEncode, concatBytes, hexDecode, hexEncode, utf8Decode, utf8Encode } from './Bytes';
 
+function blobOf(data: Uint8Array): cryptoFramework.DataBlob {
+  const b: cryptoFramework.DataBlob = { data: data };
+  return b;
+}
+
+/** GCM 加密模式的 authTag 占位：鸿蒙要求 16 字节，0 字节会让 init 报 build context for init failed。 */
+function tagPlaceholder(): cryptoFramework.DataBlob {
+  return blobOf(new Uint8Array(16));
+}
+
 export interface SelfTestStep {
   name: string;
   ok: boolean;
@@ -196,35 +206,84 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     return hex;
   }));
 
-  /* 功能校验：与 E2ee.ets 的 gcmEncrypt 完全相同的调用形状（含 tag 两种口径）。 */
+  /*
+   * 功能校验：与 E2ee.ets 的 gcmEncrypt 逐行相同的调用形状。
+   * 1.0.6 修复：1.0.4 合并时这一步留着旧写法（algName 'GCM' + 0 字节 authTag + doFinal(明文)），
+   * 鸿蒙 GCM 加密模式 init 要求 authTag 给 16 字节占位，于是真机报
+   * 「build context for init failed!」。业务代码（gcmEncrypt）早已是正确写法，不受影响。
+   */
+  const gcmIv: cryptoFramework.DataBlob = blobOf(pairNonce);
+  const gcmAad: cryptoFramework.DataBlob = blobOf(utf8Encode(pairAad(instanceId)));
+  const emptyTag: cryptoFramework.DataBlob = blobOf(new Uint8Array(0));
+
   steps.push(await step('kit.gcm.seal pair', async () => {
     const gen = cryptoFramework.createSymKeyGenerator('AES256');
     const symKey = await gen.convertKey({ data: pairKey });
     const cipher = cryptoFramework.createCipher('AES256|GCM|NoPadding');
     const params: cryptoFramework.GcmParamsSpec = {
-      algName: 'GCM',
-      iv: { data: pairNonce },
-      aad: { data: utf8Encode(pairAad(instanceId)) },
-      authTag: { data: new Uint8Array(0) }
+      algName: 'GcmParamsSpec',
+      iv: gcmIv,
+      aad: gcmAad,
+      authTag: tagPlaceholder()
     };
     await cipher.init(cryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, params);
     const plain: Uint8Array = utf8Encode(pairPlain);
-    const out = await cipher.doFinal({ data: plain });
-    let sealed: Uint8Array;
-    if (out.data.length === plain.length + 16) {
-      sealed = concatBytes(pairNonce, out.data);
-    } else {
-      const tag: Uint8Array = params.authTag ? params.authTag.data : new Uint8Array(0);
-      if (tag.length !== 16) {
-        throw new Error('gcm: authTag unavailable');
-      }
-      sealed = concatBytes(concatBytes(pairNonce, out.data), tag);
-    }
+    const ct = await cipher.update({ data: plain });
+    const fin = await cipher.doFinal(null);
+    const ctBytes: Uint8Array = ct && ct.data ? ct.data : new Uint8Array(0);
+    const finBytes: Uint8Array = fin && fin.data ? fin.data : new Uint8Array(0);
+    const sealed: Uint8Array = concatBytes(pairNonce, concatBytes(ctBytes, finBytes));
     const hex: string = hexEncode(sealed);
     if (hex !== pairSealedHex) {
-      throw new Error(`期望 ${pairSealedHex}，实际 ${hex}`);
+      throw new Error(`期望 ${pairSealedHex}，实际 ${hex}（update ${ctBytes.length} + doFinal ${finBytes.length}）`);
     }
     return hex;
+  }));
+
+  /*
+   * 1.0.6 新增：专测 GCM 加密 init 的参数形状（真机 1.0.5 的那条失败）。
+   * 正确形状（GcmParamsSpec + 12 字节 iv + 16 字节 authTag 占位）必须 init 成功；
+   * 旧形状（0 字节 authTag）在鸿蒙上应当 init 失败——若该机也接受，只作说明不算失败。
+   */
+  steps.push(await step('kit.gcm.init encrypt params', async () => {
+    const gen = cryptoFramework.createSymKeyGenerator('AES256');
+    const symKey = await gen.convertKey({ data: pairKey });
+    const good = cryptoFramework.createCipher('AES256|GCM|NoPadding');
+    const goodParams: cryptoFramework.GcmParamsSpec = {
+      algName: 'GcmParamsSpec',
+      iv: gcmIv,
+      aad: gcmAad,
+      authTag: tagPlaceholder()
+    };
+    await good.init(cryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, goodParams);
+    let legacy: string = '';
+    try {
+      const bad = cryptoFramework.createCipher('AES256|GCM|NoPadding');
+      const badParams: cryptoFramework.GcmParamsSpec = {
+        algName: 'GCM',
+        iv: gcmIv,
+        aad: gcmAad,
+        authTag: emptyTag
+      };
+      await bad.init(cryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, badParams);
+      legacy = '该机也接受 0 字节 authTag';
+    } catch (e) {
+      legacy = '0 字节 authTag 如预期被拒：' + ((e as Error).message || String(e));
+    }
+    return '16 字节 authTag 占位 init 成功；' + legacy;
+  }));
+
+  /* 1.0.6 新增：空明文（不调 update，只 doFinal(null)）封 / 解往返，覆盖「空数据不 update」分支。 */
+  steps.push(await step('gcm.seal/open empty', async () => {
+    const sealed: Uint8Array = await sealWithNonce(up, bodyNonce, new Uint8Array(0), upAad('GET', path));
+    if (sealed.length !== 12 + 16) {
+      throw new Error(`空明文密文长度 ${sealed.length}，期望 28`);
+    }
+    const back: Uint8Array = await open(up, sealed, upAad('GET', path));
+    if (back.length !== 0) {
+      throw new Error(`解出 ${back.length} 字节，期望 0`);
+    }
+    return hexEncode(sealed);
   }));
 
   steps.push(await step('gcm.open pair', async () => {
