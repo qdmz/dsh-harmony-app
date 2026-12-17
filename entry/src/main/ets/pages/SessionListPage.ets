@@ -27,6 +27,7 @@ import { FontSize, Radius, Size, Space } from '../common/Design';
 import { baseName, copyText, formatRelative } from '../common/Util';
 import { markdownToPlain } from '../common/Markdown';
 import { updateCards } from '../common/CardData';
+import { EmptyState } from '../components/Ui';
 
 const FAST_POLL_MS: number = 15000;
 const SLOW_POLL_MS: number = 60000;
@@ -559,6 +560,16 @@ struct SessionListPage {
             .onClick(() => {
               router.pushUrl({ url: 'pages/FilesPage' });
             })
+          Text('通道')
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.text_primary'))
+            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CHIP)
+            .margin({ left: Space.XS })
+            .onClick(() => {
+              router.pushUrl({ url: 'pages/MsgChannelsPage' });
+            })
           Text('网页版')
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_primary'))
@@ -614,13 +625,12 @@ struct SessionListPage {
             .color($r('app.color.text_tertiary'))
             .margin({ top: 48 })
         } else if (this.visibleSessions().length === 0) {
-          Text(this.showArchived ? '没有已归档的会话' :
-            (this.query ? '没有匹配的会话' : '还没有会话。点右下角「新建」，或在电脑上开一个会话。'))
-            .fontSize(FontSize.ROW)
-            .fontColor($r('app.color.text_secondary'))
-            .margin({ top: 48 })
-            .padding({ left: Space.XXL, right: Space.XXL })
-            .textAlign(TextAlign.Center)
+          EmptyState({
+            glyph: this.query ? '⌕' : '✦',
+            title: this.showArchived ? '没有已归档的会话' : (this.query ? '没有匹配的会话' : '还没有会话'),
+            text: this.showArchived || this.query ? '' : '点右下角「新建」，或在电脑上开一个会话。'
+          })
+            .margin({ top: 24 })
         } else {
           Refresh({ refreshing: $$this.pulling }) {
             List() {

@@ -54,6 +54,10 @@
         "name": "ohos.permission.INTERNET"
       },
       {
+        // 凭据安全卡：进入页面、查看 / 编辑、批准下发前用系统统一身份认证（人脸 / 指纹 / 锁屏密码）。
+        "name": "ohos.permission.ACCESS_BIOMETRIC"
+      },
+      {
         // 扫码配对用；运行时在配对页动态申请，被拒时可走粘贴邀请原文的手动入口。
         "name": "ohos.permission.CAMERA",
         "reason": "$string:camera_reason",

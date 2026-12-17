@@ -466,6 +466,7 @@ struct SettingsPage {
           }
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 当前连接
@@ -490,6 +491,7 @@ struct SettingsPage {
           }
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           this.sectionTitle('服务地址（点选设为首选）')
@@ -527,6 +529,7 @@ struct SettingsPage {
           }
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 凭据
@@ -545,6 +548,7 @@ struct SettingsPage {
           }
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 外观与通知
@@ -593,6 +597,39 @@ struct SettingsPage {
           }
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
+          .margin({ left: Space.PAGE, right: Space.PAGE })
+
+          // 消息通道与服务器扩展（1.0.6）
+          this.sectionTitle('消息通道与服务器扩展')
+          Column() {
+            this.actionRow('消息通道（企业微信 / 飞书 / 微信 / 钉钉 / Telegram）', false, () => {
+              router.pushUrl({ url: 'pages/MsgChannelsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('QQ 机器人', false, () => {
+              router.pushUrl({ url: 'pages/QqBotPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('凭据安全卡', false, () => {
+              router.pushUrl({ url: 'pages/CredentialsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('连接器（GitHub / Gmail / 云盘）', false, () => {
+              router.pushUrl({ url: 'pages/ConnectorsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('终端（经 DSH 加密通道）', false, () => {
+              router.pushUrl({ url: 'pages/TerminalPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('服务器浏览器', false, () => {
+              router.pushUrl({ url: 'pages/ServerBrowserPage' });
+            })
+          }
+          .backgroundColor($r('app.color.surface_raised'))
+          .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 工具
@@ -645,11 +682,16 @@ struct SettingsPage {
           }
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 关于
           this.sectionTitle('关于')
           Column() {
+            this.actionRow('关于 · 项目地址（GitHub Star）· 扩展包说明', false, () => {
+              router.pushUrl({ url: 'pages/AboutPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.infoRow('版本', this.versionText, false)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.infoRow('协议', 'dsh-mobile v2（端到端加密信封）', false)
@@ -662,6 +704,7 @@ struct SettingsPage {
           }
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE, bottom: Space.XXL })
         }
         .width('100%')

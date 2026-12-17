@@ -37,6 +37,8 @@ import {
 } from './E2ee';
 
 export const API_PREFIX: string = '/api/mobile/v1';
+/** 随请求头 X-Dsh-App-Version 上报的 App 版本（与 AppScope/app.json5 的 versionName 一致）。 */
+export const APP_VERSION: string = '1.0.6';
 
 export interface ApiRequestOptions {
   /** 留在 URL 上的查询参数（有序，签名按此顺序）。 */
@@ -45,6 +47,14 @@ export interface ApiRequestOptions {
   privateParams?: Record<string, Object>;
   /** POST 明文 body（会被封进信封）。GET 不要传。 */
   body?: Record<string, Object>;
+}
+
+/** WebSocket 升级路由（/preview）的连接目标：地址已换成 ws/wss，头里是同一套签名。 */
+export interface WsTarget {
+  url: string;
+  header: Record<string, string>;
+  /** 诊断用：当前候选的种类与地址。 */
+  route: string;
 }
 
 interface EnvelopeParts {
@@ -120,7 +130,7 @@ export class ApiClient {
       'X-Dsh-Device-Credential': this.session.credential,
       'X-Dsh-Device': this.session.deviceId,
       'X-Dsh-Platform': 'HarmonyOS',
-      'X-Dsh-App-Version': '1.0.5',
+      'X-Dsh-App-Version': APP_VERSION,
       'X-Dsh-Key-Id': this.identity.keyId,
       'X-Dsh-Ts': String(ts),
       'X-Dsh-Nonce': nonce,
@@ -1631,6 +1641,48 @@ export class ApiClient {
     }
     const origin: string = cand.kind === 'relay' ? `${scheme}://${host}` : `${scheme}://${host}:${info.port}`;
     return `${origin}/?token=${encodeURIComponent(info.token)}`;
+  }
+
+  /**
+   * WebSocket 升级路由（契约 /api/mobile/v1/preview 等）的连接目标：与普通请求同一套签名头，
+   * 查询参数（port/host/scheme/mode）留在 URL 上并参与签名；帧是裸字节，不另做信封。
+   * 用当前候选（中转 / 局域网都一样走），没有候选时抛 network。
+   */
+  async wsTarget(path: string, query: Array<[string, string]>): Promise<WsTarget> {
+    const total: number = this.session.candidates.length;
+    if (total === 0) {
+      throw new ApiError(0, 'network', '没有可用的连接地址');
+    }
+    const idx: number = this.session.activeCandidate >= 0 && this.session.activeCandidate < total ?
+      this.session.activeCandidate : 0;
+    const cand: ConnectCandidate = this.session.candidates[idx];
+    const parts: EnvelopeParts = await this.buildRequest('GET', path, { publicQuery: query }, cand.url);
+    let url: string = parts.url;
+    if (url.startsWith('https://')) {
+      url = 'wss://' + url.substring(8);
+    } else if (url.startsWith('http://')) {
+      url = 'ws://' + url.substring(7);
+    }
+    const target: WsTarget = { url: url, header: parts.header, route: `${cand.kind} ${cand.url}` };
+    return target;
+  }
+
+  /**
+   * 第三方插件服务的加密转发（POST /extension/data，移动端插件现成接口）。
+   * 回 { ok:true, status, headers, body:<上游正文字符串> }；上游的 4xx/5xx 原样放在 status 里，
+   * 转发本身失败（service-unknown / path-not-allowed / permission-denied …）是 HTTP 错误，抛 ApiError。
+   * body 为 null 时不带正文（GET / DELETE）。
+   */
+  async extensionData(service: string, method: string, path: string, body: string | null,
+    contentType: string | null): Promise<Record<string, Object>> {
+    const req: Record<string, Object> = { 'service': service, 'method': method, 'path': path };
+    if (body !== null) {
+      req['body'] = body;
+    }
+    if (contentType !== null) {
+      req['contentType'] = contentType;
+    }
+    return await this.request<Record<string, Object>>('POST', API_PREFIX + '/extension/data', { body: req });
   }
 
   /** 新建文本文件（POST /file/create）。path 绝对、只在允许区；已存在默认 409，overwrite 才覆盖。 */
