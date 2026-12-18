@@ -23,10 +23,18 @@ import common from '@ohos.app.ability.common';
 import promptAction from '@ohos.promptAction';
 import { ApiClient, GetMessagesOpts, SseConnection } from '../common/ApiClient';
 import {
-  ApiError, ApprovalRequest, AttachmentData, ChatMessage, DeviceIdentity, HostSession, MessageImage, MessagesResult,
-  ModelEffort, ModelEntry, ModelGroup, ModelSelection, ModelsInfo, OutgoingImage, QuestionAnswer, QuestionRequest,
-  StepDetail, SubagentEntry, TurnStep
+  ApiError, ApprovalRequest, ArtifactState, AttachmentData, ChatMessage, DeviceIdentity, HostSession, MessageImage,
+  MessagesResult, ModelEffort, ModelEntry, ModelGroup, ModelSelection, ModelsInfo, OutgoingImage, QuestionAnswer,
+  QuestionRequest, QueueItem, RunSummary, StepDetail, StopSummary, SubagentEntry, TurnFileChange, TurnStep
 } from '../common/Models';
+import {
+  LastTurn, lastTurnOf, normalizeOutcome, parseArtifacts, parseChanges, parseQueueFrame, parseStopSummary,
+  stopSummaryEmpty, summaryPaths
+} from '../common/Extras';
+import { SETTING_VOICE_MODE, VOICE_AUTO, VoiceCallbacks, VoiceSession } from '../common/Voice';
+import { KEY_OPEN_SESSION } from '../common/ApprovalHub';
+import { getSetting } from '../common/Store';
+import { DiffView } from '../components/DiffView';
 import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { b64urlEncode } from '../common/Bytes';
 import { randomBytes } from '../common/E2ee';
@@ -38,7 +46,7 @@ import {
 import { setAttachmentFetcher } from '../common/ImageLoader';
 import { loadImageForSend, pickImageUris } from '../common/MediaPick';
 import { FontSize, Radius, Size, Space } from '../common/Design';
-import { copyText } from '../common/Util';
+import { baseName, copyText, formatSize, prettyJson } from '../common/Util';
 import { MessageView, messageText } from '../components/MessageView';
 import { ProcessView } from '../components/ProcessView';
 import { StepDetailView } from '../components/StepDetailView';
@@ -122,6 +130,37 @@ struct ChatPage {
   @State subagents: SubagentEntry[] = [];
   // 图片灯箱
   @State lightboxUri: string = '';
+  // 1.0.6：排队消息（session/queue 帧）与行标记
+  @State queue: QueueItem[] = [];
+  /** 'clientMessageId|steer' / 'clientMessageId|queue'：宿主行上显示「已插话 / 已排队」。本轮结束清空。 */
+  @State marks: string[] = [];
+  @State showQueueEdit: boolean = false;
+  @State queueEditId: string = '';
+  @State queueEditText: string = '';
+  @State queueBusy: boolean = false;
+  // 1.0.6：本轮结束摘要
+  @State summary: RunSummary | null = null;
+  @State summaryLoading: boolean = false;
+  @State summaryOpen: boolean = false;
+  @State showDiffSheet: boolean = false;
+  @State diffFile: TurnFileChange = { path: '' };
+  // 1.0.6：语音输入
+  @State voiceOn: boolean = false;
+  @State voiceStatus: string = '';
+  // 1.0.6：旁问 / 团队模式 / Forge·工作树（同一个浮层，按 extraMode 切）
+  @State showExtraSheet: boolean = false;
+  @State extraMode: string = '';
+  @State sideText: string = '';
+  @State sideBusy: boolean = false;
+  @State sideAnswer: string = '';
+  @State sideNote: string = '';
+  @State teamState: string = '';
+  @State teamAvailable: string = '';
+  @State teamBusy: boolean = false;
+  @State teamNote: string = '';
+  @State forgeText: string = '';
+  @State forgeNote: string = '';
+  @State forgeLoading: boolean = false;
 
   private sessionId: string = '';
   /** 本页会话所属宿主 instanceId：消息缓存/阅读位置按它隔离。 */
@@ -144,6 +183,7 @@ struct ChatPage {
   private visible: boolean = false;
   private pendingImages: Map<string, OutgoingImage[]> = new Map<string, OutgoingImage[]>();
   private scroller: ListScroller = new ListScroller();
+  private voice: VoiceSession | null = null;
 
   private ctx(): common.UIAbilityContext {
     return getContext(this) as common.UIAbilityContext;
@@ -189,7 +229,9 @@ struct ChatPage {
     });
     void this.loadModels();
     void this.loadSubagents();
+    this.refreshSummaryTurn(false);
     this.visible = true;
+    AppStorage.setOrCreate<string>(KEY_OPEN_SESSION, this.sessionId);
     this.openStream();
     this.startWatchdog();
   }
@@ -199,6 +241,7 @@ struct ChatPage {
       return;
     }
     this.visible = true;
+    AppStorage.setOrCreate<string>(KEY_OPEN_SESSION, this.sessionId);
     void this.loadSubagents(); // 从子代理页回来时活动状态可能变了
     // 从后台/别的页回来：流不在就立刻重连，并补一次增量
     if (this.stream === null) {
@@ -211,6 +254,8 @@ struct ChatPage {
 
   onPageHide(): void {
     this.visible = false;
+    AppStorage.setOrCreate<string>(KEY_OPEN_SESSION, '');
+    this.stopVoice();
     this.rememberScroll();
     this.persistNow();
     // 离开前台就收掉长连接，回来再续（省电；断线续传靠 lastSeq）
@@ -221,6 +266,8 @@ struct ChatPage {
   }
 
   aboutToDisappear(): void {
+    AppStorage.setOrCreate<string>(KEY_OPEN_SESSION, '');
+    this.stopVoice();
     this.rememberScroll();
     this.persistNow();
     this.closeStream();
@@ -244,10 +291,14 @@ struct ChatPage {
       this.lightboxUri = '';
       return true;
     }
-    if (this.showStepSheet || this.showModelSheet || this.showMoreSheet) {
+    if (this.showStepSheet || this.showModelSheet || this.showMoreSheet || this.showQueueEdit ||
+      this.showDiffSheet || this.showExtraSheet) {
       this.showStepSheet = false;
       this.showModelSheet = false;
       this.showMoreSheet = false;
+      this.showQueueEdit = false;
+      this.showDiffSheet = false;
+      this.showExtraSheet = false;
       return true;
     }
     return false;
@@ -356,7 +407,7 @@ struct ChatPage {
     const text: number = messageText(m).length;
     const imgs: number = m.images ? m.images.length : 0;
     const files: number = m.presentedFiles ? m.presentedFiles.length : 0;
-    return `${m.id}|${m.seq ? m.seq : 0}|${text}|${steps}|${imgs}|${files}|${m.localState ? m.localState : ''}|${m.localMode ? m.localMode : ''}|${m.status ? m.status : ''}`;
+    return `${m.id}|${m.seq ? m.seq : 0}|${text}|${steps}|${imgs}|${files}|${m.localState ? m.localState : ''}|${m.localMode ? m.localMode : ''}|${m.status ? m.status : ''}|${this.markerOf(m)}`;
   }
 
   /** 把一批消息并进列表：同 id 覆盖（过程清单等会在原行上更新），新 id 追加；对上 clientMessageId 的乐观行被替换。 */
@@ -729,7 +780,9 @@ struct ChatPage {
       this.streamingText = '';
       this.liveSteps = [];
       this.liveKeys = [];
+      this.marks = [];
       await this.refreshTail();
+      this.refreshSummaryTurn(true);
       if (this.client && this.visible) {
         void this.client.markRead(this.sessionId).catch(() => {
         });
@@ -746,7 +799,11 @@ struct ChatPage {
       await this.pullIncremental();
       return;
     }
-    if (type === 'session/turn-facts' || type === 'session/workflow-runs' || type === 'session/queue' ||
+    if (type === 'session/queue') {
+      this.onQueueFrame(payload);
+      return;
+    }
+    if (type === 'session/turn-facts' || type === 'session/workflow-runs' ||
       type === 'session/jobs' || type === 'session/event') {
       return;
     }
@@ -806,6 +863,9 @@ struct ChatPage {
       this.pendingSel = null;
       this.running = true;
       this.setLocalState(cmId, 'sent');
+      if (wasRunning && cmId) {
+        this.addMark(cmId, mode === 'steer' ? 'steer' : 'queue');
+      }
       if (wasRunning) {
         promptAction.showToast({
           message: mode === 'steer' ? '已插话：立即注入当前轮次' : '已排队：等本轮结束再发送'
@@ -994,6 +1054,480 @@ struct ChatPage {
     promptAction.showToast({ message: '已选择，下一条消息生效' });
   }
 
+  /* ── 1.0.6：排队消息（session/queue 帧 + /session/queue/update） ─────── */
+
+  private markerOf(m: ChatMessage): string {
+    const cm: string = m.clientMessageId ? m.clientMessageId : '';
+    if (!cm || m.role !== 'user') {
+      return '';
+    }
+    if (this.marks.indexOf(cm + '|steer') >= 0) {
+      return 'steer';
+    }
+    if (this.marks.indexOf(cm + '|queue') >= 0) {
+      return 'queue';
+    }
+    return '';
+  }
+
+  private addMark(cm: string, mode: string): void {
+    const kept: string[] = this.marks.filter((k: string) => !k.startsWith(cm + '|'));
+    kept.push(cm + '|' + mode);
+    this.marks = kept;
+  }
+
+  private onQueueFrame(payload: Record<string, Object>): void {
+    const items: QueueItem[] = parseQueueFrame(payload);
+    this.queue = items.filter((q: QueueItem) => q.placement === 'queued');
+    // 宿主回执「已经收下插话」（placement=steering）：按正文把对应的本机发出行标成已插话
+    const steering: string[] = items.filter((q: QueueItem) => q.placement === 'steering').map((q: QueueItem) => q.text);
+    if (steering.length === 0) {
+      return;
+    }
+    for (const m of this.messages) {
+      if (m.role === 'user' && m.clientMessageId && steering.indexOf(messageText(m)) >= 0) {
+        this.addMark(m.clientMessageId, 'steer');
+      }
+    }
+  }
+
+  private openQueueEdit(q: QueueItem): void {
+    this.queueEditId = q.id;
+    this.queueEditText = q.text;
+    this.showQueueEdit = true;
+  }
+
+  async queueAct(q: QueueItem, kind: string, text: string): Promise<void> {
+    if (!this.client || this.queueBusy) {
+      return;
+    }
+    this.queueBusy = true;
+    try {
+      await this.client.queueUpdate(this.sessionId, q.id, kind, text);
+      if (kind === 'edit') {
+        this.queue = this.queue.map((x: QueueItem) => {
+          if (x.id !== q.id) {
+            return x;
+          }
+          const n: QueueItem = { id: x.id, placement: x.placement, text: text };
+          return n;
+        });
+        promptAction.showToast({ message: '已更新' });
+      } else {
+        this.queue = this.queue.filter((x: QueueItem) => x.id !== q.id);
+        promptAction.showToast({ message: kind === 'steer' ? '已改为插话' : '已撤回' });
+      }
+    } catch (e) {
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : ('操作失败：' + (e as Error).message) });
+    } finally {
+      this.queueBusy = false;
+    }
+  }
+
+  async confirmQueueRemove(q: QueueItem): Promise<void> {
+    try {
+      const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
+        title: '撤回排队消息',
+        message: '这条消息还没发给 AI，撤回后不会再发送。',
+        buttons: [
+          { text: '取消', color: '#7A7D83' },
+          { text: '撤回', color: '#B3261E' }
+        ]
+      });
+      if (res.index === 1) {
+        await this.queueAct(q, 'remove', '');
+      }
+    } catch (e) {
+      // 关掉对话框
+    }
+  }
+
+  private saveQueueEdit(): void {
+    const t: string = this.queueEditText.trim();
+    const item: QueueItem | undefined = this.queue.find((x: QueueItem) => x.id === this.queueEditId);
+    this.showQueueEdit = false;
+    if (t && item !== undefined) {
+      void this.queueAct(item, 'edit', t);
+    }
+  }
+
+  /* ── 1.0.6：本轮结束摘要（stop-summary + changes + artifacts） ─────────── */
+
+  private refreshSummaryTurn(autoLoad: boolean): void {
+    const lt: LastTurn | null = lastTurnOf(this.messages);
+    if (lt === null) {
+      return;
+    }
+    const cur: RunSummary | null = this.summary;
+    if (cur === null || cur.turn !== lt.turn) {
+      const fresh: RunSummary = {
+        turn: lt.turn,
+        fileCounts: lt.fileCounts,
+        outcome: normalizeOutcome(lt.outcome),
+        loaded: false,
+        stop: null,
+        changes: [],
+        changesTruncated: false,
+        changesError: '',
+        artifacts: []
+      };
+      this.summary = fresh;
+      this.summaryOpen = false;
+    }
+    if (autoLoad) {
+      void this.loadSummary();
+    }
+  }
+
+  async loadSummary(): Promise<void> {
+    const s0: RunSummary | null = this.summary;
+    if (s0 === null || !this.client || this.summaryLoading) {
+      return;
+    }
+    const client: ApiClient = this.client;
+    this.summaryLoading = true;
+    try {
+      const stopP: Promise<Record<string, Object>> = client.getStopSummary(this.sessionId, s0.turn);
+      const chP: Promise<Record<string, Object>> = client.getSessionChanges(this.sessionId, s0.turn);
+      let stop: StopSummary | null = null;
+      try {
+        stop = parseStopSummary(await stopP);
+      } catch (e) {
+        stop = null;
+      }
+      let changes: TurnFileChange[] = [];
+      let truncated: boolean = false;
+      let err: string = '';
+      try {
+        const ch: Record<string, Object> = await chP;
+        changes = parseChanges(ch);
+        truncated = ch['truncated'] === true;
+      } catch (e) {
+        err = e instanceof ApiError ? e.userText() : (e as Error).message;
+      }
+      const paths: string[] = summaryPaths(changes, s0.fileCounts);
+      let arts: ArtifactState[] = [];
+      if (paths.length > 0) {
+        try {
+          arts = parseArtifacts(await client.getArtifacts(this.sessionId, paths));
+        } catch (e) {
+          arts = [];
+        }
+      }
+      const now: RunSummary | null = this.summary;
+      if (now === null || now.turn !== s0.turn) {
+        return;
+      }
+      const done: RunSummary = {
+        turn: s0.turn,
+        fileCounts: s0.fileCounts,
+        outcome: s0.outcome,
+        loaded: true,
+        stop: stop,
+        changes: changes,
+        changesTruncated: truncated,
+        changesError: err,
+        artifacts: arts
+      };
+      this.summary = done;
+      this.summaryOpen = true;
+    } finally {
+      this.summaryLoading = false;
+    }
+  }
+
+  private summaryFiles(): TurnFileChange[] {
+    const s: RunSummary | null = this.summary;
+    if (s === null) {
+      return [];
+    }
+    return s.changes.length > 0 ? s.changes : s.fileCounts;
+  }
+
+  private summaryVisible(): boolean {
+    const s: RunSummary | null = this.summary;
+    if (s === null || this.running) {
+      return false;
+    }
+    const files: TurnFileChange[] = this.summaryFiles();
+    if (s.loaded) {
+      return !stopSummaryEmpty(s.stop) || files.length > 0 || s.artifacts.length > 0;
+    }
+    // 没加载前：只有这一轮改过文件或非正常结束时才摆出折叠卡，免得每条会话都多一行
+    return this.summaryLoading || files.length > 0 || (s.outcome !== '' && s.outcome !== 'completed' && s.outcome !== 'running');
+  }
+
+  private outcomeLabel(o: string): string {
+    if (o === 'completed') {
+      return '已完成';
+    }
+    if (o === 'stopped') {
+      return '已停止';
+    }
+    if (o === 'error') {
+      return '出错';
+    }
+    if (o === 'max-tokens') {
+      return '输出到上限';
+    }
+    if (o === 'running') {
+      return '运行中';
+    }
+    return o;
+  }
+
+  private summaryLine(): string {
+    const s: RunSummary | null = this.summary;
+    if (s === null) {
+      return '';
+    }
+    const bits: string[] = [];
+    const n: number = this.summaryFiles().length;
+    if (n > 0) {
+      bits.push(`改动 ${n} 个文件`);
+    }
+    if (s.stop !== null && s.stop.outboundCount > 0) {
+      bits.push(`对外发出 ${s.stop.outboundCount} 次`);
+    }
+    if (s.outcome) {
+      bits.push(this.outcomeLabel(s.outcome));
+    }
+    return bits.length > 0 ? bits.join(' · ') : '点开查看这一轮做了什么';
+  }
+
+  private artifactOf(path: string): ArtifactState | null {
+    const s: RunSummary | null = this.summary;
+    if (s === null) {
+      return null;
+    }
+    for (const a of s.artifacts) {
+      if (a.path === path) {
+        return a;
+      }
+    }
+    return null;
+  }
+
+  private countOf(path: string): TurnFileChange | null {
+    const s: RunSummary | null = this.summary;
+    if (s === null) {
+      return null;
+    }
+    for (const f of s.fileCounts) {
+      if (f.path === path) {
+        return f;
+      }
+    }
+    return null;
+  }
+
+  private artifactLabel(a: ArtifactState): string {
+    if (a.status === 'ok') {
+      return a.size !== undefined ? formatSize(a.size) : '在';
+    }
+    if (a.status === 'missing') {
+      return '已不在';
+    }
+    if (a.status === 'denied') {
+      return '无权读取';
+    }
+    return a.status;
+  }
+
+  private extraArtifacts(): ArtifactState[] {
+    const s: RunSummary | null = this.summary;
+    if (s === null) {
+      return [];
+    }
+    const files: TurnFileChange[] = this.summaryFiles();
+    return s.artifacts.filter((a: ArtifactState) => !files.some((f: TurnFileChange) => f.path === a.path));
+  }
+
+  private openChange(f: TurnFileChange): void {
+    if (f.oldText !== undefined || f.newText !== undefined) {
+      this.diffFile = f;
+      this.showDiffSheet = true;
+    } else {
+      this.openPath(f.path);
+    }
+  }
+
+  /* ── 1.0.6：语音输入 ───────────────────────────────────────────── */
+
+  async toggleVoice(): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    if (this.voice !== null && this.voice.isActive()) {
+      await this.voice.stop();
+      return;
+    }
+    const cb: VoiceCallbacks = new VoiceCallbacks();
+    cb.onText = (t: string) => {
+      const cur: string = this.inputText;
+      this.inputText = cur ? (cur.endsWith(' ') || cur.endsWith('\n') ? cur + t : cur + ' ' + t) : t;
+    };
+    cb.onStatus = (t: string) => {
+      this.voiceStatus = t;
+    };
+    cb.onListening = (on: boolean) => {
+      this.voiceOn = on;
+    };
+    cb.onToast = (t: string) => {
+      promptAction.showToast({ message: t });
+    };
+    this.voice = new VoiceSession(this.ctx(), this.client, this.hostId, cb);
+    const mode: string = await getSetting(this.ctx(), SETTING_VOICE_MODE, VOICE_AUTO);
+    await this.voice.start(mode);
+  }
+
+  private stopVoice(): void {
+    if (this.voice !== null) {
+      this.voice.dispose();
+      this.voice = null;
+    }
+    this.voiceOn = false;
+    this.voiceStatus = '';
+  }
+
+  /* ── 1.0.6：旁问 / 团队模式 / Forge·工作树 ───────────────────────── */
+
+  private openExtra(mode: string): void {
+    this.showMoreSheet = false;
+    this.extraMode = mode;
+    this.showExtraSheet = true;
+    if (mode === 'side') {
+      this.sideAnswer = '';
+      this.sideNote = '';
+    } else if (mode === 'team') {
+      void this.loadTeam();
+    } else if (mode === 'forge') {
+      void this.loadForge();
+    }
+  }
+
+  async askSide(): Promise<void> {
+    const q: string = this.sideText.trim();
+    if (!q || !this.client || this.sideBusy) {
+      return;
+    }
+    this.sideBusy = true;
+    this.sideAnswer = '';
+    this.sideNote = '';
+    try {
+      const r: Record<string, Object> = await this.client.sideQuestion(this.sessionId, q);
+      const ans: Object | undefined = r['answer'];
+      let text: string = typeof r['text'] === 'string' ? r['text'] as string : '';
+      if (!text && typeof ans === 'string') {
+        text = ans as string;
+      } else if (!text && ans !== undefined && ans !== null && typeof ans === 'object') {
+        const t2: Object | undefined = (ans as Record<string, Object>)['text'];
+        text = typeof t2 === 'string' ? t2 as string : '';
+      }
+      this.sideAnswer = text ? text : '（电脑没有返回文字）';
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'side-question-unsupported') {
+        this.sideNote = '电脑上的 DSH 插件目前不支持旁问（宿主还没有「跑一轮但不写进会话」的能力）。插件更新后这里会直接可用；现在可以在会话里直接问，或新建一个会话来问。';
+      } else {
+        this.sideNote = e instanceof ApiError ? e.userText() : (e as Error).message;
+      }
+    } finally {
+      this.sideBusy = false;
+    }
+  }
+
+  async loadTeam(): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    this.teamNote = '';
+    this.teamState = '';
+    this.teamAvailable = '';
+    try {
+      const st: Record<string, Object> = await this.client.getStatus();
+      if (typeof st['teamAvailable'] === 'boolean') {
+        this.teamAvailable = st['teamAvailable'] === true ? 'yes' : 'no';
+      }
+    } catch (e) {
+      this.teamAvailable = '';
+    }
+    try {
+      const stats: Record<string, Object> = await this.client.getSessionStats(this.sessionId);
+      const proj: Object | undefined = stats['projections'];
+      if (proj !== undefined && proj !== null && typeof proj === 'object') {
+        const team: Object | undefined = (proj as Record<string, Object>)['agentTeam'];
+        if (team !== undefined && team !== null && typeof team === 'object') {
+          const en: Object | undefined = (team as Record<string, Object>)['enabled'];
+          if (typeof en === 'boolean') {
+            this.teamState = en === true ? 'on' : 'off';
+          }
+        }
+      }
+    } catch (e) {
+      this.teamState = '';
+    }
+  }
+
+  async setTeam(on: boolean): Promise<void> {
+    if (!this.client || this.teamBusy) {
+      return;
+    }
+    this.teamBusy = true;
+    this.teamNote = '';
+    try {
+      await this.client.setTeamMode(this.sessionId, on);
+      promptAction.showToast({ message: on ? '已开启团队模式' : '已关闭团队模式' });
+      await this.loadTeam();
+      if (!this.teamState) {
+        this.teamState = on ? 'on' : 'off';
+      }
+    } catch (e) {
+      const code: string = e instanceof ApiError ? e.code : '';
+      if (code === 'TEAM_LEAD_REQUIRED' || code === 'team-lead-required') {
+        this.teamNote = '只有主会话能切换团队模式（子代理会话不行）。';
+      } else if (code === 'host-unavailable') {
+        this.teamNote = '这台电脑上的 DSH 没有装「智能体团队」能力，开不了团队模式。';
+      } else {
+        this.teamNote = e instanceof ApiError ? e.userText() : (e as Error).message;
+      }
+    } finally {
+      this.teamBusy = false;
+    }
+  }
+
+  async loadForge(): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    this.forgeLoading = true;
+    this.forgeText = '';
+    this.forgeNote = '';
+    try {
+      const caps: Record<string, Object> = await this.client.forgeCapabilities();
+      if (caps['available'] !== true) {
+        const reason: string = typeof caps['reason'] === 'string' ? caps['reason'] as string : '';
+        this.forgeNote = '这台电脑上的 DSH 没有挂载 Forge 面板服务，评审与官方工作树在手机上不可用。' + (reason ? `（${reason}）` : '');
+        return;
+      }
+      const st: Record<string, Object> = await this.client.worktreeState(this.sessionId);
+      const view: Record<string, Object> = {};
+      if (st['worktree'] !== undefined) {
+        view['worktree'] = st['worktree'];
+      }
+      if (st['capabilities'] !== undefined) {
+        view['capabilities'] = st['capabilities'];
+      }
+      this.forgeText = prettyJson(JSON.stringify(view));
+    } catch (e) {
+      const code: string = e instanceof ApiError ? e.code : '';
+      this.forgeNote = code === 'host-unavailable' || code === 'not-found' ?
+        '这台电脑上的 DSH 不支持 Forge / 工作树（插件或宿主版本较旧）。' :
+        (e instanceof ApiError ? e.userText() : (e as Error).message);
+    } finally {
+      this.forgeLoading = false;
+    }
+  }
+
   /* ── 审批 / 提问 ─────────────────────────────────────────────── */
 
   async decideApproval(a: ApprovalRequest, outcome: string, reason: string): Promise<void> {
@@ -1175,6 +1709,9 @@ struct ChatPage {
   @Builder
   tailItem() {
     Column() {
+      if (this.summaryVisible()) {
+        this.summaryCard()
+      }
       if (this.liveSteps.length > 0) {
         ProcessView({
           steps: this.liveSteps,
@@ -1205,6 +1742,479 @@ struct ChatPage {
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
+  }
+
+  /** 1.0.6 本轮结束摘要卡：这一轮改了哪些文件（可看 diff）、产出文件还在不在、停止交代。 */
+  @Builder
+  summaryCard() {
+    Column() {
+      Row() {
+        Text('≡')
+          .fontSize(FontSize.ROW)
+          .fontColor($r('app.color.accent'))
+          .margin({ right: Space.S })
+        Column() {
+          Text(`本轮摘要 · 第 ${this.summary !== null ? this.summary.turn : 0} 轮`)
+            .fontSize(FontSize.ROW)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+          Text(this.summaryLine())
+            .fontSize(FontSize.CAPTION)
+            .fontColor($r('app.color.text_tertiary'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .layoutWeight(1)
+        .alignItems(HorizontalAlign.Start)
+        if (this.summaryLoading) {
+          LoadingProgress().width(16).height(16).color($r('app.color.text_tertiary'))
+        }
+        Text(this.summaryOpen ? '︿' : '﹀')
+          .fontSize(FontSize.CAPTION)
+          .fontColor($r('app.color.text_tertiary'))
+          .margin({ left: Space.S })
+      }
+      .width('100%')
+      .onClick(() => {
+        this.summaryOpen = !this.summaryOpen;
+        if (this.summaryOpen && this.summary !== null && !this.summary.loaded) {
+          void this.loadSummary();
+        }
+      })
+      if (this.summaryOpen && this.summary !== null && this.summary.loaded) {
+        if (this.summary.stop !== null) {
+          this.summaryList('做了什么', this.summary.stop.did, false)
+          this.summaryList('看到了什么', this.summary.stop.saw, false)
+          this.summaryList('没做完的', this.summary.stop.unfinished, true)
+          if (this.summary.stop.closing) {
+            Text('最后在想：' + this.summary.stop.closing)
+              .fontSize(FontSize.SECTION)
+              .fontColor($r('app.color.text_secondary'))
+              .maxLines(4)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .width('100%')
+              .margin({ top: Space.S })
+          }
+        }
+        if (this.summaryFiles().length > 0) {
+          Text('改动的文件' + (this.summary.changesTruncated ? '（不完整）' : ''))
+            .fontSize(FontSize.SECTION)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+            .margin({ top: Space.S })
+          ForEach(this.summaryFiles(), (f: TurnFileChange) => {
+            Row() {
+              Column() {
+                Text(baseName(f.path))
+                  .fontSize(FontSize.SECTION)
+                  .fontColor($r('app.color.text_primary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                Text(f.path)
+                  .fontSize(FontSize.MICRO)
+                  .fontColor($r('app.color.text_tertiary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+              if (this.countOf(f.path) !== null && (this.countOf(f.path) as TurnFileChange).added !== undefined) {
+                Text(`+${(this.countOf(f.path) as TurnFileChange).added}`)
+                  .fontSize(FontSize.CAPTION)
+                  .fontColor($r('app.color.success'))
+                  .margin({ left: Space.XS })
+              }
+              if (this.countOf(f.path) !== null && (this.countOf(f.path) as TurnFileChange).removed !== undefined) {
+                Text(`-${(this.countOf(f.path) as TurnFileChange).removed}`)
+                  .fontSize(FontSize.CAPTION)
+                  .fontColor($r('app.color.danger'))
+                  .margin({ left: Space.XS })
+              }
+              if (this.artifactOf(f.path) !== null) {
+                Text(this.artifactLabel(this.artifactOf(f.path) as ArtifactState))
+                  .fontSize(FontSize.MICRO)
+                  .fontColor((this.artifactOf(f.path) as ArtifactState).status === 'ok' ?
+                    $r('app.color.success') : $r('app.color.warning'))
+                  .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+                  .backgroundColor($r('app.color.field'))
+                  .borderRadius(Radius.BADGE)
+                  .margin({ left: Space.XS })
+              }
+            }
+            .width('100%')
+            .padding({ top: Space.XS, bottom: Space.XS })
+            .onClick(() => {
+              this.openChange(f);
+            })
+          }, (f: TurnFileChange) => f.path)
+        }
+        if (this.summary.changesError) {
+          Text('改动详情读不到：' + this.summary.changesError)
+            .fontSize(FontSize.CAPTION)
+            .fontColor($r('app.color.danger'))
+            .width('100%')
+            .margin({ top: Space.XS })
+        }
+        if (this.extraArtifacts().length > 0) {
+          Text('产出文件')
+            .fontSize(FontSize.SECTION)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+            .margin({ top: Space.S })
+          ForEach(this.extraArtifacts(), (a: ArtifactState) => {
+            Row() {
+              Text(a.path)
+                .fontSize(FontSize.SECTION)
+                .fontColor($r('app.color.text_primary'))
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .layoutWeight(1)
+              Text(this.artifactLabel(a))
+                .fontSize(FontSize.MICRO)
+                .fontColor(a.status === 'ok' ? $r('app.color.success') : $r('app.color.warning'))
+                .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+                .backgroundColor($r('app.color.field'))
+                .borderRadius(Radius.BADGE)
+            }
+            .width('100%')
+            .padding({ top: Space.XS, bottom: Space.XS })
+            .onClick(() => {
+              if (a.status === 'ok') {
+                this.openPath(a.path);
+              }
+            })
+          }, (a: ArtifactState) => a.path)
+        }
+        Text('刷新摘要')
+          .fontSize(FontSize.CAPTION)
+          .fontColor($r('app.color.accent'))
+          .padding({ top: Space.S, bottom: 2 })
+          .onClick(() => {
+            const s0: RunSummary | null = this.summary;
+            if (s0 !== null) {
+              const reset: RunSummary = {
+                turn: s0.turn,
+                fileCounts: s0.fileCounts,
+                outcome: s0.outcome,
+                loaded: false,
+                stop: null,
+                changes: [],
+                changesTruncated: false,
+                changesError: '',
+                artifacts: []
+              };
+              this.summary = reset;
+              void this.loadSummary();
+            }
+          })
+      }
+    }
+    .width('100%')
+    .padding(Space.M)
+    .backgroundColor($r('app.color.surface_raised'))
+    .borderRadius(Radius.GROUP)
+    .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
+  }
+
+  @Builder
+  summaryList(title: string, items: string[], danger: boolean) {
+    if (items.length > 0) {
+      Text(title)
+        .fontSize(FontSize.SECTION)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(danger ? $r('app.color.danger') : $r('app.color.text_primary'))
+        .width('100%')
+        .margin({ top: Space.S })
+      ForEach(items, (it: string) => {
+        Text('· ' + it)
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.text_secondary'))
+          .width('100%')
+      }, (it: string, i: number) => `${i}:${it}`)
+    }
+  }
+
+  /** 1.0.6 排队条：运行中追加的「排队」消息，宿主处理前可编辑、撤回，或改为立即插话。 */
+  @Builder
+  queueDock() {
+    if (this.queue.length > 0) {
+      Column() {
+        Text(`排队中（${this.queue.length}）· 本轮结束后依次发送`)
+          .fontSize(FontSize.CAPTION)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_secondary'))
+          .width('100%')
+        ForEach(this.queue, (q: QueueItem) => {
+          Row() {
+            Text(q.text ? q.text : '（非文本内容）')
+              .fontSize(FontSize.SECTION)
+              .fontColor($r('app.color.text_primary'))
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .layoutWeight(1)
+            this.queueChip('编辑', false, () => {
+              this.openQueueEdit(q);
+            })
+            if (this.running) {
+              this.queueChip('插话', false, () => {
+                void this.queueAct(q, 'steer', '');
+              })
+            }
+            this.queueChip('撤回', true, () => {
+              void this.confirmQueueRemove(q);
+            })
+          }
+          .width('100%')
+          .margin({ top: Space.XS })
+        }, (q: QueueItem) => `${q.id}:${q.text.length}`)
+      }
+      .width('100%')
+      .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
+      .backgroundColor($r('app.color.bg_subtle'))
+      .borderRadius(Radius.GROUP)
+      .margin({ left: Space.M, right: Space.M, bottom: Space.S })
+      .opacity(this.queueBusy ? 0.6 : 1)
+    }
+  }
+
+  @Builder
+  queueChip(label: string, danger: boolean, action: () => void) {
+    Text(label)
+      .fontSize(FontSize.CAPTION)
+      .fontColor(danger ? $r('app.color.danger') : $r('app.color.accent'))
+      .padding({ left: Space.S, right: Space.S, top: 4, bottom: 4 })
+      .backgroundColor($r('app.color.field'))
+      .borderRadius(Radius.CHIP)
+      .margin({ left: Space.XS })
+      .onClick(() => {
+        action();
+      })
+  }
+
+  @Builder
+  queueEditSheet() {
+    Column() {
+      Text('编辑排队消息')
+        .fontSize(FontSize.HEADER)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.text_primary'))
+        .width('100%')
+      TextArea({ text: this.queueEditText })
+        .width('100%')
+        .constraintSize({ minHeight: 96, maxHeight: 240 })
+        .fontSize(FontSize.BODY)
+        .backgroundColor($r('app.color.field'))
+        .borderRadius(Radius.CONTROL)
+        .margin({ top: Space.M })
+        .onChange((v: string) => {
+          this.queueEditText = v;
+        })
+      Button('保存', { type: ButtonType.Normal })
+        .width('100%')
+        .height(Size.INLINE)
+        .backgroundColor($r('app.color.accent'))
+        .fontColor($r('app.color.text_on_accent'))
+        .borderRadius(Radius.CONTROL)
+        .margin({ top: Space.M })
+        .enabled(this.queueEditText.trim().length > 0)
+        .onClick(() => {
+          this.saveQueueEdit();
+        })
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
+    .backgroundColor($r('app.color.surface'))
+  }
+
+  @Builder
+  diffSheet() {
+    Column() {
+      Row() {
+        Text(baseName(this.diffFile.path))
+          .fontSize(FontSize.HEADER)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .layoutWeight(1)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text('打开文件')
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.accent'))
+          .padding(Space.S)
+          .onClick(() => {
+            this.showDiffSheet = false;
+            this.openPath(this.diffFile.path);
+          })
+      }
+      .width('100%')
+      .padding({ left: Space.PAGE, right: Space.S })
+      DiffView({
+        path: this.diffFile.path,
+        oldText: this.diffFile.oldText !== undefined ? this.diffFile.oldText : '',
+        newText: this.diffFile.newText !== undefined ? this.diffFile.newText : '',
+        unified: ''
+      })
+        .layoutWeight(1)
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('app.color.surface'))
+  }
+
+  @Builder
+  extraSheet() {
+    Scroll() {
+      Column() {
+        if (this.extraMode === 'side') {
+          Text('旁问（不打断主线）')
+            .fontSize(FontSize.HEADER)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text('就着这条会话问一句，不写进会话记录，也不打断正在跑的这一轮。')
+            .fontSize(FontSize.SECTION)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .margin({ top: Space.XS })
+          TextArea({ placeholder: '例如：刚才那个报错是什么意思？', text: this.sideText })
+            .width('100%')
+            .constraintSize({ minHeight: 72, maxHeight: 160 })
+            .fontSize(FontSize.BODY)
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CONTROL)
+            .margin({ top: Space.M })
+            .onChange((v: string) => {
+              this.sideText = v;
+            })
+          Button(this.sideBusy ? '提问中…' : '提问', { type: ButtonType.Normal })
+            .width('100%')
+            .height(Size.INLINE)
+            .backgroundColor($r('app.color.accent'))
+            .fontColor($r('app.color.text_on_accent'))
+            .borderRadius(Radius.CONTROL)
+            .margin({ top: Space.M })
+            .enabled(!this.sideBusy && this.sideText.trim().length > 0)
+            .onClick(() => {
+              void this.askSide();
+            })
+          if (this.sideAnswer) {
+            Column() {
+              MarkdownView({ text: this.sideAnswer, baseSize: FontSize.BODY })
+            }
+            .width('100%')
+            .margin({ top: Space.M })
+          }
+          if (this.sideNote) {
+            Text(this.sideNote)
+              .fontSize(FontSize.SECTION)
+              .fontColor($r('app.color.warning'))
+              .backgroundColor($r('app.color.warning_surface'))
+              .borderRadius(Radius.CONTROL)
+              .padding(Space.M)
+              .width('100%')
+              .margin({ top: Space.M })
+          }
+        } else if (this.extraMode === 'team') {
+          Text('团队模式')
+            .fontSize(FontSize.HEADER)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text('开启后，这条会话里的 AI 可以组建多个子代理分工协作（需要电脑上的 DSH 带「智能体团队」能力，只有主会话能切换）。')
+            .fontSize(FontSize.SECTION)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .margin({ top: Space.XS })
+          Text(this.teamAvailable === 'no' ? '这台电脑没有装「智能体团队」能力' :
+            (this.teamState === 'on' ? '当前：已开启' : (this.teamState === 'off' ? '当前：已关闭' : '当前：读不到状态')))
+            .fontSize(FontSize.ROW)
+            .fontColor(this.teamState === 'on' ? $r('app.color.success') : $r('app.color.text_secondary'))
+            .width('100%')
+            .margin({ top: Space.M })
+          Row() {
+            Button('开启', { type: ButtonType.Normal })
+              .layoutWeight(1)
+              .height(Size.INLINE)
+              .backgroundColor($r('app.color.accent'))
+              .fontColor($r('app.color.text_on_accent'))
+              .borderRadius(Radius.CONTROL)
+              .enabled(!this.teamBusy && this.teamState !== 'on' && this.teamAvailable !== 'no')
+              .onClick(() => {
+                void this.setTeam(true);
+              })
+            Button('关闭', { type: ButtonType.Normal })
+              .layoutWeight(1)
+              .height(Size.INLINE)
+              .backgroundColor($r('app.color.field'))
+              .fontColor($r('app.color.text_primary'))
+              .borderRadius(Radius.CONTROL)
+              .margin({ left: Space.S })
+              .enabled(!this.teamBusy && this.teamState !== 'off' && this.teamAvailable !== 'no')
+              .onClick(() => {
+                void this.setTeam(false);
+              })
+          }
+          .width('100%')
+          .margin({ top: Space.M })
+          if (this.teamNote) {
+            Text(this.teamNote)
+              .fontSize(FontSize.SECTION)
+              .fontColor($r('app.color.warning'))
+              .width('100%')
+              .margin({ top: Space.M })
+          }
+        } else if (this.extraMode === 'forge') {
+          Text('Forge / 工作树')
+            .fontSize(FontSize.HEADER)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text('只读：显示这条会话绑定的官方工作树状态与宿主能力。创建 / 清理工作树和代码评审请在电脑上的 DSH 里操作。')
+            .fontSize(FontSize.SECTION)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .margin({ top: Space.XS })
+          if (this.forgeLoading) {
+            LoadingProgress().width(24).height(24).color($r('app.color.text_tertiary')).margin({ top: Space.M })
+          }
+          if (this.forgeNote) {
+            Text(this.forgeNote)
+              .fontSize(FontSize.SECTION)
+              .fontColor($r('app.color.warning'))
+              .width('100%')
+              .margin({ top: Space.M })
+          }
+          if (this.forgeText) {
+            Text(this.forgeText)
+              .fontSize(FontSize.CAPTION)
+              .fontFamily('monospace')
+              .fontColor($r('app.color.text_primary'))
+              .copyOption(CopyOptions.LocalDevice)
+              .width('100%')
+              .padding(Space.M)
+              .backgroundColor($r('app.color.field'))
+              .borderRadius(Radius.CONTROL)
+              .margin({ top: Space.M })
+          }
+          Text('刷新')
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.accent'))
+            .padding({ top: Space.M })
+            .onClick(() => {
+              void this.loadForge();
+            })
+        }
+      }
+      .width('100%')
+      .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S, bottom: Space.XXL })
+    }
+    .width('100%')
+    .height('100%')
+    .align(Alignment.Top)
+    .backgroundColor($r('app.color.surface'))
   }
 
   @Builder
@@ -1302,6 +2312,15 @@ struct ChatPage {
         .width('100%')
         .padding({ left: Space.M, right: Space.M, top: Space.S })
       }
+      if (this.voiceStatus) {
+        Text(this.voiceStatus)
+          .fontSize(FontSize.CAPTION)
+          .fontColor(this.voiceOn ? $r('app.color.accent') : $r('app.color.text_tertiary'))
+          .width('100%')
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .padding({ left: Space.M, right: Space.M, top: Space.S })
+      }
       if (this.running) {
         Row() {
           this.sendModeChip('排队 · 等本轮结束', 'queue')
@@ -1319,6 +2338,15 @@ struct ChatPage {
           .textAlign(TextAlign.Center)
           .onClick(() => {
             void this.pickImages();
+          })
+        Text(this.voiceOn ? '■' : '🎤')
+          .fontSize(this.voiceOn ? FontSize.ROW : 18)
+          .fontColor(this.voiceOn ? $r('app.color.danger') : $r('app.color.text_secondary'))
+          .width(Size.ICON_HIT)
+          .height(Size.ICON_HIT)
+          .textAlign(TextAlign.Center)
+          .onClick(() => {
+            void this.toggleVoice();
           })
         TextArea({
           placeholder: this.running ?
@@ -1508,6 +2536,15 @@ struct ChatPage {
               this.showModelSheet = true;
             })
           }
+          this.moreRow('旁问（不打断主线）', () => {
+            this.openExtra('side');
+          })
+          this.moreRow('团队模式', () => {
+            this.openExtra('team');
+          })
+          this.moreRow('Forge / 工作树（只读）', () => {
+            this.openExtra('forge');
+          })
         }
         .width('100%')
         .margin({ top: Space.M })
@@ -1610,6 +2647,7 @@ struct ChatPage {
                 MessageView({
                   message: m,
                   sessionId: this.sessionId,
+                  marker: this.markerOf(m),
                   onOpenImage: (uri: string) => {
                     this.lightboxUri = uri;
                   },
@@ -1664,13 +2702,38 @@ struct ChatPage {
         }
         .layoutWeight(1)
         .width('100%')
+        .bindSheet(this.showDiffSheet, this.diffSheet(), {
+          height: SheetSize.LARGE,
+          dragBar: true,
+          onDisappear: () => {
+            this.showDiffSheet = false;
+          }
+        })
 
-        this.interactionDock()
+        Column() {
+          this.queueDock()
+          this.interactionDock()
+        }
+        .width('100%')
+        .bindSheet(this.showExtraSheet, this.extraSheet(), {
+          height: SheetSize.MEDIUM,
+          dragBar: true,
+          onDisappear: () => {
+            this.showExtraSheet = false;
+          }
+        })
         this.inputBar()
       }
       .width('100%')
       .height('100%')
       .backgroundColor($r('app.color.bg'))
+      .bindSheet(this.showQueueEdit, this.queueEditSheet(), {
+        height: SheetSize.MEDIUM,
+        dragBar: true,
+        onDisappear: () => {
+          this.showQueueEdit = false;
+        }
+      })
 
       if (this.lightboxUri) {
         Stack() {

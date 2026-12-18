@@ -17,7 +17,9 @@ import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
 import promptAction from '@ohos.promptAction';
 import { ApiClient, SseConnection } from '../common/ApiClient';
-import { ApiError, DeviceIdentity, HostSession, SessionListResult, SessionSummary, WorkspaceRef } from '../common/Models';
+import {
+  ApiError, DeviceIdentity, HostSession, SessionListResult, SessionSummary, WorkspaceItem, WorkspaceRef
+} from '../common/Models';
 import {
   getCurrentWorkspace, listHostSessions, loadHostSession, loadOrCreateDeviceIdentity, saveHostSession
 } from '../common/Store';
@@ -45,6 +47,13 @@ struct SessionListPage {
   @State streamLive: boolean = false;
   @State creating: boolean = false;
   @State pulling: boolean = false;
+  // 1.0.6：移动会话到另一个工作区
+  @State showMoveSheet: boolean = false;
+  @State moveWorkspaces: WorkspaceItem[] = [];
+  @State moveLoading: boolean = false;
+  @State moveError: string = '';
+  @State moveTitle: string = '';
+  private moveSessionId: string = '';
   private client: ApiClient | null = null;
   /** 本页当前绑定的宿主 instanceId；切回本页时与 Store 的当前宿主比对，不同就重绑。 */
   private hostId: string = '';
@@ -479,6 +488,101 @@ struct SessionListPage {
     }
   }
 
+  /** 1.0.6：移动会话（宿主 workspace.insertSessionBefore，桌面与手机共享工作区归属）。 */
+  async openMove(s: SessionSummary): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    this.moveSessionId = s.sessionId;
+    this.moveTitle = s.title;
+    this.moveError = '';
+    this.moveWorkspaces = [];
+    this.moveLoading = true;
+    this.showMoveSheet = true;
+    try {
+      this.moveWorkspaces = await this.client.getWorkspaces(false);
+      if (this.moveWorkspaces.length === 0) {
+        this.moveError = '电脑上还没有工作区，可在「工作区」页先新建一个。';
+      }
+    } catch (e) {
+      this.moveError = e instanceof ApiError ? e.userText() : ('读取工作区失败：' + (e as Error).message);
+    } finally {
+      this.moveLoading = false;
+    }
+  }
+
+  async moveTo(ws: WorkspaceItem): Promise<void> {
+    if (!this.client || !this.moveSessionId) {
+      return;
+    }
+    try {
+      await this.client.moveSession(ws.workspaceId, this.moveSessionId);
+      this.showMoveSheet = false;
+      promptAction.showToast({ message: '已移动到「' + (ws.title ? ws.title : baseName(ws.path ? ws.path : ws.workspaceId)) + '」' });
+      this.revision = '';
+      await this.refresh();
+    } catch (e) {
+      this.moveError = e instanceof ApiError ? e.userText() : ('移动失败：' + (e as Error).message);
+    }
+  }
+
+  @Builder
+  moveSheet() {
+    Column() {
+      Text('移动到工作区')
+        .fontSize(FontSize.HEADER)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.text_primary'))
+        .width('100%')
+      Text(this.moveTitle)
+        .fontSize(FontSize.SECTION)
+        .fontColor($r('app.color.text_tertiary'))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .width('100%')
+        .margin({ top: Space.XS, bottom: Space.S })
+      if (this.moveLoading) {
+        LoadingProgress().width(24).height(24).color($r('app.color.text_tertiary'))
+      }
+      if (this.moveError) {
+        Text(this.moveError)
+          .fontSize(FontSize.SECTION)
+          .fontColor($r('app.color.danger'))
+          .width('100%')
+      }
+      List() {
+        ForEach(this.moveWorkspaces, (w: WorkspaceItem) => {
+          ListItem() {
+            Column() {
+              Text(w.title ? w.title : baseName(w.path ? w.path : w.workspaceId))
+                .fontSize(FontSize.ROW)
+                .fontColor($r('app.color.text_primary'))
+              if (w.path) {
+                Text(w.path)
+                  .fontSize(FontSize.CAPTION)
+                  .fontColor($r('app.color.text_tertiary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .padding({ top: Space.S, bottom: Space.S })
+            .onClick(() => {
+              void this.moveTo(w);
+            })
+          }
+        }, (w: WorkspaceItem) => w.workspaceId)
+      }
+      .layoutWeight(1)
+      .divider({ strokeWidth: 0.5, color: $r('app.color.divider') })
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
+    .backgroundColor($r('app.color.surface'))
+  }
+
   @Builder
   rowMenu(s: SessionSummary) {
     Menu() {
@@ -492,6 +596,12 @@ struct SessionListPage {
         .onClick(() => {
           void this.toggleArchive(s, false);
         })
+      if (!this.showArchived) {
+        MenuItem({ content: '移动到工作区…' })
+          .onClick(() => {
+            void this.openMove(s);
+          })
+      }
       MenuItem({ content: '复制会话 ID' })
         .onClick(() => {
           copyText(s.sessionId, '会话 ID 已复制');
@@ -733,5 +843,12 @@ struct SessionListPage {
     .width('100%')
     .height('100%')
     .backgroundColor($r('app.color.bg'))
+    .bindSheet(this.showMoveSheet, this.moveSheet(), {
+      height: SheetSize.MEDIUM,
+      dragBar: true,
+      onDisappear: () => {
+        this.showMoveSheet = false;
+      }
+    })
   }
 }

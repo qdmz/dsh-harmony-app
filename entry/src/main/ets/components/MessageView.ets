@@ -83,6 +83,8 @@ function scheduleTitleOf(output: string): string {
 export struct MessageView {
   @Prop message: ChatMessage = { id: '' };
   @Prop sessionId: string = '';
+  /** 宿主行上的插话 / 排队标记（1.0.6）：'steer' 已插话注入当前步 | 'queue' 已排队到下一轮 | ''。 */
+  @Prop marker: string = '';
   onOpenImage: (uri: string) => void = (uri: string) => {
   };
   onOpenStep: (step: TurnStep) => void = (step: TurnStep) => {
@@ -349,6 +351,14 @@ export struct MessageView {
             Text(this.message.localMode === 'steer' ? '已插话注入' : '已排队，等本轮结束')
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
+              .margin({ top: 2 })
+          } else if (this.message.localState === undefined && this.marker) {
+            Text(this.marker === 'steer' ? '⚡ 已插话注入当前步' : '⏱ 已排队 · 下一轮处理')
+              .fontSize(FontSize.CAPTION)
+              .fontColor(this.marker === 'steer' ? $r('app.color.accent') : $r('app.color.text_secondary'))
+              .padding({ left: Space.S, right: Space.S, top: 2, bottom: 2 })
+              .backgroundColor($r('app.color.field'))
+              .borderRadius(Radius.CHIP)
               .margin({ top: 2 })
           } else if (this.message.localState === 'failed') {
             Text('发送失败 · 点按重试')

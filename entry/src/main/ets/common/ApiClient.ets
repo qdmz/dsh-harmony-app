@@ -28,6 +28,8 @@ import {
   PluginSelfInfo, PluginUpdateCheckResult, PluginUpdateInfo, PluginUpdateStatus, QuestionAnswer, ScheduleRecord,
   SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep, UploadResult, WorkspaceItem
 } from './Models';
+import { VoiceCaps } from './Models';
+import { parseVoiceCaps, queueAction } from './Extras';
 import {
   b64Decode, b64Encode, b64urlDecode, b64urlEncode, concatBytes, utf8Decode, utf8Encode
 } from './Bytes';
@@ -1485,6 +1487,123 @@ export class ApiClient {
   async revokeCredential(): Promise<void> {
     const body: Record<string, Object> = {};
     await this.request<Record<string, Object>>('POST', API_PREFIX + '/device-credential/revoke', { body: body });
+  }
+
+  /* ── 1.0.6：排队消息 / 本轮摘要 / 语音 / 旁问 / 团队 / 移动会话 / Git 概览 / 定时详情 / 监控 ── */
+
+  /** 排队消息动作（POST /session/queue/update）：kind = 'edit'（带新正文）| 'remove' | 'steer'。 */
+  async queueUpdate(sessionId: string, itemId: string, kind: string, text: string): Promise<void> {
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'itemId': itemId, 'action': queueAction(kind, text) };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/queue/update', { body: body });
+  }
+
+  /** 停止 / 结束交代：{ summary:{ did[], saw[], unfinished?[], outboundCount?, closing? }, source }。 */
+  async getStopSummary(sessionId: string, turn: number): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = [['sessionId', sessionId]];
+    if (turn >= 0) {
+      q.push(['turn', String(turn)]);
+    }
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/session/stop-summary', { publicQuery: q });
+  }
+
+  /** 某一轮改过的文件（含前后文本，可能 truncated）。 */
+  async getSessionChanges(sessionId: string, turn: number): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = [['sessionId', sessionId], ['turn', String(turn)]];
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/session/changes', { publicQuery: q });
+  }
+
+  /** 产出文件现状：{ items:[{ path, status, size?, mtime? }] }。 */
+  async getArtifacts(sessionId: string, paths: string[]): Promise<Record<string, Object>> {
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'paths': paths as Object[] };
+    return await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/artifacts', { body: body });
+  }
+
+  /** 宿主语音识别能力表（归一化）。 */
+  async getVoiceCaps(): Promise<VoiceCaps> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/voice/capabilities');
+    return parseVoiceCaps(json);
+  }
+
+  /** 整段识别：16 kHz / 16-bit / 单声道 PCM WAV 的 base64。回 { text, lang?, provider, durationMs }。 */
+  async voiceTranscribe(wavBase64: string, lang: string): Promise<Record<string, Object>> {
+    const format: Record<string, Object> = { 'rate': 16000, 'bits': 16, 'channels': 1 };
+    const body: Record<string, Object> = { 'audio': wavBase64, 'format': format, 'lang': lang };
+    return await this.request<Record<string, Object>>('POST', API_PREFIX + '/voice/transcribe',
+      { body: body, publicQuery: [['lang', lang]] });
+  }
+
+  /** 旁问（POST /session/side-question）。插件目前如实回 side-question-unsupported，调用方翻成人话。 */
+  async sideQuestion(sessionId: string, question: string): Promise<Record<string, Object>> {
+    const block: Record<string, Object> = { 'type': 'text', 'text': question };
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'question': question, 'content': [block] as Object[] };
+    return await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/side-question', { body: body });
+  }
+
+  /** 团队模式开关（只有根会话能改；宿主没装团队插件回 host-unavailable）。 */
+  async setTeamMode(sessionId: string, enabled: boolean): Promise<void> {
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'enabled': enabled };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/team-mode', { body: body });
+  }
+
+  /** 会话投影（GET /session/stats）：团队模式当前值在 projections.agentTeam.enabled。 */
+  async getSessionStats(sessionId: string): Promise<Record<string, Object>> {
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/session/stats',
+      { publicQuery: [['sessionId', sessionId]] });
+  }
+
+  /** 把会话移到另一个工作区（宿主 workspace.insertSessionBefore）。 */
+  async moveSession(workspaceId: string, sessionId: string): Promise<void> {
+    const body: Record<string, Object> = { 'workspaceId': workspaceId, 'sessionId': sessionId };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/workspace/move-session', { body: body });
+  }
+
+  /** 仓库概览（GET /git/overview）：远端、语言占比、提交 / 贡献者 / 近 12 周活动。 */
+  async gitOverview(workspaceId: string, repo: string, fresh: boolean): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    if (fresh) {
+      q.push(['fresh', '1']);
+    }
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/git/overview', { publicQuery: q });
+  }
+
+  /** 单条定时任务（GET /schedule/view）：{ record, serverNow }。 */
+  async scheduleView(id: string, sessionId: string): Promise<ScheduleRecord | null> {
+    const q: Array<[string, string]> = [['id', id]];
+    if (sessionId) {
+      q.push(['sessionId', sessionId]);
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/schedule/view', { publicQuery: q });
+    const r: Object | undefined = json['record'];
+    return r !== undefined && r !== null && typeof r === 'object' ? r as ScheduleRecord : null;
+  }
+
+  /** 定时任务运行记录（GET /schedule/history）。 */
+  async scheduleHistory(id: string, sessionId: string, before: string, limit: number): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = [['id', id], ['limit', String(limit)]];
+    if (sessionId) {
+      q.push(['sessionId', sessionId]);
+    }
+    if (before) {
+      q.push(['before', before]);
+    }
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/schedule/history', { publicQuery: q });
+  }
+
+  /** 全部会话的状态快照（GET /monitor）：待处理的那几条带 pendingCard（审批 / 提问帧原样）。 */
+  async getMonitor(): Promise<Record<string, Object>> {
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/monitor');
+  }
+
+  /** Forge 面板能力（只读）。 */
+  async forgeCapabilities(): Promise<Record<string, Object>> {
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/git/forge/capabilities');
+  }
+
+  /** 这条会话的官方工作树状态（只读）。宿主没挂 Forge 面板时回 host-unavailable。 */
+  async worktreeState(sessionId: string): Promise<Record<string, Object>> {
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/git/worktree/state',
+      { publicQuery: [['sessionId', sessionId]] });
   }
 
   /* ── SSE 流式（GET /session/stream） ─────────────────────────────── */

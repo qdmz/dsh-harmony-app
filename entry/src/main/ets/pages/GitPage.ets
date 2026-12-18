@@ -20,6 +20,7 @@ import {
 } from '../common/Models';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { DiffView } from '../components/DiffView';
+import { GitOverviewView, OverviewLang, parseGitOverview } from '../common/Extras';
 
 interface GitRouteParams {
   workspaceId: string;
@@ -29,6 +30,7 @@ interface GitRouteParams {
 const TAB_CHANGES: number = 0;
 const TAB_BRANCHES: number = 1;
 const TAB_HISTORY: number = 2;
+const TAB_OVERVIEW: number = 3;
 const LOG_PAGE: number = 30;
 
 const VIEW_MAIN: string = '';
@@ -111,6 +113,10 @@ struct GitPage {
   @State diffLoading: boolean = false;
   @State detail: GitCommit = { hash: '', shortHash: '', author: '', time: '', subject: '' };
   @State detailFiles: GitFileChange[] = [];
+  // 1.0.6：仓库概览（GET /git/overview）
+  @State overview: GitOverviewView | null = null;
+  @State overviewLoading: boolean = false;
+  @State overviewError: string = '';
   private client: ApiClient | null = null;
   private workspaceId: string = '';
 
@@ -151,6 +157,8 @@ struct GitPage {
         await this.loadBranches();
       } else if (this.tab === TAB_HISTORY) {
         await this.loadLog(true);
+      } else if (this.tab === TAB_OVERVIEW) {
+        await this.loadOverview(false);
       }
       this.errorText = '';
     } catch (e) {
@@ -203,6 +211,8 @@ struct GitPage {
         await this.loadBranches();
       } else if (t === TAB_HISTORY && this.commits.length === 0) {
         await this.loadLog(true);
+      } else if (t === TAB_OVERVIEW && this.overview === null) {
+        await this.loadOverview(false);
       }
     } catch (e) {
       this.errorText = this.errText(e as Object);
@@ -383,6 +393,193 @@ struct GitPage {
     } finally {
       this.busy = false;
     }
+  }
+
+  async loadOverview(fresh: boolean): Promise<void> {
+    if (!this.client || this.overviewLoading) {
+      return;
+    }
+    this.overviewLoading = true;
+    this.overviewError = '';
+    try {
+      this.overview = parseGitOverview(await this.client.gitOverview(this.workspaceId, this.repo, fresh));
+    } catch (e) {
+      this.overviewError = this.errText(e as Object);
+    } finally {
+      this.overviewLoading = false;
+    }
+  }
+
+  private ghErrorText(code: string): string {
+    if (code === 'not-github') {
+      return '远端不是 GitHub，不显示星标等数据';
+    }
+    if (code === 'unreadable') {
+      return 'GitHub 数据暂时读不到（可能是私有仓库或网络受限）';
+    }
+    return code;
+  }
+
+  private weeklyMax(): number {
+    let m: number = 1;
+    if (this.overview !== null) {
+      for (const w of this.overview.weekly) {
+        m = Math.max(m, w);
+      }
+    }
+    return m;
+  }
+
+  private weeklyKeyed(): string[] {
+    const out: string[] = [];
+    if (this.overview !== null) {
+      for (let i = 0; i < this.overview.weekly.length; i++) {
+        out.push(`${i}:${this.overview.weekly[i]}`);
+      }
+    }
+    return out;
+  }
+
+  @Builder
+  statCell(label: string, value: string) {
+    Column() {
+      Text(value)
+        .fontSize(FontSize.TITLE)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.text_primary'))
+      Text(label)
+        .fontSize(FontSize.CAPTION)
+        .fontColor($r('app.color.text_tertiary'))
+    }
+    .width('33%')
+    .alignItems(HorizontalAlign.Start)
+    .padding({ top: Space.S, bottom: Space.S })
+  }
+
+  @Builder
+  overviewTab() {
+    Scroll() {
+      Column() {
+        if (this.overviewLoading && this.overview === null) {
+          LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
+        }
+        if (this.overviewError) {
+          Text(this.overviewError)
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.danger'))
+            .width('100%')
+        }
+        if (this.overview !== null) {
+          if (this.overview.remote) {
+            Text(this.overview.remote)
+              .fontSize(FontSize.SECTION)
+              .fontFamily(MONO_FONT)
+              .fontColor($r('app.color.text_secondary'))
+              .copyOption(CopyOptions.LocalDevice)
+              .width('100%')
+          }
+          if (this.overview.githubRepo && !this.overview.githubError) {
+            Text(`GitHub ${this.overview.githubRepo} · ★ ${this.overview.stars} · Fork ${this.overview.forks} · 关注 ${this.overview.watchers}`)
+              .fontSize(FontSize.SECTION)
+              .fontColor($r('app.color.text_primary'))
+              .width('100%')
+              .margin({ top: Space.XS })
+          } else if (this.overview.githubError) {
+            Text(this.ghErrorText(this.overview.githubError))
+              .fontSize(FontSize.CAPTION)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+              .margin({ top: Space.XS })
+          }
+          Flex({ wrap: FlexWrap.Wrap }) {
+            this.statCell('提交', String(this.overview.commits))
+            this.statCell('贡献者', String(this.overview.contributors))
+            this.statCell('标签', String(this.overview.tags))
+            this.statCell('文件', String(this.overview.files))
+            this.statCell('行数', String(this.overview.lines))
+            this.statCell('近 30 天', `+${this.overview.additions30d} / -${this.overview.deletions30d}`)
+          }
+          .width('100%')
+          .margin({ top: Space.M })
+          if (this.overview.firstCommit || this.overview.lastCommit) {
+            Text(`首次提交 ${this.overview.firstCommit.substring(0, 10)} · 最近提交 ${this.overview.lastCommit.substring(0, 10)}`)
+              .fontSize(FontSize.CAPTION)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+          }
+          if (this.overview.weekly.length > 0) {
+            Text('近 12 周提交')
+              .fontSize(FontSize.SECTION)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .width('100%')
+              .margin({ top: Space.M })
+            Row() {
+              ForEach(this.weeklyKeyed(), (k: string) => {
+                Column() {
+                  Column()
+                    .width('70%')
+                    .height(Math.max(2, Math.round(56 * Number(k.split(':')[1]) / this.weeklyMax())))
+                    .backgroundColor($r('app.color.accent'))
+                    .borderRadius(2)
+                }
+                .layoutWeight(1)
+                .height(60)
+                .justifyContent(FlexAlign.End)
+              }, (k: string) => k)
+            }
+            .width('100%')
+            .margin({ top: Space.XS })
+          }
+          if (this.overview.languages.length > 0) {
+            Text('语言')
+              .fontSize(FontSize.SECTION)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .width('100%')
+              .margin({ top: Space.M })
+            ForEach(this.overview.languages, (l: OverviewLang) => {
+              Row() {
+                Text(l.name)
+                  .fontSize(FontSize.SECTION)
+                  .fontColor($r('app.color.text_primary'))
+                  .width(96)
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+                Progress({ value: Math.round(l.share * 100), total: 100, type: ProgressType.Linear })
+                  .layoutWeight(1)
+                  .color($r('app.color.accent'))
+                Text(`${Math.round(l.share * 1000) / 10}%`)
+                  .fontSize(FontSize.CAPTION)
+                  .fontColor($r('app.color.text_tertiary'))
+                  .width(52)
+                  .textAlign(TextAlign.End)
+              }
+              .width('100%')
+              .margin({ top: Space.XS })
+            }, (l: OverviewLang) => l.name)
+          }
+          if (this.overview.truncated) {
+            Text('仓库文件太多，统计只覆盖了一部分')
+              .fontSize(FontSize.CAPTION)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+              .margin({ top: Space.S })
+          }
+          Text(this.overviewLoading ? '刷新中…' : '重新统计')
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.accent'))
+            .padding({ top: Space.M })
+            .onClick(() => {
+              void this.loadOverview(true);
+            })
+        }
+      }
+      .width('100%')
+      .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.XXL })
+    }
+    .layoutWeight(1)
+    .align(Alignment.Top)
   }
 
   @Builder
@@ -789,6 +986,7 @@ struct GitPage {
           this.tabButton('变更', TAB_CHANGES)
           this.tabButton('分支', TAB_BRANCHES)
           this.tabButton('历史', TAB_HISTORY)
+          this.tabButton('概览', TAB_OVERVIEW)
         }
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
@@ -806,6 +1004,8 @@ struct GitPage {
           this.changesTab()
         } else if (this.tab === TAB_BRANCHES) {
           this.branchesTab()
+        } else if (this.tab === TAB_OVERVIEW) {
+          this.overviewTab()
         } else {
           this.historyTab()
         }

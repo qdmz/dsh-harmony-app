@@ -233,6 +233,12 @@ export interface ChatMessage {
   questionReply?: QuestionReply;
   /** 引用模式下暂时取不回的图片。 */
   unavailableImages?: MessageImage[];
+  /** 这一轮改过的文件（轻量计数，宿主 turn-facts）。 */
+  fileChanges?: TurnFileChange[];
+  /** 这一轮产出的文件路径。 */
+  producedFiles?: string[];
+  /** 这一轮的生命周期（state / outcome）。 */
+  turnLifecycle?: Record<string, Object>;
 }
 
 export interface QuestionReplyItem {
@@ -926,4 +932,85 @@ export interface LlmModelGroup {
   provider: string;
   displayName: string;
   models: LlmModelEntry[];
+}
+
+/* ── 1.0.6：排队消息 / 本轮摘要 / 语音 / 定时详情 / 全局审批 ─────────────── */
+
+/** session/queue 帧里的一条（placement：'queued' 排队 | 'steering' 已收下的插话）。 */
+export interface QueueItem {
+  id: string;
+  placement: string;
+  text: string;
+}
+
+/** 停止 / 结束交代（GET /session/stop-summary 的 summary）。 */
+export interface StopSummary {
+  did: string[];
+  saw: string[];
+  unfinished: string[];
+  outboundCount: number;
+  closing: string;
+}
+
+/** 一轮改过的文件：消息上的轻量计数（added/removed）或 /session/changes 的前后文本。 */
+export interface TurnFileChange {
+  path: string;
+  oldText?: string;
+  newText?: string;
+  added?: number;
+  removed?: number;
+}
+
+/** POST /session/artifacts 的一行：status 'ok' | 'missing' | 'denied'。 */
+export interface ArtifactState {
+  path: string;
+  status: string;
+  size?: number;
+  mtime?: number;
+}
+
+/** 本轮结束摘要卡的数据。 */
+export interface RunSummary {
+  turn: number;
+  fileCounts: TurnFileChange[];
+  outcome: string;
+  loaded: boolean;
+  stop: StopSummary | null;
+  changes: TurnFileChange[];
+  changesTruncated: boolean;
+  changesError: string;
+  artifacts: ArtifactState[];
+}
+
+/** GET /voice/capabilities 归一化：available=false 时 reason 说明原因。 */
+export interface VoiceCaps {
+  available: boolean;
+  provider: string;
+  maxSeconds: number;
+  langs: string[];
+  reason: string;
+}
+
+/** GET /schedule/history 的一次投递。 */
+export interface ScheduleDelivery {
+  messageId: string;
+  scheduledAt?: string;
+  deliveredAt?: string;
+  prompt?: string;
+  targetSessionId?: string;
+}
+
+export interface ScheduleHistoryPage {
+  records: ScheduleDelivery[];
+  nextBefore: string;
+  earlierUnavailable: boolean;
+  earlierPruned: boolean;
+}
+
+/** GET /monitor 的一行里与审批相关的部分。 */
+export interface MonitorPending {
+  sessionId: string;
+  title: string;
+  pendingInteraction: string;
+  approval: ApprovalRequest | null;
 }
