@@ -13,64 +13,8 @@ import { ApiClient } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession, ScheduleRecord } from '../common/Models';
 import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { FontSize, Radius, Size, Space } from '../common/Design';
-
-function durationText(seconds: number): string {
-  if (seconds % 86400 === 0) {
-    return `${seconds / 86400} 天`;
-  }
-  if (seconds % 3600 === 0) {
-    return `${seconds / 3600} 小时`;
-  }
-  if (seconds % 60 === 0) {
-    return `${seconds / 60} 分钟`;
-  }
-  return `${seconds} 秒`;
-}
-
-function ruleText(r: ScheduleRecord): string {
-  if (r.kind === 'every' && r.everySeconds) {
-    return `每 ${durationText(r.everySeconds)}`;
-  }
-  if (r.kind === 'after' && r.afterSeconds) {
-    return `${durationText(r.afterSeconds)}后执行一次`;
-  }
-  if (r.kind === 'at') {
-    return '指定时间执行一次';
-  }
-  if (r.kind === 'rrule') {
-    return `重复规则${r.timeZone ? '（' + r.timeZone + '）' : ''}`;
-  }
-  if (r.time) {
-    return `${r.kind} ${r.time}${r.timeZone ? '（' + r.timeZone + '）' : ''}`;
-  }
-  return r.kind;
-}
-
-function statusText(r: ScheduleRecord): string {
-  if (r.executionActive) {
-    return '运行中';
-  }
-  if (r.status === 'paused') {
-    return '已暂停';
-  }
-  if (r.status === 'ended' || r.status === 'inactive') {
-    return '已结束';
-  }
-  return '启用';
-}
-
-function nextRunText(r: ScheduleRecord): string {
-  if (!r.scheduledAt || r.state !== 'active') {
-    return '';
-  }
-  const t: number = Date.parse(r.scheduledAt);
-  if (isNaN(t)) {
-    return '';
-  }
-  const d: Date = new Date(t);
-  const pad = (n: number): string => (n < 10 ? '0' + n : String(n));
-  return `下次 ${d.getMonth() + 1}-${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
+import { nextRunText, ruleText, statusText } from '../common/ScheduleText';
+import { T, TF } from '../common/I18n';
 
 @Entry
 @Component
@@ -148,9 +92,9 @@ struct AutomationPage {
       this.errorText = '';
     } catch (e) {
       if (e instanceof ApiError && e.httpStatus === 503) {
-        this.errorText = '这台电脑的 DSH 没有定时任务功能（或版本过旧）';
+        this.errorText = T('dsh_on_this_computer_has_no');
       } else {
-        this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+        this.errorText = e instanceof ApiError ? e.userText() : (T('failed_to_read_2') + (e as Error).message);
       }
     } finally {
       this.loading = false;
@@ -163,11 +107,11 @@ struct AutomationPage {
     }
     if (action === 'delete') {
       const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '删除定时任务',
-        message: `删除「${r.title}」？删除后不会再执行。`,
+        title: T('delete_schedule'),
+        message: TF('delete_it_won_t_run_again', r.title),
         buttons: [
-          { text: '取消', color: '#7A7D83' },
-          { text: '删除', color: '#B3261E' }
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('delete'), color: '#B3261E' }
         ]
       });
       if (res.index !== 1) {
@@ -182,11 +126,11 @@ struct AutomationPage {
         await this.client.scheduleAction(action, r.id);
       }
       promptAction.showToast({
-        message: action === 'run' ? '已开始执行' : (action === 'pause' ? '已暂停' : (action === 'resume' ? '已恢复' : '已删除'))
+        message: action === 'run' ? T('started') : (action === 'pause' ? T('paused') : (action === 'resume' ? T('resumed') : T('deleted')))
       });
       await this.load();
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '操作失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('operation_failed') });
     } finally {
       this.busyId = '';
     }
@@ -219,19 +163,19 @@ struct AutomationPage {
           .onClick(() => {
             router.back();
           })
-        Text('自动化')
+        Text(T('automation'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
-        Text('刷新')
+        Text(T('refresh'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
           .onClick(() => {
             void this.load();
           })
-        Text('新建')
+        Text(T('new_2'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -254,7 +198,7 @@ struct AutomationPage {
       if (this.loading && this.records.length === 0) {
         LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
       } else if (this.records.length === 0 && !this.errorText) {
-        Text('还没有定时任务。点右上角「新建」，或在会话里让助手帮你创建（例如「每天早上 9 点总结昨天的提交」）。')
+        Text(T('no_schedules_yet_tap_new_at_the_top'))
           .fontSize(FontSize.ROW)
           .fontColor($r('app.color.text_secondary'))
           .textAlign(TextAlign.Center)
@@ -294,8 +238,8 @@ struct AutomationPage {
                     .margin({ top: Space.XS })
                 }
                 Row() {
-                  this.chip('立即运行', false, r, 'run')
-                  Text('编辑')
+                  this.chip(T('run_now'), false, r, 'run')
+                  Text(T('edit_2'))
                     .fontSize(FontSize.SECTION)
                     .fontColor($r('app.color.text_primary'))
                     .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
@@ -306,11 +250,11 @@ struct AutomationPage {
                       this.openEditor(r);
                     })
                   if (r.status === 'paused') {
-                    this.chip('恢复', false, r, 'resume')
+                    this.chip(T('resume'), false, r, 'resume')
                   } else if (r.state === 'active') {
-                    this.chip('暂停', false, r, 'pause')
+                    this.chip(T('pause'), false, r, 'pause')
                   }
-                  this.chip('删除', true, r, 'delete')
+                  this.chip(T('delete'), true, r, 'delete')
                 }
                 .margin({ top: Space.S })
               }
@@ -322,9 +266,7 @@ struct AutomationPage {
               .margin({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
             }
             .onClick(() => {
-              if (r.sessionId) {
-                router.pushUrl({ url: 'pages/ChatPage', params: { 'sessionId': r.sessionId, 'title': r.title } });
-              }
+              router.pushUrl({ url: 'pages/ScheduleDetailPage', params: { 'recordJson': JSON.stringify(r) } });
             })
           }, (r: ScheduleRecord) => `${r.id}:${r.status}:${r.state}:${r.scheduledAt ? r.scheduledAt : ''}`)
         }

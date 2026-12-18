@@ -8,6 +8,7 @@ import common from '@ohos.app.ability.common';
 import ConfigurationConstant from '@ohos.app.ability.ConfigurationConstant';
 import { THEME_DARK, THEME_LIGHT, THEME_SYSTEM } from './Design';
 import { getSetting, putSetting } from './Store';
+import { applyLanguage, LANG_SYSTEM, SETTING_LANG } from './I18n';
 
 export const SETTING_THEME: string = 'theme_mode';
 
@@ -34,4 +35,16 @@ export async function loadAndApplyTheme(context: common.Context): Promise<string
 export async function saveTheme(context: common.Context, mode: string): Promise<void> {
   await putSetting(context, SETTING_THEME, mode);
   applyThemeMode(context, mode);
+}
+
+/** 界面语言（跟随系统 / 中文 / English）：读设置并装配 I18n。 */
+export async function loadAndApplyLanguage(context: common.Context): Promise<string> {
+  const lang: string = await getSetting(context, SETTING_LANG, LANG_SYSTEM);
+  applyLanguage(context, lang);
+  return lang;
+}
+
+export async function saveLanguage(context: common.Context, lang: string): Promise<void> {
+  await putSetting(context, SETTING_LANG, lang);
+  applyLanguage(context, lang, true);
 }

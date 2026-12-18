@@ -16,6 +16,7 @@ import {
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { copyText, formatTime } from '../common/Util';
 import { EmptyState, InfoBanner, KindBadge, PageHeader, SectionTitle, StatusChip, Tag } from '../components/Ui';
+import { T, TF } from '../common/I18n';
 
 interface DetailParams {
   id?: string;
@@ -58,7 +59,7 @@ struct MsgChannelPage {
   @State extras: ExtraKV[] = [];
   @State testKey: string = '';
   @State testTarget: string = '';
-  @State testText: string = '来自 DSH 鸿蒙客户端的测试消息';
+  @State testText: string = T('test_message_from_the_dsh_harmonyos');
   private mc: MobileChannelsApi | null = null;
   private infoCache: ChannelsInfo | null = null;
   private pollTimer: number = -1;
@@ -302,7 +303,7 @@ struct MsgChannelPage {
     this.busy = true;
     try {
       await this.mc.update(this.id, newLabel, cfg, sec);
-      promptAction.showToast({ message: '已保存，通道会自动重连' });
+      promptAction.showToast({ message: T('saved_the_channel_will_reconnect') });
       this.secrets = {};
       this.extras = [];
       await this.load(true);
@@ -350,7 +351,7 @@ struct MsgChannelPage {
     }
     try {
       await this.mc.test(this.id, this.testKey, this.testTarget, this.testText);
-      promptAction.showToast({ message: '已发送' });
+      promptAction.showToast({ message: T('sent') });
     } catch (e) {
       promptAction.showToast({ message: mcErrText(e as Object) });
     }
@@ -362,15 +363,15 @@ struct MsgChannelPage {
     }
     try {
       const r: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '删除通道',
-        message: '同时删除它的凭据与会话映射（DSH 里的会话本身保留）。',
-        buttons: [{ text: '取消', color: '#7A7C8B' }, { text: '删除', color: '#BA1A1A' }]
+        title: T('delete_channel'),
+        message: T('also_delete_its_credentials_and'),
+        buttons: [{ text: T('cancel'), color: '#7A7C8B' }, { text: T('delete'), color: '#BA1A1A' }]
       });
       if (r.index !== 1) {
         return;
       }
       await this.mc.remove(this.id);
-      promptAction.showToast({ message: '已删除' });
+      promptAction.showToast({ message: T('deleted') });
       router.back();
     } catch (e) {
       if (e instanceof Error) {
@@ -423,9 +424,9 @@ struct MsgChannelPage {
 
   private loginStateText(s: string): string {
     const map: Record<string, string> = {
-      'waiting': '等待扫码', 'scanned': '已扫码，请在手机上确认', 'needs_pin': '请输入手机上显示的数字',
-      'pin_submitted': '已提交，等待确认', 'confirmed': '绑定成功', 'expired': '二维码已过期',
-      'already_bound': '该微信已绑定在别的宿主', 'error': '出错'
+      'waiting': T('waiting_for_scan'), 'scanned': T('scanned_confirm_on_your_phone'), 'needs_pin': T('enter_the_number_shown_on_the_phone'),
+      'pin_submitted': T('submitted_waiting_for_confirmation'), 'confirmed': T('bound_successfully'), 'expired': T('qr_code_expired'),
+      'already_bound': T('this_wechat_is_bound_to_another_host'), 'error': T('error_2')
     };
     const v: string | undefined = map[s];
     return v !== undefined ? v : s;
@@ -452,10 +453,10 @@ struct MsgChannelPage {
   }
 
   private modes(): ModeItem[] {
-    const a: ModeItem = { mode: 'pairing', label: '配对码' };
-    const b: ModeItem = { mode: 'allowlist', label: '白名单' };
-    const c: ModeItem = { mode: 'open', label: '所有人' };
-    const d: ModeItem = { mode: 'disabled', label: '关闭' };
+    const a: ModeItem = { mode: 'pairing', label: T('pairing_code') };
+    const b: ModeItem = { mode: 'allowlist', label: T('allowlist') };
+    const c: ModeItem = { mode: 'open', label: T('everyone') };
+    const d: ModeItem = { mode: 'disabled', label: T('close') };
     return [a, b, c, d];
   }
 
@@ -472,27 +473,27 @@ struct MsgChannelPage {
       parts.push('bot ' + jStr(st, 'botId'));
     }
     if (st && st['privacyMode'] === true) {
-      parts.push('隐私模式：群里只收 @ / 命令 / 回复');
+      parts.push(T('privacy_mode_in_groups_only_mentions'));
     }
     if (jStr(st, 'proxy')) {
-      parts.push('代理 ' + jStr(st, 'proxy'));
+      parts.push(T('proxy') + jStr(st, 'proxy'));
     }
     return parts.join(' · ');
   }
 
   private targetHint(key: string): string {
     if (this.isWx()) {
-      return '留空 = 主人';
+      return T('empty_owner');
     }
     const k: string = this.summary ? normalizeKind(this.summary.kind) : '';
     if (k === 'telegram' && key === 'chatId') {
-      return '私聊 = 用户数字 id，群为负数';
+      return T('direct_chat_numeric_user_id_groups');
     }
     if (k === 'dingtalk' && key === 'userId') {
-      return '员工 userId（单聊）';
+      return T('staff_userid_direct_chat');
     }
     if (k === 'dingtalk' && key === 'chatId') {
-      return '群 openConversationId（cid…）';
+      return T('group_openconversationid_cid');
     }
     return key;
   }
@@ -564,10 +565,10 @@ struct MsgChannelPage {
           .width('100%')
       }
       Row() {
-        this.stat('收到', String(this.cur().countIn))
-        this.stat('发出', String(this.cur().countOut))
-        this.stat('错误', String(this.cur().countErr))
-        this.stat('会话', String(this.cur().sessions))
+        this.stat(T('received'), String(this.cur().countIn))
+        this.stat(T('sent_2'), String(this.cur().countOut))
+        this.stat(T('error'), String(this.cur().countErr))
+        this.stat(T('session'), String(this.cur().sessions))
       }
       .width('100%')
       .margin({ top: Space.M })
@@ -583,12 +584,12 @@ struct MsgChannelPage {
   qrCard() {
     Column() {
       if (!this.login || this.login.state === 'cancelled') {
-        Text(this.isWx() ? '用已开通 ClawBot 插件的微信扫码；扫码人自动成为主人，通道自动上线。' :
-          '用手机 App 扫码，自动创建机器人 / 应用并填好凭据。')
+        Text(this.isWx() ? T('scan_with_a_wechat_account_that_has') :
+          T('scan_with_the_phone_app_to_create'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary'))
           .width('100%')
-        Button(this.hasSecrets.length > 0 ? '重新扫码' : '开始扫码')
+        Button(this.hasSecrets.length > 0 ? T('scan_again') : T('start_scanning'))
           .fontSize(FontSize.ROW)
           .backgroundColor($r('app.color.accent'))
           .fontColor($r('app.color.text_on_accent'))
@@ -601,11 +602,11 @@ struct MsgChannelPage {
           StatusChip({ text: this.loginStateText(this.login.state), tone: this.loginTone(this.login.state) })
           Blank()
           if (!loginTerminal(this.login)) {
-            Text('取消').fontSize(FontSize.ROW).fontColor($r('app.color.accent')).onClick(() => {
+            Text(T('cancel')).fontSize(FontSize.ROW).fontColor($r('app.color.accent')).onClick(() => {
               void this.cancelQr();
             })
           } else if (this.login.state !== 'confirmed') {
-            Text('重新开始').fontSize(FontSize.ROW).fontColor($r('app.color.accent')).onClick(() => {
+            Text(T('start_over')).fontSize(FontSize.ROW).fontColor($r('app.color.accent')).onClick(() => {
               void this.startQr();
             })
           }
@@ -624,7 +625,7 @@ struct MsgChannelPage {
           .borderRadius(Radius.ROW)
           .margin({ top: Space.M })
           if (this.login.refreshes > 0) {
-            Text(`二维码已自动刷新 ${this.login.refreshes} 次`)
+            Text(TF('qr_code_auto_refreshed_times', this.login.refreshes))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .margin({ top: Space.XS })
@@ -639,7 +640,7 @@ struct MsgChannelPage {
         }
         if (this.login.state === 'needs_pin') {
           Row({ space: Space.S }) {
-            TextInput({ text: this.pin, placeholder: 'PIN（4–8 位数字）' })
+            TextInput({ text: this.pin, placeholder: T('pin_4_8_digits') })
               .type(InputType.Number)
               .maxLength(8)
               .fontFamily(MONO_FONT)
@@ -647,7 +648,7 @@ struct MsgChannelPage {
               .onChange((v: string) => {
                 this.pin = v;
               })
-            Button('提交')
+            Button(T('commit'))
               .fontSize(FontSize.ROW)
               .enabled(this.pin.length >= 4 && this.pin.length <= 8)
               .backgroundColor($r('app.color.accent'))
@@ -679,14 +680,14 @@ struct MsgChannelPage {
       if (f.secret) {
         TextInput({
           text: this.secrets[f.key] !== undefined ? this.secrets[f.key] : '',
-          placeholder: this.hasSecrets.indexOf(f.key) >= 0 ? '留空不修改' : '未设置'
+          placeholder: this.hasSecrets.indexOf(f.key) >= 0 ? T('leave_empty_to_keep') : T('not_set_2')
         })
           .type(InputType.Password)
           .margin({ top: Space.XS })
           .onChange((v: string) => {
             this.setSecret(f.key, v);
           })
-        Text((this.hasSecrets.indexOf(f.key) >= 0 ? '✓ 已设置 · 留空不修改' : '未设置') + (f.hint ? ' · ' + f.hint : ''))
+        Text((this.hasSecrets.indexOf(f.key) >= 0 ? T('set_leave_empty_to_keep') : T('not_set_2')) + (f.hint ? ' · ' + f.hint : ''))
           .fontSize(FontSize.CAPTION)
           .fontColor(this.hasSecrets.indexOf(f.key) >= 0 ? $r('app.color.success') : $r('app.color.text_tertiary'))
           .margin({ top: 2 })
@@ -727,8 +728,8 @@ struct MsgChannelPage {
   @Builder
   configCard() {
     Column() {
-      Text('名称').fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary')).width('100%')
-      TextInput({ text: this.label, placeholder: '名称' })
+      Text(T('name')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary')).width('100%')
+      TextInput({ text: this.label, placeholder: T('name') })
         .margin({ top: Space.XS })
         .onChange((v: string) => {
           this.label = v;
@@ -737,13 +738,13 @@ struct MsgChannelPage {
         this.fieldRow(f)
       }, (f: ChannelField) => f.key)
       if (this.fields().length === 0) {
-        Text('这个类型 App 还不认识：可以按插件文档填写键值。')
+        Text(T('the_app_doesn_t_know_this_type_yet'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .margin({ top: Space.M })
           .width('100%')
         if (this.hasSecrets.length > 0) {
-          Text('已设置的凭据：' + this.hasSecrets.join(', ')).fontSize(FontSize.CAPTION)
+          Text(T('configured_credentials') + this.hasSecrets.join(', ')).fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_secondary')).width('100%')
         }
         ForEach(Object.keys(this.config).filter((k: string) => typeof this.config[k] !== 'object'), (k: string) => {
@@ -753,12 +754,12 @@ struct MsgChannelPage {
       }
       ForEach(this.extras, (x: ExtraKV) => {
         Row({ space: Space.XS }) {
-          TextInput({ text: x.key, placeholder: '键' })
+          TextInput({ text: x.key, placeholder: T('key') })
             .layoutWeight(1)
             .onChange((v: string) => {
               this.updateExtra(x.uid, v.trim(), null);
             })
-          TextInput({ text: x.value, placeholder: x.secret ? '凭据值' : '值' })
+          TextInput({ text: x.value, placeholder: x.secret ? T('credential_value') : T('value') })
             .type(x.secret ? InputType.Password : InputType.Normal)
             .layoutWeight(1.4)
             .onChange((v: string) => {
@@ -773,14 +774,14 @@ struct MsgChannelPage {
         .width('100%')
       }, (x: ExtraKV) => String(x.uid))
       Row({ space: Space.S }) {
-        Text('+ 凭据字段').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+        Text(T('credential_fields')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
           this.addExtra(true);
         })
-        Text('+ 配置项').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+        Text(T('settings')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
           this.addExtra(false);
         })
         Blank()
-        Button(this.busy ? '保存中…' : '保存')
+        Button(this.busy ? T('saving_2') : T('save'))
           .fontSize(FontSize.ROW)
           .enabled(!this.busy)
           .backgroundColor($r('app.color.accent'))
@@ -791,7 +792,7 @@ struct MsgChannelPage {
       }
       .width('100%')
       .margin({ top: Space.M })
-      Text('凭据只写不读：保存后经加密通道交给宿主，App 不保存、宿主也不会回传明文。')
+      Text(T('credentials_are_write_only_after'))
         .fontSize(FontSize.CAPTION)
         .fontColor($r('app.color.text_tertiary'))
         .margin({ top: Space.S })
@@ -821,19 +822,19 @@ struct MsgChannelPage {
         }, (m: ModeItem) => m.mode + (this.currentMode() === m.mode))
       }
       .width('100%')
-      Text(`主人 ${this.cur().owners} 人 · 已放行 ${this.cur().allowed} 人`)
+      Text(TF('owners_allowed', this.cur().owners, this.cur().allowed))
         .fontSize(FontSize.CAPTION)
         .fontColor($r('app.color.text_tertiary'))
         .margin({ top: Space.S })
         .width('100%')
       if (this.currentMode() === 'open') {
-        Text('任何人都能让 DSH 执行任务，不建议在群里使用。')
+        Text(T('anyone_can_make_dsh_run_tasks_not'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.danger'))
           .width('100%')
       }
       Row({ space: Space.M }) {
-        Button('生成配对码')
+        Button(T('generate_pairing_code'))
           .fontSize(FontSize.SECTION)
           .backgroundColor($r('app.color.accent_surface'))
           .fontColor($r('app.color.accent'))
@@ -848,20 +849,20 @@ struct MsgChannelPage {
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary'))
             if (jNum(this.pairCode, 'expiresAt', 0) > 0) {
-              Text('有效至 ' + formatTime(jNum(this.pairCode, 'expiresAt', 0))).fontSize(FontSize.CAPTION)
+              Text(T('valid_until') + formatTime(jNum(this.pairCode, 'expiresAt', 0))).fontSize(FontSize.CAPTION)
                 .fontColor($r('app.color.text_tertiary'))
             }
           }
           .alignItems(HorizontalAlign.Start)
-          Text('复制').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
-            copyText(jStr(this.pairCode, 'code'), '已复制');
+          Text(T('copy')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+            copyText(jStr(this.pairCode, 'code'), T('copied'));
           })
         }
       }
       .width('100%')
       .margin({ top: Space.S })
       if (this.pairCode) {
-        Text('让对方在 IM 里把这 8 位数字发给机器人即可加入（一次性）。')
+        Text(T('have_the_other_person_send_these_8'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .margin({ top: Space.XS })
@@ -895,12 +896,12 @@ struct MsgChannelPage {
         }
         .width('100%')
       }
-      TextInput({ text: this.testTarget, placeholder: '接收人 ' + this.testKey + '（' + this.targetHint(this.testKey) + '）' })
+      TextInput({ text: this.testTarget, placeholder: T('recipient') + this.testKey + '（' + this.targetHint(this.testKey) + '）' })
         .margin({ top: Space.S })
         .onChange((v: string) => {
           this.testTarget = v;
         })
-      TextArea({ text: this.testText, placeholder: '内容' })
+      TextArea({ text: this.testText, placeholder: T('content') })
         .height(72)
         .margin({ top: Space.S })
         .onChange((v: string) => {
@@ -908,7 +909,7 @@ struct MsgChannelPage {
         })
       Row() {
         Blank()
-        Button('发送')
+        Button(T('send'))
           .fontSize(FontSize.ROW)
           .enabled(this.testText.trim() !== '' && (this.isWx() || this.testTarget.trim() !== ''))
           .backgroundColor($r('app.color.accent'))
@@ -932,23 +933,23 @@ struct MsgChannelPage {
     Column() {
       this.headCard()
       if (this.cur().window === 'closed') {
-        InfoBanner({ text: '微信 24 小时窗口已过：回复和推送会失败。先在微信里给 ClawBot 发一条消息即可重新打开。', tone: 'warn' })
+        InfoBanner({ text: T('wechat_24_hour_window_expired'), tone: 'warn' })
       }
       if (this.kind && kindExternal(this.kind)) {
-        InfoBanner({ text: '这个通道由官方插件管理，请在电脑端按官方说明配置。', tone: 'info' })
+        InfoBanner({ text: T('this_channel_is_managed_by_the'), tone: 'info' })
       }
       if (this.qrCapable()) {
-        SectionTitle({ text: this.isWx() ? '扫码绑定微信' : '扫码创建 / 绑定' })
+        SectionTitle({ text: this.isWx() ? T('bind_wechat_by_scanning') : T('scan_to_create_bind') })
         this.qrCard()
       }
       if (this.showConfig()) {
-        SectionTitle({ text: '配置' })
+        SectionTitle({ text: T('configure') })
         this.configCard()
       }
-      SectionTitle({ text: '谁可以对话' })
+      SectionTitle({ text: T('who_can_chat') })
       this.accessCard()
       if (this.sessions.length > 0) {
-        SectionTitle({ text: '会话' })
+        SectionTitle({ text: T('session') })
         Column() {
           ForEach(this.sessions, (s: Record<string, Object>, i: number) => {
             Column() {
@@ -983,11 +984,11 @@ struct MsgChannelPage {
         .margin({ left: Space.PAGE, right: Space.PAGE })
       }
       if (this.showTest()) {
-        SectionTitle({ text: '测试推送' })
+        SectionTitle({ text: T('test_push') })
         this.testCard()
       }
       if (this.logs.length > 0) {
-        SectionTitle({ text: '最近日志' })
+        SectionTitle({ text: T('recent_logs') })
         Column() {
           ForEach(this.logs, (l: ChannelLog, i: number) => {
             Column() {
@@ -1026,7 +1027,7 @@ struct MsgChannelPage {
       PageHeader({
         title: this.summary ? this.summary.label : this.title,
         subtitle: this.summary ? kindLabel(this.summary.kind, this.kind ? this.kind.label : '') + ' · ' + this.summary.id : '',
-        actionText: '删除',
+        actionText: T('delete'),
         onBack: () => {
           router.back();
         },
@@ -1042,8 +1043,8 @@ struct MsgChannelPage {
         .justifyContent(FlexAlign.Center)
       } else if (!this.summary) {
         Column() {
-          EmptyState({ glyph: '!', title: '加载失败', text: this.errorText })
-          Button('重试')
+          EmptyState({ glyph: '!', title: T('failed_to_load'), text: this.errorText })
+          Button(T('retry'))
             .fontSize(FontSize.ROW)
             .backgroundColor($r('app.color.accent'))
             .fontColor($r('app.color.text_on_accent'))

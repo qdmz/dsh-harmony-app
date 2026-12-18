@@ -23,6 +23,7 @@ import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '..
 import { FontSize, Radius, Size, Space } from '../common/Design';
 import { PickedFile, pickDocumentFile } from '../common/MediaPick';
 import { baseName, formatSize, formatTime } from '../common/Util';
+import { T, TF } from '../common/I18n';
 
 interface FilesParams {
   path?: string;
@@ -125,7 +126,7 @@ struct FilesPage {
         router.replaceUrl({ url: 'pages/PairPage' });
         return;
       }
-      this.errorText = e instanceof ApiError ? e.userText() : ('读取目录失败：' + (e as Error).message);
+      this.errorText = e instanceof ApiError ? e.userText() : (T('couldn_t_read_folder_2') + (e as Error).message);
     } finally {
       this.loading = false;
     }
@@ -157,7 +158,7 @@ struct FilesPage {
         params: { 'sessionId': id, 'title': baseName(this.listing.path) }
       });
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '新建会话失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('couldn_t_create_session') });
     } finally {
       this.creating = false;
     }
@@ -171,7 +172,7 @@ struct FilesPage {
 
   private validName(name: string): boolean {
     if (!name || name === '.' || name === '..' || name.indexOf('/') >= 0 || name.indexOf('\\') >= 0) {
-      promptAction.showToast({ message: '名字不能为空，也不能带 / 或 \\' });
+      promptAction.showToast({ message: T('name_can_t_be_empty_or_contain_or') });
       return false;
     }
     return true;
@@ -180,11 +181,11 @@ struct FilesPage {
   private async confirmOverwrite(message: string): Promise<boolean> {
     try {
       const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '同名已存在',
+        title: T('name_already_exists'),
         message: message,
         buttons: [
-          { text: '取消', color: '#7A7D83' },
-          { text: '覆盖', color: '#B3261E' }
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('overwrite'), color: '#B3261E' }
         ]
       });
       return res.index === 1;
@@ -208,35 +209,35 @@ struct FilesPage {
     try {
       if (this.panel === 'newFolder') {
         await this.client.createDirectory(this.listing.path, name);
-        promptAction.showToast({ message: '文件夹已建好' });
+        promptAction.showToast({ message: T('folder_created') });
       } else if (this.panel === 'newFile') {
         try {
           await this.client.createFile(this.joinPath(name), this.contentText, false);
         } catch (e) {
           if (e instanceof ApiError && e.code === 'file-exists' &&
-            await this.confirmOverwrite(`「${name}」已经存在，覆盖它？原内容会被替换。`)) {
+            await this.confirmOverwrite(TF('already_exists_overwrite_it_the', name))) {
             await this.client.createFile(this.joinPath(name), this.contentText, true);
           } else if (e instanceof ApiError) {
             throw e;
           } else {
-            throw new Error('操作失败');
+            throw new Error(T('operation_failed'));
           }
         }
-        promptAction.showToast({ message: '文件已建好' });
+        promptAction.showToast({ message: T('file_created') });
       } else if (this.panel === 'rename' && this.target !== null) {
         try {
           await this.client.renameFile(this.target.path, name, false);
         } catch (e) {
           if (e instanceof ApiError && e.code === 'file-exists' &&
-            await this.confirmOverwrite(`目标名字「${name}」已经有文件了，覆盖它？`)) {
+            await this.confirmOverwrite(TF('a_file_named_already_exists', name))) {
             await this.client.renameFile(this.target.path, name, true);
           } else if (e instanceof ApiError) {
             throw e;
           } else {
-            throw new Error('操作失败');
+            throw new Error(T('operation_failed'));
           }
         }
-        promptAction.showToast({ message: '已重命名' });
+        promptAction.showToast({ message: T('renamed') });
       }
       this.panel = '';
       this.nameText = '';
@@ -244,7 +245,7 @@ struct FilesPage {
       this.target = null;
       await this.reload();
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '操作失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('operation_failed') });
     } finally {
       this.busy = false;
     }
@@ -257,11 +258,11 @@ struct FilesPage {
     let ok: boolean = false;
     try {
       const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '删除文件',
-        message: `删除电脑上的「${entry.name}」？\n删掉就找不回来了。`,
+        title: T('delete_file'),
+        message: TF('delete_on_the_computer_this_can_t_be', entry.name),
         buttons: [
-          { text: '取消', color: '#7A7D83' },
-          { text: '删除', color: '#B3261E' }
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('delete'), color: '#B3261E' }
         ]
       });
       ok = res.index === 1;
@@ -274,10 +275,10 @@ struct FilesPage {
     this.busy = true;
     try {
       await this.client.deleteFile(entry.path);
-      promptAction.showToast({ message: '已删除' });
+      promptAction.showToast({ message: T('deleted') });
       await this.reload();
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '删除失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('delete_failed') });
     } finally {
       this.busy = false;
     }
@@ -291,7 +292,7 @@ struct FilesPage {
     try {
       picked = await pickDocumentFile(this.ctx());
     } catch (e) {
-      promptAction.showToast({ message: '打开文件选择器失败' });
+      promptAction.showToast({ message: T('couldn_t_open_the_file_picker') });
       return;
     }
     if (picked === null) {
@@ -299,20 +300,20 @@ struct FilesPage {
     }
     const file: PickedFile = picked;
     if (file.bytes.length > 64 * 1024 * 1024) {
-      promptAction.showToast({ message: '文件超过 64MB，手机上传先不支持这么大的' });
+      promptAction.showToast({ message: T('file_is_over_64_mb_uploads_that') });
       return;
     }
     this.busy = true;
-    this.progressText = `正在上传 ${file.name}…`;
+    this.progressText = TF('uploading_2', file.name);
     try {
       const result = await this.client.uploadFileToDir(file.name, file.bytes, this.listing.path,
         (sent: number, total: number) => {
-          this.progressText = `正在上传 ${file.name}（${formatSize(sent)} / ${formatSize(total)}）`;
+          this.progressText = TF('uploading', file.name, formatSize(sent), formatSize(total));
         });
-      promptAction.showToast({ message: `已上传 ${result.name}` });
+      promptAction.showToast({ message: TF('uploaded', result.name) });
       await this.reload();
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '上传失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('upload_failed') });
     } finally {
       this.busy = false;
       this.progressText = '';
@@ -338,19 +339,19 @@ struct FilesPage {
           .onClick(() => {
             router.back();
           })
-        Text('文件')
+        Text(T('files_2'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
-        Text(this.showHidden ? '隐藏 .文件' : '显示 .文件')
+        Text(this.showHidden ? T('hide_dotfiles') : T('show_dotfiles'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
           .onClick(() => {
             this.showHidden = !this.showHidden;
           })
-        Text(this.creating ? '创建中…' : '在此新建会话')
+        Text(this.creating ? T('creating') : T('new_session_here'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -366,7 +367,7 @@ struct FilesPage {
 
       if (this.listing) {
         Row() {
-          Text('＋ 新建文件')
+          Text(T('new_file_2'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_primary'))
             .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
@@ -376,7 +377,7 @@ struct FilesPage {
             .onClick(() => {
               this.openPanel('newFile', null);
             })
-          Text('＋ 新建文件夹')
+          Text(T('new_folder_2'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_primary'))
             .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
@@ -386,7 +387,7 @@ struct FilesPage {
             .onClick(() => {
               this.openPanel('newFolder', null);
             })
-          Text(this.busy ? '处理中…' : '⬆ 上传到此目录')
+          Text(this.busy ? T('working') : T('upload_to_this_folder'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_primary'))
             .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
@@ -411,13 +412,13 @@ struct FilesPage {
 
       if (this.panel) {
         Column() {
-          Text(this.panel === 'newFile' ? '新建文件' : this.panel === 'newFolder' ? '新建文件夹' : '重命名')
+          Text(this.panel === 'newFile' ? T('new_file') : this.panel === 'newFolder' ? T('new_folder') : T('rename'))
             .fontSize(FontSize.TITLE)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
             .width('100%')
           TextInput({
-            placeholder: this.panel === 'newFolder' ? '文件夹名' : '文件名，如 notes.md',
+            placeholder: this.panel === 'newFolder' ? T('folder_name') : T('file_name_e_g_notes_md'),
             text: this.nameText
           })
             .width('100%')
@@ -429,7 +430,7 @@ struct FilesPage {
               this.nameText = v;
             })
           if (this.panel === 'newFile') {
-            TextArea({ placeholder: '初始内容（可选）', text: this.contentText })
+            TextArea({ placeholder: T('initial_content_optional'), text: this.contentText })
               .width('100%')
               .height(80)
               .backgroundColor($r('app.color.field'))
@@ -440,7 +441,7 @@ struct FilesPage {
               })
           }
           Row() {
-            Text('取消')
+            Text(T('cancel'))
               .fontSize(FontSize.COMPACT)
               .fontColor($r('app.color.text_tertiary'))
               .padding(Space.S)
@@ -448,7 +449,7 @@ struct FilesPage {
                 this.panel = '';
                 this.target = null;
               })
-            Text(this.busy ? '处理中…' : '确定')
+            Text(this.busy ? T('working') : T('ok'))
               .fontSize(FontSize.COMPACT)
               .fontColor($r('app.color.accent'))
               .padding(Space.S)
@@ -507,7 +508,7 @@ struct FilesPage {
           .margin({ top: 40 })
       } else if (this.listing) {
         if (this.listing.truncated) {
-          Text('目录内容过多，只显示了前一部分')
+          Text(T('too_many_items_in_the_folder_only'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.warning'))
             .width('100%')
@@ -536,14 +537,14 @@ struct FilesPage {
                 .layoutWeight(1)
                 .alignItems(HorizontalAlign.Start)
                 if (e.kind === 'file') {
-                  Text('改名')
+                  Text(T('rename_2'))
                     .fontSize(FontSize.SECTION)
                     .fontColor($r('app.color.accent'))
                     .padding(Space.S)
                     .onClick(() => {
                       this.openPanel('rename', e);
                     })
-                  Text('删除')
+                  Text(T('delete'))
                     .fontSize(FontSize.SECTION)
                     .fontColor($r('app.color.danger'))
                     .padding(Space.S)

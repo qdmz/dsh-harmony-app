@@ -17,6 +17,7 @@ import { openClient } from '../common/ClientFactory';
 import { ApiError, DirCrumb, DirEntry, DirListing, WorkspaceItem, WorkspaceRef } from '../common/Models';
 import { getCurrentWorkspace, setCurrentWorkspace } from '../common/Store';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 
 function wsTitle(w: WorkspaceItem): string {
   if (w.title) {
@@ -72,7 +73,7 @@ struct WorkspacesPage {
       this.items = await this.client.getWorkspaces(fresh);
       this.errorText = '';
     } catch (e) {
-      this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+      this.errorText = e instanceof ApiError ? e.userText() : (T('failed_to_read_2') + (e as Error).message);
     } finally {
       this.loading = false;
     }
@@ -82,12 +83,12 @@ struct WorkspacesPage {
     const ref: WorkspaceRef = { workspaceId: w.workspaceId, path: w.path ? w.path : '', title: wsTitle(w) };
     await setCurrentWorkspace(this.ctx(), ref);
     this.currentId = w.workspaceId;
-    promptAction.showToast({ message: `已切换到「${wsTitle(w)}」，新会话会在这里开` });
+    promptAction.showToast({ message: TF('switched_to_new_sessions_open_here', wsTitle(w)) });
   }
 
   openGit(w: WorkspaceItem): void {
     if (!w.git || !w.git.isRepo) {
-      promptAction.showToast({ message: '这个工作区不是 Git 仓库' });
+      promptAction.showToast({ message: T('this_workspace_isn_t_a_git') });
       return;
     }
     router.pushUrl({ url: 'pages/GitPage', params: { 'workspaceId': w.workspaceId, 'title': wsTitle(w) } });
@@ -109,7 +110,7 @@ struct WorkspacesPage {
       await this.load(true);
     } catch (e) {
       promptAction.showToast({
-        message: e instanceof ApiError ? (e.code === 'workspace/name-conflict' ? '已有同名工作区' : e.userText()) : '重命名失败'
+        message: e instanceof ApiError ? (e.code === 'workspace/name-conflict' ? T('a_workspace_with_that_name_already') : e.userText()) : T('rename_failed')
       });
     } finally {
       this.busy = false;
@@ -123,11 +124,11 @@ struct WorkspacesPage {
     let ok: boolean = false;
     try {
       const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '移除工作区',
-        message: `从工作区列表移除「${wsTitle(w)}」？\n电脑上的目录和会话记录都会保留，之后可以重新添加。`,
+        title: T('remove_workspace'),
+        message: TF('remove_from_the_workspace_list_the', wsTitle(w)),
         buttons: [
-          { text: '取消', color: '#7A7D83' },
-          { text: '移除', color: '#B3261E' }
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('remove'), color: '#B3261E' }
         ]
       });
       ok = res.index === 1;
@@ -144,10 +145,10 @@ struct WorkspacesPage {
         await setCurrentWorkspace(this.ctx(), null);
         this.currentId = '';
       }
-      promptAction.showToast({ message: '已移除' });
+      promptAction.showToast({ message: T('removed') });
       await this.load(true);
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '移除失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('remove_failed') });
     } finally {
       this.busy = false;
     }
@@ -162,7 +163,7 @@ struct WorkspacesPage {
       this.hasListing = true;
       this.pickError = '';
     } catch (e) {
-      this.pickError = e instanceof ApiError ? e.userText() : '读取目录失败';
+      this.pickError = e instanceof ApiError ? e.userText() : T('couldn_t_read_folder');
     }
   }
 
@@ -172,7 +173,7 @@ struct WorkspacesPage {
       return;
     }
     if (name.indexOf('/') >= 0 || name.indexOf('\\') >= 0) {
-      promptAction.showToast({ message: '文件夹名里不能有 / 或 \\' });
+      promptAction.showToast({ message: T('folder_name_can_t_contain_or') });
       return;
     }
     this.busy = true;
@@ -181,7 +182,7 @@ struct WorkspacesPage {
       this.newFolder = '';
       await this.browse(created ? created : this.listing.path);
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '新建文件夹失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('couldn_t_create_folder') });
     } finally {
       this.busy = false;
     }
@@ -202,7 +203,7 @@ struct WorkspacesPage {
         await this.select(hit !== undefined ? hit : w);
       }
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '添加工作区失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('couldn_t_add_workspace') });
     } finally {
       this.busy = false;
     }
@@ -263,7 +264,7 @@ struct WorkspacesPage {
           .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
       }
       Row() {
-        TextInput({ placeholder: '在这里新建文件夹', text: this.newFolder })
+        TextInput({ placeholder: T('new_folder_here'), text: this.newFolder })
           .layoutWeight(1)
           .height(Size.INLINE)
           .backgroundColor($r('app.color.field'))
@@ -271,7 +272,7 @@ struct WorkspacesPage {
           .onChange((v: string) => {
             this.newFolder = v;
           })
-        Text('新建')
+        Text(T('new_2'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -304,7 +305,7 @@ struct WorkspacesPage {
       .divider({ strokeWidth: 0.5, color: $r('app.color.divider'), startMargin: Space.PAGE, endMargin: Space.PAGE })
 
       Row() {
-        Button('取消', { type: ButtonType.Normal })
+        Button(T('cancel'), { type: ButtonType.Normal })
           .layoutWeight(1)
           .height(Size.INLINE)
           .fontSize(FontSize.ROW)
@@ -314,7 +315,7 @@ struct WorkspacesPage {
           .onClick(() => {
             this.picking = false;
           })
-        Button(this.busy ? '添加中…' : '把这个目录设为工作区', { type: ButtonType.Normal })
+        Button(this.busy ? T('adding') : T('make_this_folder_a_workspace'), { type: ButtonType.Normal })
           .layoutWeight(2)
           .height(Size.INLINE)
           .fontSize(FontSize.ROW)
@@ -350,20 +351,20 @@ struct WorkspacesPage {
               router.back();
             }
           })
-        Text(this.picking ? '选择目录' : '工作区')
+        Text(this.picking ? T('choose_folder') : T('workspace'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
         if (!this.picking) {
-          Text('刷新')
+          Text(T('refresh'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .padding(Space.S)
             .onClick(() => {
               void this.load(true);
             })
-          Text('添加')
+          Text(T('add'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .padding(Space.S)
@@ -388,7 +389,7 @@ struct WorkspacesPage {
             .width('100%')
             .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
         }
-        Text('点选一个工作区设为当前：新建会话会在它的目录里开。')
+        Text(T('tap_a_workspace_to_make_it_current'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_tertiary'))
           .width('100%')
@@ -411,7 +412,7 @@ struct WorkspacesPage {
                         .fontColor($r('app.color.text_primary'))
                         .maxLines(1)
                         .textOverflow({ overflow: TextOverflow.Ellipsis })
-                      Text(w.path ? w.path : '（无目录）')
+                      Text(w.path ? w.path : T('no_folder'))
                         .fontSize(FontSize.CAPTION)
                         .fontFamily(MONO_FONT)
                         .fontColor($r('app.color.text_tertiary'))
@@ -436,7 +437,7 @@ struct WorkspacesPage {
                   })
                   if (this.renamingId === w.workspaceId) {
                     Row() {
-                      TextInput({ placeholder: '新名称', text: this.renameText })
+                      TextInput({ placeholder: T('new_name'), text: this.renameText })
                         .layoutWeight(1)
                         .height(Size.INLINE)
                         .backgroundColor($r('app.color.field'))
@@ -444,14 +445,14 @@ struct WorkspacesPage {
                         .onChange((v: string) => {
                           this.renameText = v;
                         })
-                      Text('保存')
+                      Text(T('save'))
                         .fontSize(FontSize.COMPACT)
                         .fontColor($r('app.color.accent'))
                         .padding(Space.S)
                         .onClick(() => {
                           void this.rename(w);
                         })
-                      Text('取消')
+                      Text(T('cancel'))
                         .fontSize(FontSize.COMPACT)
                         .fontColor($r('app.color.text_secondary'))
                         .padding(Space.S)
@@ -468,11 +469,11 @@ struct WorkspacesPage {
                           this.openGit(w);
                         })
                       }
-                      this.smallChip('重命名', false, () => {
+                      this.smallChip(T('rename'), false, () => {
                         this.renameText = wsTitle(w);
                         this.renamingId = w.workspaceId;
                       })
-                      this.smallChip('移除', true, () => {
+                      this.smallChip(T('remove'), true, () => {
                         void this.remove(w);
                       })
                     }

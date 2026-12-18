@@ -10,6 +10,7 @@
 import { QuestionAnswer, QuestionItem, QuestionOption, QuestionRequest } from '../common/Models';
 import { FontSize, Radius, Size, Space } from '../common/Design';
 import { MarkdownView } from './MarkdownView';
+import { T } from '../common/I18n';
 
 interface KeyedOption {
   option: QuestionOption;
@@ -127,7 +128,7 @@ export struct QuestionCard {
       a.selected = label ? [label] : [];
     } else {
       const c: string = this.customOf(this.page).trim();
-      a.custom = c ? c : '请修改计划';
+      a.custom = c ? c : T('please_revise_the_plan');
     }
     this.onSubmit([a]);
   }
@@ -139,7 +140,7 @@ export struct QuestionCard {
   build() {
     Column() {
       Row() {
-        Text(this.isPlanReview() ? '计划待审' : (this.current().header ? this.current().header : '需要你回答'))
+        Text(this.isPlanReview() ? T('plan_awaiting_review') : (this.current().header ? this.current().header : T('needs_your_answer')))
           .fontSize(FontSize.SECTION)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.accent'))
@@ -159,7 +160,7 @@ export struct QuestionCard {
         .width('100%')
 
       if (this.current().detail) {
-        Text(this.showDetail ? '收起详情' : (this.isPlanReview() ? '查看计划全文' : '查看详情'))
+        Text(this.showDetail ? T('hide_details') : (this.isPlanReview() ? T('view_full_plan') : T('view_details')))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.accent'))
           .margin({ top: Space.XS })
@@ -219,7 +220,7 @@ export struct QuestionCard {
       }
 
       TextInput({
-        placeholder: this.isPlanReview() ? '要求修改的内容（选「要求修改」时提交）' : '其他回答（可选）',
+        placeholder: this.isPlanReview() ? T('requested_changes_submitted_when_you') : T('other_answer_optional'),
         text: this.customOf(this.page)
       })
         .height(Size.INLINE)
@@ -241,7 +242,7 @@ export struct QuestionCard {
 
       if (this.isPlanReview()) {
         Row() {
-          Button('要求修改', { type: ButtonType.Normal })
+          Button(T('request_changes'), { type: ButtonType.Normal })
             .height(Size.INLINE)
             .layoutWeight(1)
             .fontSize(FontSize.ROW)
@@ -252,7 +253,7 @@ export struct QuestionCard {
             .onClick(() => {
               this.submitPlan(false);
             })
-          Button(this.busy ? '提交中…' : '同意计划', { type: ButtonType.Normal })
+          Button(this.busy ? T('committing') : T('approve_plan'), { type: ButtonType.Normal })
             .height(Size.INLINE)
             .layoutWeight(1)
             .fontSize(FontSize.ROW)
@@ -270,7 +271,7 @@ export struct QuestionCard {
       } else {
         Row() {
           if (this.page > 0) {
-            Button('上一题', { type: ButtonType.Normal })
+            Button(T('previous'), { type: ButtonType.Normal })
               .height(Size.INLINE)
               .fontSize(FontSize.ROW)
               .fontColor($r('app.color.text_primary'))
@@ -281,7 +282,7 @@ export struct QuestionCard {
                 this.page = this.page - 1;
               })
           }
-          Button('跳过', { type: ButtonType.Normal })
+          Button(T('skip'), { type: ButtonType.Normal })
             .height(Size.INLINE)
             .fontSize(FontSize.ROW)
             .fontColor($r('app.color.text_secondary'))
@@ -302,7 +303,7 @@ export struct QuestionCard {
               }
             })
           Blank()
-          Button(this.isLast() ? (this.busy ? '提交中…' : '提交') : '下一题', { type: ButtonType.Normal })
+          Button(this.isLast() ? (this.busy ? T('committing') : T('commit')) : T('next_2'), { type: ButtonType.Normal })
             .height(Size.INLINE)
             .fontSize(FontSize.ROW)
             .fontColor($r('app.color.text_on_accent'))

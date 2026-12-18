@@ -15,6 +15,7 @@ import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { getSetting, putSetting } from './Store';
 import { utf8Decode, utf8Encode } from './Bytes';
 import { randomBytes } from './E2ee';
+import { T } from './I18n';
 
 /* ── 关键资产存储 ── */
 
@@ -230,18 +231,18 @@ export function requireDeviceAuth(title: string): Promise<AuthOutcome> {
           } else if (r.result === userAuth.UserAuthResultCode.NOT_ENROLLED ||
             r.result === userAuth.UserAuthResultCode.TYPE_NOT_SUPPORT ||
             r.result === userAuth.UserAuthResultCode.TRUST_LEVEL_NOT_SUPPORT) {
-            resolve({ ok: true, note: '手机没有设置锁屏密码 / 指纹 / 人脸，已直接放行；建议在系统设置里设置锁屏密码' });
+            resolve({ ok: true, note: T('no_lock_screen_password_fingerprint') });
           } else if (r.result === userAuth.UserAuthResultCode.LOCKED) {
-            resolve({ ok: false, note: '验证失败次数过多，已被系统暂时锁定，请稍后再试' });
+            resolve({ ok: false, note: T('too_many_failed_attempts_temporarily') });
           } else {
-            resolve({ ok: false, note: '已取消验证' });
+            resolve({ ok: false, note: T('verification_cancelled') });
           }
         }
       };
       inst.on('result', cb);
       inst.start();
     } catch (e) {
-      resolve({ ok: true, note: '系统身份认证不可用，已直接放行；建议在系统设置里设置锁屏密码' });
+      resolve({ ok: true, note: T('system_authentication_unavailable') });
     }
   });
 }

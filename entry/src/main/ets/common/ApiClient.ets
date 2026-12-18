@@ -28,6 +28,8 @@ import {
   PluginSelfInfo, PluginUpdateCheckResult, PluginUpdateInfo, PluginUpdateStatus, QuestionAnswer, ScheduleRecord,
   SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep, UploadResult, WorkspaceItem
 } from './Models';
+import { VoiceCaps } from './Models';
+import { parseVoiceCaps, queueAction } from './Extras';
 import {
   b64Decode, b64Encode, b64urlDecode, b64urlEncode, concatBytes, utf8Decode, utf8Encode
 } from './Bytes';
@@ -35,6 +37,7 @@ import {
   SessionKeys, canonicalString, deriveSessionKeys, downAad, fileAad, open, paramsAad, randomBytes, seal,
   signRequest, sseAad, upAad, NONCE_BYTES, TAG_BYTES
 } from './E2ee';
+import { T, TF } from './I18n';
 
 export const API_PREFIX: string = '/api/mobile/v1';
 /** 随请求头 X-Dsh-App-Version 上报的 App 版本（与 AppScope/app.json5 的 versionName 一致）。 */
@@ -161,12 +164,12 @@ export class ApiClient {
     if (env['z'] !== undefined) {
       // 我们从不发 X-Dsh-Accept-Enc: g，正常不会走到这里；真出现说明对面开了压缩，
       // 第一期不解压（契约 §5 压缩流程待补），宁可报错不要假装读懂。
-      throw new ApiError(0, 'compressed-unsupported', '宿主返回了压缩信封，第一期未实现解压');
+      throw new ApiError(0, 'compressed-unsupported', T('the_host_returned_a_compressed'));
     }
     const n: string = typeof env['n'] === 'string' ? env['n'] as string : '';
     const c: string = typeof env['c'] === 'string' ? env['c'] as string : '';
     if (!n || !c) {
-      throw new ApiError(0, 'bad-envelope', '响应信封缺少 n/c 字段');
+      throw new ApiError(0, 'bad-envelope', T('response_envelope_is_missing_the_n_c'));
     }
     const keys: SessionKeys = await this.ensureKeys();
     const sealed: Uint8Array = concatBytes(b64urlDecode(n), b64Decode(c));
@@ -185,14 +188,14 @@ export class ApiClient {
       if (errVal !== undefined && typeof errVal === 'object') {
         const e: Record<string, Object> = errVal as Record<string, Object>;
         const code: string = typeof e['code'] === 'string' ? e['code'] as string : '';
-        const message: string = typeof e['message'] === 'string' ? e['message'] as string : `请求失败（HTTP ${status}）`;
+        const message: string = typeof e['message'] === 'string' ? e['message'] as string : TF('request_failed_http', status);
         return new ApiError(status, code, message);
       }
       if (typeof json['code'] === 'string') {
-        return new ApiError(status, json['code'] as string, `请求失败（HTTP ${status}）`);
+        return new ApiError(status, json['code'] as string, TF('request_failed_http', status));
       }
     }
-    return new ApiError(status, '', rawText ? rawText.substring(0, 200) : `请求失败（HTTP ${status}）`);
+    return new ApiError(status, '', rawText ? rawText.substring(0, 200) : TF('request_failed_http', status));
   }
 
   /** 从错误响应里找 serverTime（顶层或 error 内层都看），用于时钟校准。 */
@@ -238,7 +241,7 @@ export class ApiClient {
         status = resp.responseCode;
         text = typeof resp.result === 'string' ? resp.result : '';
       } catch (e) {
-        lastNetError = (e as Error).message || '网络不通';
+        lastNetError = (e as Error).message || T('network_unreachable');
         continue;
       } finally {
         req.destroy();
@@ -268,7 +271,7 @@ export class ApiClient {
         throw err;
       }
       if (!json) {
-        throw new ApiError(status, 'bad-response', '宿主回包不是合法 JSON');
+        throw new ApiError(status, 'bad-response', T('host_reply_is_not_valid_json'));
       }
       if (json['ok'] === false) {
         throw this.toApiError(status, json, text);
@@ -296,7 +299,7 @@ export class ApiClient {
       // 明文业务响应（个别只读端点的正常形状）。
       return json as Object as T;
     }
-    throw new ApiError(0, 'network', `所有连接地址都拨不通（最后错误：${lastNetError}）`);
+    throw new ApiError(0, 'network', TF('none_of_the_addresses_could_be', lastNetError));
   }
 
   /* ── 业务端点（路径全表见契约 §4，这里只接第一期四页用到的） ──────── */
@@ -405,7 +408,7 @@ export class ApiClient {
       'GET', API_PREFIX + '/directory/listing', opts);
     const listing: Object | undefined = json['listing'];
     if (listing === undefined || typeof listing !== 'object') {
-      throw new ApiError(0, 'bad-response', '目录列表响应缺少 listing 字段');
+      throw new ApiError(0, 'bad-response', T('directory_listing_response_is'));
     }
     return listing as DirListing;
   }
@@ -445,7 +448,7 @@ export class ApiClient {
         }
         headers = resp.header as Record<string, Object>;
       } catch (e) {
-        lastNetError = (e as Error).message || '网络不通';
+        lastNetError = (e as Error).message || T('network_unreachable');
         continue;
       } finally {
         req.destroy();
@@ -477,7 +480,7 @@ export class ApiClient {
           }
           throw err;
         }
-        throw this.toApiError(status >= 400 ? status : 0, json, status >= 400 ? text : '宿主没有按分块信封回包');
+        throw this.toApiError(status >= 400 ? status : 0, json, status >= 400 ? text : T('the_host_didn_t_reply_with_chunked'));
       }
       const keys: SessionKeys = await this.ensureKeys();
       const out: Uint8Array[] = [];
@@ -489,7 +492,7 @@ export class ApiClient {
         const start: number = pos + 4;
         const end: number = start + NONCE_BYTES + len;
         if (len < TAG_BYTES || end > bytes.length) {
-          throw new ApiError(0, 'bad-response', '文件分块被截断');
+          throw new ApiError(0, 'bad-response', T('file_chunk_truncated'));
         }
         seq += 1;
         const plain: Uint8Array = await open(keys.down, bytes.subarray(start, end), fileAad(path, parts.nonce, seq));
@@ -513,7 +516,7 @@ export class ApiClient {
       };
       return result;
     }
-    throw new ApiError(0, 'network', `所有连接地址都拨不通（最后错误：${lastNetError}）`);
+    throw new ApiError(0, 'network', TF('none_of_the_addresses_could_be', lastNetError));
   }
 
   /**
@@ -584,7 +587,7 @@ export class ApiClient {
       'GET', API_PREFIX + '/session/step', { publicQuery: query });
     const detail: Object | undefined = json['step'];
     if (detail === undefined || typeof detail !== 'object') {
-      throw new ApiError(0, 'bad-response', '过程详情响应缺少 step 字段');
+      throw new ApiError(0, 'bad-response', T('process_detail_response_is_missing'));
     }
     return detail as StepDetail;
   }
@@ -738,7 +741,7 @@ export class ApiClient {
       data.name = json['name'] as string;
     }
     if (!data.data) {
-      throw new ApiError(404, 'not-found', '附件已不可读');
+      throw new ApiError(404, 'not-found', T('the_attachment_can_no_longer_be_read'));
     }
     return data;
   }
@@ -753,7 +756,7 @@ export class ApiClient {
       'POST', API_PREFIX + '/session/new', { body: body });
     const id: string = strOf(json['sessionId']);
     if (!id) {
-      throw new ApiError(0, 'bad-response', '新建会话没有返回 sessionId');
+      throw new ApiError(0, 'bad-response', T('creating_the_session_returned_no'));
     }
     return id;
   }
@@ -878,7 +881,7 @@ export class ApiClient {
       'POST', API_PREFIX + '/schedule/create', { body: body });
     const rec: Object | undefined = json['record'];
     if (rec === undefined || typeof rec !== 'object') {
-      throw new ApiError(0, 'bad-response', '新建定时任务没有返回任务');
+      throw new ApiError(0, 'bad-response', T('creating_the_schedule_returned_no'));
     }
     return rec as ScheduleRecord;
   }
@@ -896,7 +899,7 @@ export class ApiClient {
       'POST', API_PREFIX + '/schedule/update', { body: body });
     const rec: Object | undefined = json['record'];
     if (rec === undefined || typeof rec !== 'object') {
-      throw new ApiError(0, 'bad-response', '保存定时任务没有返回任务');
+      throw new ApiError(0, 'bad-response', T('saving_the_schedule_returned_no_task'));
     }
     return rec as ScheduleRecord;
   }
@@ -1084,7 +1087,7 @@ export class ApiClient {
       'GET', API_PREFIX + '/directory/list', opts);
     const listing: Object | undefined = json['listing'];
     if (listing === undefined || typeof listing !== 'object') {
-      throw new ApiError(0, 'bad-response', '目录响应缺少 listing 字段');
+      throw new ApiError(0, 'bad-response', T('directory_response_is_missing_the'));
     }
     return listing as DirListing;
   }
@@ -1182,7 +1185,7 @@ export class ApiClient {
       'GET', API_PREFIX + '/git/show', { publicQuery: q });
     const c: Object | undefined = json['commit'];
     if (c === undefined || typeof c !== 'object') {
-      throw new ApiError(0, 'bad-response', '提交详情缺少 commit 字段');
+      throw new ApiError(0, 'bad-response', T('commit_details_are_missing_the'));
     }
     return c as GitCommit;
   }
@@ -1266,7 +1269,7 @@ export class ApiClient {
       'POST', API_PREFIX + '/host-settings/mutate', { body: body });
     const v: Object | undefined = json['namespace'];
     if (v === undefined || typeof v !== 'object') {
-      throw new ApiError(0, 'bad-response', '宿主没有返回设置项的新视图');
+      throw new ApiError(0, 'bad-response', T('the_host_didn_t_return_the_new_view'));
     }
     return v as HostSettingsNamespace;
   }
@@ -1290,7 +1293,7 @@ export class ApiClient {
       'POST', API_PREFIX + '/host-settings/mutate', { body: body });
     const v: Object | undefined = json['namespace'];
     if (v === undefined || typeof v !== 'object') {
-      throw new ApiError(0, 'bad-response', '宿主没有返回设置项的新视图');
+      throw new ApiError(0, 'bad-response', T('the_host_didn_t_return_the_new_view'));
     }
     return v as HostSettingsNamespace;
   }
@@ -1378,7 +1381,7 @@ export class ApiClient {
       'POST', API_PREFIX + '/channels/save', { body: body });
     const ch: Channel | null = parseChannel(json['channel']);
     if (ch === null) {
-      throw new ApiError(0, 'bad-response', '宿主没有返回保存后的渠道');
+      throw new ApiError(0, 'bad-response', T('the_host_didn_t_return_the_saved'));
     }
     return ch;
   }
@@ -1487,6 +1490,123 @@ export class ApiClient {
     await this.request<Record<string, Object>>('POST', API_PREFIX + '/device-credential/revoke', { body: body });
   }
 
+  /* ── 1.0.6：排队消息 / 本轮摘要 / 语音 / 旁问 / 团队 / 移动会话 / Git 概览 / 定时详情 / 监控 ── */
+
+  /** 排队消息动作（POST /session/queue/update）：kind = 'edit'（带新正文）| 'remove' | 'steer'。 */
+  async queueUpdate(sessionId: string, itemId: string, kind: string, text: string): Promise<void> {
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'itemId': itemId, 'action': queueAction(kind, text) };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/queue/update', { body: body });
+  }
+
+  /** 停止 / 结束交代：{ summary:{ did[], saw[], unfinished?[], outboundCount?, closing? }, source }。 */
+  async getStopSummary(sessionId: string, turn: number): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = [['sessionId', sessionId]];
+    if (turn >= 0) {
+      q.push(['turn', String(turn)]);
+    }
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/session/stop-summary', { publicQuery: q });
+  }
+
+  /** 某一轮改过的文件（含前后文本，可能 truncated）。 */
+  async getSessionChanges(sessionId: string, turn: number): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = [['sessionId', sessionId], ['turn', String(turn)]];
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/session/changes', { publicQuery: q });
+  }
+
+  /** 产出文件现状：{ items:[{ path, status, size?, mtime? }] }。 */
+  async getArtifacts(sessionId: string, paths: string[]): Promise<Record<string, Object>> {
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'paths': paths as Object[] };
+    return await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/artifacts', { body: body });
+  }
+
+  /** 宿主语音识别能力表（归一化）。 */
+  async getVoiceCaps(): Promise<VoiceCaps> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>('GET', API_PREFIX + '/voice/capabilities');
+    return parseVoiceCaps(json);
+  }
+
+  /** 整段识别：16 kHz / 16-bit / 单声道 PCM WAV 的 base64。回 { text, lang?, provider, durationMs }。 */
+  async voiceTranscribe(wavBase64: string, lang: string): Promise<Record<string, Object>> {
+    const format: Record<string, Object> = { 'rate': 16000, 'bits': 16, 'channels': 1 };
+    const body: Record<string, Object> = { 'audio': wavBase64, 'format': format, 'lang': lang };
+    return await this.request<Record<string, Object>>('POST', API_PREFIX + '/voice/transcribe',
+      { body: body, publicQuery: [['lang', lang]] });
+  }
+
+  /** 旁问（POST /session/side-question）。插件目前如实回 side-question-unsupported，调用方翻成人话。 */
+  async sideQuestion(sessionId: string, question: string): Promise<Record<string, Object>> {
+    const block: Record<string, Object> = { 'type': 'text', 'text': question };
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'question': question, 'content': [block] as Object[] };
+    return await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/side-question', { body: body });
+  }
+
+  /** 团队模式开关（只有根会话能改；宿主没装团队插件回 host-unavailable）。 */
+  async setTeamMode(sessionId: string, enabled: boolean): Promise<void> {
+    const body: Record<string, Object> = { 'sessionId': sessionId, 'enabled': enabled };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/session/team-mode', { body: body });
+  }
+
+  /** 会话投影（GET /session/stats）：团队模式当前值在 projections.agentTeam.enabled。 */
+  async getSessionStats(sessionId: string): Promise<Record<string, Object>> {
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/session/stats',
+      { publicQuery: [['sessionId', sessionId]] });
+  }
+
+  /** 把会话移到另一个工作区（宿主 workspace.insertSessionBefore）。 */
+  async moveSession(workspaceId: string, sessionId: string): Promise<void> {
+    const body: Record<string, Object> = { 'workspaceId': workspaceId, 'sessionId': sessionId };
+    await this.request<Record<string, Object>>('POST', API_PREFIX + '/workspace/move-session', { body: body });
+  }
+
+  /** 仓库概览（GET /git/overview）：远端、语言占比、提交 / 贡献者 / 近 12 周活动。 */
+  async gitOverview(workspaceId: string, repo: string, fresh: boolean): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    if (fresh) {
+      q.push(['fresh', '1']);
+    }
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/git/overview', { publicQuery: q });
+  }
+
+  /** 单条定时任务（GET /schedule/view）：{ record, serverNow }。 */
+  async scheduleView(id: string, sessionId: string): Promise<ScheduleRecord | null> {
+    const q: Array<[string, string]> = [['id', id]];
+    if (sessionId) {
+      q.push(['sessionId', sessionId]);
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/schedule/view', { publicQuery: q });
+    const r: Object | undefined = json['record'];
+    return r !== undefined && r !== null && typeof r === 'object' ? r as ScheduleRecord : null;
+  }
+
+  /** 定时任务运行记录（GET /schedule/history）。 */
+  async scheduleHistory(id: string, sessionId: string, before: string, limit: number): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = [['id', id], ['limit', String(limit)]];
+    if (sessionId) {
+      q.push(['sessionId', sessionId]);
+    }
+    if (before) {
+      q.push(['before', before]);
+    }
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/schedule/history', { publicQuery: q });
+  }
+
+  /** 全部会话的状态快照（GET /monitor）：待处理的那几条带 pendingCard（审批 / 提问帧原样）。 */
+  async getMonitor(): Promise<Record<string, Object>> {
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/monitor');
+  }
+
+  /** Forge 面板能力（只读）。 */
+  async forgeCapabilities(): Promise<Record<string, Object>> {
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/git/forge/capabilities');
+  }
+
+  /** 这条会话的官方工作树状态（只读）。宿主没挂 Forge 面板时回 host-unavailable。 */
+  async worktreeState(sessionId: string): Promise<Record<string, Object>> {
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/git/worktree/state',
+      { publicQuery: [['sessionId', sessionId]] });
+  }
+
   /* ── SSE 流式（GET /session/stream） ─────────────────────────────── */
 
   /**
@@ -1551,7 +1671,7 @@ export class ApiClient {
               sseAad(path, parts.ts, parts.nonce, frameSeq));
             handlers.onPayload(JSON.parse(utf8Decode(plain)) as Record<string, Object>);
           } catch (e) {
-            handlers.onError('流帧解封失败：' + (e as Error).message);
+            handlers.onError(T('failed_to_open_stream_frame') + (e as Error).message);
           }
         } else {
           handlers.onPayload(frame);
@@ -1585,10 +1705,10 @@ export class ApiClient {
       readTimeout: 0 // 长连接不设读超时，靠宿主 15 秒注释心跳保活
     }).then((status: number) => {
       if (status !== 200) {
-        handlers.onError(`流连接被拒绝（HTTP ${status}）`);
+        handlers.onError(TF('stream_connection_refused_http', status));
       }
     }).catch((e: Error) => {
-      handlers.onError('流连接失败：' + e.message);
+      handlers.onError(T('stream_connection_failed') + e.message);
     });
     return conn;
   }
@@ -1651,7 +1771,7 @@ export class ApiClient {
   async wsTarget(path: string, query: Array<[string, string]>): Promise<WsTarget> {
     const total: number = this.session.candidates.length;
     if (total === 0) {
-      throw new ApiError(0, 'network', '没有可用的连接地址');
+      throw new ApiError(0, 'network', T('no_usable_connection_address'));
     }
     const idx: number = this.session.activeCandidate >= 0 && this.session.activeCandidate < total ?
       this.session.activeCandidate : 0;
@@ -1725,7 +1845,7 @@ export class ApiClient {
       'POST', API_PREFIX + '/upload/begin', { body: beginBody });
     const uploadId: string = strOf(begin['uploadId']);
     if (!uploadId) {
-      throw new ApiError(0, 'bad-response', '上传开始没有返回 uploadId');
+      throw new ApiError(0, 'bad-response', T('upload_start_returned_no_uploadid'));
     }
     const chunkSize: number = typeof begin['chunkSize'] === 'number' && (begin['chunkSize'] as number) > 0 ?
       Math.min(begin['chunkSize'] as number, 256 * 1024) : 256 * 1024;
@@ -1763,7 +1883,7 @@ export class ApiClient {
       if (e instanceof ApiError) {
         throw e;
       }
-      throw new Error('上传失败');
+      throw new Error(T('upload_failed'));
     }
   }
 }

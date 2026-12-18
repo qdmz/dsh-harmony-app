@@ -5,11 +5,12 @@ import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
 import { loadHostSession } from '../common/Store';
 import { HostSession } from '../common/Models';
+import { T } from '../common/I18n';
 
 @Entry
 @Component
 struct Index {
-  @State hint: string = '正在打开…';
+  @State hint: string = T('opening');
 
   async aboutToAppear(): Promise<void> {
     const ctx = getContext(this) as common.UIAbilityContext;
@@ -23,7 +24,7 @@ struct Index {
 
   build() {
     Column() {
-      Text('DSH 移动端')
+      Text(T('dsh_mobile'))
         .fontSize(22)
         .fontWeight(FontWeight.Bold)
       Text(this.hint)

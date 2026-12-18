@@ -18,6 +18,7 @@ import http from '@ohos.net.http';
 import { ApiError, CandidateKind, ConnectCandidate, HostSession, PairInvite, PairResultPlain } from './Models';
 import { b64Decode, b64Encode, b64urlDecode, utf8Decode, utf8Encode } from './Bytes';
 import { derivePairKey, open, pairAad, seal } from './E2ee';
+import { T, TF } from './I18n';
 
 const PAIR_PATH: string = '/api/mobile/v1/pair';
 
@@ -27,28 +28,28 @@ export function parseInvite(raw: string): PairInvite {
   const marker: string = 'data=';
   const at: number = text.indexOf(marker);
   if (!text.startsWith('dshpair://') || at < 0) {
-    throw new Error('这不是 DSH 配对二维码');
+    throw new Error(T('this_isn_t_a_dsh_pairing_qr_code'));
   }
   let jsonText: string = '';
   try {
     jsonText = decodeURIComponent(text.substring(at + marker.length));
   } catch (e) {
-    throw new Error('二维码内容损坏（URI 解码失败）');
+    throw new Error(T('qr_content_corrupted_uri_decode'));
   }
   let parsed: PairInvite;
   try {
     parsed = JSON.parse(jsonText) as PairInvite;
   } catch (e) {
-    throw new Error('二维码内容损坏（JSON 解析失败）');
+    throw new Error(T('qr_content_corrupted_json_parse'));
   }
   if (!parsed || parsed.type !== 'dsh-pair' || typeof parsed.instanceId !== 'string' || !parsed.instanceId) {
-    throw new Error('二维码缺少实例号，不是可用的配对码');
+    throw new Error(T('the_qr_code_has_no_instance_id_its'));
   }
   if (typeof parsed.ticket !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(parsed.ticket)) {
-    throw new Error('二维码缺少有效的配对票据（ticket）');
+    throw new Error(T('the_qr_code_has_no_valid_pairing'));
   }
   if (parsed.proto !== undefined && parsed.proto !== 2) {
-    throw new Error('这张二维码的协议版本不受支持，请在电脑上重新生成');
+    throw new Error(T('this_qr_codes_protocol_version_isn_t'));
   }
   return parsed;
 }
@@ -134,11 +135,11 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
   const candidates: ConnectCandidate[] = candidatesOf(invite);
   if (candidates.length === 0) {
     // 不是码坏了，是电脑那侧没配好可连地址 —— 提示去电脑插件页配中转/局域网后重新生成二维码。
-    throw new Error('二维码没有可用的连接地址：请在电脑插件页配好中转或局域网直连，再重新生成一张二维码');
+    throw new Error(T('the_qr_code_has_no_usable_address'));
   }
   const ticketBytes: Uint8Array = b64urlDecode(invite.ticket);
   if (ticketBytes.length !== 32) {
-    throw new Error('二维码票据长度不对，请重新扫码');
+    throw new Error(T('wrong_qr_ticket_length_scan_again'));
   }
   const pairKey: Uint8Array = await derivePairKey(ticketBytes, invite.instanceId);
 
@@ -164,7 +165,7 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
     try {
       result = await postPair(base, payload, invite.instanceId);
     } catch (e) {
-      lastNetworkError = (e as Error).message || '网络不通';
+      lastNetworkError = (e as Error).message || T('network_unreachable');
       continue; // 换下一个候选
     }
     let body: Record<string, Object> = {};
@@ -173,8 +174,8 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
     } catch (e) {
       // 回包不是 JSON：多半是这条线路本身不通（如 trycloudflare 隧道已失效回 502 HTML 页、
       // 反代 404 页），不是宿主的应答。记下后换下一个候选，别让一条死线路挡住中转。
-      lastNetworkError = `${base} 回包不是 JSON（HTTP ${result.status}）`;
-      lastBadResponse = new ApiError(result.status, 'bad-response', '宿主回包不是合法 JSON');
+      lastNetworkError = TF('reply_is_not_json_http', base, result.status);
+      lastBadResponse = new ApiError(result.status, 'bad-response', T('host_reply_is_not_valid_json'));
       continue;
     }
     if (result.status >= 500 && typeof body['ok'] !== 'boolean') {
@@ -184,9 +185,9 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
     }
     if (result.status !== 200) {
       const code: string = typeof body['code'] === 'string' ? body['code'] as string : '';
-      const message: string = typeof body['error'] === 'string' ? body['error'] as string : `配对失败（HTTP ${result.status}）`;
+      const message: string = typeof body['error'] === 'string' ? body['error'] as string : TF('pairing_failed_http', result.status);
       if (code === 'legacy-pairing-retired') {
-        throw new ApiError(result.status, code, '这张二维码已过期，请重新扫电脑面板上当前的二维码');
+        throw new ApiError(result.status, code, T('this_qr_code_has_expired_scan_the'));
       }
       // 401 统一是「配对码错误」口径：宿主刻意不区分码错与策略拒绝，不要在这里猜。
       throw new ApiError(result.status, code, message);
@@ -194,18 +195,18 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
     const sealedText: string = typeof body['sealed'] === 'string' ? body['sealed'] as string : '';
     if (!sealedText) {
       // v2 回包必须是密文。没有 sealed 说明对面不是按 v2 应答——绝不回退明文读凭据。
-      throw new ApiError(result.status, 'pair-not-sealed', '宿主回包不是 v2 密文，已拒绝按明文读取凭据');
+      throw new ApiError(result.status, 'pair-not-sealed', T('host_reply_is_not_v2_ciphertext'));
     }
     let plainText: string = '';
     try {
       const opened: Uint8Array = await open(pairKey, b64Decode(sealedText), pairAad(invite.instanceId));
       plainText = utf8Decode(opened);
     } catch (e) {
-      throw new ApiError(result.status, 'pair-open-failed', '配对回包解封失败（票据可能已过期），请重新扫码');
+      throw new ApiError(result.status, 'pair-open-failed', T('couldn_t_open_the_pairing_reply_the'));
     }
     const plain: PairResultPlain = JSON.parse(plainText) as PairResultPlain;
     if (!plain.ok || typeof plain.token !== 'string' || !plain.token) {
-      throw new ApiError(result.status, 'pair-bad-payload', '配对回包缺少凭据字段');
+      throw new ApiError(result.status, 'pair-bad-payload', T('the_pairing_reply_is_missing'));
     }
     const merged: ConnectCandidate[] = candidates.slice();
     // 回包带的 lanUrls/ipv6Candidates 是配对后的数据通道候选，补进候选表尾部备用。
@@ -235,5 +236,5 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
   if (lastBadResponse !== null && candidates.length === 1) {
     throw lastBadResponse;
   }
-  throw new Error(`所有连接地址都拨不通（最后错误：${lastNetworkError}）。请确认电脑上 DSH 开着、中转显示已连接；手机不在同一 Wi-Fi 时局域网地址本就不通，需要走中转。`);
+  throw new Error(TF('none_of_the_addresses_could_be_2', lastNetworkError));
 }

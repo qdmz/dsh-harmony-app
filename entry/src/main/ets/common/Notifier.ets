@@ -15,6 +15,7 @@ import Want from '@ohos.app.ability.Want';
 import { KEY_APP_FOREGROUND } from './Design';
 import { getSetting, putSetting } from './Store';
 import { SessionSummary } from './Models';
+import { T, TF } from './I18n';
 
 export const SETTING_NOTIFY: string = 'notify';
 
@@ -107,17 +108,17 @@ export async function notifyListChanges(context: common.UIAbilityContext, prev: 
     if (old === undefined) {
       continue;
     }
-    const title: string = s.title ? s.title : '会话';
+    const title: string = s.title ? s.title : T('session');
     if (s.pendingInteraction && s.pendingInteraction !== old.pendingInteraction) {
       await notifyInteraction(context, title, s.pendingInteraction === 'approval' ? 'approval' : 'question');
       continue;
     }
     if (old.running && !s.running) {
       if (s.lastTurnError) {
-        await publish(context, `「${title}」本轮出错`, '点开查看详情');
+        await publish(context, TF('hit_an_error_this_turn', title), T('tap_to_view_details'));
       } else {
-        const preview: string = s.lastMessage && s.lastMessage.text ? s.lastMessage.text : '有新回复';
-        await publish(context, `「${title}」已完成`, preview.length > 80 ? preview.substring(0, 80) + '…' : preview);
+        const preview: string = s.lastMessage && s.lastMessage.text ? s.lastMessage.text : T('new_reply');
+        await publish(context, TF('finished', title), preview.length > 80 ? preview.substring(0, 80) + '…' : preview);
       }
     }
   }
@@ -126,5 +127,5 @@ export async function notifyListChanges(context: common.UIAbilityContext, prev: 
 /** 收到审批/提问卡但 App 在后台时提醒。 */
 export async function notifyInteraction(context: common.UIAbilityContext, sessionTitle: string,
   kind: string): Promise<void> {
-  await publish(context, kind === 'approval' ? '有操作等待你批准' : '有问题等待你回答', `会话「${sessionTitle}」`);
+  await publish(context, kind === 'approval' ? T('an_action_is_waiting_for_your') : T('a_question_is_waiting_for_your'), TF('session_3', sessionTitle));
 }

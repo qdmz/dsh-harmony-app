@@ -4,6 +4,7 @@
  */
 import { computeDiff, DIFF_ADD, DIFF_DEL, DIFF_HUNK, DiffLine, DiffResult, parseUnifiedDiff } from '../common/Diff';
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 
 /** 单个文件最多渲染的行数，超出给一句提示（完整内容可在文件预览里看）。 */
 const MAX_RENDER_LINES: number = 400;
@@ -121,7 +122,7 @@ export struct DiffView {
   build() {
     Column() {
       Row() {
-        Text(this.path ? this.path : '改动')
+        Text(this.path ? this.path : T('changes_2'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_primary'))
           .fontFamily(MONO_FONT)
@@ -137,7 +138,7 @@ export struct DiffView {
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.diff_del_text'))
           .margin({ left: Space.XS })
-        Text(this.expanded ? '收起' : '展开')
+        Text(this.expanded ? T('collapse') : T('expand'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.accent'))
           .margin({ left: Space.S })
@@ -155,13 +156,13 @@ export struct DiffView {
             this.lineView(l)
           }, (l: DiffLine) => l.key)
           if (this.diff.lines.length > MAX_RENDER_LINES) {
-            Text(`还有 ${this.diff.lines.length - MAX_RENDER_LINES} 行未显示`)
+            Text(TF('more_lines_not_shown', this.diff.lines.length - MAX_RENDER_LINES))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .padding(Space.S)
           }
           if (this.diff.coarse) {
-            Text('改动较大，按整段替换显示')
+            Text(T('large_change_shown_as_a_whole'))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .padding(Space.S)

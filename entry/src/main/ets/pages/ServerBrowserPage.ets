@@ -20,6 +20,7 @@ import { LocalPipeProxy } from '../common/PreviewPipe';
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { copyText, openLinkOrCopy } from '../common/Util';
 import { CmdBox, EmptyState, InfoBanner, PageHeader, SectionTitle, StatusChip } from '../components/Ui';
+import { T, TF } from '../common/I18n';
 
 @Entry
 @Component
@@ -64,9 +65,9 @@ struct ServerBrowserPage {
     }
     this.stage = 'connecting';
     this.err = '';
-    this.step = `正在建立加密预览通道 → 宿主 localhost:${BROWSER_WEB_PORT}…`;
+    this.step = TF('setting_up_the_encrypted_preview', BROWSER_WEB_PORT);
     try {
-      this.step = '正在读取服务器浏览器状态…';
+      this.step = T('reading_server_browser_status');
       const st: BrowserStatus = await fetchBrowserStatus(this.api);
       this.status = st;
       await this.refreshMcp();
@@ -132,7 +133,7 @@ struct ServerBrowserPage {
     }
     try {
       const err: string | null = await addMcpToDsh(this.api, 'browser', browserMcpUrl(), 'sudo dsh-browser register-dsh');
-      promptAction.showToast({ message: err ? err : '已把 Playwright MCP（browser）加到 DSH，新会话里即可使用' });
+      promptAction.showToast({ message: err ? err : T('playwright_mcp_browser_added_to_dsh') });
       await this.refreshMcp();
     } catch (e) {
       promptAction.showToast({ message: (e as Error).message });
@@ -141,66 +142,66 @@ struct ServerBrowserPage {
 
   private chip(): string {
     if (this.stage === 'connecting') {
-      return '连接中…';
+      return T('connecting_2');
     }
     if (this.stage === 'not-installed') {
-      return '未安装';
+      return T('not_installed');
     }
     if (this.stage === 'degraded') {
-      return '部分服务未运行';
+      return T('some_services_not_running');
     }
     if (this.stage === 'pipe-failed') {
-      return '通道未建立';
+      return T('channel_not_established');
     }
-    return '宿主上的 Chromium';
+    return T('chromium_on_the_host');
   }
 
   private statusLines(): string[] {
     const s: BrowserStatus | null = this.status;
     if (!s || !s.reachable) {
-      return ['还没有读到状态'];
+      return [T('no_status_read_yet')];
     }
     const lines: string[] = [
-      `版本 ${s.version || '?'} · 分辨率 ${s.resolution || '?'}`,
-      `画面（VNC 127.0.0.1:5900）：${s.vnc ? '运行中' : '未运行'}${s.vncPassword ? ' · 已设 VNC 密码' : ''}`,
-      `Chromium（CDP 9222）：${s.cdp ? '运行中' : '未运行'}${s.browser ? ' · ' + s.browser : ''} · ${s.tabs} 个标签页`,
-      `Playwright MCP（${s.mcpUrl || browserMcpUrl()}）：${s.mcp ? '运行中' : '未运行'}`,
-      `本机 HTTP 代理：${s.proxyPort > 0 ? (s.proxy ? '运行中 127.0.0.1:' + s.proxyPort : '未运行') : '未安装（安装时加 --with-proxy）'}`,
-      s.activeUrl ? `当前页：${s.activeTitle ? s.activeTitle + ' · ' : ''}${s.activeUrl}` : ''
+      TF('version_resolution', s.version || '?', s.resolution || '?'),
+      TF('view_vnc_127_0_0_1_5900', s.vnc ? T('running') : T('not_running'), s.vncPassword ? T('vnc_password_set') : ''),
+      TF('chromium_cdp_9222_tabs', s.cdp ? T('running') : T('not_running'), s.browser ? ' · ' + s.browser : '', s.tabs),
+      `Playwright MCP（${s.mcpUrl || browserMcpUrl()}）：${s.mcp ? T('running') : T('not_running')}`,
+      TF('local_http_proxy', s.proxyPort > 0 ? (s.proxy ? T('running_127_0_0_1') + s.proxyPort : T('not_running')) : T('not_installed_add_with_proxy_when')),
+      s.activeUrl ? TF('current_page', s.activeTitle ? s.activeTitle + ' · ' : '', s.activeUrl) : ''
     ];
     return lines.filter((x: string) => !!x);
   }
 
   private prompts(): string[] {
     return [
-      '用服务器浏览器（browser 工具）打开 https://news.ycombinator.com ，把前 10 条标题和链接整理成表格。',
-      '用 browser 工具在 https://example.com 注册账号（用户名 xxx，邮箱 xxx）。遇到验证码或短信验证时停下来告诉我，我在手机「服务器浏览器」里处理完会说「继续」。',
-      '我已经在服务器浏览器里登录了 xxx 网站。用 browser 工具打开订单页，把最近 20 条订单导出成 CSV 保存到工作区。'
+      T('use_the_server_browser_browser_tool'),
+      T('use_the_browser_tool_to_sign_up_at'),
+      T('i_ve_signed_in_to_the_xxx_site_in')
     ];
   }
 
   @Builder
   installGuide() {
-    SectionTitle({ text: '在宿主服务器上执行（root）' })
+    SectionTitle({ text: T('run_on_the_host_server_root') })
     CmdBox({ cmd: browserInstallCommand(false, false) })
-    Text('国内访问 jsDelivr 不通时改用 GitHub：').fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+    Text(T('if_jsdelivr_is_unreachable_from')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
       .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
     CmdBox({ cmd: browserInstallCommand(true, false) })
-    Text('同时装「经 DSH 宿主」上网用的本机代理（127.0.0.1:8888）：').fontSize(FontSize.CAPTION)
+    Text(T('also_install_the_local_proxy_for')).fontSize(FontSize.CAPTION)
       .fontColor($r('app.color.text_tertiary')).padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
     CmdBox({ cmd: browserInstallCommand(false, true) })
-    Text('或用统一扩展包 DSH Mobile Companion 一起装（服务器浏览器 + 凭据 + 连接器 + 终端）：').fontSize(FontSize.CAPTION)
+    Text(T('or_install_together_with_the_unified')).fontSize(FontSize.CAPTION)
       .fontColor($r('app.color.text_tertiary')).padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
     CmdBox({ cmd: companionInstallCommand(['all'], false, true) })
-    Text('脚本自动识别 apt / dnf / yum（Debian、Ubuntu、CentOS/Rocky/Alma、openEuler、华为云 EulerOS；x86_64 / arm64），装 Xvfb + ' +
-      'Chromium + x11vnc + 查看页 + Playwright MCP，全部注册为开机自启的 systemd 服务，端口只绑 127.0.0.1。约需 3–10 分钟。')
+    Text(T('the_script_detects_apt_dnf_yum') +
+      T('chromium_x11vnc_viewer_page'))
       .fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
       .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.XS }).width('100%')
-    SectionTitle({ text: '常用管理命令' })
+    SectionTitle({ text: T('common_admin_commands') })
     CmdBox({ cmd: 'sudo dsh-browser status' })
     CmdBox({ cmd: 'sudo dsh-browser restart' })
     CmdBox({ cmd: 'sudo dsh-browser logs chromium' })
-    Text('完整说明（GitHub）').fontSize(FontSize.ROW).fontColor($r('app.color.accent'))
+    Text(T('full_guide_github')).fontSize(FontSize.ROW).fontColor($r('app.color.accent'))
       .padding({ left: Space.PAGE + Space.XS, top: Space.S, bottom: Space.S }).width('100%')
       .onClick(() => {
         openLinkOrCopy(this.ctx(), BROWSER_DOCS);
@@ -211,18 +212,18 @@ struct ServerBrowserPage {
   usage() {
     if (this.mcpOk) {
       InfoBanner({
-        text: 'Playwright MCP 已加到 DSH（服务器名 browser）。新建会话后 agent 会有 mcp__browser__* 工具（打开网页、点击、输入、截图、读取页面结构等）。',
+        text: T('playwright_mcp_has_been_added_to_dsh'),
         tone: 'ok'
       })
     } else {
       InfoBanner({
-        text: '先把 Playwright MCP 加到 DSH：点下面的按钮（写入宿主 MCP 设置，即时生效），或在服务器上执行 sudo dsh-browser register-dsh 后重启 DSH。',
-        tone: 'warn', actionText: '加到 DSH', onAction: () => {
+        text: T('first_add_playwright_mcp_to_dsh_tap'),
+        tone: 'warn', actionText: T('add_to_dsh'), onAction: () => {
           void this.addMcp();
         }
       })
     }
-    SectionTitle({ text: '示例提示词（点按复制）' })
+    SectionTitle({ text: T('example_prompts_tap_to_copy') })
     ForEach(this.prompts(), (p: string) => {
       Text(p)
         .fontSize(FontSize.SECTION)
@@ -232,10 +233,10 @@ struct ServerBrowserPage {
         .borderRadius(Radius.ROW)
         .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.XS, bottom: Space.XS })
         .onClick(() => {
-          copyText(p, '已复制');
+          copyText(p, T('copied'));
         })
     }, (p: string) => p)
-    Text('agent 与你操作的是同一个浏览器、同一套 cookie：你在这里登录过的网站，agent 直接就是登录状态。agent 的工具调用可能需要你在聊天里批准。')
+    Text(T('the_agent_uses_the_same_browser_and'))
       .fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
       .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.XS, bottom: Space.L }).width('100%')
   }
@@ -244,7 +245,7 @@ struct ServerBrowserPage {
   sheet() {
     Column() {
       Column() {
-        Text(this.panel === 'status' ? '服务器浏览器状态' : (this.panel === 'install' ? '服务器端安装与管理' : '让 DSH agent 用服务器浏览器'))
+        Text(this.panel === 'status' ? T('server_browser_status') : (this.panel === 'install' ? T('server_side_install_and_management') : T('let_the_dsh_agent_use_the_server')))
           .fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary')).width('100%')
         Scroll() {
           Column() {
@@ -265,7 +266,7 @@ struct ServerBrowserPage {
         .margin({ top: Space.S })
         Row() {
           Blank()
-          Button('关闭')
+          Button(T('close'))
             .fontSize(FontSize.ROW)
             .backgroundColor($r('app.color.field'))
             .fontColor($r('app.color.text_primary'))
@@ -298,25 +299,25 @@ struct ServerBrowserPage {
     Scroll() {
       Row({ space: Space.S }) {
         StatusChip({ text: this.chip(), tone: this.stage === 'ready' ? 'ok' : (this.stage === 'connecting' ? 'neutral' : 'bad') })
-        Text('状态').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+        Text(T('status')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
           void this.refreshStatus();
           this.panel = 'status';
         })
         if (this.mcpOk) {
-          StatusChip({ text: '已接入 DSH', tone: 'ok' })
+          StatusChip({ text: T('connected_to_dsh'), tone: 'ok' })
         } else {
-          Text('加到 DSH').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+          Text(T('add_to_dsh')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
             void this.addMcp();
           })
         }
-        Text('怎么让 agent 用').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+        Text(T('how_the_agent_uses_it')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
           this.panel = 'usage';
         })
-        Text('安装 / 管理').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+        Text(T('install_manage')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
           this.panel = 'install';
         })
-        Text('复制诊断').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
-          copyText(`server-browser ${BROWSER_WEB_PORT}: stage=${this.stage} ${this.err} ${this.loadError}`, '已复制诊断信息');
+        Text(T('copy_diagnostics')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+          copyText(`server-browser ${BROWSER_WEB_PORT}: stage=${this.stage} ${this.err} ${this.loadError}`, T('diagnostics_copied_2'));
         })
       }
       .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.XS, bottom: Space.XS })
@@ -330,8 +331,8 @@ struct ServerBrowserPage {
     Stack() {
       Column() {
         PageHeader({
-          title: '服务器浏览器', subtitle: this.status && this.status.activeUrl ? this.status.activeUrl : '经 DSH 加密通道查看与操作',
-          actionText: '刷新',
+          title: T('server_browser'), subtitle: this.status && this.status.activeUrl ? this.status.activeUrl : T('view_and_control_over_the_dsh'),
+          actionText: T('refresh'),
           onBack: () => {
             router.back();
           },
@@ -354,7 +355,7 @@ struct ServerBrowserPage {
           .justifyContent(FlexAlign.Center)
         } else if (this.viewing) {
           if (this.loadError) {
-            InfoBanner({ text: '查看页加载失败：' + this.loadError, tone: 'error', actionText: '重试', onAction: () => {
+            InfoBanner({ text: T('viewer_page_failed_to_load') + this.loadError, tone: 'error', actionText: T('retry'), onAction: () => {
               this.loadError = '';
               this.controller.refresh();
             } })
@@ -373,20 +374,20 @@ struct ServerBrowserPage {
           Scroll() {
             Column() {
               if (this.stage === 'pipe-failed') {
-                InfoBanner({ text: '没能经加密通道连到宿主：' + this.err, tone: 'error', actionText: '重试', onAction: () => {
+                InfoBanner({ text: T('couldn_t_reach_the_host_through_the') + this.err, tone: 'error', actionText: T('retry'), onAction: () => {
                   void this.connect();
                 } })
-                Text('服务器浏览器走的是预览管道（宿主插件 /preview）。经中转时中转 nginx 需放行 WebSocket 升级。')
+                Text(T('the_server_browser_goes_through_the'))
                   .fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
                   .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
                 this.installGuide()
               } else if (this.stage === 'not-installed') {
                 EmptyState({
-                  glyph: '◉', title: '服务器浏览器未安装',
-                  text: `宿主服务器上还没有运行服务器浏览器（localhost:${BROWSER_WEB_PORT} 没有响应）。`
+                  glyph: '◉', title: T('server_browser_not_installed'),
+                  text: TF('the_server_browser_isn_t_running_on', BROWSER_WEB_PORT)
                 })
                 this.installGuide()
-                Button('装好了，重新检测')
+                Button(T('installed_check_again'))
                   .fontSize(FontSize.ROW)
                   .backgroundColor($r('app.color.accent'))
                   .fontColor($r('app.color.text_on_accent'))
@@ -395,23 +396,23 @@ struct ServerBrowserPage {
                     void this.connect();
                   })
               } else if (this.stage === 'degraded') {
-                InfoBanner({ text: '服务器浏览器已安装，但有服务没在运行：', tone: 'warn' })
+                InfoBanner({ text: T('the_server_browser_is_installed_but'), tone: 'warn' })
                 ForEach(this.statusLines(), (l: string) => {
                   Text(l).fontSize(FontSize.SECTION).fontFamily(MONO_FONT).fontColor($r('app.color.text_secondary'))
                     .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: 2 }).width('100%')
                 }, (l: string) => l)
-                Text('在服务器上执行 sudo dsh-browser status 查看，sudo dsh-browser restart 重启，sudo dsh-browser logs chromium 看日志。')
+                Text(T('on_the_server_run_sudo_dsh_browser'))
                   .fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
                   .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.S }).width('100%')
                 Row({ space: Space.S }) {
-                  Button('重新检测')
+                  Button(T('check_again'))
                     .fontSize(FontSize.ROW)
                     .backgroundColor($r('app.color.accent'))
                     .fontColor($r('app.color.text_on_accent'))
                     .onClick(() => {
                       void this.connect();
                     })
-                  Button('仍然打开画面')
+                  Button(T('open_the_view_anyway'))
                     .fontSize(FontSize.ROW)
                     .backgroundColor($r('app.color.accent_surface'))
                     .fontColor($r('app.color.accent'))

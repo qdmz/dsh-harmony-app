@@ -31,6 +31,7 @@ import { formatTime } from '../common/Util';
 import { b64urlEncode } from '../common/Bytes';
 import { randomBytes } from '../common/E2ee';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 
 const TAB_INSTALLED: number = 0;
 const TAB_MARKET: number = 1;
@@ -50,31 +51,31 @@ function sleep(ms: number): Promise<void> {
 
 function opText(op: PluginOperation | null | undefined, verb: string): string {
   if (!op) {
-    return `${verb}完成`;
+    return TF('done_2', verb);
   }
   if (op.application === 'applied') {
-    return `${verb}完成，已生效`;
+    return TF('done_now_in_effect', verb);
   }
   if (op.application === 'restart-required') {
-    return `${verb}完成，需在电脑上重启 DSH 后生效`;
+    return TF('done_restart_dsh_on_the_computer_to', verb);
   }
   if (op.application === 'cancelled') {
-    return `${verb}已取消`;
+    return TF('cancelled_2', verb);
   }
   if (op.application === 'failed') {
     const why: string = op.error && op.error.message ? op.error.message : (op.error ? op.error.code : '');
-    return `${verb}失败${why ? '：' + why : ''}`;
+    return TF('failed_3', verb, why ? '：' + why : '');
   }
-  return `${verb}已提交（宿主未说明是否已生效）`;
+  return TF('submitted_the_host_didn_t_say', verb);
 }
 
 function resultText(r: PluginTaskResult | undefined, verb: string): string {
   if (!r) {
-    return `${verb}结果未知，请刷新列表确认`;
+    return TF('result_unknown_refresh_the_list_to', verb);
   }
   if (!r.ok) {
     const why: string = r.error ? (r.error.message ? r.error.message : r.error.code) : '';
-    return `${verb}失败${why ? '：' + why : ''}`;
+    return TF('failed_3', verb, why ? '：' + why : '');
   }
   return opText(r.operation, verb);
 }
@@ -96,11 +97,11 @@ function lastApplyText(la: PluginLastApply | null | undefined): string {
   }
   const parts: string[] = [];
   if (la.ok === true) {
-    parts.push('上次更新成功');
+    parts.push(T('last_update_succeeded'));
   } else if (la.ok === false) {
-    parts.push('上次更新失败');
+    parts.push(T('last_update_failed'));
   } else {
-    parts.push('上次更新');
+    parts.push(T('last_update'));
   }
   if (la.fromVersion && la.version) {
     parts.push(`${la.fromVersion} → ${la.version}`);
@@ -145,9 +146,9 @@ function intervalText(ms: number | undefined): string {
   }
   if (ms >= 3600000) {
     const h: number = Math.round(ms / 360000) / 10;
-    return `约每 ${h} 小时检查一次`;
+    return TF('checks_about_every_hours', h);
   }
-  return `约每 ${Math.max(1, Math.round(ms / 60000))} 分钟检查一次`;
+  return TF('checks_about_every_minutes', Math.max(1, Math.round(ms / 60000)));
 }
 
 @Entry
@@ -217,12 +218,12 @@ struct PluginsPage {
         this.legacyMode = true;
         try {
           this.legacy = await this.client.getPlugins();
-          this.errorText = '这台电脑的 DSH 版本较旧，没有插件管理服务：只能查看清单';
+          this.errorText = T('dsh_on_this_computer_is_older_and');
         } catch (e2) {
-          this.errorText = e2 instanceof ApiError ? e2.userText() : '读取失败';
+          this.errorText = e2 instanceof ApiError ? e2.userText() : T('failed_to_read');
         }
       } else {
-        this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+        this.errorText = e instanceof ApiError ? e.userText() : (T('failed_to_read_2') + (e as Error).message);
       }
     } finally {
       this.loading = false;
@@ -243,8 +244,8 @@ struct PluginsPage {
       this.catalogError = '';
     } catch (e) {
       this.catalogError = e instanceof ApiError ?
-        (e.code === 'catalog-unavailable' ? '电脑读不到插件市场清单（需能访问外网）：' + e.message : e.userText()) :
-        '读取失败';
+        (e.code === 'catalog-unavailable' ? T('the_computer_can_t_read_the_plugin') + e.message : e.userText()) :
+        T('failed_to_read');
     } finally {
       this.catalogLoading = false;
     }
@@ -264,7 +265,7 @@ struct PluginsPage {
         title: title,
         message: message,
         buttons: [
-          { text: '取消', color: '#7A7D83' },
+          { text: T('cancel'), color: '#7A7D83' },
           { text: ok, color: danger ? '#B3261E' : '#2F6FEB' }
         ]
       });
@@ -293,7 +294,7 @@ struct PluginsPage {
       if (p.state === 'unknown') {
         return undefined;
       }
-      this.busyText = `${verb}中${p.phase ? '（' + p.phase + '）' : ''}…`;
+      this.busyText = TF('txt', verb, p.phase ? '（' + p.phase + '）' : '');
     }
     return undefined;
   }
@@ -304,36 +305,36 @@ struct PluginsPage {
     }
     const s: string = spec.trim();
     if (!s) {
-      promptAction.showToast({ message: '先填包名或 Git 地址' });
+      promptAction.showToast({ message: T('enter_a_package_name_or_git_url') });
       return;
     }
     this.busyName = s;
-    this.busyText = '正在确认这个包…';
+    this.busyText = T('checking_this_package');
     this.lastResult = '';
     try {
       const info: PluginInspect = await this.client.inspectPlugin(s);
       if (!info.accepted) {
-        this.lastResult = `宿主拒绝安装 ${s}：${info.reason ? info.reason : (info.problem ? info.problem : '未知原因')}`;
+        this.lastResult = TF('host_refused_to_install', s, info.reason ? info.reason : (info.problem ? info.problem : T('unknown_reason')));
         return;
       }
       const name: string = info.name ? info.name : label;
-      const ok: boolean = await this.confirm('安装插件',
-        `在电脑上的 DSH 里安装「${name}」${info.version ? ' ' + info.version : ''}？\n` +
-          `${info.description ? info.description + '\n' : ''}插件会在电脑上运行，请只装信任的来源。`,
-        '安装', false);
+      const ok: boolean = await this.confirm(T('install_plugin'),
+        TF('install_in_dsh_on_the_computer', name, info.version ? ' ' + info.version : '') +
+          TF('plugins_run_on_your_computer_install', info.description ? info.description + '\n' : ''),
+        T('install'), false);
       if (!ok) {
         return;
       }
       const rid: string = this.newRequestId('install');
       this.busyRequestId = rid;
-      this.busyText = '安装中…';
+      this.busyText = T('installing_2');
       await this.client.installPlugin(s, rid);
-      const r: PluginTaskResult | undefined = await this.waitTask(rid, '安装');
-      this.lastResult = `${name}：${resultText(r, '安装')}`;
-      promptAction.showToast({ message: resultText(r, '安装') });
+      const r: PluginTaskResult | undefined = await this.waitTask(rid, T('install'));
+      this.lastResult = `${name}：${resultText(r, T('install'))}`;
+      promptAction.showToast({ message: resultText(r, T('install')) });
       await this.load();
     } catch (e) {
-      this.lastResult = e instanceof ApiError ? e.userText() : ('安装失败：' + (e as Error).message);
+      this.lastResult = e instanceof ApiError ? e.userText() : (T('install_failed') + (e as Error).message);
     } finally {
       this.busyName = '';
       this.busyText = '';
@@ -345,24 +346,24 @@ struct PluginsPage {
     if (!this.client || this.busyName) {
       return;
     }
-    const ok: boolean = await this.confirm('卸载插件',
-      `卸载「${bundleTitle(b)}」？卸载后要等电脑上下次启动 DSH 才会彻底移除，依赖它的功能会失效。`, '卸载', true);
+    const ok: boolean = await this.confirm(T('uninstall_plugin'),
+      TF('uninstall_its_fully_removed_the_next', bundleTitle(b)), T('uninstall'), true);
     if (!ok) {
       return;
     }
     this.busyName = b.name;
-    this.busyText = '卸载中…';
+    this.busyText = T('uninstalling_2');
     this.lastResult = '';
     try {
       const rid: string = this.newRequestId('remove');
       this.busyRequestId = rid;
       await this.client.removePlugin(b.name, rid);
-      const r: PluginTaskResult | undefined = await this.waitTask(rid, '卸载');
-      this.lastResult = `${bundleTitle(b)}：${resultText(r, '卸载')}`;
-      promptAction.showToast({ message: resultText(r, '卸载') });
+      const r: PluginTaskResult | undefined = await this.waitTask(rid, T('uninstall'));
+      this.lastResult = `${bundleTitle(b)}：${resultText(r, T('uninstall'))}`;
+      promptAction.showToast({ message: resultText(r, T('uninstall')) });
       await this.load();
     } catch (e) {
-      this.lastResult = e instanceof ApiError ? e.userText() : ('卸载失败：' + (e as Error).message);
+      this.lastResult = e instanceof ApiError ? e.userText() : (T('uninstall_failed') + (e as Error).message);
     } finally {
       this.busyName = '';
       this.busyText = '';
@@ -375,23 +376,23 @@ struct PluginsPage {
       return;
     }
     if (!on) {
-      const ok: boolean = await this.confirm('停用插件', `停用「${bundleTitle(b)}」？依赖它的功能会暂时不可用，随时可以再启用。`,
-        '停用', true);
+      const ok: boolean = await this.confirm(T('disable_plugin'), TF('disable_features_that_depend_on_it', bundleTitle(b)),
+        T('disable'), true);
       if (!ok) {
         await this.load(); // 把开关拨回去
         return;
       }
     }
     this.busyName = b.name;
-    this.busyText = on ? '启用中…' : '停用中…';
+    this.busyText = on ? T('enabling') : T('disabling');
     this.lastResult = '';
     try {
       const op: PluginOperation | null = await this.client.setPluginEnabled(b.name, on);
-      const text: string = opText(op, on ? '启用' : '停用');
+      const text: string = opText(op, on ? T('enable') : T('disable'));
       this.lastResult = `${bundleTitle(b)}：${text}`;
       promptAction.showToast({ message: text });
     } catch (e) {
-      this.lastResult = e instanceof ApiError ? e.userText() : '操作失败';
+      this.lastResult = e instanceof ApiError ? e.userText() : T('operation_failed');
     } finally {
       this.busyName = '';
       this.busyText = '';
@@ -405,9 +406,9 @@ struct PluginsPage {
     }
     try {
       await this.client.cancelPluginTask(this.busyRequestId);
-      promptAction.showToast({ message: '已请求取消' });
+      promptAction.showToast({ message: T('cancel_requested') });
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '取消失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('cancel_failed') });
     }
   }
 
@@ -425,8 +426,8 @@ struct PluginsPage {
       // 老宿主没有 /plugin/self：只读降级说明，不当故障刷红
       this.selfInfo = null;
       this.selfError = e instanceof ApiError && e.httpStatus === 404 ?
-        '这台电脑的 DSH 版本较旧，没有插件自更新接口：只能在电脑上手动更新' :
-        (e instanceof ApiError ? e.userText() : '读取自更新状态失败');
+        T('dsh_on_this_computer_is_older_and_2') :
+        (e instanceof ApiError ? e.userText() : T('couldn_t_read_self_update_status'));
     } finally {
       this.selfLoading = false;
     }
@@ -440,10 +441,10 @@ struct PluginsPage {
     this.selfResult = '';
     try {
       this.selfInfo = await this.client.setPluginAutoUpdate(on);
-      promptAction.showToast({ message: on ? '已开启自动更新' : '已关闭自动更新' });
+      promptAction.showToast({ message: on ? T('auto_update_on') : T('auto_update_off') });
     } catch (e) {
       // 409 plugin_auto_unavailable 等：中文透传，并重读把开关拨回宿主真值
-      this.selfResult = e instanceof ApiError ? e.userText() : '设置自动更新失败';
+      this.selfResult = e instanceof ApiError ? e.userText() : T('couldn_t_set_auto_update');
       await this.loadSelf();
     } finally {
       this.autoBusy = false;
@@ -464,12 +465,12 @@ struct PluginsPage {
       }
       if (!r.update.updateAvailable) {
         promptAction.showToast({
-          message: `已是最新版本${r.update.latestVersion ? '（' + r.update.latestVersion + '）' : ''}`
+          message: TF('already_up_to_date', r.update.latestVersion ? '（' + r.update.latestVersion + '）' : '')
         });
       }
       await this.loadSelf();
     } catch (e) {
-      this.selfResult = e instanceof ApiError ? e.userText() : ('检查更新失败：' + (e as Error).message);
+      this.selfResult = e instanceof ApiError ? e.userText() : (T('update_check_failed') + (e as Error).message);
     } finally {
       this.checking = false;
     }
@@ -480,15 +481,15 @@ struct PluginsPage {
       !this.updateInfo.updateAvailable) {
       return;
     }
-    const target: string = this.updateInfo.latestVersion ? this.updateInfo.latestVersion : '最新版';
-    const ok: boolean = await this.confirm('立即更新宿主插件',
-      `把电脑上承载本 App 连接的插件更新到 ${target}？更新期间连接可能短暂中断，` +
-        '更新后可能需要在电脑上重启 DSH 才完全生效。', '立即更新', false);
+    const target: string = this.updateInfo.latestVersion ? this.updateInfo.latestVersion : T('latest');
+    const ok: boolean = await this.confirm(T('update_host_plugin_now'),
+      TF('update_the_plugin_that_carries_this', target) +
+        T('after_updating_you_may_need_to'), T('update_now'), false);
     if (!ok) {
       return;
     }
     this.applying = true;
-    this.selfResult = '正在更新…';
+    this.selfResult = T('updating_2');
     const beforeKey: string = lastApplyKey(this.selfInfo ? this.selfInfo.lastApply : null);
     try {
       const st: PluginUpdateStatus | null = await this.client.applyPluginUpdate(false);
@@ -497,7 +498,7 @@ struct PluginsPage {
       }
       await this.pollApply(beforeKey);
     } catch (e) {
-      this.selfResult = e instanceof ApiError ? e.userText() : ('更新失败：' + (e as Error).message);
+      this.selfResult = e instanceof ApiError ? e.userText() : (T('update_failed') + (e as Error).message);
     } finally {
       this.applying = false;
     }
@@ -527,17 +528,17 @@ struct PluginsPage {
         const busy: boolean = updateBusy(st);
         if (busy) {
           seenBusy = true;
-          this.selfResult = `正在更新${st && st.phase ? '（' + st.phase + '）' : ''}…`;
+          this.selfResult = TF('updating', st && st.phase ? '（' + st.phase + '）' : '');
           continue;
         }
         const key: string = lastApplyKey(info.lastApply);
         if ((key !== '' && key !== beforeKey) || seenBusy) {
           const text: string = lastApplyText(info.lastApply);
-          this.selfResult = text ? text : '更新已完成';
+          this.selfResult = text ? text : T('update_finished');
           if (info.lastApply && info.lastApply.ok === false) {
-            promptAction.showToast({ message: '更新失败，详情见卡片' });
+            promptAction.showToast({ message: T('update_failed_see_the_card_for') });
           } else {
-            promptAction.showToast({ message: '宿主插件已更新' });
+            promptAction.showToast({ message: T('host_plugin_updated') });
             this.updateInfo = null; // 已装上，收起「立即更新」
           }
           await this.load();
@@ -546,11 +547,11 @@ struct PluginsPage {
         // 任务还没露头（apply 刚受理）：继续等下一轮
       } catch (e) {
         // 更新中宿主可能短暂重启 / 断连：继续轮询，不判失败
-        this.selfResult = '正在更新（连接短暂中断，继续等待）…';
+        this.selfResult = T('updating_connection_briefly');
       }
     }
     if (this.alive) {
-      this.selfResult = '更新仍在进行，稍后点「刷新」查看结果';
+      this.selfResult = T('the_update_is_still_running_tap');
     }
   }
 
@@ -618,21 +619,21 @@ struct PluginsPage {
   @Builder
   selfUpdateBody(info: PluginSelfInfo, update: PluginUpdateInfo | null) {
     Column() {
-      this.selfInfoRow('运行版本', info.runningVersion ? info.runningVersion : '未知')
-      this.selfInfoRow('已装版本', info.installedVersion ? info.installedVersion : '未知')
+      this.selfInfoRow(T('running_version'), info.runningVersion ? info.runningVersion : T('unknown'))
+      this.selfInfoRow(T('installed_version'), info.installedVersion ? info.installedVersion : T('unknown'))
       if (info.runningVersion && info.installedVersion &&
         info.runningVersion !== info.installedVersion) {
-        Text('已装版本与运行版本不同：新版已落盘，需在电脑上重启 DSH 后生效。')
+        Text(T('installed_and_running_versions'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.warning'))
           .width('100%')
           .margin({ top: Space.XS })
       }
       if (info.source) {
-        this.selfInfoRow('来源', info.source)
+        this.selfInfoRow(T('source'), info.source)
       }
       if (info.appliedAt) {
-        this.selfInfoRow('最近应用', formatTime(info.appliedAt))
+        this.selfInfoRow(T('recently_applied'), formatTime(info.appliedAt))
       }
       if (lastApplyText(info.lastApply)) {
         Text(lastApplyText(info.lastApply))
@@ -643,21 +644,21 @@ struct PluginsPage {
           .margin({ top: Space.XS })
       }
       if (info.firstInstallPendingRestart) {
-        Text('首次安装待重启：需在电脑上重启 DSH 后，自更新才会生效。')
+        Text(T('first_install_pending_restart'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.warning'))
           .width('100%')
           .margin({ top: Space.XS })
       }
       if (info.shellChanged) {
-        Text('自更新外壳已变更：需在电脑上重启 DSH 后生效。')
+        Text(T('the_self_update_shell_changed'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.warning'))
           .width('100%')
           .margin({ top: Space.XS })
       }
       if (!info.supported) {
-        Text('这台电脑的 DSH 没有自更新外壳，这里只能查看版本；更新需在电脑上手动进行。')
+        Text(T('dsh_on_this_computer_has_no_self_2'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary'))
           .width('100%')
@@ -665,11 +666,11 @@ struct PluginsPage {
       } else {
         Row() {
           Column() {
-            Text('自动更新')
+            Text(T('auto_update'))
               .fontSize(FontSize.ROW)
               .fontColor($r('app.color.text_primary'))
             Text(intervalText(info.autoIntervalMs) ?
-              intervalText(info.autoIntervalMs) : '宿主定期检查并自动应用新版')
+              intervalText(info.autoIntervalMs) : T('the_host_checks_regularly_and'))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
           }
@@ -689,8 +690,8 @@ struct PluginsPage {
         .margin({ top: Space.M })
         if (update) {
           if (update.updateAvailable) {
-            Text(`有新版本：${update.latestVersion ? update.latestVersion : '未知版本'}` +
-              `${update.checkedAt ? ' · 检查于 ' + formatTime(update.checkedAt) : ''}`)
+            Text(TF('new_version_available', update.latestVersion ? update.latestVersion : T('unknown_version')) +
+              `${update.checkedAt ? T('checked_at') + formatTime(update.checkedAt) : ''}`)
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.accent'))
               .width('100%')
@@ -703,8 +704,8 @@ struct PluginsPage {
                 .margin({ top: Space.XS })
             }
           } else {
-            Text(`已是最新版本${update.latestVersion ? '（' + update.latestVersion + '）' : ''}` +
-              `${update.checkedAt ? ' · 检查于 ' + formatTime(update.checkedAt) : ''}`)
+            Text(TF('already_up_to_date', update.latestVersion ? '（' + update.latestVersion + '）' : '') +
+              `${update.checkedAt ? T('checked_at') + formatTime(update.checkedAt) : ''}`)
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.success'))
               .width('100%')
@@ -712,12 +713,12 @@ struct PluginsPage {
           }
         }
         Row() {
-          this.selfChip(this.checking ? '检查中…' : '检查更新', false,
+          this.selfChip(this.checking ? T('checking') : T('check_for_updates'), false,
             !this.checking && !this.applying, () => {
               void this.checkUpdate();
             })
           if (update && update.updateAvailable) {
-            this.selfChip(this.applying ? '更新中…' : '立即更新', true,
+            this.selfChip(this.applying ? T('updating_3') : T('update_now'), true,
               !this.applying && !this.checking, () => {
                 void this.applyUpdate();
               })
@@ -735,26 +736,26 @@ struct PluginsPage {
   selfUpdateCard() {
     Column() {
       Row() {
-        Text('宿主插件自更新')
+        Text(T('host_plugin_self_update'))
           .fontSize(FontSize.ROW)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
         if (this.selfInfo && this.selfInfo.supported) {
-          this.badge('可自更新', true)
+          this.badge(T('self_updatable'), true)
         } else if (this.selfInfo) {
-          this.badge('只读', false)
+          this.badge(T('read_only'), false)
         }
       }
       .width('100%')
       if (this.selfLoading && !this.selfInfo) {
-        Text('正在读取自更新状态…')
+        Text(T('reading_self_update_status'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_tertiary'))
           .width('100%')
           .margin({ top: Space.S })
       } else if (!this.selfInfo) {
-        Text(this.selfError ? this.selfError : '读不到自更新状态')
+        Text(this.selfError ? this.selfError : T('couldn_t_read_self_update_status_2'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary'))
           .width('100%')
@@ -800,10 +801,10 @@ struct PluginsPage {
               .layoutWeight(1)
               .alignItems(HorizontalAlign.Start)
               if (b.official) {
-                this.badge('官方', false)
+                this.badge(T('official'), false)
               }
               if (!b.installed) {
-                this.badge('未安装', false)
+                this.badge(T('not_installed'), false)
               }
               if (b.installed && !b.protectedSelf) {
                 Toggle({ type: ToggleType.Switch, isOn: b.enabled })
@@ -816,7 +817,7 @@ struct PluginsPage {
                     }
                   })
               } else if (b.protectedSelf) {
-                this.badge('本 App 连接所需', true)
+                this.badge(T('required_by_this_apps_connection'), true)
               }
             }
             .width('100%')
@@ -845,12 +846,12 @@ struct PluginsPage {
             }
             Row() {
               if (!b.installed && b.optional) {
-                this.actionChip('安装', false, () => {
+                this.actionChip(T('install'), false, () => {
                   void this.install(b.name, bundleTitle(b));
                 })
               }
               if (b.installed && b.removable && !b.protectedSelf) {
-                this.actionChip('卸载', true, () => {
+                this.actionChip(T('uninstall'), true, () => {
                   void this.remove(b);
                 })
               }
@@ -889,7 +890,7 @@ struct PluginsPage {
   marketList() {
     Column() {
       Row() {
-        TextInput({ placeholder: '搜索插件', text: this.searchText })
+        TextInput({ placeholder: T('search_plugins'), text: this.searchText })
           .layoutWeight(1)
           .height(Size.INLINE)
           .backgroundColor($r('app.color.field'))
@@ -901,7 +902,7 @@ struct PluginsPage {
           .onSubmit(() => {
             void this.loadCatalog(true);
           })
-        Text('搜索')
+        Text(T('search'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -913,7 +914,7 @@ struct PluginsPage {
       .padding({ left: Space.PAGE, right: Space.PAGE })
 
       Row() {
-        TextInput({ placeholder: '按包名 / Git 地址安装', text: this.specText })
+        TextInput({ placeholder: T('install_by_package_name_git_url'), text: this.specText })
           .layoutWeight(1)
           .height(Size.INLINE)
           .backgroundColor($r('app.color.field'))
@@ -921,7 +922,7 @@ struct PluginsPage {
           .onChange((v: string) => {
             this.specText = v;
           })
-        Text('安装')
+        Text(T('install'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -963,9 +964,9 @@ struct PluginsPage {
                   .layoutWeight(1)
                   .alignItems(HorizontalAlign.Start)
                   if (this.installedNames().indexOf(c.npm ? c.npm : c.name) >= 0) {
-                    this.badge('已安装', true)
+                    this.badge(T('installed'), true)
                   } else {
-                    this.actionChip(this.busyName === c.installSpec ? '安装中' : '安装', false, () => {
+                    this.actionChip(this.busyName === c.installSpec ? T('installing') : T('install'), false, () => {
                       void this.install(c.installSpec, catalogTitle(c));
                     })
                   }
@@ -994,7 +995,7 @@ struct PluginsPage {
           }, (c: PluginCatalogItem) => `${c.owner}/${c.name}`)
           if (this.catalogMore) {
             ListItem() {
-              Text(this.catalogLoading ? '加载中…' : `加载更多（共 ${this.catalogTotal}）`)
+              Text(this.catalogLoading ? T('loading_3') : TF('load_more_total', this.catalogTotal))
                 .fontSize(FontSize.COMPACT)
                 .fontColor($r('app.color.accent'))
                 .width('100%')
@@ -1027,12 +1028,12 @@ struct PluginsPage {
           .onClick(() => {
             router.back();
           })
-        Text('插件')
+        Text(T('plugins'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
-        Text('刷新')
+        Text(T('refresh'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -1053,8 +1054,8 @@ struct PluginsPage {
 
       if (!this.legacyMode) {
         Row() {
-          this.tabButton('已安装', TAB_INSTALLED)
-          this.tabButton('市场', TAB_MARKET)
+          this.tabButton(T('installed'), TAB_INSTALLED)
+          this.tabButton(T('marketplace'), TAB_MARKET)
         }
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
@@ -1066,7 +1067,7 @@ struct PluginsPage {
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.accent'))
             .layoutWeight(1)
-          Text('取消')
+          Text(T('cancel'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.danger'))
             .padding(Space.XS)
@@ -1103,7 +1104,7 @@ struct PluginsPage {
                   .layoutWeight(1)
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
-                this.badge(p.enabled ? '已启用' : '已停用', p.enabled)
+                this.badge(p.enabled ? T('enabled') : T('disabled_2'), p.enabled)
               }
               .width('100%')
               .height(Size.ROW_STD)

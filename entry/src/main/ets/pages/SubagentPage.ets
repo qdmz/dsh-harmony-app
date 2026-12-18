@@ -22,6 +22,7 @@ import { b64urlEncode } from '../common/Bytes';
 import { randomBytes } from '../common/E2ee';
 import { FontSize, Radius, Size, Space } from '../common/Design';
 import { MessageView } from '../components/MessageView';
+import { T } from '../common/I18n';
 
 interface SubagentRouteParams {
   rootSessionId: string;
@@ -35,7 +36,7 @@ const PAGE_LIMIT: number = 80;
 @Component
 struct SubagentPage {
   @State messages: ChatMessage[] = [];
-  @State title: string = '子代理';
+  @State title: string = T('subagents');
   @State mode: string = '';
   @State running: boolean = false;
   @State targetOffline: boolean = false;
@@ -68,7 +69,7 @@ struct SubagentPage {
       this.parentSessionId = e.parentSessionId ? e.parentSessionId : this.rootSessionId;
       this.title = e.label ? e.label : (e.name ? e.name : e.id);
     } catch (err) {
-      this.errorText = '子代理数据读不出来，请返回重试';
+      this.errorText = T('couldn_t_read_subagent_data_go_back');
       this.loading = false;
       return;
     }
@@ -126,8 +127,8 @@ struct SubagentPage {
     if (!this.client || !this.canRead()) {
       this.loading = false;
       if (!this.canRead()) {
-        this.errorText = this.mode === 'external' ? '这是外部 agent，宿主不提供它的对话记录' :
-          '宿主还没识别出这个子代理的模式，暂时读不到对话';
+        this.errorText = this.mode === 'external' ? T('this_is_an_external_agent_the_host') :
+          T('the_host_hasn_t_detected_this');
       }
       return;
     }
@@ -140,7 +141,7 @@ struct SubagentPage {
       this.errorText = '';
       this.scrollToEnd();
     } catch (e) {
-      this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+      this.errorText = e instanceof ApiError ? e.userText() : (T('failed_to_read_2') + (e as Error).message);
     } finally {
       this.loading = false;
     }
@@ -250,7 +251,7 @@ struct SubagentPage {
     } catch (e) {
       this.messages = this.messages.filter((m: ChatMessage) => m.id !== local.id);
       this.inputText = text;
-      const msg: string = e instanceof ApiError ? e.userText() : '发送失败';
+      const msg: string = e instanceof ApiError ? e.userText() : T('send_failed');
       promptAction.showToast({ message: msg });
     } finally {
       this.sending = false;
@@ -264,11 +265,11 @@ struct SubagentPage {
     let ok: boolean = false;
     try {
       const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '打断子代理',
-        message: '停止这个子代理当前这一轮？已经做完的步骤不会回滚，之后仍可继续发消息。',
+        title: T('interrupt_subagent'),
+        message: T('stop_this_subagents_current_turn'),
         buttons: [
-          { text: '取消', color: '#7A7D83' },
-          { text: '打断', color: '#B3261E' }
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('interrupt'), color: '#B3261E' }
         ]
       });
       ok = res.index === 1;
@@ -281,21 +282,21 @@ struct SubagentPage {
     this.stopping = true;
     try {
       await this.client.interruptSubagent(this.parentSessionId, this.childSessionId);
-      promptAction.showToast({ message: '已请求打断' });
+      promptAction.showToast({ message: T('interrupt_requested') });
       this.running = false;
       await this.refreshActivity();
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '打断失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('interrupt_failed') });
     } finally {
       this.stopping = false;
     }
   }
 
   private statusLine(): string {
-    const modeText: string = this.mode === 'continuable' ? '可继续' : (this.mode === 'one-shot' ? '一次性（只读）' :
-      (this.mode === 'external' ? '外部 agent' : '模式未知'));
-    const act: string = this.running ? '运行中' : '空闲';
-    return `${modeText} · ${act}${this.targetOffline ? ' · 目标不在线' : ''}`;
+    const modeText: string = this.mode === 'continuable' ? T('can_continue') : (this.mode === 'one-shot' ? T('one_off_read_only') :
+      (this.mode === 'external' ? T('external_agent') : T('mode_unknown')));
+    const act: string = this.running ? T('running') : T('idle');
+    return `${modeText} · ${act}${this.targetOffline ? T('target_offline') : ''}`;
   }
 
   private keyOf(m: ChatMessage): string {
@@ -328,7 +329,7 @@ struct SubagentPage {
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
         if (this.mode === 'continuable' && this.running) {
-          Text(this.stopping ? '打断中…' : '打断')
+          Text(this.stopping ? T('interrupting') : T('interrupt'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.danger'))
             .padding(Space.S)
@@ -336,7 +337,7 @@ struct SubagentPage {
               void this.interrupt();
             })
         }
-        Text('刷新')
+        Text(T('refresh'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -373,7 +374,7 @@ struct SubagentPage {
                 onOpenImage: (uri: string) => {
                 },
                 onOpenStep: (step: TurnStep) => {
-                  promptAction.showToast({ message: '子代理的步骤详情请在电脑端查看' });
+                  promptAction.showToast({ message: T('view_subagent_step_details_on_the') });
                 },
                 onOpenPath: (path: string) => {
                   router.pushUrl({ url: 'pages/FilePreviewPage', params: { 'path': path, 'sessionId': this.rootSessionId } });
@@ -391,7 +392,7 @@ struct SubagentPage {
 
       if (this.canWrite()) {
         Row() {
-          TextArea({ placeholder: this.running ? '补充一句（排队发给子代理）' : '继续给子代理发消息…', text: this.inputText })
+          TextArea({ placeholder: this.running ? T('add_a_note_queued_for_the_subagent') : T('send_the_subagent_another_message'), text: this.inputText })
             .layoutWeight(1)
             .constraintSize({ minHeight: Size.INLINE, maxHeight: 120 })
             .backgroundColor($r('app.color.field'))
@@ -399,7 +400,7 @@ struct SubagentPage {
             .onChange((v: string) => {
               this.inputText = v;
             })
-          Button(this.sending ? '…' : '发送', { type: ButtonType.Normal })
+          Button(this.sending ? '…' : T('send'), { type: ButtonType.Normal })
             .height(Size.INLINE)
             .fontSize(FontSize.ROW)
             .backgroundColor($r('app.color.accent'))
@@ -415,14 +416,14 @@ struct SubagentPage {
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S, bottom: Space.M })
         .alignItems(VerticalAlign.Bottom)
       } else if (this.mode === 'one-shot') {
-        Text('一次性子代理跑完即结束，不能继续发消息')
+        Text(T('a_one_off_subagent_ends_when_it'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .width('100%')
           .textAlign(TextAlign.Center)
           .padding(Space.M)
       } else if (this.targetOffline) {
-        Text('续话目标当前不在线（父会话未运行），稍后再试')
+        Text(T('the_continuation_target_isn_t_online'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .width('100%')

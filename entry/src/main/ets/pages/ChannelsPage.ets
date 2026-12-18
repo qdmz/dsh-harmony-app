@@ -31,18 +31,21 @@ import {
 } from '../common/Models';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { copyText } from '../common/Util';
+import { T, TF } from '../common/I18n';
 
 interface ProtocolChoice {
   id: string;
   label: string;
 }
 
-const PROTOCOLS: ProtocolChoice[] = [
-  { id: 'openai-completions', label: 'OpenAI 兼容' },
-  { id: 'openai-responses', label: 'OpenAI Responses' },
-  { id: 'anthropic-messages', label: 'Anthropic Messages' },
-  { id: 'google-generative-ai', label: 'Google Gemini' }
-];
+function protocols(): ProtocolChoice[] {
+  return [
+    { id: 'openai-completions', label: T('openai_compatible') },
+    { id: 'openai-responses', label: 'OpenAI Responses' },
+    { id: 'anthropic-messages', label: 'Anthropic Messages' },
+    { id: 'google-generative-ai', label: 'Google Gemini' }
+  ];
+}
 
 /** 表单里的一行模型：勾选 + 可编辑的能力字段（文本形式，保存时再转数字）。 */
 interface DraftModel {
@@ -79,7 +82,7 @@ function keyEnvOf(channelId: string): string {
 }
 
 function protocolLabel(id: string): string {
-  for (const p of PROTOCOLS) {
+  for (const p of protocols()) {
     if (p.id === id) {
       return p.label;
     }
@@ -91,14 +94,14 @@ function errText(e: Object): string {
   if (e instanceof ApiError) {
     const base: string = e.userText();
     if (e.code === 'unsupported' || e.httpStatus === 503) {
-      return base + '。请在电脑上把 DSH 与移动端插件升级到最新后重试；升级前这里只能查看。';
+      return base + T('upgrade_dsh_and_the_mobile_plugin_on');
     }
     if (e.httpStatus === 400) {
-      return base + '。若一直如此，可能是这台宿主的 settings / llm 服务未启用，请在电脑上确认 DSH 已完整启动。';
+      return base + T('if_this_persists_the_settings_llm');
     }
     return base;
   }
-  return '操作失败：' + (e as Error).message;
+  return T('operation_failed_2') + (e as Error).message;
 }
 
 function asRecord(v: Object | undefined | null): Record<string, Object> | null {
@@ -198,14 +201,14 @@ struct ChannelsPage {
       this.channels = info.channels;
       this.revision = info.revision;
     } catch (e) {
-      problems.push('渠道清单读取失败：' + errText(e as Object));
+      problems.push(T('couldn_t_read_the_channel_list') + errText(e as Object));
     }
     try {
       this.defaultModel = await this.client.getDefaultModel();
       this.defaultKnown = true;
     } catch (e) {
       this.defaultKnown = false;
-      problems.push('默认模型读取失败：' + errText(e as Object));
+      problems.push(T('couldn_t_read_the_default_model') + errText(e as Object));
     }
     try {
       this.llmGroups = await this.client.getLlmModels();
@@ -256,10 +259,10 @@ struct ChannelsPage {
 
   private defaultText(): string {
     if (!this.defaultKnown) {
-      return '读取失败（见上方提示）';
+      return T('failed_to_read_see_the_message_above');
     }
     if (this.defaultModel === null) {
-      return '宿主未设置全局默认（新会话用宿主自己的落点）';
+      return T('the_host_has_no_global_default_new');
     }
     const providerName: string = this.providerNameOf(this.defaultModel.provider);
     return `${providerName} · ${this.defaultModel.model}`;
@@ -291,17 +294,17 @@ struct ChannelsPage {
       return;
     }
     if (this.defaultModel === null) {
-      promptAction.showToast({ message: '宿主当前没有全局默认，手机上无法确认写入落点，请先在电脑上设一次默认模型' });
+      promptAction.showToast({ message: T('the_host_has_no_global_default_so') });
       return;
     }
     let ok: boolean = false;
     try {
       const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '设为默认模型',
-        message: `把全局默认模型改为 ${row.providerName} · ${row.modelId}？\n之后新建的会话会用它，已有会话不受影响。`,
+        title: T('set_as_default_model'),
+        message: TF('change_the_global_default_model_to', row.providerName, row.modelId),
         buttons: [
-          { text: '取消', color: '#7A7D83' },
-          { text: '设为默认', color: '#2F6FEB' }
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('set_as_default'), color: '#2F6FEB' }
         ]
       });
       ok = res.index === 1;
@@ -316,13 +319,13 @@ struct ChannelsPage {
     try {
       const settings: HostSettingsInfo = await this.client.getHostSettings();
       if (!settings.writable) {
-        promptAction.showToast({ message: '这台宿主的设置当前不可写，只能查看默认模型' });
+        promptAction.showToast({ message: T('this_hosts_settings_aren_t_writable') });
         return;
       }
       const target: DefaultTarget | null = findDefaultTarget(settings.namespaces, previous);
       if (target === null) {
         promptAction.showToast({
-          message: '没能在宿主设置里确认默认模型的存放位置，为避免写错配置，这里只读；请在电脑上改默认模型'
+          message: T('couldn_t_confirm_where_the_host')
         });
         return;
       }
@@ -335,7 +338,7 @@ struct ChannelsPage {
         this.defaultModel = after;
         this.rebuildPicker();
         this.epoch += 1;
-        promptAction.showToast({ message: '默认模型已更新，新会话生效' });
+        promptAction.showToast({ message: T('default_model_updated_applies_to_new') });
         return;
       }
       // 写进去了但宿主读回的默认没变：说明那一处不是真落点，恢复原值并如实报错。
@@ -350,10 +353,10 @@ struct ChannelsPage {
       this.defaultModel = after;
       this.rebuildPicker();
       this.epoch += 1;
-      promptAction.showToast({ message: '写入后宿主读回的默认模型没有变化，已尝试恢复原值，请在电脑上核对默认模型' });
+      promptAction.showToast({ message: T('the_default_model_read_back_by_the') });
     } catch (e) {
       if (e instanceof ApiError && e.code === 'settings-conflict') {
-        promptAction.showToast({ message: '默认模型刚在别处被改过，已刷新，请再选一次' });
+        promptAction.showToast({ message: T('the_default_model_was_just_changed') });
         await this.load();
       } else {
         promptAction.showToast({ message: errText(e as Object) });
@@ -401,17 +404,17 @@ struct ChannelsPage {
 
   private formProblem(): string {
     if (!this.formName.trim()) {
-      return '请填写渠道名称';
+      return T('enter_a_channel_name');
     }
     if (this.formName.trim().length > 60) {
-      return '渠道名称最多 60 字';
+      return T('channel_name_can_be_at_most_60');
     }
     const url: string = this.formBaseUrl.trim();
     if (!url) {
-      return '请填写渠道地址（baseUrl）';
+      return T('enter_the_channel_url_baseurl');
     }
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      return '渠道地址需要以 http:// 或 https:// 开头';
+      return T('channel_url_must_start_with_http_or');
     }
     return '';
   }
@@ -423,11 +426,11 @@ struct ChannelsPage {
     // 拉取清单不需要名称，但地址必须先对。
     const url: string = this.formBaseUrl.trim();
     if (!url) {
-      promptAction.showToast({ message: '请先填写渠道地址（baseUrl）' });
+      promptAction.showToast({ message: T('fill_in_the_channel_url_baseurl') });
       return;
     }
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      promptAction.showToast({ message: '渠道地址需要以 http:// 或 https:// 开头' });
+      promptAction.showToast({ message: T('channel_url_must_start_with_http_or') });
       return;
     }
     this.discovering = true;
@@ -437,7 +440,7 @@ struct ChannelsPage {
         editingId, this.formProtocol, this.formBaseUrl.trim());
       if (found.baseUrl && found.baseUrl !== this.formBaseUrl.trim()) {
         this.formBaseUrl = found.baseUrl;
-        promptAction.showToast({ message: '地址已按问通的那个更新（含 /v1）' });
+        promptAction.showToast({ message: T('url_updated_to_the_one_that_worked') });
       }
       const byId: Record<string, DraftModel> = {};
       for (const d of this.draftModels) {
@@ -465,8 +468,8 @@ struct ChannelsPage {
       }
       this.touchDrafts();
       promptAction.showToast({
-        message: found.models.length === 0 ? '这个地址没有返回模型清单，可以手动添加模型 id' :
-          `拉到 ${found.models.length} 个模型${added > 0 ? `，新增 ${added} 个` : ''}，勾选要保留的`
+        message: found.models.length === 0 ? T('this_url_returned_no_model_list_you') :
+          TF('fetched_models_tick_the_ones_to_keep', found.models.length, added > 0 ? TF('new', added) : '')
       });
     } catch (e) {
       promptAction.showToast({ message: errText(e as Object) });
@@ -478,11 +481,11 @@ struct ChannelsPage {
   private addManualModel(): void {
     const id: string = this.manualModelId.trim();
     if (!id) {
-      promptAction.showToast({ message: '请填写模型 id' });
+      promptAction.showToast({ message: T('enter_a_model_id') });
       return;
     }
     if (this.draftModels.some((d: DraftModel) => d.id === id)) {
-      promptAction.showToast({ message: '这个模型已经在清单里了' });
+      promptAction.showToast({ message: T('this_model_is_already_in_the_list') });
       return;
     }
     this.draftModels.push(this.draftOf({ id: id, name: id }, true));
@@ -501,11 +504,11 @@ struct ChannelsPage {
     }
     const checked: DraftModel[] = this.draftModels.filter((d: DraftModel) => d.checked);
     if (checked.length === 0) {
-      promptAction.showToast({ message: '至少勾选 1 个模型（可先拉取模型清单或手动添加）' });
+      promptAction.showToast({ message: T('tick_at_least_1_model_fetch_the') });
       return;
     }
     if (checked.length > 200) {
-      promptAction.showToast({ message: '模型最多 200 个，请取消勾选一些' });
+      promptAction.showToast({ message: T('at_most_200_models_untick_some') });
       return;
     }
     const models: ChannelModel[] = [];
@@ -515,7 +518,7 @@ struct ChannelsPage {
       if (ctxText) {
         const n: number = Number(ctxText);
         if (isNaN(n) || n <= 0) {
-          promptAction.showToast({ message: `模型 ${d.id} 的上下文长度要填正整数，或留空` });
+          promptAction.showToast({ message: TF('context_length_of_model_must_be_a', d.id) });
           return;
         }
         model.contextWindow = Math.trunc(n);
@@ -524,7 +527,7 @@ struct ChannelsPage {
       if (maxText) {
         const n: number = Number(maxText);
         if (isNaN(n) || n <= 0) {
-          promptAction.showToast({ message: `模型 ${d.id} 的最大输出要填正整数，或留空` });
+          promptAction.showToast({ message: TF('max_output_of_model_must_be_a', d.id) });
           return;
         }
         model.maxTokens = Math.trunc(n);
@@ -546,7 +549,7 @@ struct ChannelsPage {
       this.formMode = '';
       this.keyNoticeId = saved.id;
       await this.load();
-      promptAction.showToast({ message: '渠道已保存，还差一步：在电脑上配 Key（见页面提示）' });
+      promptAction.showToast({ message: T('channel_saved_one_more_step_set_the') });
     } catch (e) {
       promptAction.showToast({ message: errText(e as Object) });
     } finally {
@@ -561,11 +564,11 @@ struct ChannelsPage {
     let ok: boolean = false;
     try {
       const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '删除渠道',
-        message: `删除自建渠道「${ch.name}」（${ch.id}）？\n这条渠道下的 ${ch.models.length} 个模型将从模型清单里消失，正在用它的会话会受影响。`,
+        title: T('delete_channel_2'),
+        message: TF('delete_custom_channel_its_models', ch.name, ch.id, ch.models.length),
         buttons: [
-          { text: '取消', color: '#7A7D83' },
-          { text: '删除', color: '#D64545' }
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('delete'), color: '#D64545' }
         ]
       });
       ok = res.index === 1;
@@ -582,7 +585,7 @@ struct ChannelsPage {
         this.keyNoticeId = '';
       }
       await this.load();
-      promptAction.showToast({ message: '渠道已删除' });
+      promptAction.showToast({ message: T('channel_deleted') });
     } catch (e) {
       promptAction.showToast({ message: errText(e as Object) });
     } finally {
@@ -614,7 +617,7 @@ struct ChannelsPage {
         .fontColor($r('app.color.text_primary'))
         .layoutWeight(1)
       if (!this.formMode) {
-        Text('刷新')
+        Text(T('refresh'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -631,13 +634,13 @@ struct ChannelsPage {
   @Builder
   keyNotice(channelId: string) {
     Column() {
-      Text('还差一步：在电脑上给这条渠道配 API Key')
+      Text(T('one_more_step_set_an_api_key_for'))
         .fontSize(FontSize.ROW)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.warning'))
         .width('100%')
-      Text(`保存不收 Key。宿主会按环境变量 ${keyEnvOf(channelId)} 取这条渠道的 Key，` +
-        '请在电脑上 DSH 的凭据 / 环境变量里把这个名字设成你的 API Key。不配的话，用这条渠道对话会鉴权失败。')
+      Text(TF('saving_doesn_t_take_a_key_the_host', keyEnvOf(channelId)) +
+        T('set_this_name_to_your_api_key_in'))
         .fontSize(FontSize.SECTION)
         .fontColor($r('app.color.text_secondary'))
         .width('100%')
@@ -650,19 +653,19 @@ struct ChannelsPage {
           .layoutWeight(1)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text('复制变量名')
+        Text(T('copy_variable_name'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
           .onClick(() => {
-            copyText(keyEnvOf(channelId), '环境变量名已复制');
+            copyText(keyEnvOf(channelId), T('env_variable_name_copied'));
           })
-        Text('复制命令')
+        Text(T('copy_command'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
           .onClick(() => {
-            copyText(`export ${keyEnvOf(channelId)}=你的APIKey`, '命令已复制，把「你的APIKey」换成真 Key');
+            copyText(TF('export_yourapikey', keyEnvOf(channelId)), T('command_copied_replace_yourapikey'));
           })
       }
       .width('100%')
@@ -694,7 +697,7 @@ struct ChannelsPage {
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
-        Text(ch.source === 'custom' ? '自建' : '外部只读')
+        Text(ch.source === 'custom' ? T('custom') : T('external_read_only'))
           .fontSize(FontSize.CAPTION)
           .fontColor(ch.source === 'custom' ? $r('app.color.accent') : $r('app.color.text_tertiary'))
           .backgroundColor($r('app.color.field'))
@@ -703,7 +706,7 @@ struct ChannelsPage {
       }
       .width('100%')
       if (ch.source === 'custom' && ch.keySet === false) {
-        Text(`这条渠道还没配 Key：在电脑上设置 ${keyEnvOf(ch.id)}，否则对话会鉴权失败`)
+        Text(TF('this_channel_has_no_key_yet_set_on', keyEnvOf(ch.id)))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.warning'))
           .width('100%')
@@ -711,21 +714,21 @@ struct ChannelsPage {
       }
       if (ch.source === 'custom') {
         Row() {
-          Text('编辑')
+          Text(T('edit_2'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .padding({ right: Space.L, top: Space.S, bottom: Space.XS })
             .onClick(() => {
               this.openEdit(ch);
             })
-          Text('复制 Key 变量名')
+          Text(T('copy_key_variable_name'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .padding({ right: Space.L, top: Space.S, bottom: Space.XS })
             .onClick(() => {
-              copyText(keyEnvOf(ch.id), '环境变量名已复制');
+              copyText(keyEnvOf(ch.id), T('env_variable_name_copied'));
             })
-          Text(this.busyId === ch.id ? '删除中…' : '删除')
+          Text(this.busyId === ch.id ? T('deleting') : T('delete'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.danger'))
             .padding({ top: Space.S, bottom: Space.XS })
@@ -742,7 +745,7 @@ struct ChannelsPage {
   }
 
   private channelSub(ch: Channel): string {
-    const parts: string[] = [ch.id, `${ch.models.length} 个模型`];
+    const parts: string[] = [ch.id, TF('models', ch.models.length)];
     if (ch.protocol) {
       parts.push(protocolLabel(ch.protocol));
     }
@@ -750,10 +753,10 @@ struct ChannelsPage {
       parts.push(ch.baseUrl);
     }
     if (ch.source !== 'custom' && ch.active === false) {
-      parts.push('未生效');
+      parts.push(T('not_applied'));
     }
     if (ch.source === 'custom' && ch.keySet === true) {
-      parts.push('Key 已配');
+      parts.push(T('key_set'));
     }
     return parts.join(' · ');
   }
@@ -773,7 +776,7 @@ struct ChannelsPage {
       }
 
       // 默认模型
-      Text('默认模型')
+      Text(T('default_model'))
         .fontSize(FontSize.TITLE)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.text_primary'))
@@ -786,14 +789,14 @@ struct ChannelsPage {
             .fontColor($r('app.color.text_primary'))
             .maxLines(2)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text('新会话会用这个模型；已有会话在对话页里单独切换')
+          Text(T('new_sessions_use_this_model_switch'))
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
             .margin({ top: Space.XXS })
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
-        Text(this.pickerOpen ? '收起' : '更换')
+        Text(this.pickerOpen ? T('collapse') : T('change'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -805,7 +808,7 @@ struct ChannelsPage {
       .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S, bottom: Space.S })
       if (this.pickerOpen) {
         if (this.pickerRows.length === 0) {
-          Text('没有可选择的模型：先确认这台宿主已配好渠道，或在电脑上检查模型目录')
+          Text(T('no_models_to_choose_from_make_sure'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -828,7 +831,7 @@ struct ChannelsPage {
             .layoutWeight(1)
             .alignItems(HorizontalAlign.Start)
             if (row.isDefault) {
-              Text('当前默认')
+              Text(T('current_default'))
                 .fontSize(FontSize.CAPTION)
                 .fontColor($r('app.color.accent'))
             }
@@ -844,12 +847,12 @@ struct ChannelsPage {
 
       // 渠道清单
       Row() {
-        Text('渠道')
+        Text(T('channel'))
           .fontSize(FontSize.TITLE)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
-        Text('＋ 新建渠道')
+        Text(T('new_channel_2'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -862,7 +865,7 @@ struct ChannelsPage {
       if (this.loading && this.channels.length === 0) {
         LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 32 })
       } else if (this.channels.length === 0) {
-        Text('这台宿主还没有渠道。点「新建渠道」加一条，或在电脑上先配好。')
+        Text(T('this_host_has_no_channels_yet_tap'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_tertiary'))
           .width('100%')
@@ -875,7 +878,7 @@ struct ChannelsPage {
         }
         .width('100%')
       }, (ch: Channel) => `${ch.id}:${ch.source}:${ch.models.length}:${ch.keySet === true}:${this.epoch}`)
-      Text('外部渠道由别的插件或宿主提供，这里只读；要改请去电脑上对应的插件里改。')
+      Text(T('external_channels_come_from_other'))
         .fontSize(FontSize.CAPTION)
         .fontColor($r('app.color.text_tertiary'))
         .width('100%')
@@ -917,7 +920,7 @@ struct ChannelsPage {
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
         .margin({ left: Space.S })
-        Text(d.expanded ? '收起' : '能力')
+        Text(d.expanded ? T('collapse') : T('capabilities'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -930,11 +933,11 @@ struct ChannelsPage {
       if (d.expanded) {
         Column() {
           Row() {
-            Text('上下文长度')
+            Text(T('context_length'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary'))
               .width(84)
-            TextInput({ placeholder: '留空用宿主默认', text: d.contextText })
+            TextInput({ placeholder: T('empty_host_default'), text: d.contextText })
               .type(InputType.Number)
               .layoutWeight(1)
               .height(Size.INLINE)
@@ -947,11 +950,11 @@ struct ChannelsPage {
           .width('100%')
           .margin({ top: Space.S })
           Row() {
-            Text('最大输出')
+            Text(T('max_output'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary'))
               .width(84)
-            TextInput({ placeholder: '留空用宿主默认', text: d.maxText })
+            TextInput({ placeholder: T('empty_host_default'), text: d.maxText })
               .type(InputType.Number)
               .layoutWeight(1)
               .height(Size.INLINE)
@@ -964,7 +967,7 @@ struct ChannelsPage {
           .width('100%')
           .margin({ top: Space.S })
           Row() {
-            Text('支持图片输入（vision）')
+            Text(T('supports_image_input_vision'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary'))
               .layoutWeight(1)
@@ -989,13 +992,13 @@ struct ChannelsPage {
   private draftSub(d: DraftModel): string {
     const parts: string[] = [];
     if (d.contextText) {
-      parts.push(`上下文 ${d.contextText}`);
+      parts.push(TF('context', d.contextText));
     }
     if (d.maxText) {
-      parts.push(`最大输出 ${d.maxText}`);
+      parts.push(TF('max_output_2', d.maxText));
     }
     if (d.vision) {
-      parts.push('支持图片');
+      parts.push(T('images'));
     }
     return parts.join(' · ');
   }
@@ -1003,12 +1006,12 @@ struct ChannelsPage {
   @Builder
   formBody() {
     Column() {
-      Text('渠道名称')
+      Text(T('channel_name'))
         .fontSize(FontSize.SECTION)
         .fontColor($r('app.color.text_secondary'))
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
-      TextInput({ placeholder: '例如：我的中转站', text: this.formName })
+      TextInput({ placeholder: T('e_g_my_relay'), text: this.formName })
         .height(Size.INLINE)
         .backgroundColor($r('app.color.field'))
         .borderRadius(Radius.CONTROL)
@@ -1017,20 +1020,20 @@ struct ChannelsPage {
           this.formName = v;
         })
       if (this.formMode !== 'new') {
-        Text(`渠道 id：${this.formMode}（编辑不改 id，Key 变量名 ${keyEnvOf(this.formMode)} 不变）`)
+        Text(TF('channel_id_editing_doesn_t_change', this.formMode, keyEnvOf(this.formMode)))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .width('100%')
           .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.XS })
       }
 
-      Text('协议')
+      Text(T('protocol'))
         .fontSize(FontSize.SECTION)
         .fontColor($r('app.color.text_secondary'))
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
       Flex({ wrap: FlexWrap.Wrap }) {
-        ForEach(PROTOCOLS, (p: ProtocolChoice) => {
+        ForEach(protocols(), (p: ProtocolChoice) => {
           Text(p.label)
             .fontSize(FontSize.SECTION)
             .fontColor(this.formProtocol === p.id ? $r('app.color.text_on_accent') :
@@ -1047,7 +1050,7 @@ struct ChannelsPage {
       .width('100%')
       .padding({ left: Space.PAGE, right: Space.PAGE })
 
-      Text('渠道地址（baseUrl）')
+      Text(T('channel_url_baseurl'))
         .fontSize(FontSize.SECTION)
         .fontColor($r('app.color.text_secondary'))
         .width('100%')
@@ -1061,14 +1064,14 @@ struct ChannelsPage {
         .onChange((v: string) => {
           this.formBaseUrl = v;
         })
-      Text('OpenAI 系地址不用自己补 /v1，拉取清单时宿主会自动试；问通后地址会更新成实际用的那个。')
+      Text(T('no_need_to_add_v1_to_openai_style'))
         .fontSize(FontSize.CAPTION)
         .fontColor($r('app.color.text_tertiary'))
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.XS })
 
       Row() {
-        Text(this.discovering ? '拉取中…' : '拉取模型清单')
+        Text(this.discovering ? T('fetching') : T('fetch_model_list'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.text_on_accent'))
           .backgroundColor($r('app.color.accent'))
@@ -1078,7 +1081,7 @@ struct ChannelsPage {
           .onClick(() => {
             void this.discover();
           })
-        Text(`已勾选 ${this.draftModels.filter((d: DraftModel) => d.checked).length} / ${this.draftModels.length} 个模型`)
+        Text(TF('models_selected', this.draftModels.filter((d: DraftModel) => d.checked).length, this.draftModels.length))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary'))
           .margin({ left: Space.M })
@@ -1095,7 +1098,7 @@ struct ChannelsPage {
       }, (d: DraftModel) => `${d.key}:${d.checked}:${d.expanded}:${d.vision}:${this.epoch}`)
 
       Row() {
-        TextInput({ placeholder: '手动添加模型 id', text: this.manualModelId })
+        TextInput({ placeholder: T('add_model_id_manually'), text: this.manualModelId })
           .layoutWeight(1)
           .height(Size.INLINE)
           .backgroundColor($r('app.color.field'))
@@ -1103,7 +1106,7 @@ struct ChannelsPage {
           .onChange((v: string) => {
             this.manualModelId = v;
           })
-        Text('添加')
+        Text(T('add'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -1114,14 +1117,14 @@ struct ChannelsPage {
       .width('100%')
       .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
 
-      Text('保存不收 API Key：保存后请在电脑上按提示的环境变量名配 Key，不配对话会鉴权失败。')
+      Text(T('saving_doesn_t_take_an_api_key_after'))
         .fontSize(FontSize.CAPTION)
         .fontColor($r('app.color.warning'))
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
 
       Row() {
-        Text('取消')
+        Text(T('cancel'))
           .fontSize(FontSize.ROW)
           .fontColor($r('app.color.text_secondary'))
           .backgroundColor($r('app.color.field'))
@@ -1132,7 +1135,7 @@ struct ChannelsPage {
           .onClick(() => {
             this.formMode = '';
           })
-        Text(this.saving ? '保存中…' : '保存渠道')
+        Text(this.saving ? T('saving_2') : T('save_channel'))
           .fontSize(FontSize.ROW)
           .fontColor($r('app.color.text_on_accent'))
           .backgroundColor($r('app.color.accent'))
@@ -1154,7 +1157,7 @@ struct ChannelsPage {
 
   build() {
     Column() {
-      this.header(this.formMode === '' ? '模型渠道' : (this.formMode === 'new' ? '新建渠道' : '编辑渠道'))
+      this.header(this.formMode === '' ? T('model_channels') : (this.formMode === 'new' ? T('new_channel') : T('edit_channel')))
       Scroll() {
         if (this.formMode) {
           this.formBody()

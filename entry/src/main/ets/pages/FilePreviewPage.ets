@@ -20,6 +20,7 @@ import { FontSize, Radius, Size, Space } from '../common/Design';
 import { baseName, copyText, formatSize } from '../common/Util';
 import { CodeBlock } from '../components/CodeBlock';
 import { MarkdownView } from '../components/MarkdownView';
+import { T, TF } from '../common/I18n';
 
 interface PreviewParams {
   path: string;
@@ -140,7 +141,7 @@ struct FilePreviewPage {
       if (isImage) {
         if (file.truncated) {
           this.kind = KIND_BINARY;
-          this.errorText = `图片超过 ${formatSize(IMAGE_MAX_BYTES)}，暂不在手机上预览`;
+          this.errorText = TF('image_larger_than_not_previewed_on', formatSize(IMAGE_MAX_BYTES));
         } else {
           this.kind = KIND_IMAGE;
           this.imageUri = `data:${mediaTypeOfExt(ext)};base64,${b64Encode(file.bytes)}`;
@@ -163,7 +164,7 @@ struct FilePreviewPage {
         }
         this.errorText = e.userText();
       } else {
-        this.errorText = '读取失败：' + (e as Error).message;
+        this.errorText = T('failed_to_read_2') + (e as Error).message;
       }
     } finally {
       this.loading = false;
@@ -196,7 +197,7 @@ struct FilePreviewPage {
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
         if (this.kind === KIND_MARKDOWN && !this.loading) {
-          Text(this.showSource ? '渲染' : '源码')
+          Text(this.showSource ? T('rendered') : T('source_2'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .padding(Space.S)
@@ -205,12 +206,12 @@ struct FilePreviewPage {
             })
         }
         if ((this.kind === KIND_TEXT || this.kind === KIND_MARKDOWN) && !this.loading && this.text) {
-          Text('复制')
+          Text(T('copy'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .padding(Space.S)
             .onClick(() => {
-              copyText(this.text, '内容已复制');
+              copyText(this.text, T('content_copied'));
             })
         }
       }
@@ -230,7 +231,7 @@ struct FilePreviewPage {
       if (this.loading) {
         Column() {
           LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary'))
-          Text('正在读取…')
+          Text(T('loading_2'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_secondary'))
             .margin({ top: Space.S })
@@ -243,7 +244,7 @@ struct FilePreviewPage {
             .fontSize(FontSize.ROW)
             .fontColor($r('app.color.danger'))
             .textAlign(TextAlign.Center)
-          Button('重试', { type: ButtonType.Normal })
+          Button(T('retry'), { type: ButtonType.Normal })
             .height(Size.INLINE)
             .fontSize(FontSize.ROW)
             .backgroundColor($r('app.color.field'))
@@ -284,10 +285,10 @@ struct FilePreviewPage {
         })
       } else if (this.kind === KIND_BINARY) {
         Column() {
-          Text('二进制文件，暂不支持在手机上预览')
+          Text(T('binary_file_preview_not_supported_on'))
             .fontSize(FontSize.ROW)
             .fontColor($r('app.color.text_secondary'))
-          Text(`${this.mediaType ? this.mediaType : '未知类型'} · ${formatSize(this.fileSize)}`)
+          Text(`${this.mediaType ? this.mediaType : T('unknown_type')} · ${formatSize(this.fileSize)}`)
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .margin({ top: Space.S })
@@ -304,7 +305,7 @@ struct FilePreviewPage {
         Scroll() {
           Column() {
             if (this.truncated) {
-              Text('文件较大，只显示了前一部分')
+              Text(T('large_file_only_the_first_part_is'))
                 .fontSize(FontSize.SECTION)
                 .fontColor($r('app.color.warning'))
                 .margin({ bottom: Space.S })

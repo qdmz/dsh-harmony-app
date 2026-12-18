@@ -19,6 +19,7 @@ import { ApiClient } from '../common/ApiClient';
 import { localTimeZone, openClient } from '../common/ClientFactory';
 import { AgentPresetItem, ApiError, ScheduleRecord, WorkspaceItem } from '../common/Models';
 import { FontSize, Radius, Size, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 
 interface ScheduleEditParams {
   recordJson?: string;
@@ -38,25 +39,29 @@ const MODE_EVERY: string = 'every';
 const MODE_CRON: string = 'cron';
 const MODE_KEEP: string = 'keep';
 
-const UNITS: UnitChoice[] = [
-  { label: '分钟', seconds: 60 },
-  { label: '小时', seconds: 3600 },
-  { label: '天', seconds: 86400 }
-];
+function units(): UnitChoice[] {
+  return [
+    { label: T('min'), seconds: 60 },
+    { label: T('hours'), seconds: 3600 },
+    { label: T('days'), seconds: 86400 }
+  ];
+}
 
-const TARGETS: TargetChoice[] = [
-  { kind: 'new_once', label: '新会话（之后复用）' },
-  { kind: 'new', label: '每次新会话' }
-];
+function targets(): TargetChoice[] {
+  return [
+    { kind: 'new_once', label: T('new_session_reused_afterwards') },
+    { kind: 'new', label: T('new_session_every_time') }
+  ];
+}
 
 function splitEvery(seconds: number): UnitChoice {
   if (seconds % 86400 === 0) {
-    return UNITS[2];
+    return units()[2];
   }
   if (seconds % 3600 === 0) {
-    return UNITS[1];
+    return units()[1];
   }
-  return UNITS[0];
+  return units()[0];
 }
 
 function cronLooksValid(expr: string): boolean {
@@ -103,7 +108,7 @@ struct ScheduleEditPage {
         const r: ScheduleRecord = JSON.parse(params.recordJson) as ScheduleRecord;
         this.fillFrom(r);
       } catch (e) {
-        this.errorText = '任务数据读不出来，请返回刷新后再试';
+        this.errorText = T('couldn_t_read_the_task_data_go_back');
       }
     }
     this.client = await openClient(this.ctx());
@@ -177,7 +182,7 @@ struct ScheduleEditPage {
     if (this.mode === MODE_EVERY) {
       const n: number = Number(this.everyText.trim());
       if (isNaN(n) || n <= 0) {
-        this.errorText = '间隔要是大于 0 的数字';
+        this.errorText = T('the_interval_must_be_a_number');
         return null;
       }
       const t: Record<string, Object> = { 'kind': 'every', 'every_seconds': Math.round(n * this.everyUnit) };
@@ -185,11 +190,11 @@ struct ScheduleEditPage {
     }
     if (this.mode === MODE_CRON) {
       if (!cronLooksValid(this.cronExpr)) {
-        this.errorText = 'cron 表达式要有 5 段（分 时 日 月 周），例如 0 9 * * 1-5';
+        this.errorText = T('a_cron_expression_needs_5_fields');
         return null;
       }
       if (!this.timeZone.trim()) {
-        this.errorText = 'cron 需要时区（IANA 名，例如 Asia/Shanghai）';
+        this.errorText = T('cron_needs_a_time_zone_iana_name_e_g');
         return null;
       }
       const inner: Record<string, Object> = { 'expression': this.cronExpr.trim(), 'time_zone': this.timeZone.trim() };
@@ -221,15 +226,15 @@ struct ScheduleEditPage {
     this.errorText = '';
     const title: string = this.title.trim();
     if (!title || title.length > 120) {
-      this.errorText = '名称必填，且不超过 120 字';
+      this.errorText = T('name_is_required_up_to_120');
       return;
     }
     if (!this.prompt.trim()) {
-      this.errorText = '提示词不能为空';
+      this.errorText = T('the_prompt_can_t_be_empty');
       return;
     }
     if (this.prompt.length > 4000) {
-      this.errorText = '提示词最长 4000 字';
+      this.errorText = T('the_prompt_can_be_at_most_4000');
       return;
     }
     let timing: Record<string, Object> | null = null;
@@ -249,7 +254,7 @@ struct ScheduleEditPage {
         if (!this.active) {
           await this.client.scheduleAction('pause', rec.id);
         }
-        promptAction.showToast({ message: this.active ? '定时任务已创建' : '已创建（停用中）' });
+        promptAction.showToast({ message: this.active ? T('schedule_created') : T('created_paused') });
       } else {
         const patch: Record<string, Object> = { 'title': title, 'prompt': this.prompt };
         if (timing !== null) {
@@ -262,20 +267,20 @@ struct ScheduleEditPage {
           patch['active'] = this.active;
         }
         await this.client.updateSchedule(this.recordId, patch, this.updatedAt);
-        promptAction.showToast({ message: '已保存' });
+        promptAction.showToast({ message: T('saved') });
       }
       router.back();
     } catch (e) {
       if (e instanceof ApiError) {
         if (e.code === 'schedule_conflict') {
-          this.errorText = '这条任务刚在别处被改过：返回列表刷新后再改';
+          this.errorText = T('this_task_was_just_changed_elsewhere');
         } else if (e.httpStatus === 503) {
-          this.errorText = '这台电脑的 DSH 没有定时任务服务（或版本过旧）';
+          this.errorText = T('dsh_on_this_computer_has_no_2');
         } else {
           this.errorText = e.userText();
         }
       } else {
-        this.errorText = '保存失败：' + (e as Error).message;
+        this.errorText = T('save_failed_2') + (e as Error).message;
       }
     } finally {
       this.saving = false;
@@ -319,12 +324,12 @@ struct ScheduleEditPage {
           .onClick(() => {
             router.back();
           })
-        Text(this.editing ? '编辑定时任务' : '新建定时任务')
+        Text(this.editing ? T('edit_schedule') : T('new_schedule'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
-        Text(this.saving ? '保存中…' : '保存')
+        Text(this.saving ? T('saving_2') : T('save'))
           .fontSize(FontSize.ROW)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -347,8 +352,8 @@ struct ScheduleEditPage {
               .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
           }
 
-          this.sectionTitle('名称')
-          TextInput({ placeholder: '例如：每日提交总结', text: this.title })
+          this.sectionTitle(T('name'))
+          TextInput({ placeholder: T('e_g_daily_commit_summary'), text: this.title })
             .height(Size.ROW)
             .backgroundColor($r('app.color.surface_raised'))
             .borderRadius(Radius.CONTROL)
@@ -358,8 +363,8 @@ struct ScheduleEditPage {
               this.title = v;
             })
 
-          this.sectionTitle('提示词（到点发给助手的话）')
-          TextArea({ placeholder: '例如：总结昨天仓库里的提交，列出需要我关注的改动', text: this.prompt })
+          this.sectionTitle(T('prompt_what_to_tell_the_assistant'))
+          TextArea({ placeholder: T('e_g_summarize_yesterdays_commits_in'), text: this.prompt })
             .height(140)
             .backgroundColor($r('app.color.surface_raised'))
             .borderRadius(Radius.CONTROL)
@@ -368,16 +373,16 @@ struct ScheduleEditPage {
               this.prompt = v;
             })
 
-          this.sectionTitle('调度方式')
+          this.sectionTitle(T('schedule_type'))
           Flex({ wrap: FlexWrap.Wrap }) {
-            this.chip('固定间隔', this.mode === MODE_EVERY, () => {
+            this.chip(T('fixed_interval'), this.mode === MODE_EVERY, () => {
               this.mode = MODE_EVERY;
             })
-            this.chip('cron 表达式', this.mode === MODE_CRON, () => {
+            this.chip(T('cron_expression'), this.mode === MODE_CRON, () => {
               this.mode = MODE_CRON;
             })
             if (this.keepRuleText) {
-              this.chip('保持原规则', this.mode === MODE_KEEP, () => {
+              this.chip(T('keep_current_rule'), this.mode === MODE_KEEP, () => {
                 this.mode = MODE_KEEP;
               })
             }
@@ -386,7 +391,7 @@ struct ScheduleEditPage {
 
           if (this.mode === MODE_EVERY) {
             Row() {
-              Text('每')
+              Text(T('every'))
                 .fontSize(FontSize.ROW)
                 .fontColor($r('app.color.text_primary'))
                 .margin({ right: Space.S })
@@ -399,7 +404,7 @@ struct ScheduleEditPage {
                 .onChange((v: string) => {
                   this.everyText = v;
                 })
-              ForEach(UNITS, (u: UnitChoice) => {
+              ForEach(units(), (u: UnitChoice) => {
                 Text(u.label)
                   .fontSize(FontSize.COMPACT)
                   .fontColor(this.everyUnit === u.seconds ? $r('app.color.text_on_accent') : $r('app.color.text_primary'))
@@ -416,14 +421,14 @@ struct ScheduleEditPage {
             .padding({ left: Space.PAGE, right: Space.PAGE })
           } else if (this.mode === MODE_CRON) {
             Column() {
-              TextInput({ placeholder: '分 时 日 月 周，例如 0 9 * * 1-5', text: this.cronExpr })
+              TextInput({ placeholder: T('minute_hour_day_month_weekday_e_g_0'), text: this.cronExpr })
                 .height(Size.ROW)
                 .backgroundColor($r('app.color.surface_raised'))
                 .borderRadius(Radius.CONTROL)
                 .onChange((v: string) => {
                   this.cronExpr = v;
                 })
-              TextInput({ placeholder: '时区（IANA），例如 Asia/Shanghai', text: this.timeZone })
+              TextInput({ placeholder: T('time_zone_iana_e_g_asia_shanghai'), text: this.timeZone })
                 .height(Size.ROW)
                 .backgroundColor($r('app.color.surface_raised'))
                 .borderRadius(Radius.CONTROL)
@@ -435,23 +440,23 @@ struct ScheduleEditPage {
             .width('100%')
             .padding({ left: Space.PAGE, right: Space.PAGE })
           } else {
-            Text(`沿用原有规则：${this.keepRuleText}（手机上只编辑间隔与 cron 两种）`)
+            Text(TF('keeping_the_existing_rule_the_phone', this.keepRuleText))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary'))
               .width('100%')
               .padding({ left: Space.PAGE, right: Space.PAGE })
           }
 
-          this.sectionTitle('投递到')
+          this.sectionTitle(T('delivered_to'))
           if (this.targetKind === 'session') {
-            Text(`固定会话 ${this.sessionTargetText}（在电脑上建的；手机上保持不变）`)
+            Text(TF('fixed_session_created_on_the', this.sessionTargetText))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary'))
               .width('100%')
               .padding({ left: Space.PAGE, right: Space.PAGE })
           } else {
             Flex({ wrap: FlexWrap.Wrap }) {
-              ForEach(TARGETS, (t: TargetChoice) => {
+              ForEach(targets(), (t: TargetChoice) => {
                 this.chip(t.label, this.targetKind === t.kind, () => {
                   this.targetKind = t.kind;
                 })
@@ -459,8 +464,8 @@ struct ScheduleEditPage {
             }
             .padding({ left: Space.PAGE, right: Space.PAGE })
 
-            this.sectionTitle('工作目录（新会话在这里开）')
-            TextInput({ placeholder: '留空 = 宿主默认目录', text: this.cwd })
+            this.sectionTitle(T('working_folder_new_sessions_open'))
+            TextInput({ placeholder: T('empty_host_default_folder'), text: this.cwd })
               .height(Size.ROW)
               .backgroundColor($r('app.color.surface_raised'))
               .borderRadius(Radius.CONTROL)
@@ -479,9 +484,9 @@ struct ScheduleEditPage {
               .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
             }
 
-            this.sectionTitle('Agent 预设（决定新会话用的 agent 与模型）')
+            this.sectionTitle(T('agent_preset_decides_the_agent_and'))
             Flex({ wrap: FlexWrap.Wrap }) {
-              this.chip('宿主默认', this.agentPreset === '', () => {
+              this.chip(T('host_default'), this.agentPreset === '', () => {
                 this.agentPreset = '';
               })
               ForEach(this.presets, (p: AgentPresetItem) => {
@@ -495,10 +500,10 @@ struct ScheduleEditPage {
 
           Row() {
             Column() {
-              Text('启用')
+              Text(T('enable'))
                 .fontSize(FontSize.ROW)
                 .fontColor($r('app.color.text_primary'))
-              Text(this.active ? '到点自动执行' : '停用后不计时，随时可恢复')
+              Text(this.active ? T('runs_automatically_on_schedule') : T('paused_schedules_don_t_run_resume'))
                 .fontSize(FontSize.CAPTION)
                 .fontColor($r('app.color.text_tertiary'))
             }
@@ -517,7 +522,7 @@ struct ScheduleEditPage {
           .borderRadius(Radius.GROUP)
           .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.L })
 
-          Text('手机端不能直接指定模型：契约的定时任务字段里没有 model，模型由所选 Agent 预设或宿主默认决定。')
+          Text(T('the_phone_can_t_pick_a_model'))
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')

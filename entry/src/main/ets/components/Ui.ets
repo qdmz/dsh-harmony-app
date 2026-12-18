@@ -5,6 +5,7 @@
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { copyText } from '../common/Util';
 import { kindColor, kindGlyph } from '../common/MobileChannels';
+import { T } from '../common/I18n';
 
 /** 分组小标题。 */
 @Component
@@ -218,13 +219,13 @@ export struct CmdBox {
         .width('100%')
       Row() {
         Blank()
-        Button('复制命令')
+        Button(T('copy_command'))
           .fontSize(FontSize.SECTION)
           .height(28)
           .fontColor($r('app.color.accent'))
           .backgroundColor($r('app.color.accent_surface'))
           .onClick(() => {
-            copyText(this.cmd, '已复制命令');
+            copyText(this.cmd, T('command_copied'));
           })
       }
       .width('100%')

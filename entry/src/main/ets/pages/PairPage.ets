@@ -25,6 +25,7 @@ import { ApiError, DeviceIdentity, HostSession, PairInvite } from '../common/Mod
 import { candidatesOf, pairWithInvite, parseInvite } from '../common/Pairing';
 import { listHostSessions, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { runE2eeSelfTest, SelfTestStep } from '../common/E2eeSelfTest';
+import { T, TF } from '../common/I18n';
 
 const DEVICE_DISPLAY_NAME: string = 'HarmonyOS 手机';
 
@@ -67,7 +68,7 @@ struct PairPage {
       }
     } catch (e) {
       const err = e as Error;
-      this.statusText = '扫码未完成：' + (err.message ? err.message : JSON.stringify(e));
+      this.statusText = T('scan_not_finished') + (err.message ? err.message : JSON.stringify(e));
     }
   }
 
@@ -76,29 +77,29 @@ struct PairPage {
       return;
     }
     this.busy = true;
-    this.statusText = '正在解析二维码…';
+    this.statusText = T('reading_the_qr_code');
     try {
       const invite: PairInvite = parseInvite(raw);
       const names: string[] = candidatesOf(invite).map((c) => c.url);
-      this.statusText = `已识别电脑「${invite.name ? invite.name : invite.instanceId}」，候选地址 ${names.length} 条，正在配对…`;
+      this.statusText = TF('found_computer_with_candidate', invite.name ? invite.name : invite.instanceId, names.length);
       const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(this.ctx(), DEVICE_DISPLAY_NAME);
       const session: HostSession = await pairWithInvite(invite, identity.deviceKey, identity.keyId,
         identity.deviceName);
       // upsert 并设为当前：已配对的其它电脑保留不动（同 instanceId 重配则原地更新）。
       await saveHostSession(this.ctx(), session, true);
       // 凭据真验一发：全信封打 /status，能解回来才算配对完成。
-      this.statusText = '配对成功，正在验证凭据…';
+      this.statusText = T('paired_verifying_credential');
       const client = new ApiClient(this.ctx(), session, identity, (s: HostSession) => {
         void saveHostSession(this.ctx(), s);
       });
       await client.getStatus();
-      promptAction.showToast({ message: '配对成功' });
+      promptAction.showToast({ message: T('paired') });
       router.replaceUrl({ url: 'pages/SessionListPage' });
     } catch (e) {
       if (e instanceof ApiError) {
         this.statusText = e.userText();
       } else {
-        this.statusText = '配对失败：' + (e as Error).message;
+        this.statusText = T('pairing_failed') + (e as Error).message;
       }
     } finally {
       this.busy = false;
@@ -106,16 +107,16 @@ struct PairPage {
   }
 
   async runSelfTest(): Promise<void> {
-    this.selfTestLines = ['自检运行中…'];
+    this.selfTestLines = [T('running_self_test')];
     try {
       const steps: SelfTestStep[] = await runE2eeSelfTest();
-      this.selfTestLines = steps.map((s: SelfTestStep) => s.ok ? `通过 · ${s.name}` : `失败 · ${s.name}：${s.detail}`);
+      this.selfTestLines = steps.map((s: SelfTestStep) => s.ok ? TF('passed', s.name) : TF('failed_2', s.name, s.detail));
       const bad: SelfTestStep | undefined = steps.find((s: SelfTestStep) => !s.ok);
       if (bad) {
-        this.selfTestLines.push('首个失败项的实际值：' + bad.detail);
+        this.selfTestLines.push(T('actual_value_of_the_first_failure') + bad.detail);
       }
     } catch (e) {
-      this.selfTestLines = ['自检异常：' + (e as Error).message];
+      this.selfTestLines = [T('self_test_error') + (e as Error).message];
     }
   }
 
@@ -123,7 +124,7 @@ struct PairPage {
     Scroll() {
       Column() {
         if (this.canGoBack) {
-          Text('‹ 返回')
+          Text(T('back_3'))
             .fontSize(16)
             .fontColor($r('app.color.text_primary'))
             .width('100%')
@@ -132,18 +133,18 @@ struct PairPage {
               router.back();
             })
         }
-        Text(this.addingAnother ? '配对另一台电脑' : '连接你的电脑')
+        Text(this.addingAnother ? T('pair_another_computer') : T('connect_your_computer'))
           .fontSize(24)
           .fontWeight(FontWeight.Bold)
           .margin({ top: 24, bottom: 8 })
         Text(this.addingAnother ?
-          '在另一台电脑的 DSH 插件页打开「移动端配对」，扫一扫二维码即可。配对成功后它会加入已配对列表并成为当前电脑，原来配对的电脑保留不动。' :
-          '在电脑的 DSH 插件页打开「移动端配对」，扫一扫二维码即可。本机与电脑不在同一 Wi-Fi 时会走中转（只转发密文）。')
+          T('open_mobile_pairing_on_the_dsh') :
+          T('open_mobile_pairing_on_the_dsh_2'))
           .fontSize(14)
           .fontColor($r('app.color.text_secondary'))
           .margin({ bottom: 20 })
 
-        Button(this.busy ? '处理中…' : '扫码配对')
+        Button(this.busy ? T('working') : T('scan_to_pair'))
           .width('100%')
           .height(48)
           .enabled(!this.busy)
@@ -151,7 +152,7 @@ struct PairPage {
             void this.startScan();
           })
 
-        Text('或粘贴邀请原文（dshpair:// 开头的一整串）')
+        Text(T('or_paste_the_invite_text_the_whole'))
           .fontSize(14)
           .fontColor($r('app.color.text_secondary'))
           .margin({ top: 24, bottom: 8 })
@@ -161,7 +162,7 @@ struct PairPage {
           .onChange((v: string) => {
             this.inviteText = v;
           })
-        Button('用粘贴的内容配对')
+        Button(T('pair_with_pasted_text'))
           .width('100%')
           .height(44)
           .margin({ top: 10 })
@@ -178,7 +179,7 @@ struct PairPage {
         }
 
         Divider().margin({ top: 28, bottom: 12 })
-        Button('协议自检（联调前先跑）')
+        Button(T('protocol_self_test_run_before'))
           .width('100%')
           .height(40)
           .onClick(() => {

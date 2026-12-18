@@ -67,6 +67,17 @@
           ],
           "when": "inuse"
         }
+      },
+      {
+        // 语音输入（1.0.6）：按住麦克风录音，交给电脑转写或手机系统识别；首次使用时动态申请。
+        "name": "ohos.permission.MICROPHONE",
+        "reason": "$string:microphone_reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "inuse"
+        }
       }
     ]
   }

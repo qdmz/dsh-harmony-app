@@ -17,6 +17,7 @@ import {
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { openLinkOrCopy } from '../common/Util';
 import { CmdBox, InfoBanner, KindBadge, PageHeader, SectionTitle, StatusChip, Tag } from '../components/Ui';
+import { T, TF } from '../common/I18n';
 
 interface Choice {
   key: string;
@@ -162,7 +163,7 @@ struct QqBotPage {
     const id: string = this.appId.trim();
     const sec: string = this.appSecret.trim();
     this.appSecret = '';
-    void this.act('已保存，官方插件正在重载', async () => {
+    void this.act(T('saved_the_official_plugin_is'), async () => {
       if (this.mc) {
         await this.mc.qqCredentials(id, sec);
       }
@@ -172,9 +173,9 @@ struct QqBotPage {
   async unbind(): Promise<void> {
     try {
       const r: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '解绑 QQ 机器人',
-        message: '删除官方插件保存的 AppID / AppSecret，插件重载后回到扫码绑定。',
-        buttons: [{ text: '取消', color: '#7A7C8B' }, { text: '解绑', color: '#BA1A1A' }]
+        title: T('unbind_qq_bot'),
+        message: T('deletes_the_appid_appsecret_saved_by'),
+        buttons: [{ text: T('cancel'), color: '#7A7C8B' }, { text: T('unbind'), color: '#BA1A1A' }]
       });
       if (r.index !== 1) {
         return;
@@ -182,7 +183,7 @@ struct QqBotPage {
     } catch (e) {
       return;
     }
-    void this.act('已解绑', async () => {
+    void this.act(T('unbound'), async () => {
       if (this.mc) {
         await this.mc.qqUnbind();
       }
@@ -195,7 +196,7 @@ struct QqBotPage {
       'requireMention': this.requireMention, 'streaming': this.streaming, 'showToolResults': this.showTools,
       'messageHandlingMode': this.handling, 'access': access
     };
-    void this.act('已保存，官方插件正在重载', async () => {
+    void this.act(T('saved_the_official_plugin_is'), async () => {
       if (this.mc) {
         await this.mc.qqConfig(patch);
       }
@@ -232,11 +233,11 @@ struct QqBotPage {
   private headChip(): StateChip {
     const v: QqView | null = this.view;
     if (!v) {
-      const c: StateChip = { text: '加载中', tone: 'neutral' };
+      const c: StateChip = { text: T('loading'), tone: 'neutral' };
       return c;
     }
     if (!v.ready) {
-      const c: StateChip = { text: '需升级服务器插件', tone: 'bad' };
+      const c: StateChip = { text: T('server_plugin_upgrade_needed'), tone: 'bad' };
       return c;
     }
     return v.status ? qqHeadChip(v.status) : qqHeadChip(this.emptyStatus());
@@ -256,15 +257,15 @@ struct QqBotPage {
   }
 
   private modeChoices(): Choice[] {
-    const a: Choice = { key: 'open', label: '所有人' };
-    const b: Choice = { key: 'allowlist', label: '白名单' };
-    const c: Choice = { key: 'disabled', label: '关闭' };
+    const a: Choice = { key: 'open', label: T('everyone') };
+    const b: Choice = { key: 'allowlist', label: T('allowlist') };
+    const c: Choice = { key: 'disabled', label: T('close') };
     return [a, b, c];
   }
 
   private handlingChoices(): Choice[] {
-    const a: Choice = { key: 'queue', label: '排队' };
-    const b: Choice = { key: 'interrupt', label: '插话' };
+    const a: Choice = { key: 'queue', label: T('queue') };
+    const b: Choice = { key: 'interrupt', label: T('steer') };
     return [a, b];
   }
 
@@ -276,7 +277,7 @@ struct QqBotPage {
       Row() {
         KindBadge({ kind: 'qq', size: 48 })
         Column() {
-          Text('QQ 机器人').fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
+          Text(T('qq_bot')).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
           Row({ space: Space.XS }) {
             StatusChip({ text: this.headChip().text, tone: this.headChip().tone })
             if (this.status() && this.status()!.profile) {
@@ -302,7 +303,7 @@ struct QqBotPage {
           .margin({ top: Space.XS }).width('100%')
       }
       if (this.status() && this.view && !this.view.ready && this.status()!.loaded) {
-        Text(`官方 QQ 插件已加载（${this.status()!.version ? this.status()!.version : '?'}），但还没绑定。`).fontSize(FontSize.SECTION)
+        Text(TF('the_official_qq_plugin_is_loaded_but', this.status()!.version ? this.status()!.version : '?')).fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary')).margin({ top: Space.S }).width('100%')
       }
     }
@@ -324,20 +325,20 @@ struct QqBotPage {
 
   @Builder
   credsForm() {
-    SectionTitle({ text: this.credsBound() ? '凭据' : '或手动填写 AppID / AppSecret' })
+    SectionTitle({ text: this.credsBound() ? T('credentials') : T('or_enter_appid_appsecret_manually') })
     Column() {
       if (this.credsBound() && !this.showForm) {
-        Text('AppSecret 已由官方插件保存（不会回传到手机）。').fontSize(FontSize.SECTION)
+        Text(T('appsecret_is_saved_by_the_official')).fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary')).width('100%')
         Row({ space: Space.S }) {
-          Button('更换凭据')
+          Button(T('change_credentials'))
             .fontSize(FontSize.SECTION)
             .backgroundColor($r('app.color.accent_surface'))
             .fontColor($r('app.color.accent'))
             .onClick(() => {
               this.showForm = true;
             })
-          Button('解绑')
+          Button(T('unbind'))
             .fontSize(FontSize.SECTION)
             .enabled(!this.busy)
             .backgroundColor($r('app.color.danger_surface'))
@@ -349,8 +350,8 @@ struct QqBotPage {
         .width('100%')
         .margin({ top: Space.S })
       } else {
-        Text(this.credsEnabled() ? '在 QQ 开放平台（q.qq.com）创建机器人后，在「开发设置」里复制 AppID 和 AppSecret。AppSecret 只写，保存后不会显示。' :
-          '升级服务器插件后可用。')
+        Text(this.credsEnabled() ? T('after_creating_a_bot_on_the_qq_open') :
+          T('available_after_upgrading_the_server'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary'))
           .width('100%')
@@ -369,7 +370,7 @@ struct QqBotPage {
             this.appSecret = v.trim();
           })
         Row({ space: Space.S }) {
-          Button('保存并连接')
+          Button(T('save_and_connect'))
             .fontSize(FontSize.ROW)
             .enabled(this.credsEnabled() && !this.busy && this.appId !== '' && this.appSecret !== '')
             .backgroundColor($r('app.color.accent'))
@@ -378,7 +379,7 @@ struct QqBotPage {
               this.saveCreds();
             })
           if (this.credsBound()) {
-            Text('取消').fontSize(FontSize.ROW).fontColor($r('app.color.accent')).onClick(() => {
+            Text(T('cancel')).fontSize(FontSize.ROW).fontColor($r('app.color.accent')).onClick(() => {
               this.showForm = false;
             })
           }
@@ -396,28 +397,28 @@ struct QqBotPage {
 
   @Builder
   links() {
-    SectionTitle({ text: '帮助' })
+    SectionTitle({ text: T('help') })
     Column() {
-      Text('手动方式：登录 QQ 开放平台 q.qq.com → 创建机器人 → 「开发设置」复制 AppID / AppSecret → 在「沙箱配置」里把自己的 QQ 或测试群' +
-        '加进去（上线前机器人只能和沙箱成员对话）→ 回到这里保存。')
+      Text(T('manual_sign_in_to_the_qq_open') +
+        T('add_them_before_going_live_the_bot'))
         .fontSize(FontSize.SECTION)
         .fontColor($r('app.color.text_secondary'))
       Row({ space: Space.S }) {
-        Button('QQ 开放平台')
+        Button(T('qq_open_platform'))
           .fontSize(FontSize.SECTION)
           .backgroundColor($r('app.color.accent_surface'))
           .fontColor($r('app.color.accent'))
           .onClick(() => {
             this.open(this.status() ? this.status()!.platform : 'https://q.qq.com');
           })
-        Button('机器人文档')
+        Button(T('bot_docs'))
           .fontSize(FontSize.SECTION)
           .backgroundColor($r('app.color.accent_surface'))
           .fontColor($r('app.color.accent'))
           .onClick(() => {
             this.open(this.status() ? this.status()!.setupDocs : 'https://bot.q.qq.com/wiki/');
           })
-        Button('官方插件说明')
+        Button(T('official_plugin_guide'))
           .fontSize(FontSize.SECTION)
           .backgroundColor($r('app.color.accent_surface'))
           .fontColor($r('app.color.accent'))
@@ -448,28 +449,28 @@ struct QqBotPage {
   @Builder
   upgradeContent() {
     InfoBanner({
-      text: `服务器插件需升级到 ${MC_QQ_MIN_VERSION}+：当前消息通道插件是 ${this.viewNow().pluginVersion ? this.viewNow().pluginVersion : '旧版'}，` +
-        '还没有 QQ 扫码绑定和 AppID / AppSecret 填写接口。',
+      text: TF('the_server_plugin_needs_the_current', MC_QQ_MIN_VERSION, this.viewNow().pluginVersion ? this.viewNow().pluginVersion : T('legacy')) +
+        T('theres_no_qq_scan_binding_or_appid'),
       tone: 'warn'
     })
-    SectionTitle({ text: '在 DSH 所在电脑上执行（运行 DSH 的用户）' })
+    SectionTitle({ text: T('run_on_the_computer_where_dsh_runs_2') })
     CmdBox({ cmd: MC_INSTALL_COMMAND })
-    Text('脚本会保留已有通道和配置。升级后重启 DSH（移动宿主服务例如 sudo systemctl restart dsh-host），再点右上角刷新。' +
-      '移动端插件放在 profile 外（如 /opt/dsh-mobile）时，脚本会读服务的 DSH_MOBILE_PROFILE_NODE_MODULES 装进对应 profile。')
+    Text(T('the_script_keeps_existing_channels') +
+      T('when_the_mobile_plugin_lives_outside'))
       .fontSize(FontSize.CAPTION)
       .fontColor($r('app.color.text_tertiary'))
       .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.XS })
     if (this.viewNow().status && !this.viewNow().status.installed) {
-      SectionTitle({ text: '还需要安装官方 QQ 插件' })
+      SectionTitle({ text: T('the_official_qq_plugin_also_needs_to') })
       ForEach(this.viewNow().status.installCommands, (c: string) => {
         CmdBox({ cmd: c })
       }, (c: string) => c)
     }
-    SectionTitle({ text: '扫码绑定（推荐）' })
+    SectionTitle({ text: T('bind_by_scanning_recommended') })
     Column() {
-      Text('升级服务器插件后，这里会显示二维码，用手机 QQ 扫码即可创建并绑定机器人。').fontSize(FontSize.SECTION)
+      Text(T('after_upgrading_the_server_plugin_a')).fontSize(FontSize.SECTION)
         .fontColor($r('app.color.text_secondary')).width('100%')
-      Button('生成二维码')
+      Button(T('generate_qr_code'))
         .fontSize(FontSize.ROW)
         .enabled(false)
         .margin({ top: Space.S })
@@ -486,10 +487,10 @@ struct QqBotPage {
 
   @Builder
   qrSection() {
-    SectionTitle({ text: '扫码绑定（推荐）' })
+    SectionTitle({ text: T('bind_by_scanning_recommended') })
     Column() {
       if (this.st().bindPhase === 'waiting' && this.st().qrUrl) {
-        Text('用手机 QQ 扫码，按提示确认后会自动创建并绑定机器人，凭据由官方插件保存。').fontSize(FontSize.SECTION)
+        Text(T('scan_with_mobile_qq_and_confirm_as')).fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary')).width('100%')
         Column() {
           QRCode(this.st().qrUrl).width(220).height(220).color(Color.Black).backgroundColor(Color.White)
@@ -499,7 +500,7 @@ struct QqBotPage {
         .borderRadius(Radius.ROW)
         .margin({ top: Space.M, bottom: Space.M })
         Row({ space: Space.S }) {
-          Button('换一张')
+          Button(T('new_code'))
             .fontSize(FontSize.SECTION)
             .enabled(!this.busy)
             .backgroundColor($r('app.color.accent_surface'))
@@ -507,7 +508,7 @@ struct QqBotPage {
             .onClick(() => {
               this.refreshQr();
             })
-          Button('用 QQ 打开')
+          Button(T('open_in_qq'))
             .fontSize(FontSize.SECTION)
             .backgroundColor($r('app.color.accent_surface'))
             .fontColor($r('app.color.accent'))
@@ -518,13 +519,13 @@ struct QqBotPage {
       } else if (this.st().bindPhase === 'saving') {
         Row({ space: Space.S }) {
           LoadingProgress().width(20).height(20)
-          Text('已扫码，正在保存凭据…').fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary'))
+          Text(T('scanned_saving_credentials')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary'))
         }
         .width('100%')
       } else if (this.st().bindPhase === 'failed') {
-        Text('扫码流程失败：' + (this.st().bindReason ? this.st().bindReason : '未知原因')).fontSize(FontSize.SECTION)
+        Text(T('scan_flow_failed') + (this.st().bindReason ? this.st().bindReason : T('unknown_reason'))).fontSize(FontSize.SECTION)
           .fontColor($r('app.color.danger')).width('100%')
-        Button('重新生成二维码')
+        Button(T('regenerate_qr_code'))
           .fontSize(FontSize.ROW)
           .enabled(!this.busy)
           .backgroundColor($r('app.color.accent'))
@@ -536,16 +537,16 @@ struct QqBotPage {
       } else if (this.st().bindPhase === 'starting') {
         Row({ space: Space.S }) {
           LoadingProgress().width(20).height(20)
-          Text('正在向 QQ 申请二维码…').fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary')).layoutWeight(1)
-          Text('重新生成').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+          Text(T('requesting_a_qr_code_from_qq')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary')).layoutWeight(1)
+          Text(T('regenerate')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
             this.refreshQr();
           })
         }
         .width('100%')
       } else {
-        Text('点下面的按钮，由官方插件向 QQ 申请绑定二维码，手机 QQ 扫码确认即可创建并绑定机器人。').fontSize(FontSize.SECTION)
+        Text(T('tap_the_button_below_to_have_the')).fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary')).width('100%')
-        Button('生成二维码')
+        Button(T('generate_qr_code'))
           .fontSize(FontSize.ROW)
           .enabled(!this.busy)
           .backgroundColor($r('app.color.accent'))
@@ -556,9 +557,9 @@ struct QqBotPage {
           })
       }
       if (this.qrError) {
-        Text('生成二维码失败：' + this.qrError).fontSize(FontSize.SECTION).fontColor($r('app.color.danger'))
+        Text(T('couldn_t_generate_qr_code') + this.qrError).fontSize(FontSize.SECTION).fontColor($r('app.color.danger'))
           .margin({ top: Space.S }).width('100%')
-        Button('重试')
+        Button(T('retry'))
           .fontSize(FontSize.SECTION)
           .enabled(!this.busy)
           .backgroundColor($r('app.color.danger_surface'))
@@ -613,30 +614,30 @@ struct QqBotPage {
 
   @Builder
   settings() {
-    SectionTitle({ text: '设置' })
+    SectionTitle({ text: T('settings_2') })
     Column() {
-      this.switchRow('群聊需要 @机器人', this.requireMention, (v: boolean) => {
+      this.switchRow(T('group_chats_require_bot'), this.requireMention, (v: boolean) => {
         this.requireMention = v;
       })
-      this.switchRow('私聊流式输出', this.streaming, (v: boolean) => {
+      this.switchRow(T('streamed_output_in_direct_chats'), this.streaming, (v: boolean) => {
         this.streaming = v;
       })
-      this.switchRow('显示工具调用结果', this.showTools, (v: boolean) => {
+      this.switchRow(T('show_tool_call_results'), this.showTools, (v: boolean) => {
         this.showTools = v;
       })
-      this.choiceRow('忙时新消息', this.handling, this.handlingChoices(), (k: string) => {
+      this.choiceRow(T('new_messages_while_busy'), this.handling, this.handlingChoices(), (k: string) => {
         this.handling = k;
       })
-      this.choiceRow('私聊', this.c2c, this.modeChoices(), (k: string) => {
+      this.choiceRow(T('direct_chat'), this.c2c, this.modeChoices(), (k: string) => {
         this.c2c = k;
       })
-      this.choiceRow('群聊', this.group, this.modeChoices(), (k: string) => {
+      this.choiceRow(T('group_chat'), this.group, this.modeChoices(), (k: string) => {
         this.group = k;
       })
-      this.choiceRow('斜杠命令', this.cmd, this.modeChoices(), (k: string) => {
+      this.choiceRow(T('slash_commands'), this.cmd, this.modeChoices(), (k: string) => {
         this.cmd = k;
       })
-      Button('保存设置')
+      Button(T('save_settings'))
         .fontSize(FontSize.ROW)
         .enabled(!this.busy)
         .backgroundColor($r('app.color.accent'))
@@ -645,7 +646,7 @@ struct QqBotPage {
         .onClick(() => {
           this.saveSettings();
         })
-      Text('保存后官方插件自动重载，进行中的机器人会话会重置。').fontSize(FontSize.CAPTION)
+      Text(T('after_saving_the_official_plugin')).fontSize(FontSize.CAPTION)
         .fontColor($r('app.color.text_tertiary')).margin({ top: Space.XS }).width('100%')
     }
     .alignItems(HorizontalAlign.Start)
@@ -658,20 +659,20 @@ struct QqBotPage {
 
   @Builder
   pairCard() {
-    SectionTitle({ text: '配对码' })
+    SectionTitle({ text: T('pairing_code') })
     Column() {
-      Text('生成一个配对码，在 QQ 里发给机器人，就能把对方加为主人或白名单成员。').fontSize(FontSize.SECTION)
+      Text(T('generate_a_pairing_code_and_send_it')).fontSize(FontSize.SECTION)
         .fontColor($r('app.color.text_secondary')).width('100%')
       Row({ space: Space.S }) {
-        Button('主人').fontSize(FontSize.SECTION).enabled(!this.busy).backgroundColor($r('app.color.accent_surface'))
+        Button(T('owner')).fontSize(FontSize.SECTION).enabled(!this.busy).backgroundColor($r('app.color.accent_surface'))
           .fontColor($r('app.color.accent')).onClick(() => {
             this.issuePair('owner');
           })
-        Button('私聊').fontSize(FontSize.SECTION).enabled(!this.busy).backgroundColor($r('app.color.accent_surface'))
+        Button(T('direct_chat')).fontSize(FontSize.SECTION).enabled(!this.busy).backgroundColor($r('app.color.accent_surface'))
           .fontColor($r('app.color.accent')).onClick(() => {
             this.issuePair('allow-c2c');
           })
-        Button('群').fontSize(FontSize.SECTION).enabled(!this.busy).backgroundColor($r('app.color.accent_surface'))
+        Button(T('group')).fontSize(FontSize.SECTION).enabled(!this.busy).backgroundColor($r('app.color.accent_surface'))
           .fontColor($r('app.color.accent')).onClick(() => {
             this.issuePair('allow-group');
           })
@@ -694,9 +695,9 @@ struct QqBotPage {
   @Builder
   readyContent() {
     if (!this.st().loaded) {
-      InfoBanner({ text: this.st().restartHint ? this.st().restartHint : (this.st().hint ? this.st().hint : '官方 QQ 插件当前不可配置'), tone: 'warn' })
+      InfoBanner({ text: this.st().restartHint ? this.st().restartHint : (this.st().hint ? this.st().hint : T('the_official_qq_plugin_can_t_be')), tone: 'warn' })
       if (!this.st().installed || this.st().state === 'installed-not-loaded') {
-        SectionTitle({ text: '在 DSH 所在电脑上执行' })
+        SectionTitle({ text: T('run_on_the_computer_where_dsh_runs') })
         ForEach(this.st().installCommands, (c: string) => {
           CmdBox({ cmd: c })
         }, (c: string) => c)
@@ -709,7 +710,7 @@ struct QqBotPage {
     } else {
       if (!this.st().configurable) {
         InfoBanner({
-          text: '官方插件的配置接口暂时不可用：' + (this.st().error ? this.st().error : '未知原因'), tone: 'error', actionText: '重试',
+          text: T('the_official_plugins_config_api_is') + (this.st().error ? this.st().error : T('unknown_reason')), tone: 'error', actionText: T('retry'),
           onAction: () => {
             void this.load(false);
           }
@@ -732,9 +733,9 @@ struct QqBotPage {
   build() {
     Column() {
       PageHeader({
-        title: 'QQ 机器人',
-        subtitle: '腾讯官方插件' + (this.status() && this.status()!.version ? ' · ' + this.status()!.version : ''),
-        actionText: '刷新',
+        title: T('qq_bot'),
+        subtitle: T('tencent_official_plugin') + (this.status() && this.status()!.version ? ' · ' + this.status()!.version : ''),
+        actionText: T('refresh'),
         onBack: () => {
           router.back();
         },
@@ -750,7 +751,7 @@ struct QqBotPage {
         .justifyContent(FlexAlign.Center)
       } else if (!this.view) {
         Column() {
-          InfoBanner({ text: this.errorText ? this.errorText : '加载失败', tone: 'error', actionText: '重试', onAction: () => {
+          InfoBanner({ text: this.errorText ? this.errorText : T('failed_to_load'), tone: 'error', actionText: T('retry'), onAction: () => {
             void this.load(false);
           } })
         }

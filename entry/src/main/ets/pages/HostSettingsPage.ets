@@ -18,6 +18,7 @@ import {
   ApiError, HostSecretSlot, HostSettingField, HostSettingsInfo, HostSettingsNamespace
 } from '../common/Models';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 
 const ROW_HEADER: string = 'header';
 const ROW_FIELD: string = 'field';
@@ -44,10 +45,10 @@ function valueOf(n: HostSettingsNamespace, key: string): Object | undefined {
 
 function display(v: Object | undefined): string {
   if (v === undefined || v === null) {
-    return '（未设置）';
+    return T('not_set');
   }
   if (typeof v === 'string') {
-    return (v as string) === '' ? '（空）' : v as string;
+    return (v as string) === '' ? T('empty') : v as string;
   }
   if (typeof v === 'number' || typeof v === 'boolean') {
     return String(v);
@@ -57,7 +58,7 @@ function display(v: Object | undefined): string {
 }
 
 function secretText(slots: HostSecretSlot[]): string {
-  return slots.map((s: HostSecretSlot) => `${s.path}：${s.set ? '已设置' : '未设置'}`).join('；');
+  return slots.map((s: HostSecretSlot) => `${s.path}：${s.set ? T('set') : T('not_set_2')}`).join('；');
 }
 
 @Entry
@@ -101,7 +102,7 @@ struct HostSettingsPage {
       this.rebuild();
       this.errorText = '';
     } catch (e) {
-      this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+      this.errorText = e instanceof ApiError ? e.userText() : (T('failed_to_read_2') + (e as Error).message);
     } finally {
       this.loading = false;
     }
@@ -120,13 +121,13 @@ struct HostSettingsPage {
       }
       out.push({
         key: 'h:' + n.ns + ':' + n.revision, kind: ROW_HEADER, ns: n.ns, revision: n.revision, applies: n.applies,
-        field: empty, text: n.applies === 'restart' ? '改动需重启 DSH 生效' : '改动即时生效'
+        field: empty, text: n.applies === 'restart' ? T('changes_take_effect_after_restarting') : T('changes_take_effect_immediately')
       });
       for (const f of matched) {
         if (f.type === 'map') {
           out.push({
             key: 'm:' + n.ns + ':' + f.key, kind: ROW_NOTE, ns: n.ns, revision: n.revision, applies: n.applies, field: f,
-            text: `${f.key}：键值映射，手机上只读 —— ${display(valueOf(n, f.key))}`
+            text: TF('key_value_map_read_only_on_the_phone', f.key, display(valueOf(n, f.key)))
           });
           continue;
         }
@@ -138,13 +139,13 @@ struct HostSettingsPage {
       if (fields.length === 0) {
         out.push({
           key: 'v:' + n.ns + ':' + n.revision, kind: ROW_NOTE, ns: n.ns, revision: n.revision, applies: n.applies,
-          field: empty, text: `宿主没有给出可编辑字段，只读：${display(n.value === null ? undefined : n.value)}`
+          field: empty, text: TF('the_host_offered_no_editable_fields', display(n.value === null ? undefined : n.value))
         });
       }
       if (n.secrets.length > 0) {
         out.push({
           key: 's:' + n.ns, kind: ROW_NOTE, ns: n.ns, revision: n.revision, applies: n.applies, field: empty,
-          text: `密钥（只读，请在电脑端修改）：${secretText(n.secrets)}`
+          text: TF('secret_read_only_change_it_on_the', secretText(n.secrets))
         });
       }
     }
@@ -178,11 +179,11 @@ struct HostSettingsPage {
       let ok: boolean = false;
       try {
         const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-          title: '修改宿主设置',
-          message: `把 ${r.ns}.${r.field.key} 改为 ${display(value)}？\n这一项要在电脑上重启 DSH 后才生效。`,
+          title: T('change_host_setting'),
+          message: TF('change_to_this_takes_effect_after', r.ns, r.field.key, display(value)),
           buttons: [
-            { text: '取消', color: '#7A7D83' },
-            { text: '修改', color: '#2F6FEB' }
+            { text: T('cancel'), color: '#7A7D83' },
+            { text: T('edit'), color: '#2F6FEB' }
           ]
         });
         ok = res.index === 1;
@@ -200,13 +201,13 @@ struct HostSettingsPage {
       this.namespaces = this.namespaces.map((n: HostSettingsNamespace) => n.ns === fresh.ns ? fresh : n);
       this.editingKey = '';
       this.rebuild();
-      promptAction.showToast({ message: r.applies === 'restart' ? '已保存，重启 DSH 后生效' : '已保存' });
+      promptAction.showToast({ message: r.applies === 'restart' ? T('saved_takes_effect_after_restarting') : T('saved') });
     } catch (e) {
       if (e instanceof ApiError && e.code === 'settings-conflict') {
-        promptAction.showToast({ message: '这一项刚在别处被改过，已刷新，请再改一次' });
+        promptAction.showToast({ message: T('this_item_was_just_changed_elsewhere') });
         await this.load();
       } else {
-        promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '保存失败' });
+        promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('save_failed') });
         this.rebuild();
       }
     } finally {
@@ -218,22 +219,22 @@ struct HostSettingsPage {
     if (r.field.type === 'number') {
       const n: number = Number(this.draft.trim());
       if (this.draft.trim() === '' || isNaN(n)) {
-        promptAction.showToast({ message: '请输入数字' });
+        promptAction.showToast({ message: T('enter_a_number') });
         return;
       }
       if (r.field.min !== undefined && n < r.field.min) {
-        promptAction.showToast({ message: `不能小于 ${r.field.min}` });
+        promptAction.showToast({ message: TF('must_be_at_least', r.field.min) });
         return;
       }
       if (r.field.max !== undefined && n > r.field.max) {
-        promptAction.showToast({ message: `不能大于 ${r.field.max}` });
+        promptAction.showToast({ message: TF('must_not_exceed', r.field.max) });
         return;
       }
       await this.apply(r, n);
       return;
     }
     if (r.field.required === true && !this.draft.trim()) {
-      promptAction.showToast({ message: '这一项必填' });
+      promptAction.showToast({ message: T('this_field_is_required') });
       return;
     }
     await this.apply(r, this.draft);
@@ -271,7 +272,7 @@ struct HostSettingsPage {
             })
         } else if ((r.field.type === 'string' || r.field.type === 'number') && this.writable &&
           this.editingKey !== r.key) {
-          Text('修改')
+          Text(T('edit'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.accent'))
             .padding(Space.XS)
@@ -315,14 +316,14 @@ struct HostSettingsPage {
               .onChange((v: string) => {
                 this.draft = v;
               })
-            Text(this.busyKey === r.key ? '…' : '保存')
+            Text(this.busyKey === r.key ? '…' : T('save'))
               .fontSize(FontSize.COMPACT)
               .fontColor($r('app.color.accent'))
               .padding(Space.S)
               .onClick(() => {
                 void this.saveDraft(r);
               })
-            Text('取消')
+            Text(T('cancel'))
               .fontSize(FontSize.COMPACT)
               .fontColor($r('app.color.text_secondary'))
               .padding(Space.S)
@@ -342,7 +343,7 @@ struct HostSettingsPage {
         }
       }
       if (r.field.type === 'number' && (r.field.min !== undefined || r.field.max !== undefined)) {
-        Text(`范围 ${r.field.min !== undefined ? r.field.min : '-∞'} ~ ${r.field.max !== undefined ? r.field.max : '∞'}`)
+        Text(TF('range', r.field.min !== undefined ? r.field.min : '-∞', r.field.max !== undefined ? r.field.max : '∞'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .width('100%')
@@ -365,12 +366,12 @@ struct HostSettingsPage {
           .onClick(() => {
             router.back();
           })
-        Text('宿主设置')
+        Text(T('host_settings'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
-        Text('刷新')
+        Text(T('refresh'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -382,7 +383,7 @@ struct HostSettingsPage {
       .height(Size.HEADER)
       .padding({ left: Space.XS, right: Space.S })
 
-      Search({ placeholder: '筛选设置项', value: this.filter })
+      Search({ placeholder: T('filter_settings'), value: this.filter })
         .height(Size.INLINE)
         .backgroundColor($r('app.color.field'))
         .margin({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
@@ -392,7 +393,7 @@ struct HostSettingsPage {
         })
 
       if (!this.writable && !this.loading && !this.errorText) {
-        Text('这台电脑的 DSH 设置当前不可写（宿主未开放写入），只能查看')
+        Text(T('dsh_settings_on_this_computer_aren_t'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.warning'))
           .width('100%')

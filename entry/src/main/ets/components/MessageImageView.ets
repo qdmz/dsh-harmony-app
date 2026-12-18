@@ -4,6 +4,7 @@
 import { MessageImage } from '../common/Models';
 import { loadImageUri } from '../common/ImageLoader';
 import { FontSize, Radius, Size } from '../common/Design';
+import { T } from '../common/I18n';
 
 @Component
 export struct MessageImageView {
@@ -61,7 +62,7 @@ export struct MessageImageView {
           .height('100%')
           .objectFit(this.compact ? ImageFit.Cover : ImageFit.Contain)
       } else if (this.failed) {
-        Text('图片加载失败，点按重试')
+        Text(T('image_failed_to_load_tap_to_retry'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .textAlign(TextAlign.Center)

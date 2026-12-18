@@ -24,6 +24,7 @@ import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { formatTime } from '../common/Util';
 import { CompanionGate, companionDeviceName } from '../components/CompanionGate';
 import { EmptyState, InfoBanner, PageHeader, SectionTitle, Tag } from '../components/Ui';
+import { T, TF } from '../common/I18n';
 
 interface CredRowData {
   id: string;
@@ -108,7 +109,7 @@ struct CredentialsPage {
   }
 
   async unlock(): Promise<void> {
-    const r: AuthOutcome = await requireDeviceAuth('打开凭据安全卡');
+    const r: AuthOutcome = await requireDeviceAuth(T('open_credential_vault'));
     if (r.ok) {
       this.unlocked = true;
       if (r.note) {
@@ -175,7 +176,7 @@ struct CredentialsPage {
     try {
       const err: string | null = await addMcpToDsh(this.api, 'credentials', companionMcpUrl('credentials'),
         'sudo dsh-companion register-dsh credentials');
-      promptAction.showToast({ message: err ? err : '已加到 DSH，新会话里可用' });
+      promptAction.showToast({ message: err ? err : T('added_to_dsh_available_in_new') });
       await this.reload();
     } catch (e) {
       promptAction.showToast({ message: (e as Error).message });
@@ -220,25 +221,25 @@ struct CredentialsPage {
 
   private modeLabel(m: string): string {
     if (m === 'phone') {
-      return '只存手机';
+      return T('phone_only');
     }
     if (m === 'server') {
-      return '服务器自用';
+      return T('server_use');
     }
-    return '两者并存';
+    return T('both');
   }
 
   private modeOptions(): ModeOption[] {
-    const a: ModeOption = { mode: 'phone', desc: '只存手机：agent 需要时你在手机上批准，一次性下发，服务器不落盘' };
-    const b: ModeOption = { mode: 'server', desc: '服务器自用：加密存服务器，agent 可自动用；手机只留站点和用户名' };
-    const c: ModeOption = { mode: 'both', desc: '两者并存：两边都有，默认服务器自动用' };
+    const a: ModeOption = { mode: 'phone', desc: T('phone_only_approve_on_the_phone_when') };
+    const b: ModeOption = { mode: 'server', desc: T('server_use_stored_encrypted_on_the') };
+    const c: ModeOption = { mode: 'both', desc: T('both_present_on_both_sides_the') };
     return [a, b, c];
   }
 
   private tabs(): TabItem[] {
-    const a: TabItem = { index: 0, label: '凭据' };
-    const b: TabItem = { index: 1, label: '审批' + (this.requests.length > 0 ? ` ${this.requests.length}` : '') };
-    const c: TabItem = { index: 2, label: '审计' };
+    const a: TabItem = { index: 0, label: T('credentials') };
+    const b: TabItem = { index: 1, label: T('approval') + (this.requests.length > 0 ? ` ${this.requests.length}` : '') };
+    const c: TabItem = { index: 2, label: T('audit') };
     return [a, b, c];
   }
 
@@ -259,7 +260,7 @@ struct CredentialsPage {
   }
 
   async openEdit(r: CredRowData): Promise<void> {
-    const a: AuthOutcome = await requireDeviceAuth(`查看或编辑 ${r.site} 的凭据`);
+    const a: AuthOutcome = await requireDeviceAuth(TF('view_or_edit_credentials_for', r.site));
     if (!a.ok) {
       promptAction.showToast({ message: a.note });
       return;
@@ -301,11 +302,11 @@ struct CredentialsPage {
       if (this.conn && this.conn.client) {
         await this.conn.client.saveCredential(id, site, c.username, c.mode === 'phone' ? null : password,
           c.mode === 'phone' ? null : totp, c.note, c.mode);
-        promptAction.showToast({ message: '已保存' });
+        promptAction.showToast({ message: T('saved') });
       } else if (c.mode !== 'phone') {
-        promptAction.showToast({ message: '已存到手机；扩展包未连接，服务器端稍后再同步' });
+        promptAction.showToast({ message: T('saved_on_the_phone_the_extension_isn') });
       } else {
-        promptAction.showToast({ message: '已保存' });
+        promptAction.showToast({ message: T('saved') });
       }
       this.editing = false;
       await this.loadLocal();
@@ -319,8 +320,8 @@ struct CredentialsPage {
   async remove(): Promise<void> {
     try {
       const r: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '删除凭据？', message: '手机和服务器上的这条凭据都会删除。',
-        buttons: [{ text: '取消', color: '#7A7C8B' }, { text: '删除', color: '#BA1A1A' }]
+        title: T('delete_credential'), message: T('this_credential_will_be_deleted_from'),
+        buttons: [{ text: T('cancel'), color: '#7A7C8B' }, { text: T('delete'), color: '#BA1A1A' }]
       });
       if (r.index !== 1) {
         return;
@@ -350,10 +351,10 @@ struct CredentialsPage {
     }
     const cred: LocalCred | null = await findLocalCredFor(this.ctx(), jStr(r, 'site'), jStr(r, 'username'));
     if (!cred) {
-      promptAction.showToast({ message: '这台手机上没有这个站点的凭据' });
+      promptAction.showToast({ message: T('no_credential_for_this_site_on_this') });
       return;
     }
-    const a: AuthOutcome = await requireDeviceAuth(`批准把 ${jStr(r, 'site')} 的密码发给服务器浏览器`);
+    const a: AuthOutcome = await requireDeviceAuth(TF('approve_sending_the_password_for_to', jStr(r, 'site')));
     if (!a.ok) {
       promptAction.showToast({ message: a.note });
       return;
@@ -364,7 +365,7 @@ struct CredentialsPage {
       const code: string = sec && sec.totp ? await totpCode(sec.totp) : '';
       await this.conn.client.respond(jStr(r, 'id'), true, cred.username, sec ? sec.password : '', code ? code : null);
       await addLocalAudit(this.ctx(), { at: Date.now(), site: jStr(r, 'site'), purpose: jStr(r, 'purpose'), result: 'approved' });
-      promptAction.showToast({ message: '已批准' });
+      promptAction.showToast({ message: T('approved') });
     } catch (e) {
       promptAction.showToast({ message: (e as Error).message });
     }
@@ -410,7 +411,7 @@ struct CredentialsPage {
       Column() {
         Text(r.site).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text((r.username ? r.username : '—') + (!r.synced ? ' · 未同步到服务器' : (r.note ? ' · ' + r.note : '')))
+        Text((r.username ? r.username : '—') + (!r.synced ? T('not_synced_to_server') : (r.note ? ' · ' + r.note : '')))
           .fontSize(FontSize.SECTION)
           .fontColor(!r.synced ? $r('app.color.warning') : $r('app.color.text_secondary'))
           .maxLines(1)
@@ -441,33 +442,33 @@ struct CredentialsPage {
       if (this.phase === 'ready') {
         if (this.mcpOk) {
           InfoBanner({
-            text: '凭据 MCP 已加到 DSH（服务器名 credentials）：agent 用 list_sites 查看站点、fill_login 在服务器浏览器里登录，看不到密码。',
+            text: T('credentials_mcp_has_been_added_to'),
             tone: 'ok'
           })
         } else {
           InfoBanner({
-            text: '把凭据 MCP 加到 DSH 后，agent 才能用这些凭据自动登录（需要服务器浏览器模块）。', tone: 'warn',
-            actionText: '加到 DSH', onAction: () => {
+            text: T('once_the_credentials_mcp_is_added_to'), tone: 'warn',
+            actionText: T('add_to_dsh'), onAction: () => {
               void this.addMcp();
             }
           })
         }
         if (!this.cdpUp) {
-          InfoBanner({ text: '服务器浏览器没有运行：fill_login 需要它（扩展包 --browser 模块）。凭据仍可保存。', tone: 'warn' })
+          InfoBanner({ text: T('the_server_browser_isn_t_running'), tone: 'warn' })
         }
       } else if (this.phase === 'connecting') {
-        InfoBanner({ text: '正在经加密预览管道连接扩展包…', tone: 'info' })
+        InfoBanner({ text: T('connecting_to_the_extension_through'), tone: 'info' })
       } else {
-        InfoBanner({ text: '服务器未装扩展包（或连不上）：现在只能「只存手机」，agent 无法使用。安装命令见下方。', tone: 'warn' })
+        InfoBanner({ text: T('the_server_has_no_extension'), tone: 'warn' })
       }
       if (this.rows().length === 0 && this.serverOnly().length === 0) {
-        EmptyState({ glyph: '⚿', title: '还没有凭据', text: '点右上角「添加」，选保存位置：只存手机 / 服务器自用 / 两者并存。' })
+        EmptyState({ glyph: '⚿', title: T('no_credentials_yet'), text: T('tap_add_at_the_top_right_and_choose_2') })
       }
       ForEach(this.rows(), (r: CredRowData) => {
         this.credRow(r)
       }, (r: CredRowData) => 'l' + r.id + r.site + r.username + r.mode + r.synced + r.totp)
       if (this.serverOnly().length > 0) {
-        SectionTitle({ text: '只在服务器上（别的手机添加或本机重装前）' })
+        SectionTitle({ text: T('server_only_until_another_phone_adds') })
         ForEach(this.serverOnly(), (r: CredRowData) => {
           this.credRow(r)
         }, (r: CredRowData) => 's' + r.id + r.site + r.username + r.mode)
@@ -475,7 +476,7 @@ struct CredentialsPage {
       if (this.phase === 'not-installed' || this.phase === 'failed' || this.phase === 'needs-pairing') {
         Column() {
           CompanionGate({
-            phase: this.phase, error: this.gateError, feature: '凭据（服务器端）', modules: ['credentials', 'browser'],
+            phase: this.phase, error: this.gateError, feature: T('credentials_server_side'), modules: ['credentials', 'browser'],
             onRetry: () => {
               void this.connect();
             }
@@ -492,26 +493,26 @@ struct CredentialsPage {
   requestsTab() {
     Column() {
       InfoBanner({
-        text: 'agent 调用 fill_login 用到「只存手机」的凭据时，请求出现在这里（3 秒刷新）。批准后密码经端到端加密管道一次性下发，' +
-          '服务器不保存；TOTP 只发当前 6 位码。',
+        text: T('when_the_agent_calls_fill_login_with') +
+          T('not_stored_on_the_server_for_totp'),
         tone: 'info'
       })
       if (this.phase !== 'ready') {
-        EmptyState({ glyph: '⚿', title: '扩展包未连接', text: '' })
+        EmptyState({ glyph: '⚿', title: T('extension_not_connected'), text: '' })
       } else if (this.requests.length === 0) {
-        EmptyState({ glyph: '✓', title: '没有待批准的请求', text: '' })
+        EmptyState({ glyph: '✓', title: T('no_requests_awaiting_approval'), text: '' })
       }
       ForEach(this.requests, (r: Record<string, Object>) => {
         Column() {
-          Text('agent 请求登录 ' + jStr(r, 'site')).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium)
+          Text(T('agent_requests_sign_in') + jStr(r, 'site')).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary')).width('100%')
           if (jStr(r, 'username')) {
-            Text('账号：' + jStr(r, 'username')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary')).width('100%')
+            Text(T('account') + jStr(r, 'username')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary')).width('100%')
           }
-          Text('用途：' + (jStr(r, 'purpose') ? jStr(r, 'purpose') : '（未说明）')).fontSize(FontSize.SECTION)
+          Text(T('purpose') + (jStr(r, 'purpose') ? jStr(r, 'purpose') : T('not_specified'))).fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_secondary')).width('100%')
           Row({ space: Space.S }) {
-            Button('批准')
+            Button(T('approve'))
               .fontSize(FontSize.ROW)
               .enabled(this.reqBusy === '')
               .backgroundColor($r('app.color.accent'))
@@ -519,7 +520,7 @@ struct CredentialsPage {
               .onClick(() => {
                 void this.approve(r);
               })
-            Button('拒绝')
+            Button(T('reject'))
               .fontSize(FontSize.ROW)
               .enabled(this.reqBusy === '')
               .backgroundColor($r('app.color.danger_surface'))
@@ -545,9 +546,9 @@ struct CredentialsPage {
   @Builder
   auditTab() {
     Column() {
-      InfoBanner({ text: '审计只记录时间、站点、用途和结果，不含密码。', tone: 'info' })
+      InfoBanner({ text: T('the_audit_log_records_only_time_site'), tone: 'info' })
       if (this.audit.length > 0) {
-        SectionTitle({ text: '服务器' })
+        SectionTitle({ text: T('server') })
         ForEach(this.audit, (a: Record<string, Object>, i: number) => {
           Column() {
             Row() {
@@ -563,12 +564,12 @@ struct CredentialsPage {
         }, (a: Record<string, Object>, i: number) => 'a' + i + jNum(a, 'at', 0))
       }
       if (this.localAuditList.length > 0) {
-        SectionTitle({ text: '本机（手机批准记录）' })
+        SectionTitle({ text: T('local_phone_approval_records') })
         ForEach(this.localAuditList, (a: LocalAudit, i: number) => {
           Row() {
             Column() {
               Text(a.site).fontSize(FontSize.ROW).fontColor($r('app.color.text_primary'))
-              Text([a.result === 'approved' ? '已批准' : '已拒绝', a.purpose].filter((x: string) => !!x).join(' · '))
+              Text([a.result === 'approved' ? T('approved') : T('rejected'), a.purpose].filter((x: string) => !!x).join(' · '))
                 .fontSize(FontSize.CAPTION).fontColor($r('app.color.text_secondary'))
             }
             .alignItems(HorizontalAlign.Start)
@@ -580,7 +581,7 @@ struct CredentialsPage {
         }, (a: LocalAudit, i: number) => 'la' + i + a.at)
       }
       if (this.audit.length === 0 && this.localAuditList.length === 0) {
-        EmptyState({ glyph: '≡', title: '还没有记录', text: '' })
+        EmptyState({ glyph: '≡', title: T('no_records_yet'), text: '' })
       }
     }
     .width('100%')
@@ -591,34 +592,34 @@ struct CredentialsPage {
   editor() {
     Column() {
       Column() {
-        Text(this.editId ? this.fSite : '添加凭据').fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
+        Text(this.editId ? this.fSite : T('add_credential')).fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary')).width('100%')
         Scroll() {
           Column() {
-            TextInput({ text: this.fSite, placeholder: '站点域名（如 github.com）' })
+            TextInput({ text: this.fSite, placeholder: T('site_domain_e_g_github_com') })
               .margin({ top: Space.S })
               .onChange((v: string) => {
                 this.fSite = v;
               })
-            TextInput({ text: this.fUser, placeholder: '用户名 / 邮箱' })
+            TextInput({ text: this.fUser, placeholder: T('username_email') })
               .margin({ top: Space.S })
               .onChange((v: string) => {
                 this.fUser = v;
               })
             Row({ space: Space.XS }) {
-              TextInput({ text: this.fPass, placeholder: this.passKnown ? '密码' : '密码（服务器上已有，留空不改）' })
+              TextInput({ text: this.fPass, placeholder: this.passKnown ? T('password') : T('password_already_on_the_server_leave') })
                 .type(this.showPass ? InputType.Normal : InputType.Password)
                 .layoutWeight(1)
                 .onChange((v: string) => {
                   this.fPass = v;
                 })
-              Text(this.showPass ? '隐藏' : '显示').fontSize(FontSize.SECTION).fontColor($r('app.color.accent'))
+              Text(this.showPass ? T('hide') : T('show')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent'))
                 .onClick(() => {
                   this.showPass = !this.showPass;
                 })
             }
             .margin({ top: Space.S })
-            TextInput({ text: this.fTotp, placeholder: 'TOTP 密钥（可选，Base32 或 otpauth://）' })
+            TextInput({ text: this.fTotp, placeholder: T('totp_secret_optional_base32_or') })
               .type(this.showPass ? InputType.Normal : InputType.Password)
               .margin({ top: Space.S })
               .onChange((v: string) => {
@@ -626,17 +627,17 @@ struct CredentialsPage {
                 void this.refreshTotp();
               })
             if (this.fTotp && !totpValid(this.fTotp)) {
-              Text('TOTP 密钥格式不对').fontSize(FontSize.CAPTION).fontColor($r('app.color.danger')).width('100%')
+              Text(T('invalid_totp_secret_format')).fontSize(FontSize.CAPTION).fontColor($r('app.color.danger')).width('100%')
             } else if (this.totpNow) {
-              Text('当前验证码 ' + this.totpNow).fontSize(FontSize.CAPTION).fontFamily(MONO_FONT)
+              Text(T('current_code') + this.totpNow).fontSize(FontSize.CAPTION).fontFamily(MONO_FONT)
                 .fontColor($r('app.color.success')).width('100%')
             }
-            TextInput({ text: this.fNote, placeholder: '备注' })
+            TextInput({ text: this.fNote, placeholder: T('note') })
               .margin({ top: Space.S })
               .onChange((v: string) => {
                 this.fNote = v;
               })
-            Text('保存位置').fontSize(FontSize.SECTION).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
+            Text(T('save_location')).fontSize(FontSize.SECTION).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
               .margin({ top: Space.M }).width('100%')
             ForEach(this.modeOptions(), (m: ModeOption) => {
               Row() {
@@ -655,10 +656,10 @@ struct CredentialsPage {
               })
             }, (m: ModeOption) => m.mode + (this.fMode === m.mode))
             if (this.phase !== 'ready' && this.fMode !== 'phone') {
-              Text('扩展包未连接：服务器端暂时无法保存。').fontSize(FontSize.CAPTION).fontColor($r('app.color.danger')).width('100%')
+              Text(T('extension_not_connected_the_server')).fontSize(FontSize.CAPTION).fontColor($r('app.color.danger')).width('100%')
             }
             if (this.editId) {
-              Text('删除这条凭据（手机和服务器）').fontSize(FontSize.SECTION).fontColor($r('app.color.danger'))
+              Text(T('delete_this_credential_phone_and')).fontSize(FontSize.SECTION).fontColor($r('app.color.danger'))
                 .margin({ top: Space.M }).width('100%')
                 .onClick(() => {
                   void this.remove();
@@ -670,14 +671,14 @@ struct CredentialsPage {
         .constraintSize({ maxHeight: 480 })
         Row({ space: Space.S }) {
           Blank()
-          Button('取消')
+          Button(T('cancel'))
             .fontSize(FontSize.ROW)
             .backgroundColor($r('app.color.field'))
             .fontColor($r('app.color.text_primary'))
             .onClick(() => {
               this.editing = false;
             })
-          Button(this.busy ? '保存中…' : '保存')
+          Button(this.busy ? T('saving_2') : T('save'))
             .fontSize(FontSize.ROW)
             .enabled(this.canSave())
             .backgroundColor($r('app.color.accent'))
@@ -707,8 +708,8 @@ struct CredentialsPage {
     Stack() {
       Column() {
         PageHeader({
-          title: '凭据', subtitle: '密码不经过 AI · 系统身份认证保护',
-          actionText: this.unlocked && this.tab === 0 ? '添加' : '刷新',
+          title: T('credentials'), subtitle: T('passwords_never_go_through_the_ai'),
+          actionText: this.unlocked && this.tab === 0 ? T('add') : T('refresh'),
           onBack: () => {
             router.back();
           },
@@ -725,8 +726,8 @@ struct CredentialsPage {
         })
         if (!this.unlocked) {
           Column() {
-            EmptyState({ glyph: '⚿', title: '凭据已锁定', text: this.lockNote ? this.lockNote : '凭据受系统锁屏 / 生物识别保护，验证后才能查看。' })
-            Button('验证后查看')
+            EmptyState({ glyph: '⚿', title: T('credentials_locked'), text: this.lockNote ? this.lockNote : T('credentials_are_protected_by_the') })
+            Button(T('verify_to_view'))
               .fontSize(FontSize.ROW)
               .backgroundColor($r('app.color.accent'))
               .fontColor($r('app.color.text_on_accent'))

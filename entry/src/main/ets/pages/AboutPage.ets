@@ -10,6 +10,7 @@ import { MC_INSTALL_COMMAND, MC_REPO_URL } from '../common/MobileChannels';
 import { FontSize, Radius, Space } from '../common/Design';
 import { openLinkOrCopy } from '../common/Util';
 import { CmdBox, PageHeader, SectionTitle } from '../components/Ui';
+import { T, TF } from '../common/I18n';
 
 const PROJECT_URL: string = 'https://github.com/qdmz/dsh-harmony-app';
 
@@ -30,13 +31,13 @@ struct AboutPage {
 
   private links(): LinkItem[] {
     const a: LinkItem = {
-      glyph: '★', title: '觉得好用？去 GitHub 点个 Star ⭐', sub: PROJECT_URL, url: PROJECT_URL, highlight: true
+      glyph: '★', title: T('find_it_useful_give_it_a_star_on'), sub: PROJECT_URL, url: PROJECT_URL, highlight: true
     };
     const b: LinkItem = {
-      glyph: '✉', title: '消息通道插件 dsh-mobile-channels', sub: MC_REPO_URL, url: MC_REPO_URL, highlight: false
+      glyph: '✉', title: T('message_channels_plugin_dsh_mobile'), sub: MC_REPO_URL, url: MC_REPO_URL, highlight: false
     };
     const c: LinkItem = {
-      glyph: '⚙', title: '服务器扩展包 DSH Mobile Companion', sub: COMPANION_DOCS, url: COMPANION_DOCS, highlight: false
+      glyph: '⚙', title: T('server_extension_dsh_mobile'), sub: COMPANION_DOCS, url: COMPANION_DOCS, highlight: false
     };
     return [a, b, c];
   }
@@ -44,7 +45,7 @@ struct AboutPage {
   build() {
     Column() {
       PageHeader({
-        title: '关于', subtitle: `DSH 鸿蒙客户端 ${APP_VERSION}`, actionText: '',
+        title: T('about'), subtitle: TF('dsh_harmonyos_client', APP_VERSION), actionText: '',
         onBack: () => {
           router.back();
         }
@@ -53,15 +54,15 @@ struct AboutPage {
         Column() {
           Column() {
             Image($r('app.media.app_icon')).width(72).height(72).borderRadius(18)
-            Text('DSH 移动端（鸿蒙）').fontSize(FontSize.H2).fontWeight(FontWeight.Medium)
+            Text(T('dsh_mobile_harmonyos')).fontSize(FontSize.H2).fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary')).margin({ top: Space.M })
-            Text(`版本 ${APP_VERSION} · 协议 dsh-mobile v2（端到端加密信封）`).fontSize(FontSize.SECTION)
+            Text(TF('version_protocol_dsh_mobile_v2_end', APP_VERSION)).fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary')).margin({ top: Space.XS })
           }
           .width('100%')
           .padding({ top: Space.XL, bottom: Space.L })
 
-          SectionTitle({ text: '项目' })
+          SectionTitle({ text: T('projects') })
           Column() {
             ForEach(this.links(), (l: LinkItem, i: number) => {
               Column() {
@@ -101,21 +102,21 @@ struct AboutPage {
           .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
-          SectionTitle({ text: '纯 DSH 与扩展包' })
-          Text('只装 DSH 和移动端插件时：会话、文件、工作区与 Git、插件、模型渠道、定时任务、宿主设置都能用。' +
-            '消息通道（企业微信 / 飞书 / 微信 / 钉钉 / Telegram / QQ）需要 DSH 插件 dsh-mobile-channels；' +
-            '凭据、连接器、终端、服务器浏览器需要在服务器上装扩展包 DSH Mobile Companion。没装时对应页面只显示安装命令，不会报错。')
+          SectionTitle({ text: T('plain_dsh_and_extensions') })
+          Text(T('with_only_dsh_and_the_mobile_plugin') +
+            T('message_channels_wecom_feishu_wechat') +
+            T('credentials_connectors_terminal_and'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_secondary'))
             .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE })
-          SectionTitle({ text: '安装消息通道插件（运行 DSH 的用户，不要 sudo）' })
+          SectionTitle({ text: T('install_the_message_channels_plugin') })
           CmdBox({ cmd: MC_INSTALL_COMMAND })
-          SectionTitle({ text: '安装服务器扩展包（全部模块，root）' })
+          SectionTitle({ text: T('install_server_extension_all_modules') })
           CmdBox({ cmd: COMPANION_INSTALL_ALL })
 
-          SectionTitle({ text: '声明' })
-          Text('后端接口按 WNLUO/dsh-mobile-plugin 的移动端接口契约实现；界面与交互参考了社区项目 stlin256/DSH-Harmony（AGPL-3.0）' +
-            '的公开设计说明与安卓客户端 qdmz/dsh-android-app 的功能，代码、图标与截图均为本工程独立制作。')
+          SectionTitle({ text: T('notice') })
+          Text(T('the_backend_follows_the_mobile_api_2') +
+            T('s_public_design_notes_and_the'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, bottom: Space.XXL })

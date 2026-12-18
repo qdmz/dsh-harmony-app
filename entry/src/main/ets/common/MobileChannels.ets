@@ -14,6 +14,7 @@
 import { ApiClient } from './ApiClient';
 import { ApiError, PluginItem } from './Models';
 import { jBool, jNum, jObj, jObjs, jStr, jStrs, parseObj } from './Companion';
+import { T, TF } from './I18n';
 
 export const MC_SERVICE: string = 'dsh-mobile-channels';
 export const MC_PREFIX: string = '/api/dsh-channels/v1';
@@ -255,28 +256,28 @@ export function normalizeKind(kind: string): string {
 function builtinFields(kind: string): ChannelField[] {
   const k: string = normalizeKind(kind);
   if (k === 'wecom') {
-    return [sf('botId', 'Bot ID', '企业微信智能机器人（长连接模式）的 BotID'), sf('secret', 'Secret', ''),
-      cf('welcome', '进入会话欢迎语', '可选', [])];
+    return [sf('botId', 'Bot ID', T('botid_of_the_wecom_smart_bot_long')), sf('secret', 'Secret', ''),
+      cf('welcome', T('welcome_message_when_entering_a'), T('optional'), [])];
   }
   if (k === 'feishu') {
-    return [sf('appId', 'App ID', '飞书开放平台自建应用凭证'), sf('appSecret', 'App Secret', ''),
-      cf('domain', '区域', 'feishu = 飞书（国内），lark = Lark（海外）', ['feishu', 'lark'])];
+    return [sf('appId', 'App ID', T('app_credentials_of_a_feishu_open')), sf('appSecret', 'App Secret', ''),
+      cf('domain', T('region'), T('feishu_feishu_mainland_china_lark'), ['feishu', 'lark'])];
   }
   if (k === 'wechat') {
-    return [cf('routeTag', '路由标签（可选）', '一般留空', [])];
+    return [cf('routeTag', T('route_tag_optional'), T('usually_leave_empty'), [])];
   }
   if (k === 'dingtalk') {
-    return [sf('appKey', 'AppKey（Client ID）', '钉钉开放平台应用的 Stream 模式机器人'),
-      sf('appSecret', 'AppSecret（Client Secret）', ''), cf('robotCode', 'robotCode（可选）', '默认同 AppKey', [])];
+    return [sf('appKey', 'AppKey（Client ID）', T('stream_mode_bot_of_a_dingtalk_open')),
+      sf('appSecret', 'AppSecret（Client Secret）', ''), cf('robotCode', T('robotcode_optional'), T('defaults_to_appkey'), [])];
   }
   if (k === 'telegram') {
-    return [sf('botToken', 'Bot Token', '在 @BotFather 创建机器人得到'),
-      cf('proxy', '代理（可选）', 'http:// https:// socks5:// socks5h://，可带 user:pass@（密码由插件转存为凭据，之后显示为 ***@主机:端口）。' +
-        '中国大陆服务器需要。从未设置时用宿主环境变量 DSH_CHANNELS_TELEGRAM_PROXY；清空后保存 = 直连', []),
-      cf('parseMode', '消息格式', 'html = 渲染 Markdown（默认），plain = 纯文本', ['html', 'plain'])];
+    return [sf('botToken', 'Bot Token', T('create_a_bot_with_botfather_to_get')),
+      cf('proxy', T('proxy_optional'), T('http_https_socks5_socks5h_may') +
+        T('needed_for_servers_in_mainland_china'), []),
+      cf('parseMode', T('message_format'), T('html_render_markdown_default_plain'), ['html', 'plain'])];
   }
   if (k === 'yuanbao') {
-    return [sf('appKey', 'AppID', '元宝 App「派 → 我的 Bot」里复制'), sf('appSecret', 'AppSecret', '')];
+    return [sf('appKey', 'AppID', T('copy_it_in_yuanbao_app_bot')), sf('appSecret', 'AppSecret', '')];
   }
   return [];
 }
@@ -315,8 +316,8 @@ export function kindLabel(kind: string, hostLabel: string): string {
   }
   const k: string = normalizeKind(kind);
   const map: Record<string, string> = {
-    'wechat': '微信 ClawBot', 'wecom': '企业微信', 'feishu': '飞书', 'qq': 'QQ 机器人', 'dingtalk': '钉钉',
-    'telegram': 'Telegram', 'yuanbao': '元宝 Bot'
+    'wechat': T('wechat_clawbot'), 'wecom': T('wecom'), 'feishu': T('feishu'), 'qq': T('qq_bot'), 'dingtalk': T('dingtalk'),
+    'telegram': 'Telegram', 'yuanbao': T('yuanbao_bot')
   };
   const v: string | undefined = map[k];
   return v !== undefined ? v : kind;
@@ -336,7 +337,7 @@ export function kindColor(kind: string): string {
 export function kindGlyph(kind: string): string {
   const k: string = normalizeKind(kind);
   const map: Record<string, string> = {
-    'wechat': '微', 'wecom': '企', 'feishu': '飞', 'qq': 'Q', 'dingtalk': '钉', 'telegram': 'T', 'yuanbao': '元'
+    'wechat': T('w'), 'wecom': T('wc'), 'feishu': T('f'), 'qq': 'Q', 'dingtalk': T('d'), 'telegram': 'T', 'yuanbao': T('y')
   };
   const v: string | undefined = map[k];
   return v !== undefined ? v : (kind ? kind.substring(0, 1).toUpperCase() : '?');
@@ -355,12 +356,12 @@ function chip(text: string, tone: string): StateChip {
 
 export function channelStateChip(s: string): StateChip {
   const map: Record<string, StateChip> = {
-    'online': chip('在线', 'ok'), 'connecting': chip('连接中', 'neutral'), 'reconnecting': chip('重连中', 'neutral'),
-    'paused': chip('已暂停', 'neutral'), 'stopped': chip('已停用', 'neutral'), 'needs_login': chip('需要登录', 'bad'),
-    'kicked': chip('被挤下线', 'bad'), 'error': chip('出错', 'bad'), 'external': chip('官方插件', 'neutral')
+    'online': chip(T('online'), 'ok'), 'connecting': chip(T('connecting'), 'neutral'), 'reconnecting': chip(T('reconnecting'), 'neutral'),
+    'paused': chip(T('paused'), 'neutral'), 'stopped': chip(T('disabled_2'), 'neutral'), 'needs_login': chip(T('sign_in_required'), 'bad'),
+    'kicked': chip(T('signed_out_by_another_login'), 'bad'), 'error': chip(T('error_2'), 'bad'), 'external': chip(T('official_plugin'), 'neutral')
   };
   const v: StateChip | undefined = map[s];
-  return v !== undefined ? v : chip(s || '未知', 'neutral');
+  return v !== undefined ? v : chip(s || T('unknown'), 'neutral');
 }
 
 export function maturityLabel(m: string): string {
@@ -368,10 +369,10 @@ export function maturityLabel(m: string): string {
     return 'Beta';
   }
   if (m === 'skeleton') {
-    return '预览';
+    return T('preview');
   }
   if (m === 'external') {
-    return '官方插件';
+    return T('official_plugin');
   }
   return '';
 }
@@ -379,10 +380,10 @@ export function maturityLabel(m: string): string {
 /** QQ 官方插件状态词 → 中文（未知的原样显示）。 */
 export function qqStateChip(state: string): StateChip {
   const map: Record<string, StateChip> = {
-    'needs-config': chip('待配置', 'neutral'), 'active': chip('运行中', 'ok'), 'not-installed': chip('未安装', 'neutral'),
-    'installed-not-loaded': chip('未加载', 'neutral'), 'failed': chip('加载失败', 'bad'), 'disabled': chip('已禁用', 'neutral'),
-    'pending': chip('加载中', 'neutral'), 'loading': chip('加载中', 'neutral'), 'unloading': chip('卸载中', 'neutral'),
-    '': chip('未知', 'neutral'), 'unknown': chip('未知', 'neutral')
+    'needs-config': chip(T('needs_setup'), 'neutral'), 'active': chip(T('running'), 'ok'), 'not-installed': chip(T('not_installed'), 'neutral'),
+    'installed-not-loaded': chip(T('not_loaded'), 'neutral'), 'failed': chip(T('failed_to_load'), 'bad'), 'disabled': chip(T('disabled'), 'neutral'),
+    'pending': chip(T('loading'), 'neutral'), 'loading': chip(T('loading'), 'neutral'), 'unloading': chip(T('uninstalling'), 'neutral'),
+    '': chip(T('unknown'), 'neutral'), 'unknown': chip(T('unknown'), 'neutral')
   };
   const v: StateChip | undefined = map[state];
   return v !== undefined ? v : chip(state, 'neutral');
@@ -395,18 +396,18 @@ export function mcErrText(e: Object): string {
   }
   const a: ApiError = e as ApiError;
   const map: Record<string, string> = {
-    'permission-denied': '这台手机没有「写」权限：请在电脑端 DSH 的设备管理里把它改为可写（files.write）后重试',
-    'window-expired': '微信 24 小时窗口已过：先在微信里给 ClawBot 发一条消息，再推送',
-    'channel-offline': '通道不在线',
-    'no-approval': '这条审批已超时或已被处理',
-    'use-official-plugin': 'QQ 请使用腾讯官方插件 @tencent-connect/dsh-qqbot',
-    'sdk-missing': '宿主缺少该通道的可选依赖（如飞书 SDK），请在电脑端按插件 README 补装',
-    'bad-proxy': '代理地址格式不对：支持 http:// https:// socks5:// socks5h://，可带 user:pass@',
-    'bad-pin': '数字格式不对（4–8 位）',
-    'qqbot/not-loaded': '当前 DSH 没加载官方 QQ 插件（或版本太旧，没有配置接口），请升级插件后重启 DSH',
-    'config/conflict': '配置在别处被改过，已刷新，请重新保存',
-    'config/account-changed': '配置在别处被改过，已刷新，请重新保存',
-    'bind/invalid-credentials': 'AppID 和 AppSecret 都要填'
+    'permission-denied': T('this_phone_has_no_write_permission'),
+    'window-expired': T('wechat_24_hour_window_expired_send'),
+    'channel-offline': T('channel_offline'),
+    'no-approval': T('this_approval_has_timed_out_or_was'),
+    'use-official-plugin': T('for_qq_use_tencents_official_plugin'),
+    'sdk-missing': T('the_host_is_missing_an_optional'),
+    'bad-proxy': T('invalid_proxy_format_supports_http'),
+    'bad-pin': T('invalid_number_format_4_8_digits'),
+    'qqbot/not-loaded': T('the_current_dsh_hasn_t_loaded_the'),
+    'config/conflict': T('the_configuration_was_changed'),
+    'config/account-changed': T('the_configuration_was_changed'),
+    'bind/invalid-credentials': T('both_appid_and_appsecret_are')
   };
   const v: string | undefined = map[a.code];
   if (v !== undefined) {
@@ -538,7 +539,7 @@ export function unwrapOuter(outer: Record<string, Object>, path: string): Record
     }
     let msg: string = jStr(eo, 'message') || jStr(inner, 'message');
     if (!msg) {
-      msg = inner === null && text ? text.substring(0, 160) : `请求失败（HTTP ${status}）`;
+      msg = inner === null && text ? text.substring(0, 160) : TF('request_failed_http', status);
     }
     throw new ApiError(status, code, `${msg}（channels ${path}）`);
   }
@@ -616,23 +617,23 @@ export interface QqView {
 
 export function qqHeadChip(s: QqStatus): StateChip {
   if (qqBound(s) && s.connState === 'online') {
-    return chip('在线', 'ok');
+    return chip(T('online'), 'ok');
   }
   if (qqBound(s) && s.connState) {
     const bad: boolean = s.connState === 'failed' || s.connState === 'error';
-    return chip(bad ? '连接失败' : '连接中', bad ? 'bad' : 'neutral');
+    return chip(bad ? T('connection_failed') : T('connecting'), bad ? 'bad' : 'neutral');
   }
   if (qqBound(s)) {
-    return chip('已绑定', 'ok');
+    return chip(T('bound'), 'ok');
   }
   if (s.loaded && s.bindPhase === 'waiting') {
-    return chip('待扫码', 'neutral');
+    return chip(T('awaiting_scan'), 'neutral');
   }
   if (s.loaded && s.bindPhase === 'saving') {
-    return chip('保存中', 'neutral');
+    return chip(T('saving'), 'neutral');
   }
   if (s.loaded && s.bindPhase === 'failed') {
-    return chip('绑定失败', 'bad');
+    return chip(T('binding_failed'), 'bad');
   }
   return qqStateChip(s.state);
 }

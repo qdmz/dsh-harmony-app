@@ -16,6 +16,24 @@
 - New permission: `ohos.permission.ACCESS_BIOMETRIC`.
 - Verified in the sandbox with tscheck; the self-test run under a Node simulation of HarmonyOS GCM init rules reproduces the 1.0.5 failure and passes 21/21 on 1.0.6. Not yet compiled in DevEco or run on a device.
 
+## 1.0.6 补充（同一版本号 1000006，2026-12-18）/ 1.0.6 addendum
+
+**中文**
+
+- 新增：排队坞（编辑 / 撤回 / 改插话）、本轮摘要卡、语音输入（电脑转写优先、手机识别回落）、旁问（插件不支持时如实提示）、团队模式、Forge 只读、定时任务详情与运行记录、Git 概览、移动会话到工作区、全局审批弹窗、英文界面与语言切换（设置 → 语言）。
+- 设置新增：语言（跟随系统 / 中文 / English）、语音输入（自动 / 电脑 / 手机）、全局审批弹窗开关。
+- 新权限：`ohos.permission.MICROPHONE`（语音输入，首次使用时申请）。
+- 未改：`E2ee.ets` 仍与 v1.0.5 逐字节相同；版本号仍为 1.0.6 / 1000006。
+- 验证：沙箱 tscheck 与基线一致；Node 单测 43/43 + 新增 47/47（WAV 头、排队、摘要、语音能力、/monitor、Git 概览、定时记录、中英文表）；协议自检模拟 21/21。未在 DevEco / 真机编译运行。
+
+**English**
+
+- New: queue dock (edit / withdraw / steer), turn summary card, voice input (computer transcription first, phone recognition fallback), side question (honest message when the plugin doesn't support it), team mode, read-only Forge, schedule details with run history, Git overview, move session to workspace, global approval popup, English UI with a language switch.
+- Settings: Language (System / 中文 / English), Voice input (Auto / Computer / Phone), global approval popup on/off.
+- New permission: `ohos.permission.MICROPHONE` (requested on first use).
+- Unchanged: `E2ee.ets` is still byte-identical to v1.0.5; version stays 1.0.6 / 1000006.
+- Verified with sandbox tscheck (baseline-equal), Node tests 43/43 + 47/47 new, self-test simulation 21/21. Not yet compiled in DevEco or run on a device.
+
 ## 1.0.5（versionCode 1000005，2026-12-16）
 
 见 README「1.0.5 更新内容」/ see README.

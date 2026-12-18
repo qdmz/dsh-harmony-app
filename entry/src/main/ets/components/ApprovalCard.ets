@@ -5,6 +5,7 @@
  */
 import { ApprovalRequest } from '../common/Models';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 
 @Component
 export struct ApprovalCard {
@@ -20,13 +21,13 @@ export struct ApprovalCard {
     if (this.request.reason) {
       return this.request.reason;
     }
-    return `工具「${this.request.toolName ? this.request.toolName : '未知'}」请求越权执行`;
+    return TF('tool_requests_elevated_execution', this.request.toolName ? this.request.toolName : T('unknown'));
   }
 
   build() {
     Column() {
       Row() {
-        Text('需要你的批准')
+        Text(T('needs_your_approval'))
           .fontSize(FontSize.SECTION)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.warning'))
@@ -69,7 +70,7 @@ export struct ApprovalCard {
           .margin({ top: Space.S })
       }
       if (this.rejecting) {
-        TextInput({ placeholder: '拒绝理由（可选）', text: this.reason })
+        TextInput({ placeholder: T('reason_for_rejecting_optional'), text: this.reason })
           .height(Size.INLINE)
           .fontSize(FontSize.ROW)
           .backgroundColor($r('app.color.field'))
@@ -87,7 +88,7 @@ export struct ApprovalCard {
           .width('100%')
       }
       Row() {
-        Button(this.rejecting ? '确认拒绝' : '拒绝', { type: ButtonType.Normal })
+        Button(this.rejecting ? T('confirm_rejection') : T('reject'), { type: ButtonType.Normal })
           .height(Size.INLINE)
           .layoutWeight(1)
           .fontSize(FontSize.ROW)
@@ -102,7 +103,7 @@ export struct ApprovalCard {
             }
             this.onDecide('rejected', this.reason.trim());
           })
-        Button(this.busy ? '提交中…' : '允许一次', { type: ButtonType.Normal })
+        Button(this.busy ? T('committing') : T('allow_once'), { type: ButtonType.Normal })
           .height(Size.INLINE)
           .layoutWeight(1)
           .fontSize(FontSize.ROW)
