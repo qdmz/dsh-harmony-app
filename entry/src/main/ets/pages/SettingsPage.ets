@@ -9,6 +9,7 @@
  *  - 凭据：当前宿主的设备 ID、密钥标识、凭据到期时间；重新配对只影响当前条
  *    （尽力吊销本机凭据 → 删该条与它的缓存 → 回配对页重扫；其它宿主不动）。
  *  - 外观：跟随系统 / 浅色 / 深色。通知：完成与待处理提醒开关。
+ *  - 语言（跟随系统 / 中文 / English）、语音输入（自动 / 电脑 / 手机）、全局审批弹窗开关（1.0.6）。
  *  - 工具：自动化、宿主设置、模型渠道、接口控制台、网页版、工作区与 Git、
  *    插件管理（含自更新）、协议自检（官方测试向量）。
  *  - 关于：版本号、协议版本、契约来源与设计参考声明。
@@ -20,11 +21,15 @@ import bundleManager from '@ohos.bundle.bundleManager';
 import { ApiClient } from '../common/ApiClient';
 import { ApiError, ConnectCandidate, ConnectionInfo, DeviceIdentity, HostSession } from '../common/Models';
 import {
-  listHostSessions, loadHostSession, loadOrCreateDeviceIdentity, removeHostSession, saveHostSession, setCurrentHost
+  getSetting, listHostSessions, loadHostSession, loadOrCreateDeviceIdentity, putSetting, removeHostSession,
+  saveHostSession, setCurrentHost
 } from '../common/Store';
 import { clearHostCache } from '../common/ChatCache';
 import { runE2eeSelfTest, SelfTestStep } from '../common/E2eeSelfTest';
-import { loadAndApplyTheme, saveTheme } from '../common/Theme';
+import { loadAndApplyLanguage, loadAndApplyTheme, saveLanguage, saveTheme } from '../common/Theme';
+import { LANG_EN, LANG_SYSTEM, LANG_ZH } from '../common/I18n';
+import { invalidateVoiceCaps, SETTING_VOICE_MODE, VOICE_AUTO, VOICE_HOST, VOICE_PHONE } from '../common/Voice';
+import { SETTING_GLOBAL_APPROVAL } from '../common/ApprovalHub';
 import { isNotifyEnabled, setNotifyEnabled } from '../common/Notifier';
 import { FontSize, Radius, Size, Space, THEME_DARK, THEME_LIGHT, THEME_SYSTEM } from '../common/Design';
 import { copyText, formatTime } from '../common/Util';
@@ -52,6 +57,9 @@ struct SettingsPage {
   @State pingText: string = '';
   @State busy: boolean = false;
   @State versionText: string = '';
+  @State voiceMode: string = VOICE_AUTO;
+  @State langMode: string = LANG_SYSTEM;
+  @State globalApproval: boolean = true;
   private client: ApiClient | null = null;
   private shown: boolean = false;
 
@@ -70,6 +78,9 @@ struct SettingsPage {
     }
     this.themeMode = await loadAndApplyTheme(ctx);
     this.notifyOn = await isNotifyEnabled(ctx);
+    this.voiceMode = await getSetting(ctx, SETTING_VOICE_MODE, VOICE_AUTO);
+    this.langMode = await loadAndApplyLanguage(ctx);
+    this.globalApproval = (await getSetting(ctx, SETTING_GLOBAL_APPROVAL, '1')) === '1';
     this.identity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
     await this.reloadHosts();
   }
@@ -319,6 +330,80 @@ struct SettingsPage {
     } else {
       router.pushUrl({ url: 'pages/PairPage' });
     }
+  }
+
+  private voiceChoices(): ThemeChoice[] {
+    const a: ThemeChoice = { mode: VOICE_AUTO, label: '自动' };
+    const b: ThemeChoice = { mode: VOICE_HOST, label: '电脑识别' };
+    const c: ThemeChoice = { mode: VOICE_PHONE, label: '手机识别' };
+    return [a, b, c];
+  }
+
+  private langChoices(): ThemeChoice[] {
+    const a: ThemeChoice = { mode: LANG_SYSTEM, label: '跟随系统' };
+    const b: ThemeChoice = { mode: LANG_ZH, label: '中文' };
+    const c: ThemeChoice = { mode: LANG_EN, label: 'English' };
+    return [a, b, c];
+  }
+
+  private voiceHint(): string {
+    if (this.voiceMode === VOICE_HOST) {
+      return '录音发到电脑上的 DSH 转写；电脑不支持时提示，不改用手机';
+    }
+    if (this.voiceMode === VOICE_PHONE) {
+      return '用手机系统的语音识别，不经过电脑';
+    }
+    return '电脑支持语音转写时用电脑，否则用手机系统识别';
+  }
+
+  /** 切换界面语言：重新装配资源后重建页面栈，让已打开的页面也换成新语言。 */
+  async changeLanguage(lang: string): Promise<void> {
+    if (lang === this.langMode) {
+      return;
+    }
+    this.langMode = lang;
+    await saveLanguage(this.ctx(), lang);
+    try {
+      router.clear();
+      await router.replaceUrl({ url: 'pages/SessionListPage' });
+      await router.pushUrl({ url: 'pages/SettingsPage' });
+    } catch (e) {
+      promptAction.showToast({ message: '语言已切换，部分页面重新打开后生效' });
+    }
+  }
+
+  private pick(kind: string, mode: string): void {
+    if (kind === 'lang') {
+      void this.changeLanguage(mode);
+    } else {
+      this.voiceMode = mode;
+      invalidateVoiceCaps();
+      void putSetting(this.ctx(), SETTING_VOICE_MODE, mode);
+    }
+  }
+
+  /** 两组单选（语言 / 语音）。在 Builder 里直接读状态，切换后才会刷新。 */
+  @Builder
+  choiceRow(kind: string) {
+    Row() {
+      ForEach(kind === 'lang' ? this.langChoices() : this.voiceChoices(), (t: ThemeChoice) => {
+        Text(t.label)
+          .fontSize(FontSize.COMPACT)
+          .fontColor((kind === 'lang' ? this.langMode : this.voiceMode) === t.mode ?
+            $r('app.color.text_on_accent') : $r('app.color.text_primary'))
+          .backgroundColor((kind === 'lang' ? this.langMode : this.voiceMode) === t.mode ?
+            $r('app.color.accent') : $r('app.color.field'))
+          .borderRadius(Radius.CHIP)
+          .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+          .margin({ right: Space.S })
+          .onClick(() => {
+            this.pick(kind, t.mode);
+          })
+      }, (t: ThemeChoice) => `${kind}:${t.mode}:${kind === 'lang' ? this.langMode : this.voiceMode}`)
+    }
+    .width('100%')
+    .height(Size.ROW_STD)
+    .padding({ left: Space.M, right: Space.M })
   }
 
   private themeChoices(): ThemeChoice[] {
@@ -589,6 +674,59 @@ struct SettingsPage {
                 .onChange((on: boolean) => {
                   this.notifyOn = on;
                   void setNotifyEnabled(this.ctx(), on);
+                })
+            }
+            .width('100%')
+            .height(Size.ROW_DOUBLE)
+            .padding({ left: Space.M, right: Space.M })
+          }
+          .backgroundColor($r('app.color.surface_raised'))
+          .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
+          .margin({ left: Space.PAGE, right: Space.PAGE })
+
+          // 语言、语音与审批（1.0.6）
+          this.sectionTitle('语言')
+          Column() {
+            this.choiceRow('lang')
+          }
+          .backgroundColor($r('app.color.surface_raised'))
+          .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
+          .margin({ left: Space.PAGE, right: Space.PAGE })
+
+          this.sectionTitle('语音输入')
+          Column() {
+            this.choiceRow('voice')
+            Text(this.voiceHint())
+              .fontSize(FontSize.CAPTION)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+              .padding({ left: Space.M, right: Space.M, bottom: Space.S })
+          }
+          .backgroundColor($r('app.color.surface_raised'))
+          .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
+          .margin({ left: Space.PAGE, right: Space.PAGE })
+
+          this.sectionTitle('审批')
+          Column() {
+            Row() {
+              Column() {
+                Text('全局审批弹窗')
+                  .fontSize(FontSize.ROW)
+                  .fontColor($r('app.color.text_primary'))
+                Text('App 在前台时，任何会话需要审批都会弹窗（正在看的会话除外）')
+                  .fontSize(FontSize.CAPTION)
+                  .fontColor($r('app.color.text_tertiary'))
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+              Toggle({ type: ToggleType.Switch, isOn: this.globalApproval })
+                .selectedColor($r('app.color.accent'))
+                .onChange((on: boolean) => {
+                  this.globalApproval = on;
+                  void putSetting(this.ctx(), SETTING_GLOBAL_APPROVAL, on ? '1' : '0');
                 })
             }
             .width('100%')
