@@ -37,12 +37,14 @@ interface ProtocolChoice {
   label: string;
 }
 
-const PROTOCOLS: ProtocolChoice[] = [
-  { id: 'openai-completions', label: 'OpenAI 兼容' },
-  { id: 'openai-responses', label: 'OpenAI Responses' },
-  { id: 'anthropic-messages', label: 'Anthropic Messages' },
-  { id: 'google-generative-ai', label: 'Google Gemini' }
-];
+function protocols(): ProtocolChoice[] {
+  return [
+    { id: 'openai-completions', label: 'OpenAI 兼容' },
+    { id: 'openai-responses', label: 'OpenAI Responses' },
+    { id: 'anthropic-messages', label: 'Anthropic Messages' },
+    { id: 'google-generative-ai', label: 'Google Gemini' }
+  ];
+}
 
 /** 表单里的一行模型：勾选 + 可编辑的能力字段（文本形式，保存时再转数字）。 */
 interface DraftModel {
@@ -79,7 +81,7 @@ function keyEnvOf(channelId: string): string {
 }
 
 function protocolLabel(id: string): string {
-  for (const p of PROTOCOLS) {
+  for (const p of protocols()) {
     if (p.id === id) {
       return p.label;
     }
@@ -1030,7 +1032,7 @@ struct ChannelsPage {
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
       Flex({ wrap: FlexWrap.Wrap }) {
-        ForEach(PROTOCOLS, (p: ProtocolChoice) => {
+        ForEach(protocols(), (p: ProtocolChoice) => {
           Text(p.label)
             .fontSize(FontSize.SECTION)
             .fontColor(this.formProtocol === p.id ? $r('app.color.text_on_accent') :

@@ -38,25 +38,29 @@ const MODE_EVERY: string = 'every';
 const MODE_CRON: string = 'cron';
 const MODE_KEEP: string = 'keep';
 
-const UNITS: UnitChoice[] = [
-  { label: '分钟', seconds: 60 },
-  { label: '小时', seconds: 3600 },
-  { label: '天', seconds: 86400 }
-];
+function units(): UnitChoice[] {
+  return [
+    { label: '分钟', seconds: 60 },
+    { label: '小时', seconds: 3600 },
+    { label: '天', seconds: 86400 }
+  ];
+}
 
-const TARGETS: TargetChoice[] = [
-  { kind: 'new_once', label: '新会话（之后复用）' },
-  { kind: 'new', label: '每次新会话' }
-];
+function targets(): TargetChoice[] {
+  return [
+    { kind: 'new_once', label: '新会话（之后复用）' },
+    { kind: 'new', label: '每次新会话' }
+  ];
+}
 
 function splitEvery(seconds: number): UnitChoice {
   if (seconds % 86400 === 0) {
-    return UNITS[2];
+    return units()[2];
   }
   if (seconds % 3600 === 0) {
-    return UNITS[1];
+    return units()[1];
   }
-  return UNITS[0];
+  return units()[0];
 }
 
 function cronLooksValid(expr: string): boolean {
@@ -399,7 +403,7 @@ struct ScheduleEditPage {
                 .onChange((v: string) => {
                   this.everyText = v;
                 })
-              ForEach(UNITS, (u: UnitChoice) => {
+              ForEach(units(), (u: UnitChoice) => {
                 Text(u.label)
                   .fontSize(FontSize.COMPACT)
                   .fontColor(this.everyUnit === u.seconds ? $r('app.color.text_on_accent') : $r('app.color.text_primary'))
@@ -451,7 +455,7 @@ struct ScheduleEditPage {
               .padding({ left: Space.PAGE, right: Space.PAGE })
           } else {
             Flex({ wrap: FlexWrap.Wrap }) {
-              ForEach(TARGETS, (t: TargetChoice) => {
+              ForEach(targets(), (t: TargetChoice) => {
                 this.chip(t.label, this.targetKind === t.kind, () => {
                   this.targetKind = t.kind;
                 })

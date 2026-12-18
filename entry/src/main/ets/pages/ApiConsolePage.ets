@@ -26,21 +26,23 @@ interface CatalogEntry {
 }
 
 /** 内置只读目录：全部 GET，点选即发，不改宿主状态。 */
-const CATALOG: CatalogEntry[] = [
-  { label: '状态快照', method: 'GET', path: '/status', desc: '凭据 / 中转 / p2p 状态' },
-  { label: '连接候选', method: 'GET', path: '/connection-info', desc: '局域网 / 直连 / 中转地址' },
-  { label: '中转诊断', method: 'GET', path: '/relay/diagnostics', desc: 'relay 连通性诊断' },
-  { label: '模型渠道', method: 'GET', path: '/channels', desc: '自建 + 外部渠道清单' },
-  { label: '模型目录', method: 'GET', path: '/llm/models', desc: '各提供方可用模型' },
-  { label: '模型提供方', method: 'GET', path: '/llm/providers', desc: 'provider 名单与生效项' },
-  { label: '插件自更新', method: 'GET', path: '/plugin/self', desc: '运行 / 已装版本与自动更新' },
-  { label: '更新任务状态', method: 'GET', path: '/plugin/update/status', desc: '自更新 apply 进度' },
-  { label: '会话列表', method: 'GET', path: '/sessions', desc: '全部会话摘要' },
-  { label: '宿主插件', method: 'GET', path: '/plugins', desc: '已加载插件清单（只读）' },
-  { label: '工作区', method: 'GET', path: '/workspaces', desc: '工作区清单' },
-  { label: 'Agent 预设', method: 'GET', path: '/agent-presets', desc: '预设目录' },
-  { label: '宿主设置', method: 'GET', path: '/host-settings', desc: '电脑上 DSH 的设置视图' }
-];
+function catalog(): CatalogEntry[] {
+  return [
+    { label: '状态快照', method: 'GET', path: '/status', desc: '凭据 / 中转 / p2p 状态' },
+    { label: '连接候选', method: 'GET', path: '/connection-info', desc: '局域网 / 直连 / 中转地址' },
+    { label: '中转诊断', method: 'GET', path: '/relay/diagnostics', desc: 'relay 连通性诊断' },
+    { label: '模型渠道', method: 'GET', path: '/channels', desc: '自建 + 外部渠道清单' },
+    { label: '模型目录', method: 'GET', path: '/llm/models', desc: '各提供方可用模型' },
+    { label: '模型提供方', method: 'GET', path: '/llm/providers', desc: 'provider 名单与生效项' },
+    { label: '插件自更新', method: 'GET', path: '/plugin/self', desc: '运行 / 已装版本与自动更新' },
+    { label: '更新任务状态', method: 'GET', path: '/plugin/update/status', desc: '自更新 apply 进度' },
+    { label: '会话列表', method: 'GET', path: '/sessions', desc: '全部会话摘要' },
+    { label: '宿主插件', method: 'GET', path: '/plugins', desc: '已加载插件清单（只读）' },
+    { label: '工作区', method: 'GET', path: '/workspaces', desc: '工作区清单' },
+    { label: 'Agent 预设', method: 'GET', path: '/agent-presets', desc: '预设目录' },
+    { label: '宿主设置', method: 'GET', path: '/host-settings', desc: '电脑上 DSH 的设置视图' }
+  ];
+}
 
 const METHODS: string[] = ['GET', 'POST', 'PUT', 'DELETE'];
 
@@ -322,7 +324,7 @@ struct ApiConsolePage {
             .width('100%')
             .margin({ bottom: Space.S })
           Flex({ wrap: FlexWrap.Wrap }) {
-            ForEach(CATALOG, (entry: CatalogEntry) => {
+            ForEach(catalog(), (entry: CatalogEntry) => {
               this.catalogChip(entry)
             }, (entry: CatalogEntry) => entry.method + ' ' + entry.path)
           }

@@ -282,14 +282,14 @@ struct SettingsPage {
     this.selfTestLines = ['自检运行中…'];
     try {
       const steps: SelfTestStep[] = await runE2eeSelfTest();
-      const lines: string[] = steps.map((s: SelfTestStep) => s.ok ? `通过 · ${s.name}` : `失败 · ${s.name}：${s.detail}`);
+      const lines: string[] = steps.map((s: SelfTestStep) => s.ok ? `✓ 通过 · ${s.name}` : `✗ 失败 · ${s.name}：${s.detail}`);
       const bad: SelfTestStep | undefined = steps.find((s: SelfTestStep) => !s.ok);
       if (bad) {
         lines.push('首个失败项的实际值：' + bad.detail);
       }
       this.selfTestLines = lines;
     } catch (e) {
-      this.selfTestLines = ['自检异常：' + (e as Error).message];
+      this.selfTestLines = ['✗ 自检异常：' + (e as Error).message];
     }
   }
 
@@ -809,7 +809,7 @@ struct SettingsPage {
                 ForEach(this.selfTestLines, (line: string) => {
                   Text(line)
                     .fontSize(FontSize.SECTION)
-                    .fontColor(line.startsWith('失败') || line.startsWith('自检异常') ? $r('app.color.danger') :
+                    .fontColor(line.startsWith('✗') ? $r('app.color.danger') :
                       $r('app.color.text_secondary'))
                     .width('100%')
                     .margin({ top: 2 })
