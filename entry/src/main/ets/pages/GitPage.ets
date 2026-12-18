@@ -399,16 +399,25 @@ struct GitPage {
     if (!this.client || this.overviewLoading) {
       return;
     }
+    const forRepo: string = this.repo;
     this.overviewLoading = true;
     this.overviewError = '';
     try {
-      this.overview = parseGitOverview(await this.client.gitOverview(this.workspaceId, this.repo, fresh));
+      const v: GitOverviewView = parseGitOverview(await this.client.gitOverview(this.workspaceId, forRepo, fresh));
+      if (forRepo === this.repo) {
+        this.overview = v;
+      }
     } catch (e) {
-      this.overviewError = this.errText(e as Object);
+      if (forRepo === this.repo) {
+        this.overviewError = this.errText(e as Object);
+      }
     } finally {
-      this.overviewLoading = false;
+      if (forRepo === this.repo) {
+        this.overviewLoading = false;
+      }
     }
   }
+
 
   private ghErrorText(code: string): string {
     if (code === 'not-github') {
@@ -970,8 +979,16 @@ struct GitPage {
                   .borderRadius(Radius.CHIP)
                   .margin({ right: Space.S })
                   .onClick(() => {
-                    this.repo = r.main === true ? '' : r.root;
+                    const next: string = r.main === true ? '' : r.root;
+                    if (next === this.repo) {
+                      return;
+                    }
+                    this.repo = next;
                     this.commits = [];
+                    this.branches = [];
+                    this.overview = null;
+                    this.overviewError = '';
+                    this.overviewLoading = false;
                     void this.refresh();
                   })
               }, (r: GitRepoRef) => r.root)
