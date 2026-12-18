@@ -16,7 +16,13 @@ Control the DSH (DeepSeek Harness) running on your computer or server from a Har
 - **Preview pipe**: client for `/api/mobile/v1/preview` (WebSocket byte pipe + local loopback proxy) used by the companion pages; the computer web UI now opens through the pipe first (works over relays), falling back to the old direct URL.
 - **UI**: indigo #4F5BD5 light / dark palettes with semantic colours, shared cards / banners / empty states / status chips / command boxes; Light / Dark / System switch in Settings.
 - **About** page: project link + Star, channels plugin, companion guide and install commands.
-- Not yet: queued-message edit / withdraw, turn summary card, host speech recognition, side question / team mode / git overview / move session, English UI, global credential-approval popup.
+- **Chat**: queue dock above the composer — edit / withdraw / turn into steer; "queued" / "steered" markers; turn summary card under the last turn (what was done, what was seen, unfinished items, changed and produced files); side question panel (not written to the session, doesn't interrupt the turn; says so plainly when the host plugin doesn't support it); team mode switch; read-only Forge / worktree panel.
+- **Voice input**: mic button in chat. Uses DSH speech transcription on the computer when available (16 kHz audio), otherwise the phone's speech recognition; Settings → Voice input: Auto / Computer / Phone. New permission `ohos.permission.MICROPHONE`, requested on first use.
+- **Global approval popup**: while the app is in the foreground, any session that needs approval pops up on the current page (Allow once / Reject / Open session), except the session you're viewing; can be turned off in Settings. No "always allow" — the plugin has no rules API, so no fake option.
+- **Schedule details**: tap a schedule in Automation for its rule, next run, delivery target and paged run history; run now / edit / pause / resume.
+- **Git overview** tab (commits, contributors, tags, files and lines, 30-day churn, 12-week commits, languages, GitHub stars), recounted when you switch repos.
+- **Move session** to another workspace from the session list.
+- **English UI**: Settings → Language: System / 中文 / English; all UI text lives in `resources/{base,zh_CN,en_US}/element/string.json`.
 
 ## Features vs. what the host has installed
 
