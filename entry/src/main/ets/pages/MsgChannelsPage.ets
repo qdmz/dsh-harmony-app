@@ -474,7 +474,7 @@ struct MsgChannelsPage {
     Column() {
       Row() {
         Stack({ alignContent: Alignment.TopEnd }) {
-          KindBadge({ kind: c.kind, size: 44 })
+          KindBadge({ kind: c.kind, badgeSize: 44 })
           if (c.pendingApprovals > 0) {
             Text(String(c.pendingApprovals))
               .fontSize(FontSize.MICRO)
@@ -550,7 +550,7 @@ struct MsgChannelsPage {
   @Builder
   qqCard() {
     Row() {
-      KindBadge({ kind: 'qq', size: 44 })
+      KindBadge({ kind: 'qq', badgeSize: 44 })
       Column() {
         Text(T('qq_bot')).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
         Text(T('tencent_official_plugin') + (jStr(this.qqRow(), 'version') ? ' · ' + jStr(this.qqRow(), 'version') : ''))
@@ -592,7 +592,7 @@ struct MsgChannelsPage {
                 Divider().color($r('app.color.divider')).margin({ left: 60 })
               }
               Row() {
-                KindBadge({ kind: k.kind, size: 36 })
+                KindBadge({ kind: k.kind, badgeSize: 36 })
                 Text(kindLabel(k.kind, k.label))
                   .fontSize(FontSize.BODY)
                   .fontColor($r('app.color.text_primary'))
@@ -636,7 +636,7 @@ struct MsgChannelsPage {
       ForEach(this.pending, (a: ChannelApproval) => {
         Column() {
           Row() {
-            KindBadge({ kind: this.channelKindOf(a.channelId), size: 36 })
+            KindBadge({ kind: this.channelKindOf(a.channelId), badgeSize: 36 })
             Column() {
               Text(a.toolName ? a.toolName : T('tool_call'))
                 .fontSize(FontSize.ROW)
@@ -813,7 +813,7 @@ struct MsgChannelsPage {
             Column() {
               ForEach(this.info() ? this.info()!.kinds : [], (k: ChannelKind) => {
                 Row() {
-                  KindBadge({ kind: k.kind, size: 36 })
+                  KindBadge({ kind: k.kind, badgeSize: 36 })
                   Column() {
                     Text(kindLabel(k.kind, k.label)).fontSize(FontSize.BODY).fontColor($r('app.color.text_primary'))
                     Text(this.loginText(k)).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
@@ -905,7 +905,7 @@ struct MsgChannelsPage {
     Column() {
       Column() {
         Row() {
-          KindBadge({ kind: this.integrationKind ? this.integrationKind.kind : '', size: 40 })
+          KindBadge({ kind: this.integrationKind ? this.integrationKind.kind : '', badgeSize: 40 })
           Text(this.integrationKind ? kindLabel(this.integrationKind.kind, this.integrationKind.label) : '')
             .fontSize(FontSize.HEADER)
             .fontWeight(FontWeight.Medium)

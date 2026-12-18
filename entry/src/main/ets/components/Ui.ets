@@ -243,21 +243,21 @@ export struct CmdBox {
 @Component
 export struct KindBadge {
   @Prop kind: string = '';
-  @Prop size: number = 40;
+  @Prop badgeSize: number = 40;
 
   build() {
     Stack() {
-      Rect({ width: this.size, height: this.size })
-        .radius(this.size * 0.3)
+      Rect({ width: this.badgeSize, height: this.badgeSize })
+        .radius(this.badgeSize * 0.3)
         .fill(kindColor(this.kind))
         .fillOpacity(0.14)
       Text(kindGlyph(this.kind))
-        .fontSize(this.size * 0.42)
+        .fontSize(this.badgeSize * 0.42)
         .fontWeight(FontWeight.Bold)
         .fontColor(kindColor(this.kind))
     }
-    .width(this.size)
-    .height(this.size)
+    .width(this.badgeSize)
+    .height(this.badgeSize)
   }
 }
 

@@ -38,7 +38,7 @@ interface ModeItem {
 @Entry
 @Component
 struct MsgChannelPage {
-  @State id: string = '';
+  @State channelId: string = '';
   @State title: string = '';
   @State loading: boolean = true;
   @State errorText: string = '';
@@ -71,8 +71,8 @@ struct MsgChannelPage {
 
   async aboutToAppear(): Promise<void> {
     const p = router.getParams() as DetailParams;
-    this.id = p && p.id ? p.id : '';
-    this.title = p && p.title ? p.title : this.id;
+    this.channelId = p && p.id ? p.id : '';
+    this.title = p && p.title ? p.title : this.channelId;
     const client: ApiClient | null = await openClient(this.ctx());
     if (!client) {
       router.replaceUrl({ url: 'pages/PairPage' });
@@ -91,13 +91,13 @@ struct MsgChannelPage {
   aboutToDisappear(): void {
     this.stopPoll();
     if (this.mc && this.login && !loginTerminal(this.login)) {
-      void this.mc.loginCancel(this.id).catch(() => {
+      void this.mc.loginCancel(this.channelId).catch(() => {
       });
     }
   }
 
   async load(silent: boolean): Promise<void> {
-    if (!this.mc || !this.id) {
+    if (!this.mc || !this.channelId) {
       return;
     }
     if (!silent) {
@@ -105,7 +105,7 @@ struct MsgChannelPage {
       this.errorText = '';
     }
     try {
-      const j: Record<string, Object> = await this.mc.channel(this.id);
+      const j: Record<string, Object> = await this.mc.channel(this.channelId);
       const chObj: Record<string, Object> | null = jObj(j, 'channel');
       const s: ChannelSummary = parseChannel(chObj ? chObj : {});
       this.summary = s;
@@ -127,17 +127,17 @@ struct MsgChannelPage {
         this.testKey = targetKeys(s.kind)[0];
       }
       try {
-        this.sessions = await this.mc.sessions(this.id);
+        this.sessions = await this.mc.sessions(this.channelId);
       } catch (e) {
         this.sessions = [];
       }
       try {
-        this.logs = (await this.mc.logs(this.id, 30)).slice(0, 30);
+        this.logs = (await this.mc.logs(this.channelId, 30)).slice(0, 30);
       } catch (e) {
         this.logs = [];
       }
       try {
-        this.access = await this.mc.access(this.id);
+        this.access = await this.mc.access(this.channelId);
       } catch (e) {
         this.access = null;
       }
@@ -201,7 +201,7 @@ struct MsgChannelPage {
       return;
     }
     try {
-      const l: ChannelLogin | null = await this.mc.loginPoll(this.id);
+      const l: ChannelLogin | null = await this.mc.loginPoll(this.channelId);
       if (l) {
         this.login = l;
         if (l.state === 'confirmed') {
@@ -221,7 +221,7 @@ struct MsgChannelPage {
       return;
     }
     try {
-      this.login = await this.mc.loginStart(this.id);
+      this.login = await this.mc.loginStart(this.channelId);
       this.pin = '';
       if (this.login && !loginTerminal(this.login)) {
         this.startPoll();
@@ -235,7 +235,7 @@ struct MsgChannelPage {
     this.stopPoll();
     if (this.mc) {
       try {
-        await this.mc.loginCancel(this.id);
+        await this.mc.loginCancel(this.channelId);
       } catch (e) {
         // 忽略
       }
@@ -248,7 +248,7 @@ struct MsgChannelPage {
       return;
     }
     try {
-      const l: ChannelLogin | null = await this.mc.loginPin(this.id, this.pin);
+      const l: ChannelLogin | null = await this.mc.loginPin(this.channelId, this.pin);
       if (l) {
         this.login = l;
       }
@@ -263,7 +263,7 @@ struct MsgChannelPage {
     }
     this.busy = true;
     try {
-      await this.mc.setEnabled(this.id, on);
+      await this.mc.setEnabled(this.channelId, on);
       await this.load(true);
     } catch (e) {
       promptAction.showToast({ message: mcErrText(e as Object) });
@@ -302,7 +302,7 @@ struct MsgChannelPage {
     const newLabel: string | null = this.label.trim() && this.label !== this.summary.label ? this.label.trim() : null;
     this.busy = true;
     try {
-      await this.mc.update(this.id, newLabel, cfg, sec);
+      await this.mc.update(this.channelId, newLabel, cfg, sec);
       promptAction.showToast({ message: T('saved_the_channel_will_reconnect') });
       this.secrets = {};
       this.extras = [];
@@ -327,7 +327,7 @@ struct MsgChannelPage {
     }
     body['mode'] = mode;
     try {
-      await this.mc.setAccess(this.id, body);
+      await this.mc.setAccess(this.channelId, body);
       await this.load(true);
     } catch (e) {
       promptAction.showToast({ message: mcErrText(e as Object) });
@@ -339,7 +339,7 @@ struct MsgChannelPage {
       return;
     }
     try {
-      this.pairCode = await this.mc.pairCode(this.id);
+      this.pairCode = await this.mc.pairCode(this.channelId);
     } catch (e) {
       promptAction.showToast({ message: mcErrText(e as Object) });
     }
@@ -350,7 +350,7 @@ struct MsgChannelPage {
       return;
     }
     try {
-      await this.mc.test(this.id, this.testKey, this.testTarget, this.testText);
+      await this.mc.test(this.channelId, this.testKey, this.testTarget, this.testText);
       promptAction.showToast({ message: T('sent') });
     } catch (e) {
       promptAction.showToast({ message: mcErrText(e as Object) });
@@ -370,7 +370,7 @@ struct MsgChannelPage {
       if (r.index !== 1) {
         return;
       }
-      await this.mc.remove(this.id);
+      await this.mc.remove(this.channelId);
       promptAction.showToast({ message: T('deleted') });
       router.back();
     } catch (e) {
@@ -522,7 +522,7 @@ struct MsgChannelPage {
   headCard() {
     Column() {
       Row() {
-        KindBadge({ kind: this.cur().kind, size: 48 })
+        KindBadge({ kind: this.cur().kind, badgeSize: 48 })
         Column() {
           Text(this.cur().label).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
           Row({ space: Space.XS }) {

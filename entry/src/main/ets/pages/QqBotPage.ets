@@ -275,7 +275,7 @@ struct QqBotPage {
   header() {
     Column() {
       Row() {
-        KindBadge({ kind: 'qq', size: 48 })
+        KindBadge({ kind: 'qq', badgeSize: 48 })
         Column() {
           Text(T('qq_bot')).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
           Row({ space: Space.XS }) {
@@ -433,6 +433,16 @@ struct QqBotPage {
     .width('100%')
   }
 
+  private qqNeedsInstall(): boolean {
+    const st = this.viewNow().status;
+    return st !== null && st !== undefined && !st.installed;
+  }
+
+  private qqInstallCommands(): string[] {
+    const st = this.viewNow().status;
+    return st ? st.installCommands : [];
+  }
+
   private viewNow(): QqView {
     if (this.view) {
       return this.view;
@@ -460,9 +470,9 @@ struct QqBotPage {
       .fontSize(FontSize.CAPTION)
       .fontColor($r('app.color.text_tertiary'))
       .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.XS })
-    if (this.viewNow().status && !this.viewNow().status.installed) {
+    if (this.qqNeedsInstall()) {
       SectionTitle({ text: T('the_official_qq_plugin_also_needs_to') })
-      ForEach(this.viewNow().status.installCommands, (c: string) => {
+      ForEach(this.qqInstallCommands(), (c: string) => {
         CmdBox({ cmd: c })
       }, (c: string) => c)
     }

@@ -295,7 +295,7 @@ struct ServerBrowserPage {
   }
 
   @Builder
-  toolbar() {
+  toolbarBar() {
     Scroll() {
       Row({ space: Space.S }) {
         StatusChip({ text: this.chip(), tone: this.stage === 'ready' ? 'ok' : (this.stage === 'connecting' ? 'neutral' : 'bad') })
@@ -345,7 +345,7 @@ struct ServerBrowserPage {
             }
           }
         })
-        this.toolbar()
+        this.toolbarBar()
         if (this.stage === 'connecting') {
           Column() {
             LoadingProgress().width(36).height(36)
