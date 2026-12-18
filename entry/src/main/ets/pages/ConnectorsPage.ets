@@ -18,6 +18,7 @@ import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { copyText, openLinkOrCopy } from '../common/Util';
 import { CompanionGate, companionDeviceName } from '../components/CompanionGate';
 import { InfoBanner, PageHeader, SectionTitle, StatusChip } from '../components/Ui';
+import { T, TF } from '../common/I18n';
 
 @Entry
 @Component
@@ -112,7 +113,7 @@ struct ConnectorsPage {
   async test(id: string): Promise<void> {
     const r: Record<string, Object> | null = await this.action(id, 'test', '', {});
     if (r) {
-      promptAction.showToast({ message: '测试通过 ' + jStr(r, 'account') });
+      promptAction.showToast({ message: T('test_passed') + jStr(r, 'account') });
     }
   }
 
@@ -125,7 +126,7 @@ struct ConnectorsPage {
     const url: string = jStr(r, 'mcpUrl') || companionMcpUrl(id);
     try {
       const err: string | null = await addMcpToDsh(this.api, name, url, `sudo dsh-companion register-dsh ${name}`);
-      promptAction.showToast({ message: err ? err : '已加到 DSH，新会话里可用' });
+      promptAction.showToast({ message: err ? err : T('added_to_dsh_available_in_new') });
       await this.reload();
     } catch (e) {
       promptAction.showToast({ message: (e as Error).message });
@@ -220,7 +221,7 @@ struct ConnectorsPage {
       const res: Record<string, Object> = await this.conn.client.connector(this.dlgId(), 'auth/poll', {});
       this.pollStatus = jStr(res, 'status');
       if (jBool(res, 'connected')) {
-        promptAction.showToast({ message: '阿里云盘已连接' });
+        promptAction.showToast({ message: T('aliyun_drive_connected') });
         this.closeDialog();
         return;
       }
@@ -238,7 +239,7 @@ struct ConnectorsPage {
     if (id === 'github') {
       const res: Record<string, Object> | null = await this.run('configure', { 'token': this.fa });
       if (res) {
-        promptAction.showToast({ message: '已连接 ' + jStr(jObj(res, 'connector'), 'account') });
+        promptAction.showToast({ message: T('connected_2') + jStr(jObj(res, 'connector'), 'account') });
         this.closeDialog();
       }
       return;
@@ -253,7 +254,7 @@ struct ConnectorsPage {
     if (this.isGoogle() && this.authUrl) {
       const res: Record<string, Object> | null = await this.run('auth/finish', { 'redirectUrl': this.fc });
       if (res) {
-        promptAction.showToast({ message: '已授权 ' + jStr(res, 'account') });
+        promptAction.showToast({ message: T('authorized') + jStr(res, 'account') });
         this.closeDialog();
       }
       return;
@@ -269,7 +270,7 @@ struct ConnectorsPage {
       const res: Record<string, Object> | null = await this.run('configure', body);
       if (res) {
         if (jBool(res, 'ok')) {
-          promptAction.showToast({ message: '阿里云盘已连接' });
+          promptAction.showToast({ message: T('aliyun_drive_connected') });
           this.closeDialog();
         } else {
           this.stage = 'auth';
@@ -282,15 +283,15 @@ struct ConnectorsPage {
 
   private confirmText(): string {
     if (this.dlgId() === 'github') {
-      return '连接';
+      return T('connect');
     }
     if (this.stage === 'client') {
-      return '下一步';
+      return T('next');
     }
     if (this.isGoogle() && this.authUrl) {
-      return '完成授权';
+      return T('finish_authorization');
     }
-    return '关闭';
+    return T('close');
   }
 
   private confirmEnabled(): boolean {
@@ -312,12 +313,12 @@ struct ConnectorsPage {
       return;
     }
     if (jBool(res, 'openedInServerBrowser')) {
-      promptAction.showToast({ message: '已在服务器浏览器打开授权页' });
+      promptAction.showToast({ message: T('auth_page_opened_in_the_server') });
       this.dlg = null;
       router.pushUrl({ url: 'pages/ServerBrowserPage' });
     } else {
       this.authUrl = jStr(res, 'authUrl');
-      promptAction.showToast({ message: '服务器浏览器不可用，请用方式②' });
+      promptAction.showToast({ message: T('server_browser_unavailable_use') });
     }
   }
 
@@ -343,13 +344,13 @@ struct ConnectorsPage {
 
   private aliStatusText(): string {
     if (this.pollStatus === 'WaitLogin') {
-      return '等待扫码';
+      return T('waiting_for_scan');
     }
     if (this.pollStatus === 'ScanSuccess') {
-      return '已扫码，等待确认';
+      return T('scanned_waiting_for_confirmation');
     }
     if (this.pollStatus === 'QRCodeExpired') {
-      return '二维码已过期，请重新生成';
+      return T('qr_code_expired_generate_a_new_one');
     }
     return this.pollStatus ? this.pollStatus : '…';
   }
@@ -388,23 +389,23 @@ struct ConnectorsPage {
   @Builder
   dialogBody() {
     if (this.dlgId() === 'github') {
-      this.hint('在 GitHub → Settings → Developer settings → Personal access tokens 创建一个 token（建议 Fine-grained，' +
-        '只勾需要的仓库与权限：Contents / Issues / Pull requests 读或读写）。')
-      this.link('打开 GitHub 创建 token', () => {
+      this.hint(T('create_a_token_at_github_settings') +
+        T('tick_only_the_repos_and_permissions'))
+      this.link(T('open_github_to_create_a_token'), () => {
         openLinkOrCopy(this.ctx(), 'https://github.com/settings/personal-access-tokens/new');
       })
       this.input(this.fa, 'Personal access token', true, 'a')
     } else if (this.isGoogle() && this.stage === 'client') {
-      this.hint('Gmail 和 Google Drive 共用一个你自己的 Google Cloud OAuth 客户端（类型选「桌面应用」）。步骤：建项目 → 启用 ' +
-        'Gmail API / Drive API → OAuth 同意屏幕（测试用户加你自己）→ 凭据 → 创建 OAuth 客户端 ID（桌面应用）。')
-      this.link('打开 Google Cloud 控制台', () => {
+      this.hint(T('gmail_and_google_drive_share_one') +
+        T('gmail_api_drive_api_oauth_consent'))
+      this.link(T('open_google_cloud_console'), () => {
         openLinkOrCopy(this.ctx(), 'https://console.cloud.google.com/apis/credentials');
       })
       this.input(this.fa, 'Client ID', false, 'a')
       this.input(this.fb, 'Client secret', true, 'b')
     } else if (this.isGoogle()) {
-      this.hint('① 在服务器浏览器里授权（推荐）：授权页在服务器的 Chromium 打开，授权后自动回到扩展包，无需复制。')
-      Button('在服务器浏览器授权')
+      this.hint(T('authorize_in_the_server_browser_2'))
+      Button(T('authorize_in_the_server_browser'))
         .fontSize(FontSize.SECTION)
         .enabled(!this.dlgBusy)
         .backgroundColor($r('app.color.accent'))
@@ -413,8 +414,8 @@ struct ConnectorsPage {
         .onClick(() => {
           void this.googleServerAuth();
         })
-      this.hint(`② 在手机浏览器授权：授权完成后浏览器会跳到 http://127.0.0.1:${HUB_PORT}/… 并显示「无法访问」，把那一页的完整地址复制回这里。`)
-      Button('在手机浏览器打开授权页')
+      this.hint(TF('authorize_in_the_phone_browser', HUB_PORT))
+      Button(T('open_the_auth_page_in_the_phone'))
         .fontSize(FontSize.SECTION)
         .enabled(!this.dlgBusy)
         .backgroundColor($r('app.color.accent_surface'))
@@ -424,21 +425,21 @@ struct ConnectorsPage {
           void this.googlePhoneAuth();
         })
       if (this.authUrl) {
-        this.input(this.fc, '粘贴跳转后的地址', false, 'c')
+        this.input(this.fc, T('paste_the_redirected_address'), false, 'c')
       }
-      this.link('更换 OAuth 客户端', () => {
+      this.link(T('change_oauth_client'), () => {
         this.stage = 'client';
       })
     } else if (this.dlgId() === 'aliyundrive' && this.stage === 'client') {
-      this.hint('需要阿里云盘开放平台应用（www.alipan.com/developer 申请，个人开发者可用）。回调地址随意填（扫码授权不用它），权限勾选 ' +
-        'user:base、file:all:read、file:all:write（分享还要 file:share:write）。只填 App ID 时用 PKCE 扫码；也可同时填 App Secret。')
+      this.hint(T('needs_an_aliyun_drive_open_platform') +
+        T('user_base_file_all_read_file_all'))
       this.input(this.fa, 'App ID (client_id)', false, 'a')
-      this.input(this.fb, 'App Secret（可选）', true, 'b')
-      this.input(this.fc, '或直接粘贴 refresh token（可选）', true, 'c')
+      this.input(this.fb, T('app_secret_optional'), true, 'b')
+      this.input(this.fc, T('or_paste_a_refresh_token_directly'), true, 'c')
     } else if (this.dlgId() === 'aliyundrive') {
       if (!this.qr) {
-        this.hint('生成授权二维码后，用阿里云盘 App 扫码确认（可在另一台设备上打开二维码链接，或在手机上直接打开链接）。')
-        Button('生成授权二维码')
+        this.hint(T('after_generating_the_authorization'))
+        Button(T('generate_authorization_qr_code'))
           .fontSize(FontSize.SECTION)
           .enabled(!this.dlgBusy)
           .backgroundColor($r('app.color.accent'))
@@ -448,25 +449,25 @@ struct ConnectorsPage {
             void this.aliStart();
           })
       } else {
-        this.hint('二维码链接：')
+        this.hint(T('qr_link'))
         Text(this.qr).fontSize(FontSize.CAPTION).fontFamily(MONO_FONT).fontColor($r('app.color.text_primary')).width('100%')
         Row({ space: Space.M }) {
-          this.link('打开', () => {
+          this.link(T('open'), () => {
             openLinkOrCopy(this.ctx(), this.qr);
           })
-          this.link('复制', () => {
-            copyText(this.qr, '已复制');
+          this.link(T('copy'), () => {
+            copyText(this.qr, T('copied'));
           })
         }
-        this.hint('状态：' + this.aliStatusText())
+        this.hint(T('status_2') + this.aliStatusText())
         if (this.pollStatus === 'QRCodeExpired') {
-          this.link('重新生成', () => {
+          this.link(T('regenerate'), () => {
             this.qr = '';
             this.pollStatus = '';
           })
         }
       }
-      this.link('更换开放平台应用 / 粘贴 refresh token', () => {
+      this.link(T('change_open_platform_app_paste'), () => {
         this.stopPoll();
         this.stage = 'client';
       })
@@ -480,7 +481,7 @@ struct ConnectorsPage {
   dialog() {
     Column() {
       Column() {
-        Text('连接 ' + jStr(this.dlg, 'name'))
+        Text(T('connection') + jStr(this.dlg, 'name'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
@@ -496,7 +497,7 @@ struct ConnectorsPage {
         .margin({ top: Space.S })
         Row({ space: Space.S }) {
           Blank()
-          Button('取消')
+          Button(T('cancel'))
             .fontSize(FontSize.ROW)
             .backgroundColor($r('app.color.field'))
             .fontColor($r('app.color.text_primary'))
@@ -543,7 +544,7 @@ struct ConnectorsPage {
           .backgroundColor($r('app.color.accent_surface'))
         Column() {
           Text(jStr(r, 'name')).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
-          Text(jBool(r, 'connected') ? '已连接 ' + jStr(r, 'account') : (jStr(r, 'error') ? jStr(r, 'error') : '未连接'))
+          Text(jBool(r, 'connected') ? T('connected_2') + jStr(r, 'account') : (jStr(r, 'error') ? jStr(r, 'error') : T('not_connected')))
             .fontSize(FontSize.SECTION)
             .fontColor(jStr(r, 'error') ? $r('app.color.danger') : $r('app.color.text_secondary'))
             .maxLines(2)
@@ -552,7 +553,7 @@ struct ConnectorsPage {
         .layoutWeight(1)
         .margin({ left: Space.M })
         StatusChip({
-          text: jBool(r, 'connected') ? '已连接' : (jStr(r, 'error') ? '错误' : '未连接'),
+          text: jBool(r, 'connected') ? T('connected') : (jStr(r, 'error') ? T('error') : T('not_connected')),
           tone: jBool(r, 'connected') ? 'ok' : (jStr(r, 'error') ? 'bad' : 'neutral')
         })
       }
@@ -562,7 +563,7 @@ struct ConnectorsPage {
       }
       Row({ space: Space.S }) {
         if (!jBool(r, 'connected')) {
-          Button('连接')
+          Button(T('connect'))
             .fontSize(FontSize.SECTION)
             .backgroundColor($r('app.color.accent'))
             .fontColor($r('app.color.text_on_accent'))
@@ -570,25 +571,25 @@ struct ConnectorsPage {
               this.openDialog(r);
             })
         } else {
-          Button('测试')
+          Button(T('test'))
             .fontSize(FontSize.SECTION)
             .backgroundColor($r('app.color.accent_surface'))
             .fontColor($r('app.color.accent'))
             .onClick(() => {
               void this.test(jStr(r, 'id'));
             })
-          Button('断开')
+          Button(T('disconnect'))
             .fontSize(FontSize.SECTION)
             .backgroundColor($r('app.color.field'))
             .fontColor($r('app.color.text_primary'))
             .onClick(() => {
-              void this.action(jStr(r, 'id'), 'disconnect', '已断开', {});
+              void this.action(jStr(r, 'id'), 'disconnect', T('disconnected'), {});
             })
         }
         if (this.isAdded(r)) {
-          StatusChip({ text: '已在 DSH', tone: 'ok' })
+          StatusChip({ text: T('already_in_dsh'), tone: 'ok' })
         } else if (jBool(r, 'connected')) {
-          Text('加到 DSH').fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
+          Text(T('add_to_dsh')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent')).onClick(() => {
             void this.addToDsh(r);
           })
         }
@@ -607,7 +608,7 @@ struct ConnectorsPage {
     Stack() {
       Column() {
         PageHeader({
-          title: '连接器', subtitle: '在服务器上运行 · 给 DSH agent 用的 MCP', actionText: '刷新',
+          title: T('connectors'), subtitle: T('runs_on_the_server_mcp_for_the_dsh'), actionText: T('refresh'),
           onBack: () => {
             router.back();
           },
@@ -622,7 +623,7 @@ struct ConnectorsPage {
         if (this.phase !== 'ready') {
           Column() {
             CompanionGate({
-              phase: this.phase, error: this.gateError, feature: '连接器', modules: ['connectors'],
+              phase: this.phase, error: this.gateError, feature: T('connectors'), modules: ['connectors'],
               onRetry: () => {
                 void this.connect();
               }
@@ -633,18 +634,18 @@ struct ConnectorsPage {
           Scroll() {
             Column() {
               InfoBanner({
-                text: 'token / refresh token 只存在服务器的扩展包凭据库里（加密、仅本机），不在手机上、也不会出现在 agent 的对话里。' +
-                  '连上后点「加到 DSH」，新会话里 agent 就有 mcp__<名称>__* 工具。',
+                text: T('the_token_refresh_token_live_only_in') +
+                  T('once_connected_tap_add_to_dsh_and'),
                 tone: 'info'
               })
               ForEach(this.rows, (r: Record<string, Object>) => {
                 this.row(r)
               }, (r: Record<string, Object>) => jStr(r, 'id') + jBool(r, 'connected') + jStr(r, 'error') + this.isAdded(r) +
                 (this.busyId === jStr(r, 'id')))
-              SectionTitle({ text: '百度网盘' })
+              SectionTitle({ text: T('baidu_netdisk') })
               InfoBanner({
-                text: '本版不做。可行性：百度网盘开放平台支持个人开发者，OAuth 授权码 / 设备码流程，文件列表、搜索、分片上传、下载都有官方接口；' +
-                  '分享链接接口不对普通应用开放。计划按阿里云盘同样方式接入。',
+                text: T('not_in_this_version_feasibility_the') +
+                  T('the_share_link_api_isn_t_open_to'),
                 tone: 'info'
               })
             }

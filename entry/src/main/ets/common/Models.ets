@@ -1,4 +1,5 @@
-/**
+
+import { T } from './I18n';/**
  * 数据模型。字段名与形状以契约为准，逐个标注出处：
  *  - PairInvite / PairResultPlain：契约 §1 + 宿主 lib/relay/pairing-payload.cjs、lib/mobile/pairing.js
  *  - SessionSummary：宿主 lib/mobile/sessions.js 的列表行构造
@@ -317,16 +318,16 @@ export class ApiError extends Error {
   /** 由错误码映射出用户可读文案，各页统一调用。 */
   userText(): string {
     const map: Record<string, string> = {
-      'e2ee-clock-skew': '时钟偏差过大，已自动校准并重试',
-      'legacy-pairing-retired': '这张二维码已过期，请重新扫码',
-      'pair-not-sealed': '宿主回包不是 v2 密文，已拒绝按明文读取凭据',
-      'pair-open-failed': '配对回包解封失败（票据可能已过期），请重新扫码',
-      'pair-bad-payload': '配对回包缺少凭据字段',
-      'bad-envelope': '响应信封缺少 n/c 字段',
-      'compressed-unsupported': '宿主返回了压缩信封，第一期未实现解压',
-      'bad-response': '宿主回包格式异常',
-      'plugin_auto_unavailable': '这台电脑的 DSH 没有自更新外壳，无法开启自动更新',
-      'network': '网络不通，请确认连接地址可用',
+      'e2ee-clock-skew': T('clock_skew_too_large_calibrated'),
+      'legacy-pairing-retired': T('this_qr_code_has_expired_scan_again'),
+      'pair-not-sealed': T('host_reply_is_not_v2_ciphertext'),
+      'pair-open-failed': T('couldn_t_open_the_pairing_reply_the'),
+      'pair-bad-payload': T('the_pairing_reply_is_missing'),
+      'bad-envelope': T('response_envelope_is_missing_the_n_c'),
+      'compressed-unsupported': T('the_host_returned_a_compressed'),
+      'bad-response': T('host_reply_has_an_unexpected_format'),
+      'plugin_auto_unavailable': T('dsh_on_this_computer_has_no_self'),
+      'network': T('network_unreachable_make_sure_the'),
       '': this.message
     };
     const text: string | undefined = map[this.code];

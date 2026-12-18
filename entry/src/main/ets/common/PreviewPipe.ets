@@ -15,6 +15,7 @@ import { BusinessError } from '@ohos.base';
 import { API_PREFIX, ApiClient, WsTarget } from './ApiClient';
 import { ApiError } from './Models';
 import { utf8Decode, utf8Encode } from './Bytes';
+import { T, TF } from './I18n';
 
 export const PREVIEW_PATH: string = API_PREFIX + '/preview';
 
@@ -206,8 +207,8 @@ export async function pipeHttp(client: ApiClient, port: number, method: string, 
             return;
           }
           err = new ApiError(0, 'preview-eof', opened ?
-            `宿主 localhost:${port} 没有回完整的 HTTP 响应就关闭了管道` :
-            `预览管道没有建立就被关闭（线路 ${target.route}）：中转可能不放行 WebSocket 升级`);
+            TF('host_localhost_closed_the_pipe', port) :
+            TF('preview_pipe_closed_before_it_was', target.route));
         } else {
           done = true;
           clearTimeout(timer);
@@ -231,13 +232,13 @@ export async function pipeHttp(client: ApiClient, port: number, method: string, 
     };
     timer = setTimeout(() => {
       finish(new ApiError(0, 'preview-timeout', opened ?
-        `宿主 localhost:${port} 在 ${Math.round(timeoutMs / 1000)} 秒内没有响应` :
-        `预览管道握手超时（线路 ${target.route}）`), false);
+        TF('host_localhost_didn_t_respond_within', port, Math.round(timeoutMs / 1000)) :
+        TF('preview_pipe_handshake_timed_out', target.route)), false);
     }, timeoutMs);
     ws.on('open', () => {
       opened = true;
       ws.send(toArrayBuffer(req)).catch((e: BusinessError) => {
-        finish(new ApiError(0, 'preview-failed', '管道发送失败：' + describeWsError(e)), false);
+        finish(new ApiError(0, 'preview-failed', T('pipe_send_failed') + describeWsError(e)), false);
       });
     });
     ws.on('message', (err: BusinessError, data: string | ArrayBuffer) => {
@@ -256,12 +257,12 @@ export async function pipeHttp(client: ApiClient, port: number, method: string, 
         finish(null, true);
       } else {
         finish(new ApiError(0, 'preview-failed',
-          `预览管道握手失败（线路 ${target.route}）：${describeWsError(err)}`), false);
+          TF('preview_pipe_handshake_failed_route', target.route, describeWsError(err))), false);
       }
     });
     const opts: webSocket.WebSocketRequestOptions = { header: target.header };
     ws.connect(target.url, opts).catch((e: BusinessError) => {
-      finish(new ApiError(0, 'preview-failed', `预览管道连不上（线路 ${target.route}）：${describeWsError(e)}`), false);
+      finish(new ApiError(0, 'preview-failed', TF('can_t_connect_the_preview_pipe_route', target.route, describeWsError(e))), false);
     });
   });
 }
@@ -319,9 +320,9 @@ class PipeConn {
     });
     this.ws.on('error', (err: BusinessError) => {
       if (!this.open) {
-        const msg: string = '预览管道握手失败：' + describeWsError(err);
-        const html: string = `<html><body style="font-family:sans-serif;padding:16px"><h3>连不上宿主</h3><p>${msg}</p>` +
-          `<p>宿主 localhost:${port}。经中转时请确认中转放行 WebSocket 升级。</p></body></html>`;
+        const msg: string = T('preview_pipe_handshake_failed') + describeWsError(err);
+        const html: string = TF('html_body_style_font_family_sans', msg) +
+          TF('p_host_localhost_when_going_through', port);
         const bodyBytes: Uint8Array = utf8Encode(html);
         const head: string = 'HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/html; charset=utf-8\r\n' +
           `Content-Length: ${bodyBytes.length}\r\nConnection: close\r\n\r\n`;
@@ -427,7 +428,7 @@ export class LocalPipeProxy {
       }
       if (port <= 0) {
         throw new ApiError(0, 'preview-local-port-busy',
-          `手机本机端口 ${this.strictLocalPort} 被占用，无法经加密通道打开网页版（要求本机端口与电脑 web 端口一致）`);
+          TF('local_port_on_the_phone_is_in_use_so', this.strictLocalPort));
       }
       this.server = server;
       this.localPort = port;
@@ -455,7 +456,7 @@ export class LocalPipeProxy {
       }
     }
     if (port <= 0) {
-      throw new ApiError(0, 'preview-bind-failed', '无法在手机本机开预览端口');
+      throw new ApiError(0, 'preview-bind-failed', T('can_t_open_a_preview_port_on_the'));
     }
     this.server = server;
     this.localPort = port;

@@ -30,6 +30,7 @@ import { baseName, copyText, formatRelative } from '../common/Util';
 import { markdownToPlain } from '../common/Markdown';
 import { updateCards } from '../common/CardData';
 import { EmptyState } from '../components/Ui';
+import { T } from '../common/I18n';
 
 const FAST_POLL_MS: number = 15000;
 const SLOW_POLL_MS: number = 60000;
@@ -302,14 +303,14 @@ struct SessionListPage {
               router.replaceUrl({ url: 'pages/PairPage' });
             } else {
               // 多台时停轮询并提示去设置切换/重新配对，不把人困在配对页回不来。
-              this.errorText = '这台电脑的凭据已失效。到「设置」切换到另一台，或重新配对这台。';
+              this.errorText = T('this_computers_credential_is_no');
               this.setPoll(0);
               this.closeEvents();
             }
           }
         }
       } else {
-        this.errorText = '刷新失败：' + (e as Error).message;
+        this.errorText = T('refresh_failed') + (e as Error).message;
       }
     } finally {
       if (this.refreshingHostId === hid) {
@@ -363,19 +364,19 @@ struct SessionListPage {
 
   private badgeText(s: SessionSummary): string {
     if (s.pendingInteraction === 'approval') {
-      return '待审批';
+      return T('awaiting_approval');
     }
     if (s.pendingInteraction === 'question' || s.pendingInteraction === 'plan-review') {
-      return '待回答';
+      return T('awaiting_answer');
     }
     if (s.running) {
-      return '进行中';
+      return T('in_progress');
     }
     if (s.lastTurnError) {
-      return '出错';
+      return T('error_2');
     }
     if (s.completed) {
-      return '新回复';
+      return T('new_reply_2');
     }
     return '';
   }
@@ -409,7 +410,7 @@ struct SessionListPage {
   private openChat(s: SessionSummary): void {
     router.pushUrl({
       url: 'pages/ChatPage',
-      params: { 'sessionId': s.sessionId, 'title': s.title ? s.title : '会话', 'running': s.running }
+      params: { 'sessionId': s.sessionId, 'title': s.title ? s.title : T('session'), 'running': s.running }
     });
   }
 
@@ -423,9 +424,9 @@ struct SessionListPage {
       const cur: WorkspaceRef | null = await getCurrentWorkspace(getContext(this) as common.UIAbilityContext);
       const id: string = await this.client.newSession(cur !== null && cur.path ? cur.path : '');
       this.revision = '';
-      router.pushUrl({ url: 'pages/ChatPage', params: { 'sessionId': id, 'title': '新会话' } });
+      router.pushUrl({ url: 'pages/ChatPage', params: { 'sessionId': id, 'title': T('new_session') } });
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '新建会话失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('couldn_t_create_session') });
     } finally {
       this.creating = false;
     }
@@ -440,7 +441,7 @@ struct SessionListPage {
       this.revision = '';
       await this.refresh();
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '操作失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('operation_failed') });
     }
   }
 
@@ -451,7 +452,7 @@ struct SessionListPage {
     const archiving: boolean = !this.showArchived;
     try {
       await this.client.setArchived(s.sessionId, archiving, stopActivity);
-      promptAction.showToast({ message: archiving ? '已归档' : '已恢复' });
+      promptAction.showToast({ message: archiving ? T('archived') : T('resumed') });
       this.revision = '';
       await this.refresh();
       if (this.showArchived) {
@@ -461,11 +462,11 @@ struct SessionListPage {
       if (archiving && !stopActivity && e instanceof ApiError &&
         (e.code === 'workspace/session-active' || e.code === 'session-active')) {
         const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-          title: '会话正在运行',
-          message: '归档前需要先停止它当前的任务。要停止并归档吗？',
+          title: T('session_running'),
+          message: T('its_current_task_must_be_stopped'),
           buttons: [
-            { text: '取消', color: '#7A7D83' },
-            { text: '停止并归档', color: '#B3261E' }
+            { text: T('cancel'), color: '#7A7D83' },
+            { text: T('stop_and_archive'), color: '#B3261E' }
           ]
         });
         if (res.index === 1) {
@@ -473,7 +474,7 @@ struct SessionListPage {
         }
         return;
       }
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '操作失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('operation_failed') });
     }
   }
 
@@ -483,7 +484,7 @@ struct SessionListPage {
       try {
         this.archived = await this.client.getArchivedSessions();
       } catch (e) {
-        this.errorText = e instanceof ApiError ? e.userText() : '读取归档失败';
+        this.errorText = e instanceof ApiError ? e.userText() : T('couldn_t_read_archive');
       }
     }
   }
@@ -502,10 +503,10 @@ struct SessionListPage {
     try {
       this.moveWorkspaces = await this.client.getWorkspaces(false);
       if (this.moveWorkspaces.length === 0) {
-        this.moveError = '电脑上还没有工作区，可在「工作区」页先新建一个。';
+        this.moveError = T('no_workspaces_on_the_computer_yet');
       }
     } catch (e) {
-      this.moveError = e instanceof ApiError ? e.userText() : ('读取工作区失败：' + (e as Error).message);
+      this.moveError = e instanceof ApiError ? e.userText() : (T('couldn_t_read_workspaces') + (e as Error).message);
     } finally {
       this.moveLoading = false;
     }
@@ -518,18 +519,18 @@ struct SessionListPage {
     try {
       await this.client.moveSession(ws.workspaceId, this.moveSessionId);
       this.showMoveSheet = false;
-      promptAction.showToast({ message: '已移动到「' + (ws.title ? ws.title : baseName(ws.path ? ws.path : ws.workspaceId)) + '」' });
+      promptAction.showToast({ message: T('moved_to') + (ws.title ? ws.title : baseName(ws.path ? ws.path : ws.workspaceId)) + '」' });
       this.revision = '';
       await this.refresh();
     } catch (e) {
-      this.moveError = e instanceof ApiError ? e.userText() : ('移动失败：' + (e as Error).message);
+      this.moveError = e instanceof ApiError ? e.userText() : (T('move_failed') + (e as Error).message);
     }
   }
 
   @Builder
   moveSheet() {
     Column() {
-      Text('移动到工作区')
+      Text(T('move_to_workspace'))
         .fontSize(FontSize.HEADER)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.text_primary'))
@@ -587,24 +588,24 @@ struct SessionListPage {
   rowMenu(s: SessionSummary) {
     Menu() {
       if (!this.showArchived) {
-        MenuItem({ content: s.pinned ? '取消置顶' : '置顶' })
+        MenuItem({ content: s.pinned ? T('unpin') : T('pin') })
           .onClick(() => {
             void this.togglePin(s);
           })
       }
-      MenuItem({ content: this.showArchived ? '恢复' : '归档' })
+      MenuItem({ content: this.showArchived ? T('resume') : T('archive') })
         .onClick(() => {
           void this.toggleArchive(s, false);
         })
       if (!this.showArchived) {
-        MenuItem({ content: '移动到工作区…' })
+        MenuItem({ content: T('move_to_workspace_2') })
           .onClick(() => {
             void this.openMove(s);
           })
       }
-      MenuItem({ content: '复制会话 ID' })
+      MenuItem({ content: T('copy_session_id') })
         .onClick(() => {
-          copyText(s.sessionId, '会话 ID 已复制');
+          copyText(s.sessionId, T('session_id_copied'));
         })
     }
   }
@@ -628,7 +629,7 @@ struct SessionListPage {
       Column() {
         Row() {
           Column() {
-            Text('会话')
+            Text(T('session'))
               .fontSize(FontSize.PAGE_TITLE)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.text_primary'))
@@ -651,7 +652,7 @@ struct SessionListPage {
           }
           .layoutWeight(1)
           .alignItems(HorizontalAlign.Start)
-          Text('工作区')
+          Text(T('workspace'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_primary'))
             .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
@@ -661,7 +662,7 @@ struct SessionListPage {
             .onClick(() => {
               router.pushUrl({ url: 'pages/WorkspacesPage' });
             })
-          Text('文件')
+          Text(T('files_2'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_primary'))
             .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
@@ -670,7 +671,7 @@ struct SessionListPage {
             .onClick(() => {
               router.pushUrl({ url: 'pages/FilesPage' });
             })
-          Text('通道')
+          Text(T('channels'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_primary'))
             .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
@@ -680,7 +681,7 @@ struct SessionListPage {
             .onClick(() => {
               router.pushUrl({ url: 'pages/MsgChannelsPage' });
             })
-          Text('网页版')
+          Text(T('web_ui'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.text_primary'))
             .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
@@ -705,7 +706,7 @@ struct SessionListPage {
         .height(Size.HEADER + 8)
         .padding({ left: Space.PAGE, right: Space.S })
 
-        Search({ placeholder: '搜索标题、目录或 ID', value: this.query })
+        Search({ placeholder: T('search_titles_folders_or_ids'), value: this.query })
           .height(Size.INLINE)
           .backgroundColor($r('app.color.field'))
           .margin({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
@@ -714,8 +715,8 @@ struct SessionListPage {
           })
 
         Row() {
-          this.tab('全部', !this.showArchived, false)
-          this.tab('已归档', this.showArchived, true)
+          this.tab(T('all'), !this.showArchived, false)
+          this.tab(T('archived'), this.showArchived, true)
         }
         .width('100%')
         .padding({ left: Space.PAGE - Space.XS, right: Space.PAGE, bottom: Space.XS })
@@ -737,8 +738,8 @@ struct SessionListPage {
         } else if (this.visibleSessions().length === 0) {
           EmptyState({
             glyph: this.query ? '⌕' : '✦',
-            title: this.showArchived ? '没有已归档的会话' : (this.query ? '没有匹配的会话' : '还没有会话'),
-            text: this.showArchived || this.query ? '' : '点右下角「新建」，或在电脑上开一个会话。'
+            title: this.showArchived ? T('no_archived_sessions') : (this.query ? T('no_matching_sessions') : T('no_sessions_yet')),
+            text: this.showArchived || this.query ? '' : T('tap_new_at_the_bottom_right_or_open')
           })
             .margin({ top: 24 })
         } else {
@@ -758,7 +759,7 @@ struct SessionListPage {
                           .fontSize(FontSize.CAPTION)
                           .margin({ right: Space.XS })
                       }
-                      Text(s.title ? s.title : '（无标题会话）')
+                      Text(s.title ? s.title : T('untitled_session'))
                         .fontSize(FontSize.TITLE)
                         .fontWeight(FontWeight.Medium)
                         .fontColor($r('app.color.text_primary'))
@@ -826,7 +827,7 @@ struct SessionListPage {
       .height('100%')
 
       if (!this.showArchived) {
-        Button(this.creating ? '创建中…' : '＋ 新建', { type: ButtonType.Capsule })
+        Button(this.creating ? T('creating') : T('new_3'), { type: ButtonType.Capsule })
           .height(Size.ROW_STD)
           .padding({ left: Space.XL, right: Space.XL })
           .fontSize(FontSize.ROW)

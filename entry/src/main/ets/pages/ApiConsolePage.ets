@@ -17,6 +17,7 @@ import { openClient } from '../common/ClientFactory';
 import { ApiError } from '../common/Models';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { CodeBlock } from '../components/CodeBlock';
+import { T, TF } from '../common/I18n';
 
 interface CatalogEntry {
   label: string;
@@ -28,19 +29,19 @@ interface CatalogEntry {
 /** 内置只读目录：全部 GET，点选即发，不改宿主状态。 */
 function catalog(): CatalogEntry[] {
   return [
-    { label: '状态快照', method: 'GET', path: '/status', desc: '凭据 / 中转 / p2p 状态' },
-    { label: '连接候选', method: 'GET', path: '/connection-info', desc: '局域网 / 直连 / 中转地址' },
-    { label: '中转诊断', method: 'GET', path: '/relay/diagnostics', desc: 'relay 连通性诊断' },
-    { label: '模型渠道', method: 'GET', path: '/channels', desc: '自建 + 外部渠道清单' },
-    { label: '模型目录', method: 'GET', path: '/llm/models', desc: '各提供方可用模型' },
-    { label: '模型提供方', method: 'GET', path: '/llm/providers', desc: 'provider 名单与生效项' },
-    { label: '插件自更新', method: 'GET', path: '/plugin/self', desc: '运行 / 已装版本与自动更新' },
-    { label: '更新任务状态', method: 'GET', path: '/plugin/update/status', desc: '自更新 apply 进度' },
-    { label: '会话列表', method: 'GET', path: '/sessions', desc: '全部会话摘要' },
-    { label: '宿主插件', method: 'GET', path: '/plugins', desc: '已加载插件清单（只读）' },
-    { label: '工作区', method: 'GET', path: '/workspaces', desc: '工作区清单' },
-    { label: 'Agent 预设', method: 'GET', path: '/agent-presets', desc: '预设目录' },
-    { label: '宿主设置', method: 'GET', path: '/host-settings', desc: '电脑上 DSH 的设置视图' }
+    { label: T('status_snapshot'), method: 'GET', path: '/status', desc: T('credential_relay_p2p_status') },
+    { label: T('connection_candidates'), method: 'GET', path: '/connection-info', desc: T('lan_direct_relay_addresses') },
+    { label: T('relay_diagnostics'), method: 'GET', path: '/relay/diagnostics', desc: T('relay_connectivity_diagnostics') },
+    { label: T('model_channels'), method: 'GET', path: '/channels', desc: T('custom_external_channel_list') },
+    { label: T('model_catalog'), method: 'GET', path: '/llm/models', desc: T('models_available_per_provider') },
+    { label: T('model_providers'), method: 'GET', path: '/llm/providers', desc: T('provider_list_and_active_entry') },
+    { label: T('plugin_self_update'), method: 'GET', path: '/plugin/self', desc: T('running_installed_versions_and_auto') },
+    { label: T('update_task_status'), method: 'GET', path: '/plugin/update/status', desc: T('self_update_apply_progress') },
+    { label: T('sessions_2'), method: 'GET', path: '/sessions', desc: T('summary_of_all_sessions') },
+    { label: T('host_plugins'), method: 'GET', path: '/plugins', desc: T('loaded_plugin_list_read_only') },
+    { label: T('workspace'), method: 'GET', path: '/workspaces', desc: T('workspace_list') },
+    { label: T('agent_preset'), method: 'GET', path: '/agent-presets', desc: T('preset_catalog') },
+    { label: T('host_settings'), method: 'GET', path: '/host-settings', desc: T('settings_view_of_dsh_on_the_computer') }
   ];
 }
 
@@ -75,7 +76,7 @@ struct ApiConsolePage {
       router.replaceUrl({ url: 'pages/PairPage' });
       return;
     }
-    this.hostName = this.client.host.hostName ? this.client.host.hostName : '未命名电脑';
+    this.hostName = this.client.host.hostName ? this.client.host.hostName : T('unnamed_computer');
   }
 
   private isWrite(): boolean {
@@ -126,18 +127,18 @@ struct ApiConsolePage {
       return null;
     }
     if (this.method === 'GET') {
-      this.errorText = 'GET 请求不带 body：请清空 body，或把方法改成 POST';
+      this.errorText = T('get_requests_carry_no_body_clear_the');
       return null;
     }
     let v: Object;
     try {
       v = JSON.parse(raw) as Object;
     } catch (e) {
-      this.errorText = 'body 不是合法 JSON：' + (e as Error).message;
+      this.errorText = T('body_is_not_valid_json') + (e as Error).message;
       return null;
     }
     if (v === null || typeof v !== 'object' || Array.isArray(v)) {
-      this.errorText = 'body 须是 JSON 对象（形如 {"key": "value"}），数组 / 标量宿主不收';
+      this.errorText = T('body_must_be_a_json_object_like_key');
       return null;
     }
     return v as Record<string, Object>;
@@ -153,18 +154,18 @@ struct ApiConsolePage {
       this.bodyText = JSON.stringify(v, null, 2);
       this.errorText = '';
     } catch (e) {
-      this.errorText = 'body 不是合法 JSON：' + (e as Error).message;
+      this.errorText = T('body_is_not_valid_json') + (e as Error).message;
     }
   }
 
   private async confirmWrite(path: string): Promise<boolean> {
     try {
       const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '确认发送写操作',
-        message: `${this.method} ${path}\n这是写操作，会改变电脑上 DSH 的状态，确定发送？`,
+        title: T('confirm_write_operation'),
+        message: TF('this_is_a_write_operation_that', this.method, path),
         buttons: [
-          { text: '取消', color: '#7A7D83' },
-          { text: '确认发送', color: '#B3261E' }
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('confirm_send'), color: '#B3261E' }
         ]
       });
       return res.index === 1;
@@ -179,7 +180,7 @@ struct ApiConsolePage {
     }
     this.errorText = '';
     if (!this.pathText.trim()) {
-      this.errorText = '先填 path（例如 /status）';
+      this.errorText = T('fill_in_path_first_e_g_status');
       return;
     }
     const body: Record<string, Object> | null = this.parseBody();
@@ -208,15 +209,15 @@ struct ApiConsolePage {
         this.method, target.path, opts);
       const ms: number = Date.now() - startedAt;
       this.resultOk = true;
-      this.resultMeta = `成功 · ${this.method} ${target.path} · 耗时 ${ms} ms`;
+      this.resultMeta = TF('success_ms', this.method, target.path, ms);
       this.resultText = JSON.stringify(json, null, 2);
     } catch (e) {
       const ms: number = Date.now() - startedAt;
       this.resultOk = false;
       if (e instanceof ApiError) {
-        const statusText: string = e.httpStatus > 0 ? `HTTP ${e.httpStatus}` : '网络错误';
-        this.resultMeta = `失败 · ${this.method} ${target.path} · ${statusText} · 耗时 ${ms} ms`;
-        this.errorText = e.userText() + (e.code ? `（错误码 ${e.code}）` : '');
+        const statusText: string = e.httpStatus > 0 ? `HTTP ${e.httpStatus}` : T('network_error');
+        this.resultMeta = TF('failed_ms_2', this.method, target.path, statusText, ms);
+        this.errorText = e.userText() + (e.code ? TF('error_code', e.code) : '');
         const shown: Record<string, Object> = {
           'httpStatus': e.httpStatus,
           'code': e.code,
@@ -224,8 +225,8 @@ struct ApiConsolePage {
         };
         this.resultText = JSON.stringify(shown, null, 2);
       } else {
-        this.resultMeta = `失败 · ${this.method} ${target.path} · 耗时 ${ms} ms`;
-        this.errorText = '请求失败：' + (e as Error).message;
+        this.resultMeta = TF('failed_ms', this.method, target.path, ms);
+        this.errorText = T('request_failed') + (e as Error).message;
         this.resultText = '';
       }
     } finally {
@@ -299,11 +300,11 @@ struct ApiConsolePage {
             router.back();
           })
         Column() {
-          Text('接口控制台')
+          Text(T('api_console'))
             .fontSize(FontSize.HEADER)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
-          Text(`当前宿主：${this.hostName} · 请求走 v2 加密信封`)
+          Text(TF('current_host_requests_use_v2', this.hostName))
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
             .maxLines(1)
@@ -318,7 +319,7 @@ struct ApiConsolePage {
 
       Scroll() {
         Column() {
-          Text('常用端点（只读，点选即发送）')
+          Text(T('common_endpoints_read_only_tap_to'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -330,7 +331,7 @@ struct ApiConsolePage {
           }
           .width('100%')
 
-          Text('自定义请求')
+          Text(T('custom_request'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -342,7 +343,7 @@ struct ApiConsolePage {
           }
           .width('100%')
           if (this.isWrite()) {
-            Text('写操作：会改变电脑上 DSH 的状态，发送前会二次确认，请核对 path 与 body。')
+            Text(T('write_operation_changes_dsh_state_on'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.danger'))
               .width('100%')
@@ -351,7 +352,7 @@ struct ApiConsolePage {
               .borderRadius(Radius.ROW)
               .margin({ top: Space.S })
           }
-          TextInput({ placeholder: 'path，如 /status 或 /sessions?limit=5', text: this.pathText })
+          TextInput({ placeholder: T('path_e_g_status_or_sessions_limit_5'), text: this.pathText })
             .width('100%')
             .height(Size.INLINE)
             .fontSize(FontSize.COMPACT)
@@ -362,24 +363,24 @@ struct ApiConsolePage {
             .onChange((v: string) => {
               this.pathText = v;
             })
-          Text('path 可省略 /api/mobile/v1 前缀；查询串写在 path 里即可，会按签名口径拆开发送。')
+          Text(T('path_may_omit_the_api_mobile_v1'))
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
             .margin({ top: Space.XS })
           Row() {
-            Text('body（JSON 对象，GET 留空）')
+            Text(T('body_json_object_leave_empty_for_get'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_tertiary'))
               .layoutWeight(1)
-            Text('格式化')
+            Text(T('format'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.accent'))
               .padding({ left: Space.S, right: Space.S, top: 4, bottom: 4 })
               .onClick(() => {
                 this.formatBody();
               })
-            Text('清空')
+            Text(T('clear'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary'))
               .padding({ left: Space.S, top: 4, bottom: 4 })
@@ -400,7 +401,7 @@ struct ApiConsolePage {
               this.bodyText = v;
             })
 
-          Button(this.sending ? '发送中…' : (this.isWrite() ? `发送写操作（${this.method}）` : '发送请求'))
+          Button(this.sending ? T('sending') : (this.isWrite() ? TF('send_write_operation', this.method) : T('send_request')))
             .width('100%')
             .height(Size.ROW)
             .fontSize(FontSize.ROW)

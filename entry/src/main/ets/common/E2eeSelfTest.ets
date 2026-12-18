@@ -24,6 +24,7 @@ import {
   sealWithNonce, sha256Hex, signRequest, upAad
 } from './E2ee';
 import { b64Encode, b64urlEncode, concatBytes, hexDecode, hexEncode, utf8Decode, utf8Encode } from './Bytes';
+import { T, TF } from './I18n';
 
 function blobOf(data: Uint8Array): cryptoFramework.DataBlob {
   const b: cryptoFramework.DataBlob = { data: data };
@@ -48,7 +49,7 @@ function filled(byte: number, len: number): Uint8Array {
 }
 
 function errDetail(e: Object): string {
-  return '异常：' + (e as Error).message;
+  return T('error_3') + (e as Error).message;
 }
 
 async function step(name: string, run: () => Promise<string>): Promise<SelfTestStep> {
@@ -124,7 +125,7 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     const hex: string = hexEncode(pairKey);
     const expected: string = 'e1d2ef23fffd21bb8662bfa22b9952e251588a96eb2ff6e85254a4a1edf62e59';
     if (hex !== expected) {
-      throw new Error(`期望 ${expected}，实际 ${hex}`);
+      throw new Error(TF('expected_got', expected, hex));
     }
     return hex;
   }));
@@ -148,16 +149,16 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
       bad.push('sig=' + hexEncode(sig));
     }
     if (bad.length > 0) {
-      throw new Error('不符：' + bad.join(' '));
+      throw new Error(T('mismatch') + bad.join(' '));
     }
-    return 'up/down/sig 全对';
+    return T('up_down_sig_all_correct');
   }));
 
   steps.push(await step('md.sha256(abc)', async () => {
     const hex: string = await sha256Hex(utf8Encode('abc'));
     const expected: string = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
     if (hex !== expected) {
-      throw new Error(`期望 ${expected}，实际 ${hex}`);
+      throw new Error(TF('expected_got', expected, hex));
     }
     return hex;
   }));
@@ -170,7 +171,7 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     const s: string = await signRequest(sig, expectedCanonical);
     const expected: string = '62h639TTDANOTHuxyQ90rys19u8U_Vcu2NPNzEuXJaY';
     if (s !== expected) {
-      throw new Error(`期望 ${expected}，实际 ${s}`);
+      throw new Error(TF('expected_got', expected, s));
     }
     return s;
   }));
@@ -186,7 +187,7 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     const s: string = b64urlEncode(out.data);
     const expected: string = '62h639TTDANOTHuxyQ90rys19u8U_Vcu2NPNzEuXJaY';
     if (s !== expected) {
-      throw new Error(`期望 ${expected}，实际 ${s}`);
+      throw new Error(TF('expected_got', expected, s));
     }
     return s;
   }));
@@ -201,7 +202,7 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     const sealed: Uint8Array = await sealWithNonce(pairKey, pairNonce, utf8Encode(pairPlain), pairAad(instanceId));
     const hex: string = hexEncode(sealed);
     if (hex !== pairSealedHex) {
-      throw new Error(`期望 ${pairSealedHex}，实际 ${hex}`);
+      throw new Error(TF('expected_got', pairSealedHex, hex));
     }
     return hex;
   }));
@@ -235,7 +236,7 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     const sealed: Uint8Array = concatBytes(pairNonce, concatBytes(ctBytes, finBytes));
     const hex: string = hexEncode(sealed);
     if (hex !== pairSealedHex) {
-      throw new Error(`期望 ${pairSealedHex}，实际 ${hex}（update ${ctBytes.length} + doFinal ${finBytes.length}）`);
+      throw new Error(TF('expected_got_update_dofinal', pairSealedHex, hex, ctBytes.length, finBytes.length));
     }
     return hex;
   }));
@@ -266,22 +267,22 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
         authTag: emptyTag
       };
       await bad.init(cryptoFramework.CryptoMode.ENCRYPT_MODE, symKey, badParams);
-      legacy = '该机也接受 0 字节 authTag';
+      legacy = T('this_device_also_accepts_a_0_byte');
     } catch (e) {
-      legacy = '0 字节 authTag 如预期被拒：' + ((e as Error).message || String(e));
+      legacy = T('n_0_byte_authtag_rejected_as_expected') + ((e as Error).message || String(e));
     }
-    return '16 字节 authTag 占位 init 成功；' + legacy;
+    return T('n_16_byte_authtag_placeholder_init') + legacy;
   }));
 
   /* 1.0.6 新增：空明文（不调 update，只 doFinal(null)）封 / 解往返，覆盖「空数据不 update」分支。 */
   steps.push(await step('gcm.seal/open empty', async () => {
     const sealed: Uint8Array = await sealWithNonce(up, bodyNonce, new Uint8Array(0), upAad('GET', path));
     if (sealed.length !== 12 + 16) {
-      throw new Error(`空明文密文长度 ${sealed.length}，期望 28`);
+      throw new Error(TF('empty_plaintext_ciphertext_length', sealed.length));
     }
     const back: Uint8Array = await open(up, sealed, upAad('GET', path));
     if (back.length !== 0) {
-      throw new Error(`解出 ${back.length} 字节，期望 0`);
+      throw new Error(TF('decrypted_bytes_expected_0', back.length));
     }
     return hexEncode(sealed);
   }));
@@ -290,19 +291,19 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     const plain: Uint8Array = await open(pairKey, hexDecode(pairSealedHex), pairAad(instanceId));
     const text: string = utf8Decode(plain);
     if (text !== pairPlain) {
-      throw new Error('解出明文不符：' + text);
+      throw new Error(T('decrypted_plaintext_mismatch') + text);
     }
     return text;
   }));
 
   steps.push(await step('gcm.seal up', async () => {
-    const bodyPlain: string = '{"sessionId":"abc","text":"你好，世界"}';
+    const bodyPlain: string = T('sessionid_abc_text_hello_world');
     const sealed: Uint8Array = await sealWithNonce(up, bodyNonce, utf8Encode(bodyPlain), upAad('POST', path));
     const hex: string = hexEncode(sealed);
     const expected: string =
       '4444444444444444444444442c60dda80d79ab35be54e3fce408c2d2f188551547c7da64f3b6b065a6767706dc085a1f84b256933efad1bc56c19364301dd52991b3294acddc46b5';
     if (hex !== expected) {
-      throw new Error(`期望 ${expected}，实际 ${hex}`);
+      throw new Error(TF('expected_got', expected, hex));
     }
     return hex;
   }));
@@ -315,20 +316,20 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     const expected: string =
       '5555555555555555555555557e046fddeef74bc5bd046454412b5e4a406d3e12c816c01f7b5154d2cba62e8396a590364a4e1837782605a624252d5243';
     if (hex !== expected) {
-      throw new Error(`期望 ${expected}，实际 ${hex}`);
+      throw new Error(TF('expected_got', expected, hex));
     }
     return hex;
   }));
 
   steps.push(await step('gcm.seal params', async () => {
-    const paramsPlain: string = '{"path":"/Users/x/project","query":"日志"}';
+    const paramsPlain: string = T('path_users_x_project_query_log');
     const sealed: Uint8Array =
       await sealWithNonce(up, paramsNonce, utf8Encode(paramsPlain), paramsAad(ts, bodyNonceB64url));
     const hex: string = hexEncode(sealed);
     const expected: string =
       '666666666666666666666666ee1c241b9c9ce7ed8279fdf2087dbce391c5fe4b71e04a02147c44a8b39523c2ec1afacf194036bf275400d71a9c0b27775854611268fa524b000be5';
     if (hex !== expected) {
-      throw new Error(`期望 ${expected}，实际 ${hex}`);
+      throw new Error(TF('expected_got', expected, hex));
     }
     return hex;
   }));
@@ -340,7 +341,7 @@ export async function runE2eeSelfTest(): Promise<SelfTestStep[]> {
     const assembled: string =
       await canonicalString('POST', path, '?fresh=1', ts, bodyNonceB64url, utf8Encode(body));
     if (assembled !== expectedCanonical) {
-      throw new Error('期望 ' + expectedCanonical + '，实际 ' + assembled);
+      throw new Error(T('expected') + expectedCanonical + T('got') + assembled);
     }
     return assembled;
   }));

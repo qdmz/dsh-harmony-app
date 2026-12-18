@@ -46,5 +46,5 @@ export async function loadAndApplyLanguage(context: common.Context): Promise<str
 
 export async function saveLanguage(context: common.Context, lang: string): Promise<void> {
   await putSetting(context, SETTING_LANG, lang);
-  applyLanguage(context, lang);
+  applyLanguage(context, lang, true);
 }

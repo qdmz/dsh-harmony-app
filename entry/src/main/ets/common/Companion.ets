@@ -12,6 +12,7 @@ import { ApiClient } from './ApiClient';
 import { ApiError, HostSettingsInfo } from './Models';
 import { PipeResponse, isPortDownPage, pipeHttp } from './PreviewPipe';
 import { companionToken, setCompanionToken } from './Vault';
+import { T, TF } from './I18n';
 
 export const HUB_PORT: number = 8932;
 export const TERM_PORT: number = 8933;
@@ -176,7 +177,7 @@ function notInstalled(error: string): CompanionStatus {
 
 export function parseCompanionStatus(j: Record<string, Object> | null): CompanionStatus {
   if (!j || jStr(j, 'service') !== 'dsh-mobile-companion') {
-    return notInstalled(`${HUB_PORT} 端口上不是 DSH Mobile Companion`);
+    return notInstalled(TF('port_is_not_dsh_mobile_companion', HUB_PORT));
   }
   const m: Record<string, Object> | null = jObj(j, 'modules');
   const term: Record<string, Object> | null = jObj(m, 'terminal');
@@ -224,7 +225,7 @@ export class CompanionClient {
     }
     const r: PipeResponse = await pipeHttp(this.api, HUB_PORT, method, path, headers, payload, 40000);
     if (isPortDownPage(r)) {
-      throw new CompanionHttpError(502, null, `宿主上 ${HUB_PORT} 端口没有服务（扩展包未安装或未启动）`);
+      throw new CompanionHttpError(502, null, TF('nothing_is_listening_on_port_on_the', HUB_PORT));
     }
     const j: Record<string, Object> | null = parseObj(r.body);
     if (r.status < 200 || r.status >= 300) {
@@ -350,7 +351,7 @@ export async function connectCompanion(api: ApiClient, instanceId: string, devic
         }
         const t: string = await c.claim(deviceName);
         if (!t) {
-          return conn('failed', st, null, '扩展包没有返回配对令牌');
+          return conn('failed', st, null, T('the_extension_returned_no_pairing'));
         }
         await setCompanionToken(instanceId, t);
         c.token = t;
@@ -414,7 +415,7 @@ export async function addMcpToDsh(api: ApiClient, name: string, url: string, reg
   const settings: HostSettingsInfo = await api.getHostSettings();
   const slot: McpSlot | null = findMcp(settings, name);
   if (!slot) {
-    return `这台宿主的设置里没有 mcp-manager（MCP 管理器没有加载），请在服务器上运行 ${registerHint} 后重启 DSH。`;
+    return TF('this_hosts_settings_have_no_mcp', registerHint);
   }
   if (slot.current && jStr(slot.current, 'url') === url && slot.current['enabled'] !== false) {
     return null;
@@ -457,7 +458,7 @@ function browserDown(error: string): BrowserStatus {
 
 export function parseBrowserStatus(j: Record<string, Object> | null): BrowserStatus {
   if (!j || jStr(j, 'service') !== 'dsh-server-browser') {
-    return browserDown(`${BROWSER_WEB_PORT} 端口上不是 DSH 服务器浏览器`);
+    return browserDown(TF('port_is_not_the_dsh_server_browser', BROWSER_WEB_PORT));
   }
   const cdp: Record<string, Object> | null = jObj(j, 'cdp');
   const vnc: Record<string, Object> | null = jObj(j, 'vnc');
@@ -476,7 +477,7 @@ export function parseBrowserStatus(j: Record<string, Object> | null): BrowserSta
 export async function fetchBrowserStatus(api: ApiClient): Promise<BrowserStatus> {
   const r: PipeResponse = await pipeHttp(api, BROWSER_WEB_PORT, 'GET', '/api/status', {}, null, 20000);
   if (isPortDownPage(r)) {
-    return browserDown(`宿主上 ${BROWSER_WEB_PORT} 端口没有服务（服务器浏览器未安装或未启动）`);
+    return browserDown(TF('nothing_is_listening_on_port_on_the_2', BROWSER_WEB_PORT));
   }
   if (r.status < 200 || r.status >= 300) {
     return browserDown(`HTTP ${r.status}: ${r.body.substring(0, 160)}`);

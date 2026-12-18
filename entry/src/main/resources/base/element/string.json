@@ -1,1 +1,5528 @@
-{"string": [{"name": "module_desc", "value": "DSH 移动端入口模块"}, {"name": "EntryAbility_desc", "value": "DSH 移动端"}, {"name": "EntryAbility_label", "value": "DSH 移动端"}, {"name": "camera_reason", "value": "扫描电脑端插件显示的配对二维码"}, {"name": "widget_display_name", "value": "DSH 会话"}, {"name": "widget_desc", "value": "显示电脑上的会话状态"}, {"name": "EntryFormAbility_desc", "value": "DSH 桌面卡片"}, {"name": "EntryFormAbility_label", "value": "DSH 会话"}]}
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "DSH 移动端入口模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "DSH 移动端"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "DSH 移动端"
+    },
+    {
+      "name": "camera_reason",
+      "value": "扫描电脑端插件显示的配对二维码"
+    },
+    {
+      "name": "widget_display_name",
+      "value": "DSH 会话"
+    },
+    {
+      "name": "widget_desc",
+      "value": "显示电脑上的会话状态"
+    },
+    {
+      "name": "EntryFormAbility_desc",
+      "value": "DSH 桌面卡片"
+    },
+    {
+      "name": "EntryFormAbility_label",
+      "value": "DSH 会话"
+    },
+    {
+      "name": "a",
+      "value": "增"
+    },
+    {
+      "name": "a_cron_expression_needs_5_fields",
+      "value": "cron 表达式要有 5 段（分 时 日 月 周），例如 0 9 * * 1-5"
+    },
+    {
+      "name": "a_file_named_already_exists",
+      "value": "目标名字「{0}」已经有文件了，覆盖它？"
+    },
+    {
+      "name": "a_one_off_subagent_ends_when_it",
+      "value": "一次性子代理跑完即结束，不能继续发消息"
+    },
+    {
+      "name": "a_question_is_waiting_for_your",
+      "value": "有问题等待你回答"
+    },
+    {
+      "name": "a_workspace_with_that_name_already",
+      "value": "已有同名工作区"
+    },
+    {
+      "name": "about",
+      "value": "关于"
+    },
+    {
+      "name": "about_project_page_github_star",
+      "value": "关于 · 项目地址（GitHub Star）· 扩展包说明"
+    },
+    {
+      "name": "account",
+      "value": "账号："
+    },
+    {
+      "name": "actual_value_of_the_first_failure",
+      "value": "首个失败项的实际值："
+    },
+    {
+      "name": "add",
+      "value": "添加"
+    },
+    {
+      "name": "add_a_note_queued_for_the_subagent",
+      "value": "补充一句（排队发给子代理）"
+    },
+    {
+      "name": "add_a_note_queued_until_this_turn",
+      "value": "补充一句（排队，等本轮结束）"
+    },
+    {
+      "name": "add_credential",
+      "value": "添加凭据"
+    },
+    {
+      "name": "add_model_id_manually",
+      "value": "手动添加模型 id"
+    },
+    {
+      "name": "add_them_before_going_live_the_bot",
+      "value": "加进去（上线前机器人只能和沙箱成员对话）→ 回到这里保存。"
+    },
+    {
+      "name": "add_to_dsh",
+      "value": "加到 DSH"
+    },
+    {
+      "name": "added_to_dsh_available_in_new",
+      "value": "已加到 DSH，新会话里可用"
+    },
+    {
+      "name": "adding",
+      "value": "添加中…"
+    },
+    {
+      "name": "after_creating_a_bot_on_the_qq_open",
+      "value": "在 QQ 开放平台（q.qq.com）创建机器人后，在「开发设置」里复制 AppID 和 AppSecret。AppSecret 只写，保存后不会显示。"
+    },
+    {
+      "name": "after_creating_fill_in_credentials",
+      "value": "创建后在详情页填写凭据或扫码。"
+    },
+    {
+      "name": "after_generating_the_authorization",
+      "value": "生成授权二维码后，用阿里云盘 App 扫码确认（可在另一台设备上打开二维码链接，或在手机上直接打开链接）。"
+    },
+    {
+      "name": "after_installing_restart_dsh_the_way",
+      "value": "装好后用你平时的方式重启 DSH，再回到这里点「重新检测」。"
+    },
+    {
+      "name": "after_saving_the_official_plugin",
+      "value": "保存后官方插件自动重载，进行中的机器人会话会重置。"
+    },
+    {
+      "name": "after_updating_you_may_need_to",
+      "value": "更新后可能需要在电脑上重启 DSH 才完全生效。"
+    },
+    {
+      "name": "after_upgrading_the_server_plugin_a",
+      "value": "升级服务器插件后，这里会显示二维码，用手机 QQ 扫码即可创建并绑定机器人。"
+    },
+    {
+      "name": "agent_preset",
+      "value": "Agent 预设"
+    },
+    {
+      "name": "agent_preset_decides_the_agent_and",
+      "value": "Agent 预设（决定新会话用的 agent 与模型）"
+    },
+    {
+      "name": "agent_requests_sign_in",
+      "value": "agent 请求登录 "
+    },
+    {
+      "name": "aliyun_drive_connected",
+      "value": "阿里云盘已连接"
+    },
+    {
+      "name": "all",
+      "value": "全部"
+    },
+    {
+      "name": "all_modules_credentials_connectors",
+      "value": "全部模块（凭据、连接器、终端、服务器浏览器）："
+    },
+    {
+      "name": "allow_once",
+      "value": "允许一次"
+    },
+    {
+      "name": "allowlist",
+      "value": "白名单"
+    },
+    {
+      "name": "already_exists_overwrite_it_the",
+      "value": "「{0}」已经存在，覆盖它？原内容会被替换。"
+    },
+    {
+      "name": "already_in_dsh",
+      "value": "已在 DSH"
+    },
+    {
+      "name": "already_up_to_date",
+      "value": "已是最新版本{0}"
+    },
+    {
+      "name": "also_delete_its_credentials_and",
+      "value": "同时删除它的凭据与会话映射（DSH 里的会话本身保留）。"
+    },
+    {
+      "name": "also_install_the_local_proxy_for",
+      "value": "同时装「经 DSH 宿主」上网用的本机代理（127.0.0.1:8888）："
+    },
+    {
+      "name": "an_action_is_waiting_for_your",
+      "value": "有操作等待你批准"
+    },
+    {
+      "name": "anyone_can_make_dsh_run_tasks_not",
+      "value": "任何人都能让 DSH 执行任务，不建议在群里使用。"
+    },
+    {
+      "name": "api_console",
+      "value": "接口控制台"
+    },
+    {
+      "name": "api_console_host_api_debugging",
+      "value": "接口控制台（宿主 API 调试）"
+    },
+    {
+      "name": "app_credentials_of_a_feishu_open",
+      "value": "飞书开放平台自建应用凭证"
+    },
+    {
+      "name": "app_secret_optional",
+      "value": "App Secret（可选）"
+    },
+    {
+      "name": "appearance_and_notifications",
+      "value": "外观与通知"
+    },
+    {
+      "name": "applies_next_message",
+      "value": "（下一条生效）"
+    },
+    {
+      "name": "approval",
+      "value": "审批"
+    },
+    {
+      "name": "approval_allow_once",
+      "value": "允许一次"
+    },
+    {
+      "name": "approval_done_allow",
+      "value": "已允许"
+    },
+    {
+      "name": "approval_done_reject",
+      "value": "已拒绝"
+    },
+    {
+      "name": "approval_global_no_detail",
+      "value": "电脑上的 AI 想执行一个需要你确认的操作。"
+    },
+    {
+      "name": "approval_global_session",
+      "value": "会话：{0}"
+    },
+    {
+      "name": "approval_global_title",
+      "value": "需要审批：{0}"
+    },
+    {
+      "name": "approval_global_tool",
+      "value": "工具调用"
+    },
+    {
+      "name": "approval_open_session",
+      "value": "打开会话"
+    },
+    {
+      "name": "approval_reject",
+      "value": "拒绝"
+    },
+    {
+      "name": "approval_submit_failed",
+      "value": "提交失败：{0}"
+    },
+    {
+      "name": "approve",
+      "value": "批准"
+    },
+    {
+      "name": "approve_2",
+      "value": "同意"
+    },
+    {
+      "name": "approve_plan",
+      "value": "同意计划"
+    },
+    {
+      "name": "approve_sending_the_password_for_to",
+      "value": "批准把 {0} 的密码发给服务器浏览器"
+    },
+    {
+      "name": "approved",
+      "value": "已批准"
+    },
+    {
+      "name": "approved_2",
+      "value": "已同意"
+    },
+    {
+      "name": "appsecret_is_saved_by_the_official",
+      "value": "AppSecret 已由官方插件保存（不会回传到手机）。"
+    },
+    {
+      "name": "archive",
+      "value": "归档"
+    },
+    {
+      "name": "archived",
+      "value": "已归档"
+    },
+    {
+      "name": "ask",
+      "value": "提问"
+    },
+    {
+      "name": "ask_a_question_about_this_session_it",
+      "value": "就着这条会话问一句，不写进会话记录，也不打断正在跑的这一轮。"
+    },
+    {
+      "name": "asking",
+      "value": "提问中…"
+    },
+    {
+      "name": "assistant",
+      "value": "## 助手\n\n"
+    },
+    {
+      "name": "at_most_200_models_untick_some",
+      "value": "模型最多 200 个，请取消勾选一些"
+    },
+    {
+      "name": "at_most_images_at_a_time",
+      "value": "一次最多 {0} 张图片"
+    },
+    {
+      "name": "audit",
+      "value": "审计"
+    },
+    {
+      "name": "auth_page_opened_in_the_server",
+      "value": "已在服务器浏览器打开授权页"
+    },
+    {
+      "name": "authorize_in_the_phone_browser",
+      "value": "② 在手机浏览器授权：授权完成后浏览器会跳到 http://127.0.0.1:{0}/… 并显示「无法访问」，把那一页的完整地址复制回这里。"
+    },
+    {
+      "name": "authorize_in_the_server_browser",
+      "value": "在服务器浏览器授权"
+    },
+    {
+      "name": "authorize_in_the_server_browser_2",
+      "value": "① 在服务器浏览器里授权（推荐）：授权页在服务器的 Chromium 打开，授权后自动回到扩展包，无需复制。"
+    },
+    {
+      "name": "authorized",
+      "value": "已授权 "
+    },
+    {
+      "name": "auto",
+      "value": "自动"
+    },
+    {
+      "name": "auto_update",
+      "value": "自动更新"
+    },
+    {
+      "name": "auto_update_off",
+      "value": "已关闭自动更新"
+    },
+    {
+      "name": "auto_update_on",
+      "value": "已开启自动更新"
+    },
+    {
+      "name": "automation",
+      "value": "自动化"
+    },
+    {
+      "name": "automation_schedules",
+      "value": "自动化（定时任务）"
+    },
+    {
+      "name": "available_after_upgrading_the_server",
+      "value": "升级服务器插件后可用。"
+    },
+    {
+      "name": "awaiting_answer",
+      "value": "待回答"
+    },
+    {
+      "name": "awaiting_approval",
+      "value": "待审批"
+    },
+    {
+      "name": "awaiting_scan",
+      "value": "待扫码"
+    },
+    {
+      "name": "back",
+      "value": "后退"
+    },
+    {
+      "name": "back_2",
+      "value": "上一步"
+    },
+    {
+      "name": "back_3",
+      "value": "‹ 返回"
+    },
+    {
+      "name": "baidu_netdisk",
+      "value": "百度网盘"
+    },
+    {
+      "name": "binary_file_diff_not_shown",
+      "value": "二进制文件，不显示差异"
+    },
+    {
+      "name": "binary_file_preview_not_supported_on",
+      "value": "二进制文件，暂不支持在手机上预览"
+    },
+    {
+      "name": "bind",
+      "value": "去绑定"
+    },
+    {
+      "name": "bind_by_scanning_recommended",
+      "value": "扫码绑定（推荐）"
+    },
+    {
+      "name": "bind_by_scanning_with_phone",
+      "value": "手机扫码绑定"
+    },
+    {
+      "name": "bind_wechat_by_scanning",
+      "value": "扫码绑定微信"
+    },
+    {
+      "name": "binding_failed",
+      "value": "绑定失败"
+    },
+    {
+      "name": "body_is_not_valid_json",
+      "value": "body 不是合法 JSON："
+    },
+    {
+      "name": "body_json_object_leave_empty_for_get",
+      "value": "body（JSON 对象，GET 留空）"
+    },
+    {
+      "name": "body_must_be_a_json_object_like_key",
+      "value": "body 须是 JSON 对象（形如 {\"key\": \"value\"}），数组 / 标量宿主不收"
+    },
+    {
+      "name": "bot_docs",
+      "value": "机器人文档"
+    },
+    {
+      "name": "both",
+      "value": "两者并存"
+    },
+    {
+      "name": "both_appid_and_appsecret_are",
+      "value": "AppID 和 AppSecret 都要填"
+    },
+    {
+      "name": "both_present_on_both_sides_the",
+      "value": "两者并存：两边都有，默认服务器自动用"
+    },
+    {
+      "name": "botid_of_the_wecom_smart_bot_long",
+      "value": "企业微信智能机器人（长连接模式）的 BotID"
+    },
+    {
+      "name": "bound",
+      "value": "已绑定"
+    },
+    {
+      "name": "bound_successfully",
+      "value": "绑定成功"
+    },
+    {
+      "name": "branch",
+      "value": "分支 "
+    },
+    {
+      "name": "branches",
+      "value": "分支"
+    },
+    {
+      "name": "bring_messages_from_wecom_feishu",
+      "value": "让企业微信、飞书、微信 ClawBot、钉钉、Telegram、QQ 的消息进 DSH 会话，回复自动回推；审批也能在 IM 里点。"
+    },
+    {
+      "name": "c",
+      "value": "冲"
+    },
+    {
+      "name": "can_continue",
+      "value": "可继续"
+    },
+    {
+      "name": "can_t_build_the_web_ui_address_no",
+      "value": "拼不出网页版地址（连接候选不可用）。请在电脑上打开网页版。"
+    },
+    {
+      "name": "can_t_connect_the_preview_pipe_route",
+      "value": "预览管道连不上（线路 {0}）：{1}"
+    },
+    {
+      "name": "can_t_open_a_preview_port_on_the",
+      "value": "无法在手机本机开预览端口"
+    },
+    {
+      "name": "can_t_open_it_link_copied",
+      "value": "无法打开，链接已复制"
+    },
+    {
+      "name": "can_t_reach_the_hosts_extension",
+      "value": "连不上宿主的扩展包："
+    },
+    {
+      "name": "cancel",
+      "value": "取消"
+    },
+    {
+      "name": "cancel_all",
+      "value": "全部取消"
+    },
+    {
+      "name": "cancel_failed",
+      "value": "取消失败"
+    },
+    {
+      "name": "cancel_requested",
+      "value": "已请求取消"
+    },
+    {
+      "name": "cancelled",
+      "value": "已取消"
+    },
+    {
+      "name": "cancelled_2",
+      "value": "{0}已取消"
+    },
+    {
+      "name": "capabilities",
+      "value": "能力"
+    },
+    {
+      "name": "change",
+      "value": "更换"
+    },
+    {
+      "name": "change_credentials",
+      "value": "更换凭据"
+    },
+    {
+      "name": "change_host_setting",
+      "value": "修改宿主设置"
+    },
+    {
+      "name": "change_oauth_client",
+      "value": "更换 OAuth 客户端"
+    },
+    {
+      "name": "change_open_platform_app_paste",
+      "value": "更换开放平台应用 / 粘贴 refresh token"
+    },
+    {
+      "name": "change_the_global_default_model_to",
+      "value": "把全局默认模型改为 {0} · {1}？\n之后新建的会话会用它，已有会话不受影响。"
+    },
+    {
+      "name": "change_to_this_takes_effect_after",
+      "value": "把 {0}.{1} 改为 {2}？\n这一项要在电脑上重启 DSH 后才生效。"
+    },
+    {
+      "name": "changed_files",
+      "value": "改动的文件"
+    },
+    {
+      "name": "changed_files_2",
+      "value": "改动 {0} 个文件"
+    },
+    {
+      "name": "changed_to_steer",
+      "value": "已改为插话"
+    },
+    {
+      "name": "changes",
+      "value": "变更"
+    },
+    {
+      "name": "changes_2",
+      "value": "改动"
+    },
+    {
+      "name": "changes_take_effect_after_restarting",
+      "value": "改动需重启 DSH 生效"
+    },
+    {
+      "name": "changes_take_effect_immediately",
+      "value": "改动即时生效"
+    },
+    {
+      "name": "channel",
+      "value": "渠道"
+    },
+    {
+      "name": "channel_2",
+      "value": "通道 {0}"
+    },
+    {
+      "name": "channel_deleted",
+      "value": "渠道已删除"
+    },
+    {
+      "name": "channel_id_editing_doesn_t_change",
+      "value": "渠道 id：{0}（编辑不改 id，Key 变量名 {1} 不变）"
+    },
+    {
+      "name": "channel_name",
+      "value": "渠道名称"
+    },
+    {
+      "name": "channel_name_can_be_at_most_60",
+      "value": "渠道名称最多 60 字"
+    },
+    {
+      "name": "channel_not_established",
+      "value": "通道未建立"
+    },
+    {
+      "name": "channel_offline",
+      "value": "通道不在线"
+    },
+    {
+      "name": "channel_saved_one_more_step_set_the",
+      "value": "渠道已保存，还差一步：在电脑上配 Key（见页面提示）"
+    },
+    {
+      "name": "channel_url_baseurl",
+      "value": "渠道地址（baseUrl）"
+    },
+    {
+      "name": "channel_url_must_start_with_http_or",
+      "value": "渠道地址需要以 http:// 或 https:// 开头"
+    },
+    {
+      "name": "channels",
+      "value": "通道"
+    },
+    {
+      "name": "check_again",
+      "value": "重新检测"
+    },
+    {
+      "name": "check_for_updates",
+      "value": "检查更新"
+    },
+    {
+      "name": "checked_at",
+      "value": " · 检查于 "
+    },
+    {
+      "name": "checking",
+      "value": "检查中…"
+    },
+    {
+      "name": "checking_this_package",
+      "value": "正在确认这个包…"
+    },
+    {
+      "name": "checks_about_every_hours",
+      "value": "约每 {0} 小时检查一次"
+    },
+    {
+      "name": "checks_about_every_minutes",
+      "value": "约每 {0} 分钟检查一次"
+    },
+    {
+      "name": "chinese",
+      "value": "中文"
+    },
+    {
+      "name": "choose_channel_type",
+      "value": "选择通道类型"
+    },
+    {
+      "name": "choose_folder",
+      "value": "选择目录"
+    },
+    {
+      "name": "choose_model",
+      "value": "选择模型"
+    },
+    {
+      "name": "chromium_cdp_9222_tabs",
+      "value": "Chromium（CDP 9222）：{0}{1} · {2} 个标签页"
+    },
+    {
+      "name": "chromium_on_the_host",
+      "value": "宿主上的 Chromium"
+    },
+    {
+      "name": "chromium_x11vnc_viewer_page",
+      "value": "Chromium + x11vnc + 查看页 + Playwright MCP，全部注册为开机自启的 systemd 服务，端口只绑 127.0.0.1。约需 3–10 分钟。"
+    },
+    {
+      "name": "clear",
+      "value": "清空"
+    },
+    {
+      "name": "cleared_reconnecting",
+      "value": "已清除，重新连接"
+    },
+    {
+      "name": "clock_skew_too_large_calibrated",
+      "value": "时钟偏差过大，已自动校准并重试"
+    },
+    {
+      "name": "close",
+      "value": "关闭"
+    },
+    {
+      "name": "code_copied",
+      "value": "代码已复制"
+    },
+    {
+      "name": "collapse",
+      "value": "收起"
+    },
+    {
+      "name": "command",
+      "value": "命令"
+    },
+    {
+      "name": "command_copied",
+      "value": "已复制命令"
+    },
+    {
+      "name": "command_copied_replace_yourapikey",
+      "value": "命令已复制，把「你的APIKey」换成真 Key"
+    },
+    {
+      "name": "command_run",
+      "value": "已执行命令"
+    },
+    {
+      "name": "commit",
+      "value": "提交"
+    },
+    {
+      "name": "commit_details",
+      "value": "提交详情"
+    },
+    {
+      "name": "commit_details_are_missing_the",
+      "value": "提交详情缺少 commit 字段"
+    },
+    {
+      "name": "commit_failed",
+      "value": "提交失败："
+    },
+    {
+      "name": "commit_files",
+      "value": "提交 {0} 个文件"
+    },
+    {
+      "name": "commit_message_only_staged_files_are",
+      "value": "提交信息（只提交已暂存的文件）"
+    },
+    {
+      "name": "commit_staged_files_to",
+      "value": "把 {0} 个已暂存文件提交到 {1}？\n\n{2}"
+    },
+    {
+      "name": "commits",
+      "value": " 个提交。"
+    },
+    {
+      "name": "commits_in_the_last_12_weeks",
+      "value": "近 12 周提交"
+    },
+    {
+      "name": "committed",
+      "value": "已提交 {0}"
+    },
+    {
+      "name": "committing",
+      "value": "提交中…"
+    },
+    {
+      "name": "common_admin_commands",
+      "value": "常用管理命令"
+    },
+    {
+      "name": "common_endpoints_read_only_tap_to",
+      "value": "常用端点（只读，点选即发送）"
+    },
+    {
+      "name": "compacting_context",
+      "value": "正在压缩上下文…"
+    },
+    {
+      "name": "completed",
+      "value": "已完成"
+    },
+    {
+      "name": "computer",
+      "value": "电脑"
+    },
+    {
+      "name": "computer_recognition",
+      "value": "电脑识别"
+    },
+    {
+      "name": "computer_web_ui",
+      "value": "电脑网页版"
+    },
+    {
+      "name": "computer_web_ui_browser",
+      "value": "电脑网页版 / 浏览器"
+    },
+    {
+      "name": "configure",
+      "value": "配置"
+    },
+    {
+      "name": "configured_credentials",
+      "value": "已设置的凭据："
+    },
+    {
+      "name": "confirm_rejection",
+      "value": "确认拒绝"
+    },
+    {
+      "name": "confirm_send",
+      "value": "确认发送"
+    },
+    {
+      "name": "confirm_write_operation",
+      "value": "确认发送写操作"
+    },
+    {
+      "name": "conflicts_resolve_on_the_computer",
+      "value": "冲突（请回电脑上解决）"
+    },
+    {
+      "name": "connect",
+      "value": "连接"
+    },
+    {
+      "name": "connect_your_computer",
+      "value": "连接你的电脑"
+    },
+    {
+      "name": "connected",
+      "value": "已连接"
+    },
+    {
+      "name": "connected_2",
+      "value": "已连接 "
+    },
+    {
+      "name": "connected_host_shell",
+      "value": "已连接 · 宿主 shell"
+    },
+    {
+      "name": "connected_to_dsh",
+      "value": "已接入 DSH"
+    },
+    {
+      "name": "connecting",
+      "value": "连接中"
+    },
+    {
+      "name": "connecting_2",
+      "value": "连接中…"
+    },
+    {
+      "name": "connecting_to_host_localhost_through",
+      "value": "正在经加密预览管道连接宿主 localhost:{0}…"
+    },
+    {
+      "name": "connecting_to_the_extension_through",
+      "value": "正在经加密预览管道连接扩展包…"
+    },
+    {
+      "name": "connection",
+      "value": "连接 "
+    },
+    {
+      "name": "connection_candidates",
+      "value": "连接候选"
+    },
+    {
+      "name": "connection_failed",
+      "value": "连接失败"
+    },
+    {
+      "name": "connection_failed_2",
+      "value": "连接失败："
+    },
+    {
+      "name": "connection_lost_trying_to_reconnect",
+      "value": "连接中断，正在尝试重连"
+    },
+    {
+      "name": "connection_ok_ms",
+      "value": "连接正常 · {0} ms · {1}"
+    },
+    {
+      "name": "connectors",
+      "value": "连接器"
+    },
+    {
+      "name": "connectors_github_gmail_cloud_drives",
+      "value": "连接器（GitHub / Gmail / 云盘）"
+    },
+    {
+      "name": "content",
+      "value": "内容"
+    },
+    {
+      "name": "content_copied",
+      "value": "内容已复制"
+    },
+    {
+      "name": "content_too_long_display_truncated",
+      "value": "内容过长，已截断显示"
+    },
+    {
+      "name": "context",
+      "value": "上下文 {0}"
+    },
+    {
+      "name": "context_compacted",
+      "value": "上下文已压缩"
+    },
+    {
+      "name": "context_length",
+      "value": "上下文长度"
+    },
+    {
+      "name": "context_length_of_model_must_be_a",
+      "value": "模型 {0} 的上下文长度要填正整数，或留空"
+    },
+    {
+      "name": "contributors",
+      "value": "贡献者"
+    },
+    {
+      "name": "conversation_copied",
+      "value": "对话已复制"
+    },
+    {
+      "name": "copied",
+      "value": "已复制"
+    },
+    {
+      "name": "copied_2",
+      "value": "{0}已复制"
+    },
+    {
+      "name": "copy",
+      "value": "复制"
+    },
+    {
+      "name": "copy_command",
+      "value": "复制命令"
+    },
+    {
+      "name": "copy_diagnostics",
+      "value": "复制诊断"
+    },
+    {
+      "name": "copy_failed",
+      "value": "复制失败"
+    },
+    {
+      "name": "copy_it_in_yuanbao_app_bot",
+      "value": "元宝 App「派 → 我的 Bot」里复制"
+    },
+    {
+      "name": "copy_key_variable_name",
+      "value": "复制 Key 变量名"
+    },
+    {
+      "name": "copy_loaded_conversation_markdown",
+      "value": "复制已加载的对话（Markdown）"
+    },
+    {
+      "name": "copy_session_id",
+      "value": "复制会话 ID"
+    },
+    {
+      "name": "copy_variable_name",
+      "value": "复制变量名"
+    },
+    {
+      "name": "couldn_t_add_workspace",
+      "value": "添加工作区失败"
+    },
+    {
+      "name": "couldn_t_confirm_where_the_host",
+      "value": "没能在宿主设置里确认默认模型的存放位置，为避免写错配置，这里只读；请在电脑上改默认模型"
+    },
+    {
+      "name": "couldn_t_create_folder",
+      "value": "新建文件夹失败"
+    },
+    {
+      "name": "couldn_t_create_session",
+      "value": "新建会话失败"
+    },
+    {
+      "name": "couldn_t_fetch_messages",
+      "value": "拉取消息失败："
+    },
+    {
+      "name": "couldn_t_generate_qr_code",
+      "value": "生成二维码失败："
+    },
+    {
+      "name": "couldn_t_get_the_web_entry",
+      "value": "取网页版入口失败"
+    },
+    {
+      "name": "couldn_t_load_details",
+      "value": "取详情失败："
+    },
+    {
+      "name": "couldn_t_open_in_system_browser",
+      "value": "系统浏览器打开失败"
+    },
+    {
+      "name": "couldn_t_open_the_file_picker",
+      "value": "打开文件选择器失败"
+    },
+    {
+      "name": "couldn_t_open_the_gallery",
+      "value": "打开图库失败："
+    },
+    {
+      "name": "couldn_t_open_the_pairing_reply_the",
+      "value": "配对回包解封失败（票据可能已过期），请重新扫码"
+    },
+    {
+      "name": "couldn_t_reach_the_host_through_the",
+      "value": "没能经加密通道连到宿主："
+    },
+    {
+      "name": "couldn_t_read_archive",
+      "value": "读取归档失败"
+    },
+    {
+      "name": "couldn_t_read_change_details",
+      "value": "改动详情读不到："
+    },
+    {
+      "name": "couldn_t_read_folder",
+      "value": "读取目录失败"
+    },
+    {
+      "name": "couldn_t_read_folder_2",
+      "value": "读取目录失败："
+    },
+    {
+      "name": "couldn_t_read_self_update_status",
+      "value": "读取自更新状态失败"
+    },
+    {
+      "name": "couldn_t_read_self_update_status_2",
+      "value": "读不到自更新状态"
+    },
+    {
+      "name": "couldn_t_read_subagent_data_go_back",
+      "value": "子代理数据读不出来，请返回重试"
+    },
+    {
+      "name": "couldn_t_read_the_channel_list",
+      "value": "渠道清单读取失败："
+    },
+    {
+      "name": "couldn_t_read_the_clipboard",
+      "value": "读取剪贴板失败"
+    },
+    {
+      "name": "couldn_t_read_the_default_model",
+      "value": "默认模型读取失败："
+    },
+    {
+      "name": "couldn_t_read_the_task_data_go_back",
+      "value": "任务数据读不出来，请返回刷新后再试"
+    },
+    {
+      "name": "couldn_t_read_workspaces",
+      "value": "读取工作区失败："
+    },
+    {
+      "name": "couldn_t_refresh_addresses",
+      "value": "刷新地址失败"
+    },
+    {
+      "name": "couldn_t_set_auto_update",
+      "value": "设置自动更新失败"
+    },
+    {
+      "name": "create",
+      "value": "创建"
+    },
+    {
+      "name": "create_a_bot_with_botfather_to_get",
+      "value": "在 @BotFather 创建机器人得到"
+    },
+    {
+      "name": "create_a_token_at_github_settings",
+      "value": "在 GitHub → Settings → Developer settings → Personal access tokens 创建一个 token（建议 Fine-grained，"
+    },
+    {
+      "name": "create_and_switch",
+      "value": "新建并切换"
+    },
+    {
+      "name": "create_branch_from_the_current",
+      "value": "从当前位置新建分支 {0} 并切过去？"
+    },
+    {
+      "name": "created",
+      "value": "创建于"
+    },
+    {
+      "name": "created_paused",
+      "value": "已创建（停用中）"
+    },
+    {
+      "name": "creating",
+      "value": "创建中…"
+    },
+    {
+      "name": "creating_the_schedule_returned_no",
+      "value": "新建定时任务没有返回任务"
+    },
+    {
+      "name": "creating_the_session_returned_no",
+      "value": "新建会话没有返回 sessionId"
+    },
+    {
+      "name": "credential_expires",
+      "value": "凭据到期"
+    },
+    {
+      "name": "credential_fields",
+      "value": "+ 凭据字段"
+    },
+    {
+      "name": "credential_fields_are_masked_by_the",
+      "value": "凭据字段已由插件打码。最新在上。"
+    },
+    {
+      "name": "credential_relay_p2p_status",
+      "value": "凭据 / 中转 / p2p 状态"
+    },
+    {
+      "name": "credential_value",
+      "value": "凭据值"
+    },
+    {
+      "name": "credential_vault",
+      "value": "凭据安全卡"
+    },
+    {
+      "name": "credentials",
+      "value": "凭据"
+    },
+    {
+      "name": "credentials_are_protected_by_the",
+      "value": "凭据受系统锁屏 / 生物识别保护，验证后才能查看。"
+    },
+    {
+      "name": "credentials_are_write_only_after",
+      "value": "凭据只写不读：保存后经加密通道交给宿主，App 不保存、宿主也不会回传明文。"
+    },
+    {
+      "name": "credentials_connectors_terminal_and",
+      "value": "凭据、连接器、终端、服务器浏览器需要在服务器上装扩展包 DSH Mobile Companion。没装时对应页面只显示安装命令，不会报错。"
+    },
+    {
+      "name": "credentials_locked",
+      "value": "凭据已锁定"
+    },
+    {
+      "name": "credentials_mcp_has_been_added_to",
+      "value": "凭据 MCP 已加到 DSH（服务器名 credentials）：agent 用 list_sites 查看站点、fill_login 在服务器浏览器里登录，看不到密码。"
+    },
+    {
+      "name": "credentials_server_side",
+      "value": "凭据（服务器端）"
+    },
+    {
+      "name": "cron_expression",
+      "value": "cron 表达式"
+    },
+    {
+      "name": "cron_needs_a_time_zone_iana_name_e_g",
+      "value": "cron 需要时区（IANA 名，例如 Asia/Shanghai）"
+    },
+    {
+      "name": "current",
+      "value": "当前"
+    },
+    {
+      "name": "current_code",
+      "value": "当前验证码 "
+    },
+    {
+      "name": "current_connection",
+      "value": "当前连接"
+    },
+    {
+      "name": "current_default",
+      "value": "当前默认"
+    },
+    {
+      "name": "current_head",
+      "value": "当前 HEAD"
+    },
+    {
+      "name": "current_host_requests_use_v2",
+      "value": "当前宿主：{0} · 请求走 v2 加密信封"
+    },
+    {
+      "name": "current_off",
+      "value": "当前：已关闭"
+    },
+    {
+      "name": "current_on",
+      "value": "当前：已开启"
+    },
+    {
+      "name": "current_page",
+      "value": "当前页：{0}{1}"
+    },
+    {
+      "name": "current_status_unavailable",
+      "value": "当前：读不到状态"
+    },
+    {
+      "name": "custom",
+      "value": "自建"
+    },
+    {
+      "name": "custom_external_channel_list",
+      "value": "自建 + 外部渠道清单"
+    },
+    {
+      "name": "custom_request",
+      "value": "自定义请求"
+    },
+    {
+      "name": "d",
+      "value": "钉"
+    },
+    {
+      "name": "d_2",
+      "value": "删"
+    },
+    {
+      "name": "dark",
+      "value": "深色"
+    },
+    {
+      "name": "days",
+      "value": "天"
+    },
+    {
+      "name": "days_2",
+      "value": "{0} 天"
+    },
+    {
+      "name": "decrypted_bytes_expected_0",
+      "value": "解出 {0} 字节，期望 0"
+    },
+    {
+      "name": "decrypted_plaintext_mismatch",
+      "value": "解出明文不符："
+    },
+    {
+      "name": "default_model",
+      "value": "默认模型"
+    },
+    {
+      "name": "default_model_updated_applies_to_new",
+      "value": "默认模型已更新，新会话生效"
+    },
+    {
+      "name": "defaults_to_appkey",
+      "value": "默认同 AppKey"
+    },
+    {
+      "name": "delete",
+      "value": "删除"
+    },
+    {
+      "name": "delete_channel",
+      "value": "删除通道"
+    },
+    {
+      "name": "delete_channel_2",
+      "value": "删除渠道"
+    },
+    {
+      "name": "delete_credential",
+      "value": "删除凭据？"
+    },
+    {
+      "name": "delete_custom_channel_its_models",
+      "value": "删除自建渠道「{0}」（{1}）？\n这条渠道下的 {2} 个模型将从模型清单里消失，正在用它的会话会受影响。"
+    },
+    {
+      "name": "delete_failed",
+      "value": "删除失败"
+    },
+    {
+      "name": "delete_file",
+      "value": "删除文件"
+    },
+    {
+      "name": "delete_it_won_t_run_again",
+      "value": "删除「{0}」？删除后不会再执行。"
+    },
+    {
+      "name": "delete_on_the_computer_this_can_t_be",
+      "value": "删除电脑上的「{0}」？\n删掉就找不回来了。"
+    },
+    {
+      "name": "delete_schedule",
+      "value": "删除定时任务"
+    },
+    {
+      "name": "delete_the_pairing_credential_and",
+      "value": "删除「{0}」的配对凭据与本机缓存？"
+    },
+    {
+      "name": "delete_this_credential_phone_and",
+      "value": "删除这条凭据（手机和服务器）"
+    },
+    {
+      "name": "deleted",
+      "value": "已删除"
+    },
+    {
+      "name": "deleted_2",
+      "value": "已删除「{0}」"
+    },
+    {
+      "name": "deleted_switched_to",
+      "value": "已删除「{0}」，已切换到「{1}」"
+    },
+    {
+      "name": "deletes_the_appid_appsecret_saved_by",
+      "value": "删除官方插件保存的 AppID / AppSecret，插件重载后回到扫码绑定。"
+    },
+    {
+      "name": "deleting",
+      "value": "删除中…"
+    },
+    {
+      "name": "delivered_to",
+      "value": "投递到"
+    },
+    {
+      "name": "detached_head",
+      "value": "游离 HEAD"
+    },
+    {
+      "name": "device_id",
+      "value": "设备 ID"
+    },
+    {
+      "name": "diagnostics_copied",
+      "value": "已复制诊断"
+    },
+    {
+      "name": "diagnostics_copied_2",
+      "value": "已复制诊断信息"
+    },
+    {
+      "name": "diff_too_large_only_the_first_part",
+      "value": "diff 太大，只显示了前面一部分"
+    },
+    {
+      "name": "dingtalk",
+      "value": "钉钉"
+    },
+    {
+      "name": "direct_chat",
+      "value": "私聊"
+    },
+    {
+      "name": "direct_chat_numeric_user_id_groups",
+      "value": "私聊 = 用户数字 id，群为负数"
+    },
+    {
+      "name": "direct_ssh_from_the_phone_option_b",
+      "value": "手机直连 SSH（方式 B）尚未提供。"
+    },
+    {
+      "name": "directory_listing_response_is",
+      "value": "目录列表响应缺少 listing 字段"
+    },
+    {
+      "name": "directory_response_is_missing_the",
+      "value": "目录响应缺少 listing 字段"
+    },
+    {
+      "name": "disable",
+      "value": "停用"
+    },
+    {
+      "name": "disable_features_that_depend_on_it",
+      "value": "停用「{0}」？依赖它的功能会暂时不可用，随时可以再启用。"
+    },
+    {
+      "name": "disable_plugin",
+      "value": "停用插件"
+    },
+    {
+      "name": "disabled",
+      "value": "已禁用"
+    },
+    {
+      "name": "disabled_2",
+      "value": "已停用"
+    },
+    {
+      "name": "disabling",
+      "value": "停用中…"
+    },
+    {
+      "name": "disconnect",
+      "value": "断开"
+    },
+    {
+      "name": "disconnected",
+      "value": "已断开"
+    },
+    {
+      "name": "disconnected_reconnecting",
+      "value": "连接已断开，正在重连…"
+    },
+    {
+      "name": "done",
+      "value": "完成"
+    },
+    {
+      "name": "done_2",
+      "value": "{0}完成"
+    },
+    {
+      "name": "done_now_in_effect",
+      "value": "{0}完成，已生效"
+    },
+    {
+      "name": "done_restart_dsh_on_the_computer_to",
+      "value": "{0}完成，需在电脑上重启 DSH 后生效"
+    },
+    {
+      "name": "dsh_harmonyos_client",
+      "value": "DSH 鸿蒙客户端 {0}"
+    },
+    {
+      "name": "dsh_mobile",
+      "value": "DSH 移动端"
+    },
+    {
+      "name": "dsh_mobile_channels_failed_to_load",
+      "value": "；dsh-mobile-channels 加载失败"
+    },
+    {
+      "name": "dsh_mobile_channels_is_in_the",
+      "value": "；运行中插件清单里有 dsh-mobile-channels"
+    },
+    {
+      "name": "dsh_mobile_channels_is_not_in_the",
+      "value": "；运行中插件清单里没有 dsh-mobile-channels"
+    },
+    {
+      "name": "dsh_mobile_harmonyos",
+      "value": "DSH 移动端（鸿蒙）"
+    },
+    {
+      "name": "dsh_mobile_v2_end_to_end_encrypted",
+      "value": "dsh-mobile v2（端到端加密信封）"
+    },
+    {
+      "name": "dsh_on_this_computer_doesn_t_have",
+      "value": "这台电脑上的 DSH 没有装「智能体团队」能力，开不了团队模式。"
+    },
+    {
+      "name": "dsh_on_this_computer_doesn_t_mount",
+      "value": "这台电脑上的 DSH 没有挂载 Forge 面板服务，评审与官方工作树在手机上不可用。"
+    },
+    {
+      "name": "dsh_on_this_computer_doesn_t_provide",
+      "value": "这台电脑的 DSH 版本还不提供运行记录"
+    },
+    {
+      "name": "dsh_on_this_computer_doesn_t_support",
+      "value": "这台电脑上的 DSH 不支持 Forge / 工作树（插件或宿主版本较旧）。"
+    },
+    {
+      "name": "dsh_on_this_computer_has_no",
+      "value": "这台电脑的 DSH 没有定时任务功能（或版本过旧）"
+    },
+    {
+      "name": "dsh_on_this_computer_has_no_2",
+      "value": "这台电脑的 DSH 没有定时任务服务（或版本过旧）"
+    },
+    {
+      "name": "dsh_on_this_computer_has_no_self",
+      "value": "这台电脑的 DSH 没有自更新外壳，无法开启自动更新"
+    },
+    {
+      "name": "dsh_on_this_computer_has_no_self_2",
+      "value": "这台电脑的 DSH 没有自更新外壳，这里只能查看版本；更新需在电脑上手动进行。"
+    },
+    {
+      "name": "dsh_on_this_computer_is_older_and",
+      "value": "这台电脑的 DSH 版本较旧，没有插件管理服务：只能查看清单"
+    },
+    {
+      "name": "dsh_on_this_computer_is_older_and_2",
+      "value": "这台电脑的 DSH 版本较旧，没有插件自更新接口：只能在电脑上手动更新"
+    },
+    {
+      "name": "dsh_settings_on_this_computer_aren_t",
+      "value": "这台电脑的 DSH 设置当前不可写（宿主未开放写入），只能查看"
+    },
+    {
+      "name": "e_g_daily_commit_summary",
+      "value": "例如：每日提交总结"
+    },
+    {
+      "name": "e_g_my_relay",
+      "value": "例如：我的中转站"
+    },
+    {
+      "name": "e_g_summarize_yesterdays_commits_in",
+      "value": "例如：总结昨天仓库里的提交，列出需要我关注的改动"
+    },
+    {
+      "name": "e_g_what_did_that_error_just_now",
+      "value": "例如：刚才那个报错是什么意思？"
+    },
+    {
+      "name": "earlier_runs_have_been_cleaned_up_by",
+      "value": "更早的记录已被宿主清理"
+    },
+    {
+      "name": "earlier_runs_unavailable_runs_before",
+      "value": "更早的记录不可用（宿主升级前的运行没有留记录）"
+    },
+    {
+      "name": "edit",
+      "value": "修改"
+    },
+    {
+      "name": "edit_2",
+      "value": "编辑"
+    },
+    {
+      "name": "edit_channel",
+      "value": "编辑渠道"
+    },
+    {
+      "name": "edit_queued_message",
+      "value": "编辑排队消息"
+    },
+    {
+      "name": "edit_schedule",
+      "value": "编辑定时任务"
+    },
+    {
+      "name": "empty",
+      "value": "（空）"
+    },
+    {
+      "name": "empty_host_default",
+      "value": "留空用宿主默认"
+    },
+    {
+      "name": "empty_host_default_folder",
+      "value": "留空 = 宿主默认目录"
+    },
+    {
+      "name": "empty_owner",
+      "value": "留空 = 主人"
+    },
+    {
+      "name": "empty_plaintext_ciphertext_length",
+      "value": "空明文密文长度 {0}，期望 28"
+    },
+    {
+      "name": "enable",
+      "value": "启用"
+    },
+    {
+      "name": "enabled",
+      "value": "已启用"
+    },
+    {
+      "name": "enabling",
+      "value": "启用中…"
+    },
+    {
+      "name": "ended",
+      "value": "已结束"
+    },
+    {
+      "name": "enter_a_branch_name_first",
+      "value": "先填分支名"
+    },
+    {
+      "name": "enter_a_channel_name",
+      "value": "请填写渠道名称"
+    },
+    {
+      "name": "enter_a_model_id",
+      "value": "请填写模型 id"
+    },
+    {
+      "name": "enter_a_number",
+      "value": "请输入数字"
+    },
+    {
+      "name": "enter_a_package_name_or_git_url",
+      "value": "先填包名或 Git 地址"
+    },
+    {
+      "name": "enter_a_url_and_tap_open_or_tap_web",
+      "value": "输入网址后点「打开」，或点「网页版」打开电脑上的 DSH"
+    },
+    {
+      "name": "enter_a_url_e_g_example_com",
+      "value": "输入网址，如 example.com"
+    },
+    {
+      "name": "enter_a_url_first",
+      "value": "先输入网址"
+    },
+    {
+      "name": "enter_open_platform_credentials",
+      "value": "填写开放平台凭据"
+    },
+    {
+      "name": "enter_the_channel_url_baseurl",
+      "value": "请填写渠道地址（baseUrl）"
+    },
+    {
+      "name": "enter_the_number_shown_on_the_phone",
+      "value": "请输入手机上显示的数字"
+    },
+    {
+      "name": "env_variable_name_copied",
+      "value": "环境变量名已复制"
+    },
+    {
+      "name": "error",
+      "value": "错误"
+    },
+    {
+      "name": "error_2",
+      "value": "出错"
+    },
+    {
+      "name": "error_3",
+      "value": "异常："
+    },
+    {
+      "name": "error_code",
+      "value": "（错误码 {0}）"
+    },
+    {
+      "name": "every",
+      "value": "每"
+    },
+    {
+      "name": "every_2",
+      "value": "每 {0}"
+    },
+    {
+      "name": "everyone",
+      "value": "所有人"
+    },
+    {
+      "name": "example_prompts_tap_to_copy",
+      "value": "示例提示词（点按复制）"
+    },
+    {
+      "name": "expand",
+      "value": "展开"
+    },
+    {
+      "name": "expand_all_lines",
+      "value": "展开全部（{0} 行）"
+    },
+    {
+      "name": "expected",
+      "value": "期望 "
+    },
+    {
+      "name": "expected_got",
+      "value": "期望 {0}，实际 {1}"
+    },
+    {
+      "name": "expected_got_update_dofinal",
+      "value": "期望 {0}，实际 {1}（update {2} + doFinal {3}）"
+    },
+    {
+      "name": "expires",
+      "value": "到期 "
+    },
+    {
+      "name": "export_yourapikey",
+      "value": "export {0}=你的APIKey"
+    },
+    {
+      "name": "extension_not_connected",
+      "value": "扩展包未连接"
+    },
+    {
+      "name": "extension_not_connected_the_server",
+      "value": "扩展包未连接：服务器端暂时无法保存。"
+    },
+    {
+      "name": "external",
+      "value": "外部"
+    },
+    {
+      "name": "external_agent",
+      "value": "外部 agent"
+    },
+    {
+      "name": "external_channels_come_from_other",
+      "value": "外部渠道由别的插件或宿主提供，这里只读；要改请去电脑上对应的插件里改。"
+    },
+    {
+      "name": "external_read_only",
+      "value": "外部只读"
+    },
+    {
+      "name": "f",
+      "value": "飞"
+    },
+    {
+      "name": "failed",
+      "value": "失败"
+    },
+    {
+      "name": "failed_2",
+      "value": "失败 · {0}：{1}"
+    },
+    {
+      "name": "failed_3",
+      "value": "{0}失败{1}"
+    },
+    {
+      "name": "failed_4",
+      "value": "✗ 失败 · {0}：{1}"
+    },
+    {
+      "name": "failed_ms",
+      "value": "失败 · {0} {1} · 耗时 {2} ms"
+    },
+    {
+      "name": "failed_ms_2",
+      "value": "失败 · {0} {1} · {2} · 耗时 {3} ms"
+    },
+    {
+      "name": "failed_to_load",
+      "value": "加载失败"
+    },
+    {
+      "name": "failed_to_open_stream_frame",
+      "value": "流帧解封失败："
+    },
+    {
+      "name": "failed_to_read",
+      "value": "读取失败"
+    },
+    {
+      "name": "failed_to_read_2",
+      "value": "读取失败："
+    },
+    {
+      "name": "failed_to_read_see_the_message_above",
+      "value": "读取失败（见上方提示）"
+    },
+    {
+      "name": "feishu",
+      "value": "飞书"
+    },
+    {
+      "name": "feishu_feishu_mainland_china_lark",
+      "value": "feishu = 飞书（国内），lark = Lark（海外）"
+    },
+    {
+      "name": "fetch_model_list",
+      "value": "拉取模型清单"
+    },
+    {
+      "name": "fetch_web_page",
+      "value": "抓取网页"
+    },
+    {
+      "name": "fetched_models_tick_the_ones_to_keep",
+      "value": "拉到 {0} 个模型{1}，勾选要保留的"
+    },
+    {
+      "name": "fetching",
+      "value": "拉取中…"
+    },
+    {
+      "name": "file_changes",
+      "value": "文件改动"
+    },
+    {
+      "name": "file_chunk_truncated",
+      "value": "文件分块被截断"
+    },
+    {
+      "name": "file_created",
+      "value": "文件已建好"
+    },
+    {
+      "name": "file_is_over_64_mb_uploads_that",
+      "value": "文件超过 64MB，手机上传先不支持这么大的"
+    },
+    {
+      "name": "file_name_e_g_notes_md",
+      "value": "文件名，如 notes.md"
+    },
+    {
+      "name": "files",
+      "value": " 个文件"
+    },
+    {
+      "name": "files_2",
+      "value": "文件"
+    },
+    {
+      "name": "fill_in_path_first_e_g_status",
+      "value": "先填 path（例如 /status）"
+    },
+    {
+      "name": "fill_in_the_channel_url_baseurl",
+      "value": "请先填写渠道地址（baseUrl）"
+    },
+    {
+      "name": "filter_settings",
+      "value": "筛选设置项"
+    },
+    {
+      "name": "find_it_useful_give_it_a_star_on",
+      "value": "觉得好用？去 GitHub 点个 Star ⭐"
+    },
+    {
+      "name": "finish_authorization",
+      "value": "完成授权"
+    },
+    {
+      "name": "finished",
+      "value": "「{0}」已完成"
+    },
+    {
+      "name": "finished_and_pending_alerts",
+      "value": "完成与待处理提醒"
+    },
+    {
+      "name": "first_add_playwright_mcp_to_dsh_tap",
+      "value": "先把 Playwright MCP 加到 DSH：点下面的按钮（写入宿主 MCP 设置，即时生效），或在服务器上执行 sudo dsh-browser register-dsh 后重启 DSH。"
+    },
+    {
+      "name": "first_commit_last_commit",
+      "value": "首次提交 {0} · 最近提交 {1}"
+    },
+    {
+      "name": "first_find_which_profile_has_the",
+      "value": "先查移动端插件装在哪个 profile（输出里 profiles/ 后面那一段就是名字）："
+    },
+    {
+      "name": "first_install_pending_restart",
+      "value": "首次安装待重启：需在电脑上重启 DSH 后，自更新才会生效。"
+    },
+    {
+      "name": "fixed_interval",
+      "value": "固定间隔"
+    },
+    {
+      "name": "fixed_session",
+      "value": "固定会话"
+    },
+    {
+      "name": "fixed_session_created_on_the",
+      "value": "固定会话 {0}（在电脑上建的；手机上保持不变）"
+    },
+    {
+      "name": "folder_created",
+      "value": "文件夹已建好"
+    },
+    {
+      "name": "folder_name",
+      "value": "文件夹名"
+    },
+    {
+      "name": "folder_name_can_t_contain_or",
+      "value": "文件夹名里不能有 / 或 \\"
+    },
+    {
+      "name": "follow_system",
+      "value": "跟随系统"
+    },
+    {
+      "name": "for_qq_use_tencents_official_plugin",
+      "value": "QQ 请使用腾讯官方插件 @tencent-connect/dsh-qqbot"
+    },
+    {
+      "name": "for_the_daemon_form_check_systemctl",
+      "value": "守护进程形态请检查 systemctl --user status dsh-mobile-channels。"
+    },
+    {
+      "name": "forge_worktrees",
+      "value": "Forge / 工作树"
+    },
+    {
+      "name": "forge_worktrees_read_only",
+      "value": "Forge / 工作树（只读）"
+    },
+    {
+      "name": "format",
+      "value": "格式化"
+    },
+    {
+      "name": "found_computer_with_candidate",
+      "value": "已识别电脑「{0}」，候选地址 {1} 条，正在配对…"
+    },
+    {
+      "name": "full_guide_github",
+      "value": "完整说明（GitHub）"
+    },
+    {
+      "name": "generate_a_pairing_code_and_send_it",
+      "value": "生成一个配对码，在 QQ 里发给机器人，就能把对方加为主人或白名单成员。"
+    },
+    {
+      "name": "generate_authorization_qr_code",
+      "value": "生成授权二维码"
+    },
+    {
+      "name": "generate_pairing_code",
+      "value": "生成配对码"
+    },
+    {
+      "name": "generate_qr_code",
+      "value": "生成二维码"
+    },
+    {
+      "name": "get_requests_carry_no_body_clear_the",
+      "value": "GET 请求不带 body：请清空 body，或把方法改成 POST"
+    },
+    {
+      "name": "getting_entry",
+      "value": "取入口中…"
+    },
+    {
+      "name": "getting_the_web_ui_entry_from_the",
+      "value": "正在向电脑取网页版入口…"
+    },
+    {
+      "name": "github_data_unavailable_for_now",
+      "value": "GitHub 数据暂时读不到（可能是私有仓库或网络受限）"
+    },
+    {
+      "name": "github_fork_watchers",
+      "value": "GitHub {0} · ★ {1} · Fork {2} · 关注 {3}"
+    },
+    {
+      "name": "global_approval_popup",
+      "value": "全局审批弹窗"
+    },
+    {
+      "name": "gmail_and_google_drive_share_one",
+      "value": "Gmail 和 Google Drive 共用一个你自己的 Google Cloud OAuth 客户端（类型选「桌面应用」）。步骤：建项目 → 启用 "
+    },
+    {
+      "name": "gmail_api_drive_api_oauth_consent",
+      "value": "Gmail API / Drive API → OAuth 同意屏幕（测试用户加你自己）→ 凭据 → 创建 OAuth 客户端 ID（桌面应用）。"
+    },
+    {
+      "name": "gone",
+      "value": "已不在"
+    },
+    {
+      "name": "got",
+      "value": "，实际 "
+    },
+    {
+      "name": "group",
+      "value": "群"
+    },
+    {
+      "name": "group_chat",
+      "value": "群聊"
+    },
+    {
+      "name": "group_chats_require_bot",
+      "value": "群聊需要 @机器人"
+    },
+    {
+      "name": "group_openconversationid_cid",
+      "value": "群 openConversationId（cid…）"
+    },
+    {
+      "name": "hasn_t_run_yet",
+      "value": "还没有运行过"
+    },
+    {
+      "name": "have_the_other_person_send_these_8",
+      "value": "让对方在 IM 里把这 8 位数字发给机器人即可加入（一次性）。"
+    },
+    {
+      "name": "help",
+      "value": "帮助"
+    },
+    {
+      "name": "hide",
+      "value": "隐藏"
+    },
+    {
+      "name": "hide_details",
+      "value": "收起详情"
+    },
+    {
+      "name": "hide_dotfiles",
+      "value": "隐藏 .文件"
+    },
+    {
+      "name": "history",
+      "value": "历史"
+    },
+    {
+      "name": "hit_an_error_this_turn",
+      "value": "「{0}」本轮出错"
+    },
+    {
+      "name": "host_default",
+      "value": "宿主默认"
+    },
+    {
+      "name": "host_localhost_closed_the_pipe",
+      "value": "宿主 localhost:{0} 没有回完整的 HTTP 响应就关闭了管道"
+    },
+    {
+      "name": "host_localhost_didn_t_respond_within",
+      "value": "宿主 localhost:{0} 在 {1} 秒内没有响应"
+    },
+    {
+      "name": "host_plugin_self_update",
+      "value": "宿主插件自更新"
+    },
+    {
+      "name": "host_plugin_updated",
+      "value": "宿主插件已更新"
+    },
+    {
+      "name": "host_plugins",
+      "value": "宿主插件"
+    },
+    {
+      "name": "host_refused_to_install",
+      "value": "宿主拒绝安装 {0}：{1}"
+    },
+    {
+      "name": "host_reply_has_an_unexpected_format",
+      "value": "宿主回包格式异常"
+    },
+    {
+      "name": "host_reply_is_not_v2_ciphertext",
+      "value": "宿主回包不是 v2 密文，已拒绝按明文读取凭据"
+    },
+    {
+      "name": "host_reply_is_not_valid_json",
+      "value": "宿主回包不是合法 JSON"
+    },
+    {
+      "name": "host_settings",
+      "value": "宿主设置"
+    },
+    {
+      "name": "host_settings_dsh_on_the_computer",
+      "value": "宿主设置（电脑上的 DSH）"
+    },
+    {
+      "name": "hours",
+      "value": "小时"
+    },
+    {
+      "name": "hours_2",
+      "value": "{0} 小时"
+    },
+    {
+      "name": "how_the_agent_uses_it",
+      "value": "怎么让 agent 用"
+    },
+    {
+      "name": "html_body_style_font_family_sans",
+      "value": "<html><body style=\"font-family:sans-serif;padding:16px\"><h3>连不上宿主</h3><p>{0}</p>"
+    },
+    {
+      "name": "html_render_markdown_default_plain",
+      "value": "html = 渲染 Markdown（默认），plain = 纯文本"
+    },
+    {
+      "name": "http_https_socks5_socks5h_may",
+      "value": "http:// https:// socks5:// socks5h://，可带 user:pass@（密码由插件转存为凭据，之后显示为 ***@主机:端口）。"
+    },
+    {
+      "name": "i_ve_signed_in_to_the_xxx_site_in",
+      "value": "我已经在服务器浏览器里登录了 xxx 网站。用 browser 工具打开订单页，把最近 20 条订单导出成 CSV 保存到工作区。"
+    },
+    {
+      "name": "idle",
+      "value": "空闲"
+    },
+    {
+      "name": "if_jsdelivr_is_unreachable_from",
+      "value": "国内访问 jsDelivr 不通时改用 GitHub："
+    },
+    {
+      "name": "if_jsdelivr_is_unreachable_use",
+      "value": "jsDelivr 不通时改用 GitHub："
+    },
+    {
+      "name": "if_this_persists_the_settings_llm",
+      "value": "。若一直如此，可能是这台宿主的 settings / llm 服务未启用，请在电脑上确认 DSH 已完整启动。"
+    },
+    {
+      "name": "image_failed_to_load_tap_to_retry",
+      "value": "图片加载失败，点按重试"
+    },
+    {
+      "name": "image_has_no_data",
+      "value": "图片缺少数据"
+    },
+    {
+      "name": "image_larger_than_not_previewed_on",
+      "value": "图片超过 {0}，暂不在手机上预览"
+    },
+    {
+      "name": "image_unavailable_for_now",
+      "value": "图片暂不可取"
+    },
+    {
+      "name": "images",
+      "value": "支持图片"
+    },
+    {
+      "name": "in_im",
+      "value": "IM 里"
+    },
+    {
+      "name": "in_progress",
+      "value": "进行中"
+    },
+    {
+      "name": "incomplete",
+      "value": "（不完整）"
+    },
+    {
+      "name": "initial_content_optional",
+      "value": "初始内容（可选）"
+    },
+    {
+      "name": "install",
+      "value": "安装"
+    },
+    {
+      "name": "install_by_package_name_git_url",
+      "value": "按包名 / Git 地址安装"
+    },
+    {
+      "name": "install_failed",
+      "value": "安装失败："
+    },
+    {
+      "name": "install_in_dsh_on_the_computer",
+      "value": "在电脑上的 DSH 里安装「{0}」{1}？\n"
+    },
+    {
+      "name": "install_manage",
+      "value": "安装 / 管理"
+    },
+    {
+      "name": "install_plugin",
+      "value": "安装插件"
+    },
+    {
+      "name": "install_server_extension_all_modules",
+      "value": "安装服务器扩展包（全部模块，root）"
+    },
+    {
+      "name": "install_the_message_channels_plugin",
+      "value": "安装消息通道插件（运行 DSH 的用户，不要 sudo）"
+    },
+    {
+      "name": "installed",
+      "value": "已安装"
+    },
+    {
+      "name": "installed_and_running_versions",
+      "value": "已装版本与运行版本不同：新版已落盘，需在电脑上重启 DSH 后生效。"
+    },
+    {
+      "name": "installed_check_again",
+      "value": "装好了，重新检测"
+    },
+    {
+      "name": "installed_version",
+      "value": "已装版本"
+    },
+    {
+      "name": "installing",
+      "value": "安装中"
+    },
+    {
+      "name": "installing_2",
+      "value": "安装中…"
+    },
+    {
+      "name": "instance_id",
+      "value": "实例 ID"
+    },
+    {
+      "name": "interrupt",
+      "value": "打断"
+    },
+    {
+      "name": "interrupt_failed",
+      "value": "打断失败"
+    },
+    {
+      "name": "interrupt_requested",
+      "value": "已请求打断"
+    },
+    {
+      "name": "interrupt_subagent",
+      "value": "打断子代理"
+    },
+    {
+      "name": "interrupting",
+      "value": "打断中…"
+    },
+    {
+      "name": "invalid_number_format_4_8_digits",
+      "value": "数字格式不对（4–8 位）"
+    },
+    {
+      "name": "invalid_proxy_format_supports_http",
+      "value": "代理地址格式不对：支持 http:// https:// socks5:// socks5h://，可带 user:pass@"
+    },
+    {
+      "name": "invalid_totp_secret_format",
+      "value": "TOTP 密钥格式不对"
+    },
+    {
+      "name": "its_current_task_must_be_stopped",
+      "value": "归档前需要先停止它当前的任务。要停止并归档吗？"
+    },
+    {
+      "name": "its_the_current_computer_after",
+      "value": "它是当前电脑，删除后会自动切换到列表里的另一台（没有剩余时回到配对页）。"
+    },
+    {
+      "name": "keep_current_rule",
+      "value": "保持原规则"
+    },
+    {
+      "name": "keeping_the_existing_rule_the_phone",
+      "value": "沿用原有规则：{0}（手机上只编辑间隔与 cron 两种）"
+    },
+    {
+      "name": "key",
+      "value": "键"
+    },
+    {
+      "name": "key_id",
+      "value": "密钥标识"
+    },
+    {
+      "name": "key_set",
+      "value": "Key 已配"
+    },
+    {
+      "name": "key_value_map_read_only_on_the_phone",
+      "value": "{0}：键值映射，手机上只读 —— {1}"
+    },
+    {
+      "name": "lan_direct",
+      "value": "局域网 / 直连"
+    },
+    {
+      "name": "lan_direct_relay_addresses",
+      "value": "局域网 / 直连 / 中转地址"
+    },
+    {
+      "name": "language",
+      "value": "语言"
+    },
+    {
+      "name": "language_switched_some_pages_update",
+      "value": "语言已切换，部分页面重新打开后生效"
+    },
+    {
+      "name": "large_change_shown_as_a_whole",
+      "value": "改动较大，按整段替换显示"
+    },
+    {
+      "name": "large_file_only_the_first_part_is",
+      "value": "文件较大，只显示了前一部分"
+    },
+    {
+      "name": "last_30_days",
+      "value": "近 30 天"
+    },
+    {
+      "name": "last_thought",
+      "value": "最后在想："
+    },
+    {
+      "name": "last_update",
+      "value": "上次更新"
+    },
+    {
+      "name": "last_update_failed",
+      "value": "上次更新失败"
+    },
+    {
+      "name": "last_update_succeeded",
+      "value": "上次更新成功"
+    },
+    {
+      "name": "latest",
+      "value": "最新版"
+    },
+    {
+      "name": "leave_empty_to_keep",
+      "value": "留空不修改"
+    },
+    {
+      "name": "legacy",
+      "value": "旧版"
+    },
+    {
+      "name": "let_the_dsh_agent_use_the_server",
+      "value": "让 DSH agent 用服务器浏览器"
+    },
+    {
+      "name": "light",
+      "value": "浅色"
+    },
+    {
+      "name": "lines",
+      "value": "行数"
+    },
+    {
+      "name": "link_copied",
+      "value": "链接已复制"
+    },
+    {
+      "name": "load_earlier_runs",
+      "value": "加载更早的记录"
+    },
+    {
+      "name": "load_more",
+      "value": "加载更多"
+    },
+    {
+      "name": "load_more_total",
+      "value": "加载更多（共 {0}）"
+    },
+    {
+      "name": "loaded_plugin_list_read_only",
+      "value": "已加载插件清单（只读）"
+    },
+    {
+      "name": "loading",
+      "value": "加载中"
+    },
+    {
+      "name": "loading_2",
+      "value": "正在读取…"
+    },
+    {
+      "name": "loading_3",
+      "value": "加载中…"
+    },
+    {
+      "name": "loading_this_steps_details",
+      "value": "正在取这一步的详情…"
+    },
+    {
+      "name": "local_ahead_by",
+      "value": "\n本地领先 "
+    },
+    {
+      "name": "local_http_proxy",
+      "value": "本机 HTTP 代理：{0}"
+    },
+    {
+      "name": "local_notifications_while_the_app",
+      "value": "App 在后台运行时通过本地通知提醒"
+    },
+    {
+      "name": "local_phone_approval_records",
+      "value": "本机（手机批准记录）"
+    },
+    {
+      "name": "local_port_on_the_phone_is_in_use_so",
+      "value": "手机本机端口 {0} 被占用，无法经加密通道打开网页版（要求本机端口与电脑 web 端口一致）"
+    },
+    {
+      "name": "logs",
+      "value": "日志"
+    },
+    {
+      "name": "m",
+      "value": "改"
+    },
+    {
+      "name": "make_this_folder_a_workspace",
+      "value": "把这个目录设为工作区"
+    },
+    {
+      "name": "manual_sign_in_to_the_qq_open",
+      "value": "手动方式：登录 QQ 开放平台 q.qq.com → 创建机器人 → 「开发设置」复制 AppID / AppSecret → 在「沙箱配置」里把自己的 QQ 或测试群"
+    },
+    {
+      "name": "marketplace",
+      "value": "市场"
+    },
+    {
+      "name": "max_output",
+      "value": "最大输出"
+    },
+    {
+      "name": "max_output_2",
+      "value": "最大输出 {0}"
+    },
+    {
+      "name": "max_output_of_model_must_be_a",
+      "value": "模型 {0} 的最大输出要填正整数，或留空"
+    },
+    {
+      "name": "me",
+      "value": "## 我\n\n"
+    },
+    {
+      "name": "message",
+      "value": "发消息…"
+    },
+    {
+      "name": "message_channels",
+      "value": "消息通道"
+    },
+    {
+      "name": "message_channels_and_server",
+      "value": "消息通道与服务器扩展"
+    },
+    {
+      "name": "message_channels_are_being_run_by",
+      "value": "消息通道正由这台电脑上另一个 DSH 进程运行（{0}）。请连接那个 DSH 管理，"
+    },
+    {
+      "name": "message_channels_plugin_dsh_mobile",
+      "value": "消息通道插件 dsh-mobile-channels"
+    },
+    {
+      "name": "message_channels_plugin_failed_to",
+      "value": "消息通道插件加载失败"
+    },
+    {
+      "name": "message_channels_plugin_not_running",
+      "value": "消息通道插件未运行"
+    },
+    {
+      "name": "message_channels_wecom_feishu_wechat",
+      "value": "消息通道（企业微信 / 飞书 / 微信 / 钉钉 / Telegram / QQ）需要 DSH 插件 dsh-mobile-channels；"
+    },
+    {
+      "name": "message_channels_wecom_feishu_wechat_2",
+      "value": "消息通道（企业微信 / 飞书 / 微信 / 钉钉 / Telegram）"
+    },
+    {
+      "name": "message_format",
+      "value": "消息格式"
+    },
+    {
+      "name": "microphone_reason",
+      "value": "语音输入时录音，交给电脑上的 DSH 转写或用手机系统识别"
+    },
+    {
+      "name": "min",
+      "value": "分钟"
+    },
+    {
+      "name": "min_2",
+      "value": "{0} 分钟"
+    },
+    {
+      "name": "minute_hour_day_month_weekday_e_g_0",
+      "value": "分 时 日 月 周，例如 0 9 * * 1-5"
+    },
+    {
+      "name": "mismatch",
+      "value": "不符："
+    },
+    {
+      "name": "mode_unknown",
+      "value": "模式未知"
+    },
+    {
+      "name": "model_call_failed_retrying",
+      "value": "模型调用失败，正在重试"
+    },
+    {
+      "name": "model_catalog",
+      "value": "模型目录"
+    },
+    {
+      "name": "model_channels",
+      "value": "模型渠道"
+    },
+    {
+      "name": "model_channels_and_default_model",
+      "value": "模型渠道与默认模型"
+    },
+    {
+      "name": "model_providers",
+      "value": "模型提供方"
+    },
+    {
+      "name": "models",
+      "value": "{0} 个模型"
+    },
+    {
+      "name": "models_available_per_provider",
+      "value": "各提供方可用模型"
+    },
+    {
+      "name": "models_selected",
+      "value": "已勾选 {0} / {1} 个模型"
+    },
+    {
+      "name": "more_lines_not_shown",
+      "value": "还有 {0} 行未显示"
+    },
+    {
+      "name": "move_failed",
+      "value": "移动失败："
+    },
+    {
+      "name": "move_to_workspace",
+      "value": "移动到工作区"
+    },
+    {
+      "name": "move_to_workspace_2",
+      "value": "移动到工作区…"
+    },
+    {
+      "name": "moved_to",
+      "value": "已移动到「"
+    },
+    {
+      "name": "must_be_at_least",
+      "value": "不能小于 {0}"
+    },
+    {
+      "name": "must_not_exceed",
+      "value": "不能大于 {0}"
+    },
+    {
+      "name": "n",
+      "value": "新"
+    },
+    {
+      "name": "n_0_byte_authtag_rejected_as_expected",
+      "value": "0 字节 authTag 如预期被拒："
+    },
+    {
+      "name": "n_16_byte_authtag_placeholder_init",
+      "value": "16 字节 authTag 占位 init 成功；"
+    },
+    {
+      "name": "n_24h_window_expired",
+      "value": "24h 窗口已过"
+    },
+    {
+      "name": "name",
+      "value": "名称"
+    },
+    {
+      "name": "name_already_exists",
+      "value": "同名已存在"
+    },
+    {
+      "name": "name_can_t_be_empty_or_contain_or",
+      "value": "名字不能为空，也不能带 / 或 \\"
+    },
+    {
+      "name": "name_is_required_up_to_120",
+      "value": "名称必填，且不超过 120 字"
+    },
+    {
+      "name": "needed_for_servers_in_mainland_china",
+      "value": "中国大陆服务器需要。从未设置时用宿主环境变量 DSH_CHANNELS_TELEGRAM_PROXY；清空后保存 = 直连"
+    },
+    {
+      "name": "needs_an_aliyun_drive_open_platform",
+      "value": "需要阿里云盘开放平台应用（www.alipan.com/developer 申请，个人开发者可用）。回调地址随意填（扫码授权不用它），权限勾选 "
+    },
+    {
+      "name": "needs_setup",
+      "value": "待配置"
+    },
+    {
+      "name": "needs_the_dsh_mobile_companion",
+      "value": "「{0}」需要在 DSH 所在服务器上安装扩展包 DSH Mobile Companion。只装 DSH 和移动端插件时，"
+    },
+    {
+      "name": "needs_your_answer",
+      "value": "需要你回答"
+    },
+    {
+      "name": "needs_your_approval",
+      "value": "需要你的批准"
+    },
+    {
+      "name": "network_error",
+      "value": "网络错误"
+    },
+    {
+      "name": "network_unreachable",
+      "value": "网络不通"
+    },
+    {
+      "name": "network_unreachable_make_sure_the",
+      "value": "网络不通，请确认连接地址可用"
+    },
+    {
+      "name": "new",
+      "value": "，新增 {0} 个"
+    },
+    {
+      "name": "new_2",
+      "value": "新建"
+    },
+    {
+      "name": "new_3",
+      "value": "＋ 新建"
+    },
+    {
+      "name": "new_branch",
+      "value": "新建分支"
+    },
+    {
+      "name": "new_branch_name",
+      "value": "新分支名"
+    },
+    {
+      "name": "new_channel",
+      "value": "新建渠道"
+    },
+    {
+      "name": "new_channel_2",
+      "value": "＋ 新建渠道"
+    },
+    {
+      "name": "new_code",
+      "value": "换一张"
+    },
+    {
+      "name": "new_file",
+      "value": "新建文件"
+    },
+    {
+      "name": "new_file_2",
+      "value": "＋ 新建文件"
+    },
+    {
+      "name": "new_folder",
+      "value": "新建文件夹"
+    },
+    {
+      "name": "new_folder_2",
+      "value": "＋ 新建文件夹"
+    },
+    {
+      "name": "new_folder_here",
+      "value": "在这里新建文件夹"
+    },
+    {
+      "name": "new_messages_while_busy",
+      "value": "忙时新消息"
+    },
+    {
+      "name": "new_name",
+      "value": "新名称"
+    },
+    {
+      "name": "new_reply",
+      "value": "有新回复"
+    },
+    {
+      "name": "new_reply_2",
+      "value": "新回复"
+    },
+    {
+      "name": "new_schedule",
+      "value": "新建定时任务"
+    },
+    {
+      "name": "new_session",
+      "value": "新会话"
+    },
+    {
+      "name": "new_session_every_time",
+      "value": "每次新会话"
+    },
+    {
+      "name": "new_session_here",
+      "value": "在此新建会话"
+    },
+    {
+      "name": "new_session_reused_afterwards",
+      "value": "新会话（之后复用）"
+    },
+    {
+      "name": "new_sessions_use_this_model_switch",
+      "value": "新会话会用这个模型；已有会话在对话页里单独切换"
+    },
+    {
+      "name": "new_version_available",
+      "value": "有新版本：{0}"
+    },
+    {
+      "name": "next",
+      "value": "下一步"
+    },
+    {
+      "name": "next_2",
+      "value": "下一题"
+    },
+    {
+      "name": "next_3",
+      "value": "下次 {0}"
+    },
+    {
+      "name": "next_run",
+      "value": "下次运行"
+    },
+    {
+      "name": "no_address_to_open",
+      "value": "没有可打开的地址"
+    },
+    {
+      "name": "no_archived_sessions",
+      "value": "没有已归档的会话"
+    },
+    {
+      "name": "no_channels_yet",
+      "value": "还没有通道"
+    },
+    {
+      "name": "no_credential_for_this_site_on_this",
+      "value": "这台手机上没有这个站点的凭据"
+    },
+    {
+      "name": "no_credentials_yet",
+      "value": "还没有凭据"
+    },
+    {
+      "name": "no_folder",
+      "value": "（无目录）"
+    },
+    {
+      "name": "no_lock_screen_password_fingerprint",
+      "value": "手机没有设置锁屏密码 / 指纹 / 人脸，已直接放行；建议在系统设置里设置锁屏密码"
+    },
+    {
+      "name": "no_logs_yet",
+      "value": "还没有日志"
+    },
+    {
+      "name": "no_matching_sessions",
+      "value": "没有匹配的会话"
+    },
+    {
+      "name": "no_models_to_choose_from_make_sure",
+      "value": "没有可选择的模型：先确认这台宿主已配好渠道，或在电脑上检查模型目录"
+    },
+    {
+      "name": "no_need_to_add_v1_to_openai_style",
+      "value": "OpenAI 系地址不用自己补 /v1，拉取清单时宿主会自动试；问通后地址会更新成实际用的那个。"
+    },
+    {
+      "name": "no_read_permission",
+      "value": "无权读取"
+    },
+    {
+      "name": "no_records_yet",
+      "value": "还没有记录"
+    },
+    {
+      "name": "no_requests_awaiting_approval",
+      "value": "没有待批准的请求"
+    },
+    {
+      "name": "no_schedules_yet_tap_new_at_the_top",
+      "value": "还没有定时任务。点右上角「新建」，或在会话里让助手帮你创建（例如「每天早上 9 点总结昨天的提交」）。"
+    },
+    {
+      "name": "no_sessions_yet",
+      "value": "还没有会话"
+    },
+    {
+      "name": "no_staged_files_yet",
+      "value": "还没有已暂存的文件"
+    },
+    {
+      "name": "no_status_read_yet",
+      "value": "还没有读到状态"
+    },
+    {
+      "name": "no_text_differences_maybe_only",
+      "value": "没有文本差异（可能只是权限或改名）"
+    },
+    {
+      "name": "no_upstream",
+      "value": "无上游"
+    },
+    {
+      "name": "no_usable_connection_address",
+      "value": "没有可用的连接地址"
+    },
+    {
+      "name": "no_workspaces_on_the_computer_yet",
+      "value": "电脑上还没有工作区，可在「工作区」页先新建一个。"
+    },
+    {
+      "name": "non_text_content",
+      "value": "（非文本内容）"
+    },
+    {
+      "name": "none_of_the_addresses_could_be",
+      "value": "所有连接地址都拨不通（最后错误：{0}）"
+    },
+    {
+      "name": "none_of_the_addresses_could_be_2",
+      "value": "所有连接地址都拨不通（最后错误：{0}）。请确认电脑上 DSH 开着、中转显示已连接；手机不在同一 Wi-Fi 时局域网地址本就不通，需要走中转。"
+    },
+    {
+      "name": "not_applied",
+      "value": "未生效"
+    },
+    {
+      "name": "not_connected",
+      "value": "未连接"
+    },
+    {
+      "name": "not_in_this_version_feasibility_the",
+      "value": "本版不做。可行性：百度网盘开放平台支持个人开发者，OAuth 授权码 / 设备码流程，文件列表、搜索、分片上传、下载都有官方接口；"
+    },
+    {
+      "name": "not_installed",
+      "value": "未安装"
+    },
+    {
+      "name": "not_installed_add_with_proxy_when",
+      "value": "未安装（安装时加 --with-proxy）"
+    },
+    {
+      "name": "not_installed_yet",
+      "value": "还没安装？"
+    },
+    {
+      "name": "not_loaded",
+      "value": "未加载"
+    },
+    {
+      "name": "not_paired",
+      "value": "未配对"
+    },
+    {
+      "name": "not_running",
+      "value": "未运行"
+    },
+    {
+      "name": "not_set",
+      "value": "（未设置）"
+    },
+    {
+      "name": "not_set_2",
+      "value": "未设置"
+    },
+    {
+      "name": "not_specified",
+      "value": "（未说明）"
+    },
+    {
+      "name": "not_stored_on_the_server_for_totp",
+      "value": "服务器不保存；TOTP 只发当前 6 位码。"
+    },
+    {
+      "name": "not_synced_to_server",
+      "value": " · 未同步到服务器"
+    },
+    {
+      "name": "note",
+      "value": "备注"
+    },
+    {
+      "name": "nothing_is_listening_on_port_on_the",
+      "value": "宿主上 {0} 端口没有服务（扩展包未安装或未启动）"
+    },
+    {
+      "name": "nothing_is_listening_on_port_on_the_2",
+      "value": "宿主上 {0} 端口没有服务（服务器浏览器未安装或未启动）"
+    },
+    {
+      "name": "nothing_to_approve",
+      "value": "没有待审批"
+    },
+    {
+      "name": "nothing_to_show_for_this_step",
+      "value": "这一步没有可显示的内容"
+    },
+    {
+      "name": "notice",
+      "value": "声明"
+    },
+    {
+      "name": "official",
+      "value": "官方"
+    },
+    {
+      "name": "official_plugin",
+      "value": "官方插件"
+    },
+    {
+      "name": "official_plugin_guide",
+      "value": "官方插件说明"
+    },
+    {
+      "name": "ok",
+      "value": "确定"
+    },
+    {
+      "name": "on",
+      "value": "开启"
+    },
+    {
+      "name": "on_the_server_run_sudo_dsh_browser",
+      "value": "在服务器上执行 sudo dsh-browser status 查看，sudo dsh-browser restart 重启，sudo dsh-browser logs chromium 看日志。"
+    },
+    {
+      "name": "once_after",
+      "value": "{0}后执行一次"
+    },
+    {
+      "name": "once_at_a_set_time",
+      "value": "指定时间执行一次"
+    },
+    {
+      "name": "once_connected_tap_add_to_dsh_and",
+      "value": "连上后点「加到 DSH」，新会话里 agent 就有 mcp__<名称>__* 工具。"
+    },
+    {
+      "name": "once_the_credentials_mcp_is_added_to",
+      "value": "把凭据 MCP 加到 DSH 后，agent 才能用这些凭据自动登录（需要服务器浏览器模块）。"
+    },
+    {
+      "name": "one_image_couldn_t_be_read_and_was",
+      "value": "有一张图片读取失败，已跳过"
+    },
+    {
+      "name": "one_more_step_set_an_api_key_for",
+      "value": "还差一步：在电脑上给这条渠道配 API Key"
+    },
+    {
+      "name": "one_off",
+      "value": "一次性"
+    },
+    {
+      "name": "one_off_read_only",
+      "value": "一次性（只读）"
+    },
+    {
+      "name": "online",
+      "value": "在线"
+    },
+    {
+      "name": "only_the_main_session_can_switch",
+      "value": "只有主会话能切换团队模式（子代理会话不行）。"
+    },
+    {
+      "name": "only_this_session_takes_effect_with",
+      "value": "只改这个会话，下一条消息发出时生效"
+    },
+    {
+      "name": "open",
+      "value": "打开"
+    },
+    {
+      "name": "open_2",
+      "value": "打开 ›"
+    },
+    {
+      "name": "open_credential_vault",
+      "value": "打开凭据安全卡"
+    },
+    {
+      "name": "open_file",
+      "value": "打开文件"
+    },
+    {
+      "name": "open_github_to_create_a_token",
+      "value": "打开 GitHub 创建 token"
+    },
+    {
+      "name": "open_google_cloud_console",
+      "value": "打开 Google Cloud 控制台"
+    },
+    {
+      "name": "open_in_qq",
+      "value": "用 QQ 打开"
+    },
+    {
+      "name": "open_in_system_browser",
+      "value": "系统浏览器打开"
+    },
+    {
+      "name": "open_mobile_pairing_on_the_dsh",
+      "value": "在另一台电脑的 DSH 插件页打开「移动端配对」，扫一扫二维码即可。配对成功后它会加入已配对列表并成为当前电脑，原来配对的电脑保留不动。"
+    },
+    {
+      "name": "open_mobile_pairing_on_the_dsh_2",
+      "value": "在电脑的 DSH 插件页打开「移动端配对」，扫一扫二维码即可。本机与电脑不在同一 Wi-Fi 时会走中转（只转发密文）。"
+    },
+    {
+      "name": "open_session",
+      "value": "打开会话 ›"
+    },
+    {
+      "name": "open_the_app_to_show_sessions",
+      "value": "打开 App 后显示会话"
+    },
+    {
+      "name": "open_the_auth_page_in_the_phone",
+      "value": "在手机浏览器打开授权页"
+    },
+    {
+      "name": "open_the_view_anyway",
+      "value": "仍然打开画面"
+    },
+    {
+      "name": "open_the_web_ui_on_the_computer_or",
+      "value": "请在电脑上打开网页版，或稍后重试。"
+    },
+    {
+      "name": "openai_compatible",
+      "value": "OpenAI 兼容"
+    },
+    {
+      "name": "opening",
+      "value": "正在打开…"
+    },
+    {
+      "name": "opening_the_web_ui_on_the_computer",
+      "value": "正在打开电脑上的网页版…"
+    },
+    {
+      "name": "operation_failed",
+      "value": "操作失败"
+    },
+    {
+      "name": "operation_failed_2",
+      "value": "操作失败："
+    },
+    {
+      "name": "optional",
+      "value": "可选"
+    },
+    {
+      "name": "or_enter_appid_appsecret_manually",
+      "value": "或手动填写 AppID / AppSecret"
+    },
+    {
+      "name": "or_install_manually_into_the_profile",
+      "value": "或手动装进移动端插件所在的 profile"
+    },
+    {
+      "name": "or_install_manually_into_this_dshs",
+      "value": "或手动装进这台 DSH 的 profile：{0}"
+    },
+    {
+      "name": "or_install_together_with_the_unified",
+      "value": "或用统一扩展包 DSH Mobile Companion 一起装（服务器浏览器 + 凭据 + 连接器 + 终端）："
+    },
+    {
+      "name": "or_paste_a_refresh_token_directly",
+      "value": "或直接粘贴 refresh token（可选）"
+    },
+    {
+      "name": "or_paste_the_invite_text_the_whole",
+      "value": "或粘贴邀请原文（dshpair:// 开头的一整串）"
+    },
+    {
+      "name": "or_stop_it_this_process_takes_over",
+      "value": "或停掉它，本进程 30 秒内自动接管。"
+    },
+    {
+      "name": "other_answer_optional",
+      "value": "其他回答（可选）"
+    },
+    {
+      "name": "other_paired_computers_are_not",
+      "value": "其它已配对的电脑不受影响。"
+    },
+    {
+      "name": "output",
+      "value": "输出"
+    },
+    {
+      "name": "output_files",
+      "value": "产出文件"
+    },
+    {
+      "name": "output_hit_the_limit",
+      "value": "输出到上限"
+    },
+    {
+      "name": "over_the_dsh_encrypted_channel_no",
+      "value": "经 DSH 加密通道，不开 SSH 端口"
+    },
+    {
+      "name": "overview",
+      "value": "概览"
+    },
+    {
+      "name": "overwrite",
+      "value": "覆盖"
+    },
+    {
+      "name": "owner",
+      "value": "主人"
+    },
+    {
+      "name": "owners_allowed",
+      "value": "主人 {0} 人 · 已放行 {1} 人"
+    },
+    {
+      "name": "p_host_localhost_when_going_through",
+      "value": "<p>宿主 localhost:{0}。经中转时请确认中转放行 WebSocket 升级。</p></body></html>"
+    },
+    {
+      "name": "pair_again",
+      "value": "重新配对"
+    },
+    {
+      "name": "pair_another_computer",
+      "value": "配对另一台电脑"
+    },
+    {
+      "name": "pair_this_computer_again",
+      "value": "重新配对这台电脑"
+    },
+    {
+      "name": "pair_with_pasted_text",
+      "value": "用粘贴的内容配对"
+    },
+    {
+      "name": "paired",
+      "value": "配对成功"
+    },
+    {
+      "name": "paired_computers",
+      "value": "已配对的电脑"
+    },
+    {
+      "name": "paired_verifying_credential",
+      "value": "配对成功，正在验证凭据…"
+    },
+    {
+      "name": "pairing_code",
+      "value": "配对码"
+    },
+    {
+      "name": "pairing_failed",
+      "value": "配对失败："
+    },
+    {
+      "name": "pairing_failed_http",
+      "value": "配对失败（HTTP {0}）"
+    },
+    {
+      "name": "parameters",
+      "value": "参数"
+    },
+    {
+      "name": "passed",
+      "value": "通过 · {0}"
+    },
+    {
+      "name": "passed_2",
+      "value": "✓ 通过 · {0}"
+    },
+    {
+      "name": "password",
+      "value": "密码"
+    },
+    {
+      "name": "password_already_on_the_server_leave",
+      "value": "密码（服务器上已有，留空不改）"
+    },
+    {
+      "name": "passwords_never_go_through_the_ai",
+      "value": "密码不经过 AI · 系统身份认证保护"
+    },
+    {
+      "name": "paste_the_redirected_address",
+      "value": "粘贴跳转后的地址"
+    },
+    {
+      "name": "path_e_g_status_or_sessions_limit_5",
+      "value": "path，如 /status 或 /sessions?limit=5"
+    },
+    {
+      "name": "path_may_omit_the_api_mobile_v1",
+      "value": "path 可省略 /api/mobile/v1 前缀；查询串写在 path 里即可，会按签名口径拆开发送。"
+    },
+    {
+      "name": "path_users_x_project_query_log",
+      "value": "{\"path\":\"/Users/x/project\",\"query\":\"日志\"}"
+    },
+    {
+      "name": "pause",
+      "value": "暂停"
+    },
+    {
+      "name": "paused",
+      "value": "已暂停"
+    },
+    {
+      "name": "paused_schedules_don_t_run_resume",
+      "value": "停用后不计时，随时可恢复"
+    },
+    {
+      "name": "pending_running",
+      "value": "{0} 个待处理 · {1} 个进行中"
+    },
+    {
+      "name": "phone_only",
+      "value": "只存手机"
+    },
+    {
+      "name": "phone_only_approve_on_the_phone_when",
+      "value": "只存手机：agent 需要时你在手机上批准，一次性下发，服务器不落盘"
+    },
+    {
+      "name": "phone_recognition",
+      "value": "手机识别"
+    },
+    {
+      "name": "pin",
+      "value": "置顶"
+    },
+    {
+      "name": "pin_4_8_digits",
+      "value": "PIN（4–8 位数字）"
+    },
+    {
+      "name": "pipe_send_failed",
+      "value": "管道发送失败："
+    },
+    {
+      "name": "plain_dsh_and_extensions",
+      "value": "纯 DSH 与扩展包"
+    },
+    {
+      "name": "plan",
+      "value": "计划"
+    },
+    {
+      "name": "plan_2",
+      "value": "计划 {0}"
+    },
+    {
+      "name": "plan_awaiting_review",
+      "value": "计划待审"
+    },
+    {
+      "name": "playwright_mcp_browser_added_to_dsh",
+      "value": "已把 Playwright MCP（browser）加到 DSH，新会话里即可使用"
+    },
+    {
+      "name": "playwright_mcp_has_been_added_to_dsh",
+      "value": "Playwright MCP 已加到 DSH（服务器名 browser）。新建会话后 agent 会有 mcp__browser__* 工具（打开网页、点击、输入、截图、读取页面结构等）。"
+    },
+    {
+      "name": "please_revise_the_plan",
+      "value": "请修改计划"
+    },
+    {
+      "name": "plugin_form_non_root_install_dsh",
+      "value": "插件形态 / 非 root 安装：dsh-companion reset-pairing（不加 sudo）"
+    },
+    {
+      "name": "plugin_management_self_update",
+      "value": "插件管理（自更新 / 安装 / 启停 / 市场）"
+    },
+    {
+      "name": "plugin_self_update",
+      "value": "插件自更新"
+    },
+    {
+      "name": "plugin_upgrade_needed",
+      "value": "需升级插件"
+    },
+    {
+      "name": "plugins",
+      "value": "插件"
+    },
+    {
+      "name": "plugins_run_on_your_computer_install",
+      "value": "{0}插件会在电脑上运行，请只装信任的来源。"
+    },
+    {
+      "name": "port_is_not_dsh_mobile_companion",
+      "value": "{0} 端口上不是 DSH Mobile Companion"
+    },
+    {
+      "name": "port_is_not_the_dsh_server_browser",
+      "value": "{0} 端口上不是 DSH 服务器浏览器"
+    },
+    {
+      "name": "present",
+      "value": "在"
+    },
+    {
+      "name": "preset_catalog",
+      "value": "预设目录"
+    },
+    {
+      "name": "preview",
+      "value": "预览"
+    },
+    {
+      "name": "preview_pipe_closed_before_it_was",
+      "value": "预览管道没有建立就被关闭（线路 {0}）：中转可能不放行 WebSocket 升级"
+    },
+    {
+      "name": "preview_pipe_handshake_failed",
+      "value": "预览管道握手失败："
+    },
+    {
+      "name": "preview_pipe_handshake_failed_route",
+      "value": "预览管道握手失败（线路 {0}）：{1}"
+    },
+    {
+      "name": "preview_pipe_handshake_timed_out",
+      "value": "预览管道握手超时（线路 {0}）"
+    },
+    {
+      "name": "previous",
+      "value": "上一题"
+    },
+    {
+      "name": "privacy_mode_in_groups_only_mentions",
+      "value": "隐私模式：群里只收 @ / 命令 / 回复"
+    },
+    {
+      "name": "probe_result",
+      "value": "探测结果："
+    },
+    {
+      "name": "probing_the_message_channels_plugin",
+      "value": "正在探测消息通道插件…"
+    },
+    {
+      "name": "process_detail_response_is_missing",
+      "value": "过程详情响应缺少 step 字段"
+    },
+    {
+      "name": "process_steps",
+      "value": "过程 · {0} 步"
+    },
+    {
+      "name": "projects",
+      "value": "项目"
+    },
+    {
+      "name": "prompt_what_to_tell_the_assistant",
+      "value": "提示词（到点发给助手的话）"
+    },
+    {
+      "name": "protocol",
+      "value": "协议"
+    },
+    {
+      "name": "protocol_self_test_official_test",
+      "value": "协议自检（官方测试向量）"
+    },
+    {
+      "name": "protocol_self_test_run_before",
+      "value": "协议自检（联调前先跑）"
+    },
+    {
+      "name": "provider_list_and_active_entry",
+      "value": "provider 名单与生效项"
+    },
+    {
+      "name": "proxy",
+      "value": "代理 "
+    },
+    {
+      "name": "proxy_optional",
+      "value": "代理（可选）"
+    },
+    {
+      "name": "purpose",
+      "value": "用途："
+    },
+    {
+      "name": "push",
+      "value": "推送"
+    },
+    {
+      "name": "push_branch_to",
+      "value": "把分支 {0} 推送到 {1}？{2}\n"
+    },
+    {
+      "name": "pushed",
+      "value": "已推送{0}"
+    },
+    {
+      "name": "pushing_changes_the_remote_repo_and",
+      "value": "推送会改动远端仓库，别人随即可见。不会强制推送。"
+    },
+    {
+      "name": "qq_bot",
+      "value": "QQ 机器人"
+    },
+    {
+      "name": "qq_open_platform",
+      "value": "QQ 开放平台"
+    },
+    {
+      "name": "qr_code_auto_refreshed_times",
+      "value": "二维码已自动刷新 {0} 次"
+    },
+    {
+      "name": "qr_code_expired",
+      "value": "二维码已过期"
+    },
+    {
+      "name": "qr_code_expired_generate_a_new_one",
+      "value": "二维码已过期，请重新生成"
+    },
+    {
+      "name": "qr_content_corrupted_json_parse",
+      "value": "二维码内容损坏（JSON 解析失败）"
+    },
+    {
+      "name": "qr_content_corrupted_uri_decode",
+      "value": "二维码内容损坏（URI 解码失败）"
+    },
+    {
+      "name": "qr_link",
+      "value": "二维码链接："
+    },
+    {
+      "name": "queue",
+      "value": "排队"
+    },
+    {
+      "name": "queue_after_this_turn",
+      "value": "排队 · 等本轮结束"
+    },
+    {
+      "name": "queued_handled_next_turn",
+      "value": "⏱ 已排队 · 下一轮处理"
+    },
+    {
+      "name": "queued_sends_after_this_turn_ends",
+      "value": "已排队：等本轮结束再发送"
+    },
+    {
+      "name": "queued_sent_in_order_after_this_turn",
+      "value": "排队中（{0}）· 本轮结束后依次发送"
+    },
+    {
+      "name": "queued_until_this_turn_ends",
+      "value": "已排队，等本轮结束"
+    },
+    {
+      "name": "queuing",
+      "value": "排队发送中…"
+    },
+    {
+      "name": "r",
+      "value": "名"
+    },
+    {
+      "name": "ran",
+      "value": "已执行 /{0}"
+    },
+    {
+      "name": "range",
+      "value": "范围 {0} ~ {1}"
+    },
+    {
+      "name": "read",
+      "value": "读取"
+    },
+    {
+      "name": "read_only",
+      "value": "只读"
+    },
+    {
+      "name": "read_only_shows_the_official",
+      "value": "只读：显示这条会话绑定的官方工作树状态与宿主能力。创建 / 清理工作树和代码评审请在电脑上的 DSH 里操作。"
+    },
+    {
+      "name": "reading_self_update_status",
+      "value": "正在读取自更新状态…"
+    },
+    {
+      "name": "reading_server_browser_status",
+      "value": "正在读取服务器浏览器状态…"
+    },
+    {
+      "name": "reading_the_qr_code",
+      "value": "正在解析二维码…"
+    },
+    {
+      "name": "reason_for_rejecting_optional",
+      "value": "拒绝理由（可选）"
+    },
+    {
+      "name": "received",
+      "value": "收到"
+    },
+    {
+      "name": "recent_logs",
+      "value": "最近日志"
+    },
+    {
+      "name": "recently_applied",
+      "value": "最近应用"
+    },
+    {
+      "name": "recently_handled",
+      "value": "最近已处理"
+    },
+    {
+      "name": "recipient",
+      "value": "接收人 "
+    },
+    {
+      "name": "reconnect",
+      "value": "重连"
+    },
+    {
+      "name": "reconnecting",
+      "value": "重连中"
+    },
+    {
+      "name": "record_corrupted",
+      "value": "记录损坏"
+    },
+    {
+      "name": "recordings_go_to_dsh_on_the_computer",
+      "value": "录音发到电脑上的 DSH 转写；电脑不支持时提示，不改用手机"
+    },
+    {
+      "name": "recount",
+      "value": "重新统计"
+    },
+    {
+      "name": "recurrence_rule",
+      "value": "重复规则{0}"
+    },
+    {
+      "name": "refresh",
+      "value": "刷新"
+    },
+    {
+      "name": "refresh_addresses_from_the_computer",
+      "value": "从电脑刷新地址列表"
+    },
+    {
+      "name": "refresh_failed",
+      "value": "刷新失败："
+    },
+    {
+      "name": "refresh_summary",
+      "value": "刷新摘要"
+    },
+    {
+      "name": "refreshing",
+      "value": "正在刷新…"
+    },
+    {
+      "name": "refreshing_2",
+      "value": "刷新中…"
+    },
+    {
+      "name": "regenerate",
+      "value": "重新生成"
+    },
+    {
+      "name": "regenerate_qr_code",
+      "value": "重新生成二维码"
+    },
+    {
+      "name": "region",
+      "value": "区域"
+    },
+    {
+      "name": "reject",
+      "value": "拒绝"
+    },
+    {
+      "name": "rejected",
+      "value": "已拒绝"
+    },
+    {
+      "name": "relay_connectivity_diagnostics",
+      "value": "relay 连通性诊断"
+    },
+    {
+      "name": "relay_diagnostics",
+      "value": "中转诊断"
+    },
+    {
+      "name": "relay_forwards_ciphertext_only",
+      "value": "中转（只转发密文）"
+    },
+    {
+      "name": "reload_messages",
+      "value": "重新拉取消息"
+    },
+    {
+      "name": "remote_read_only",
+      "value": "远端（只读）"
+    },
+    {
+      "name": "remove",
+      "value": "移除"
+    },
+    {
+      "name": "remove_failed",
+      "value": "移除失败"
+    },
+    {
+      "name": "remove_from_the_workspace_list_the",
+      "value": "从工作区列表移除「{0}」？\n电脑上的目录和会话记录都会保留，之后可以重新添加。"
+    },
+    {
+      "name": "remove_this_computer",
+      "value": "删除这台电脑"
+    },
+    {
+      "name": "remove_workspace",
+      "value": "移除工作区"
+    },
+    {
+      "name": "removed",
+      "value": "已移除"
+    },
+    {
+      "name": "rename",
+      "value": "重命名"
+    },
+    {
+      "name": "rename_2",
+      "value": "改名"
+    },
+    {
+      "name": "rename_failed",
+      "value": "重命名失败"
+    },
+    {
+      "name": "renamed",
+      "value": "已重命名"
+    },
+    {
+      "name": "rendered",
+      "value": "渲染"
+    },
+    {
+      "name": "reply_hit_the_length_limit",
+      "value": "回复达到长度上限"
+    },
+    {
+      "name": "reply_is_not_json_http",
+      "value": "{0} 回包不是 JSON（HTTP {1}）"
+    },
+    {
+      "name": "request_changes",
+      "value": "要求修改"
+    },
+    {
+      "name": "request_failed",
+      "value": "请求失败："
+    },
+    {
+      "name": "request_failed_http",
+      "value": "请求失败（HTTP {0}）"
+    },
+    {
+      "name": "requested_changes_submitted_when_you",
+      "value": "要求修改的内容（选「要求修改」时提交）"
+    },
+    {
+      "name": "requesting_a_qr_code_from_qq",
+      "value": "正在向 QQ 申请二维码…"
+    },
+    {
+      "name": "required_by_this_apps_connection",
+      "value": "本 App 连接所需"
+    },
+    {
+      "name": "response_envelope_is_missing_the_n_c",
+      "value": "响应信封缺少 n/c 字段"
+    },
+    {
+      "name": "restart_dsh_on_the_computer_where_it",
+      "value": "在 DSH 所在电脑上重启 DSH"
+    },
+    {
+      "name": "restart_dsh_the_way_you_usually",
+      "value": "用你平时启动 DSH 的方式重启（例如 dsh web，或移动宿主的服务 sudo systemctl restart dsh-host）。"
+    },
+    {
+      "name": "result_unknown_refresh_the_list_to",
+      "value": "{0}结果未知，请刷新列表确认"
+    },
+    {
+      "name": "resume",
+      "value": "恢复"
+    },
+    {
+      "name": "resumed",
+      "value": "已恢复"
+    },
+    {
+      "name": "retry",
+      "value": "重试"
+    },
+    {
+      "name": "robotcode_optional",
+      "value": "robotCode（可选）"
+    },
+    {
+      "name": "route_tag_optional",
+      "value": "路由标签（可选）"
+    },
+    {
+      "name": "rule",
+      "value": "规则"
+    },
+    {
+      "name": "run_as_the_normal_user_that_runs_dsh",
+      "value": "以运行 DSH 的普通用户执行（不要 sudo）。脚本会找出装了移动端插件的 profile 和正在运行的 profile 并装进去。"
+    },
+    {
+      "name": "run_history",
+      "value": "运行记录"
+    },
+    {
+      "name": "run_now",
+      "value": "立即运行"
+    },
+    {
+      "name": "run_on_the_computer_where_dsh_runs",
+      "value": "在 DSH 所在电脑上执行"
+    },
+    {
+      "name": "run_on_the_computer_where_dsh_runs_2",
+      "value": "在 DSH 所在电脑上执行（运行 DSH 的用户）"
+    },
+    {
+      "name": "run_on_the_computer_where_dsh_runs_3",
+      "value": "在 DSH 所在电脑上执行（自动识别 profile）"
+    },
+    {
+      "name": "run_on_the_host_server_root",
+      "value": "在宿主服务器上执行（root）"
+    },
+    {
+      "name": "run_on_the_server_where_dsh_runs",
+      "value": "在 DSH 所在服务器上执行"
+    },
+    {
+      "name": "running",
+      "value": "运行中"
+    },
+    {
+      "name": "running_127_0_0_1",
+      "value": "运行中 127.0.0.1:"
+    },
+    {
+      "name": "running_2",
+      "value": "{0} 个进行中"
+    },
+    {
+      "name": "running_installed_versions_and_auto",
+      "value": "运行 / 已装版本与自动更新"
+    },
+    {
+      "name": "running_self_test",
+      "value": "自检运行中…"
+    },
+    {
+      "name": "running_version",
+      "value": "运行版本"
+    },
+    {
+      "name": "runs_automatically_on_schedule",
+      "value": "到点自动执行"
+    },
+    {
+      "name": "runs_on_the_server_mcp_for_the_dsh",
+      "value": "在服务器上运行 · 给 DSH agent 用的 MCP"
+    },
+    {
+      "name": "s",
+      "value": "{0} 秒"
+    },
+    {
+      "name": "s_public_design_notes_and_the",
+      "value": "的公开设计说明与安卓客户端 qdmz/dsh-android-app 的功能，代码、图标与截图均为本工程独立制作。"
+    },
+    {
+      "name": "save",
+      "value": "保存"
+    },
+    {
+      "name": "save_and_connect",
+      "value": "保存并连接"
+    },
+    {
+      "name": "save_channel",
+      "value": "保存渠道"
+    },
+    {
+      "name": "save_failed",
+      "value": "保存失败"
+    },
+    {
+      "name": "save_failed_2",
+      "value": "保存失败："
+    },
+    {
+      "name": "save_location",
+      "value": "保存位置"
+    },
+    {
+      "name": "save_settings",
+      "value": "保存设置"
+    },
+    {
+      "name": "saved",
+      "value": "已保存"
+    },
+    {
+      "name": "saved_on_the_phone_the_extension_isn",
+      "value": "已存到手机；扩展包未连接，服务器端稍后再同步"
+    },
+    {
+      "name": "saved_takes_effect_after_restarting",
+      "value": "已保存，重启 DSH 后生效"
+    },
+    {
+      "name": "saved_the_channel_will_reconnect",
+      "value": "已保存，通道会自动重连"
+    },
+    {
+      "name": "saved_the_official_plugin_is",
+      "value": "已保存，官方插件正在重载"
+    },
+    {
+      "name": "saving",
+      "value": "保存中"
+    },
+    {
+      "name": "saving_2",
+      "value": "保存中…"
+    },
+    {
+      "name": "saving_doesn_t_take_a_key_the_host",
+      "value": "保存不收 Key。宿主会按环境变量 {0} 取这条渠道的 Key，"
+    },
+    {
+      "name": "saving_doesn_t_take_an_api_key_after",
+      "value": "保存不收 API Key：保存后请在电脑上按提示的环境变量名配 Key，不配对话会鉴权失败。"
+    },
+    {
+      "name": "saving_the_schedule_returned_no_task",
+      "value": "保存定时任务没有返回任务"
+    },
+    {
+      "name": "scan_again",
+      "value": "重新扫码"
+    },
+    {
+      "name": "scan_flow_failed",
+      "value": "扫码流程失败："
+    },
+    {
+      "name": "scan_not_finished",
+      "value": "扫码未完成："
+    },
+    {
+      "name": "scan_to_create_bind",
+      "value": "扫码创建 / 绑定"
+    },
+    {
+      "name": "scan_to_create_or_enter_credentials",
+      "value": "扫码创建，或填写凭据"
+    },
+    {
+      "name": "scan_to_pair",
+      "value": "扫码配对"
+    },
+    {
+      "name": "scan_with_a_wechat_account_that_has",
+      "value": "用已开通 ClawBot 插件的微信扫码；扫码人自动成为主人，通道自动上线。"
+    },
+    {
+      "name": "scan_with_mobile_qq_and_confirm_as",
+      "value": "用手机 QQ 扫码，按提示确认后会自动创建并绑定机器人，凭据由官方插件保存。"
+    },
+    {
+      "name": "scan_with_the_phone_app_to_create",
+      "value": "用手机 App 扫码，自动创建机器人 / 应用并填好凭据。"
+    },
+    {
+      "name": "scanned_confirm_on_your_phone",
+      "value": "已扫码，请在手机上确认"
+    },
+    {
+      "name": "scanned_saving_credentials",
+      "value": "已扫码，正在保存凭据…"
+    },
+    {
+      "name": "scanned_waiting_for_confirmation",
+      "value": "已扫码，等待确认"
+    },
+    {
+      "name": "schedule_created",
+      "value": "定时任务已创建"
+    },
+    {
+      "name": "schedule_created_2",
+      "value": "已创建定时任务{0}"
+    },
+    {
+      "name": "schedule_type",
+      "value": "调度方式"
+    },
+    {
+      "name": "schedule_wake_up",
+      "value": "定时任务唤醒"
+    },
+    {
+      "name": "schedule_wake_up_2",
+      "value": "定时任务唤醒：{0}"
+    },
+    {
+      "name": "schedules",
+      "value": "定时任务"
+    },
+    {
+      "name": "search",
+      "value": "搜索"
+    },
+    {
+      "name": "search_plugins",
+      "value": "搜索插件"
+    },
+    {
+      "name": "search_titles_folders_or_ids",
+      "value": "搜索标题、目录或 ID"
+    },
+    {
+      "name": "secret_read_only_change_it_on_the",
+      "value": "密钥（只读，请在电脑端修改）：{0}"
+    },
+    {
+      "name": "selected_takes_effect_with_the_next",
+      "value": "已选择，下一条消息生效"
+    },
+    {
+      "name": "self_test_error",
+      "value": "自检异常："
+    },
+    {
+      "name": "self_test_error_2",
+      "value": "✗ 自检异常："
+    },
+    {
+      "name": "self_updatable",
+      "value": "可自更新"
+    },
+    {
+      "name": "self_update_apply_progress",
+      "value": "自更新 apply 进度"
+    },
+    {
+      "name": "send",
+      "value": "发送"
+    },
+    {
+      "name": "send_failed",
+      "value": "发送失败"
+    },
+    {
+      "name": "send_failed_2",
+      "value": "发送失败："
+    },
+    {
+      "name": "send_failed_tap_to_retry",
+      "value": "发送失败 · 点按重试"
+    },
+    {
+      "name": "send_request",
+      "value": "发送请求"
+    },
+    {
+      "name": "send_the_subagent_another_message",
+      "value": "继续给子代理发消息…"
+    },
+    {
+      "name": "send_write_operation",
+      "value": "发送写操作（{0}）"
+    },
+    {
+      "name": "sending",
+      "value": "发送中…"
+    },
+    {
+      "name": "sent",
+      "value": "已发送"
+    },
+    {
+      "name": "sent_2",
+      "value": "发出"
+    },
+    {
+      "name": "sent_out_times",
+      "value": "对外发出 {0} 次"
+    },
+    {
+      "name": "server",
+      "value": "服务器"
+    },
+    {
+      "name": "server_browser",
+      "value": "服务器浏览器"
+    },
+    {
+      "name": "server_browser_not_installed",
+      "value": "服务器浏览器未安装"
+    },
+    {
+      "name": "server_browser_status",
+      "value": "服务器浏览器状态"
+    },
+    {
+      "name": "server_browser_unavailable_use",
+      "value": "服务器浏览器不可用，请用方式②"
+    },
+    {
+      "name": "server_extension_dsh_mobile",
+      "value": "服务器扩展包 DSH Mobile Companion"
+    },
+    {
+      "name": "server_only_until_another_phone_adds",
+      "value": "只在服务器上（别的手机添加或本机重装前）"
+    },
+    {
+      "name": "server_plugin_upgrade_needed",
+      "value": "需升级服务器插件"
+    },
+    {
+      "name": "server_side_install_and_management",
+      "value": "服务器端安装与管理"
+    },
+    {
+      "name": "server_use",
+      "value": "服务器自用"
+    },
+    {
+      "name": "server_use_stored_encrypted_on_the",
+      "value": "服务器自用：加密存服务器，agent 可自动用；手机只留站点和用户名"
+    },
+    {
+      "name": "service_addresses_tap_to_set",
+      "value": "服务地址（点选设为首选）"
+    },
+    {
+      "name": "session",
+      "value": "会话"
+    },
+    {
+      "name": "session_2",
+      "value": "会话 "
+    },
+    {
+      "name": "session_3",
+      "value": "会话「{0}」"
+    },
+    {
+      "name": "session_ended",
+      "value": "会话已结束"
+    },
+    {
+      "name": "session_id_copied",
+      "value": "会话 ID 已复制"
+    },
+    {
+      "name": "session_running",
+      "value": "会话正在运行"
+    },
+    {
+      "name": "session_title",
+      "value": "会话标题"
+    },
+    {
+      "name": "sessionid_abc_text_hello_world",
+      "value": "{\"sessionId\":\"abc\",\"text\":\"你好，世界\"}"
+    },
+    {
+      "name": "sessions",
+      "value": "  · {0} 个会话"
+    },
+    {
+      "name": "sessions_2",
+      "value": "会话列表"
+    },
+    {
+      "name": "sessions_3",
+      "value": "{0} 个会话"
+    },
+    {
+      "name": "sessions_files_plugins_models",
+      "value": "会话、文件、插件、模型、定时任务、消息通道等核心功能照常可用。"
+    },
+    {
+      "name": "set",
+      "value": "已设置"
+    },
+    {
+      "name": "set_as_default",
+      "value": "设为默认"
+    },
+    {
+      "name": "set_as_default_model",
+      "value": "设为默认模型"
+    },
+    {
+      "name": "set_as_preferred_address",
+      "value": "已设为首选地址"
+    },
+    {
+      "name": "set_leave_empty_to_keep",
+      "value": "✓ 已设置 · 留空不修改"
+    },
+    {
+      "name": "set_this_name_to_your_api_key_in",
+      "value": "请在电脑上 DSH 的凭据 / 环境变量里把这个名字设成你的 API Key。不配的话，用这条渠道对话会鉴权失败。"
+    },
+    {
+      "name": "setting_up_the_encrypted_preview",
+      "value": "正在建立加密预览通道 → 宿主 localhost:{0}…"
+    },
+    {
+      "name": "settings",
+      "value": "+ 配置项"
+    },
+    {
+      "name": "settings_2",
+      "value": "设置"
+    },
+    {
+      "name": "settings_view_of_dsh_on_the_computer",
+      "value": "电脑上 DSH 的设置视图"
+    },
+    {
+      "name": "show",
+      "value": "显示"
+    },
+    {
+      "name": "show_dotfiles",
+      "value": "显示 .文件"
+    },
+    {
+      "name": "show_tool_call_results",
+      "value": "显示工具调用结果"
+    },
+    {
+      "name": "side_question_doesn_t_interrupt_the",
+      "value": "旁问（不打断主线）"
+    },
+    {
+      "name": "sign_in_required",
+      "value": "需要登录"
+    },
+    {
+      "name": "signed_out_by_another_login",
+      "value": "被挤下线"
+    },
+    {
+      "name": "site_domain_e_g_github_com",
+      "value": "站点域名（如 github.com）"
+    },
+    {
+      "name": "skip",
+      "value": "跳过"
+    },
+    {
+      "name": "skipped",
+      "value": "（跳过）"
+    },
+    {
+      "name": "slash_commands",
+      "value": "斜杠命令"
+    },
+    {
+      "name": "some_services_not_running",
+      "value": "部分服务未运行"
+    },
+    {
+      "name": "source",
+      "value": "来源"
+    },
+    {
+      "name": "source_2",
+      "value": "源码"
+    },
+    {
+      "name": "staff_userid_direct_chat",
+      "value": "员工 userId（单聊）"
+    },
+    {
+      "name": "stage",
+      "value": "暂存"
+    },
+    {
+      "name": "stage_all",
+      "value": "全部暂存"
+    },
+    {
+      "name": "stage_all_changes_including",
+      "value": "把 {0} 个改动（含未跟踪的新文件）全部加入暂存区？"
+    },
+    {
+      "name": "staged",
+      "value": "已暂存"
+    },
+    {
+      "name": "start_over",
+      "value": "重新开始"
+    },
+    {
+      "name": "start_scanning",
+      "value": "开始扫码"
+    },
+    {
+      "name": "started",
+      "value": "已开始执行"
+    },
+    {
+      "name": "status",
+      "value": "状态"
+    },
+    {
+      "name": "status_2",
+      "value": "状态："
+    },
+    {
+      "name": "status_snapshot",
+      "value": "状态快照"
+    },
+    {
+      "name": "steer",
+      "value": "插话"
+    },
+    {
+      "name": "steer_interrupt_and_inject_now",
+      "value": "插话 · 立即打断注入"
+    },
+    {
+      "name": "steer_interrupt_the_current_turn_and",
+      "value": "插话一句（立即打断当前轮次注入）"
+    },
+    {
+      "name": "steered_in",
+      "value": "已插话注入"
+    },
+    {
+      "name": "steered_injected_into_the_current",
+      "value": "已插话：立即注入当前轮次"
+    },
+    {
+      "name": "steered_into_the_current_step",
+      "value": "⚡ 已插话注入当前步"
+    },
+    {
+      "name": "steering",
+      "value": "插话发送中…"
+    },
+    {
+      "name": "steps_failed",
+      "value": "{0} · {1} 步失败"
+    },
+    {
+      "name": "stlin256_dsh_harmony_agpl_3_0_s",
+      "value": "stlin256/DSH-Harmony（AGPL-3.0）的公开设计说明，代码、图标与截图均为本工程独立制作。"
+    },
+    {
+      "name": "stop_and_archive",
+      "value": "停止并归档"
+    },
+    {
+      "name": "stop_failed",
+      "value": "停止失败"
+    },
+    {
+      "name": "stop_this_subagents_current_turn",
+      "value": "停止这个子代理当前这一轮？已经做完的步骤不会回滚，之后仍可继续发消息。"
+    },
+    {
+      "name": "stopped",
+      "value": "已停止"
+    },
+    {
+      "name": "stopping",
+      "value": "正在停止…"
+    },
+    {
+      "name": "stream_connection_failed",
+      "value": "流连接失败："
+    },
+    {
+      "name": "stream_connection_refused_http",
+      "value": "流连接被拒绝（HTTP {0}）"
+    },
+    {
+      "name": "stream_mode_bot_of_a_dingtalk_open",
+      "value": "钉钉开放平台应用的 Stream 模式机器人"
+    },
+    {
+      "name": "streamed_output_in_direct_chats",
+      "value": "私聊流式输出"
+    },
+    {
+      "name": "subagent",
+      "value": "子代理 {0}"
+    },
+    {
+      "name": "subagents",
+      "value": "子代理"
+    },
+    {
+      "name": "submitted_the_host_didn_t_say",
+      "value": "{0}已提交（宿主未说明是否已生效）"
+    },
+    {
+      "name": "submitted_waiting_for_confirmation",
+      "value": "已提交，等待确认"
+    },
+    {
+      "name": "success_ms",
+      "value": "成功 · {0} {1} · 耗时 {2} ms"
+    },
+    {
+      "name": "summary_of_all_sessions",
+      "value": "全部会话摘要"
+    },
+    {
+      "name": "supports_image_input_vision",
+      "value": "支持图片输入（vision）"
+    },
+    {
+      "name": "switch",
+      "value": "切换"
+    },
+    {
+      "name": "switch_branch",
+      "value": "切换分支"
+    },
+    {
+      "name": "switch_the_workspace_on_the_computer",
+      "value": "把电脑上的工作区切到分支 {0}？\n正在这个目录里跑的会话会看到切换后的代码。"
+    },
+    {
+      "name": "switched_to",
+      "value": "已切换到「{0}」"
+    },
+    {
+      "name": "switched_to_2",
+      "value": "已切到 {0}"
+    },
+    {
+      "name": "switched_to_new_sessions_open_here",
+      "value": "已切换到「{0}」，新会话会在这里开"
+    },
+    {
+      "name": "system",
+      "value": "系统"
+    },
+    {
+      "name": "system_authentication_unavailable",
+      "value": "系统身份认证不可用，已直接放行；建议在系统设置里设置锁屏密码"
+    },
+    {
+      "name": "tags",
+      "value": "标签"
+    },
+    {
+      "name": "tap_a_subagent_to_view_its",
+      "value": "点一个子代理查看对话；「可继续」的子代理可以续写或打断"
+    },
+    {
+      "name": "tap_a_workspace_to_make_it_current",
+      "value": "点选一个工作区设为当前：新建会话会在它的目录里开。"
+    },
+    {
+      "name": "tap_add_at_the_top_right_and_choose",
+      "value": "点右上角「添加」，选择企业微信、飞书、微信 ClawBot 等。"
+    },
+    {
+      "name": "tap_add_at_the_top_right_and_choose_2",
+      "value": "点右上角「添加」，选保存位置：只存手机 / 服务器自用 / 两者并存。"
+    },
+    {
+      "name": "tap_new_at_the_bottom_right_or_open",
+      "value": "点右下角「新建」，或在电脑上开一个会话。"
+    },
+    {
+      "name": "tap_the_button_below_to_have_the",
+      "value": "点下面的按钮，由官方插件向 QQ 申请绑定二维码，手机 QQ 扫码确认即可创建并绑定机器人。"
+    },
+    {
+      "name": "tap_to_see_what_this_turn_did",
+      "value": "点开查看这一轮做了什么"
+    },
+    {
+      "name": "tap_to_view_details",
+      "value": "点开查看详情"
+    },
+    {
+      "name": "target_offline",
+      "value": " · 目标不在线"
+    },
+    {
+      "name": "task",
+      "value": "任务 {0}/{1}"
+    },
+    {
+      "name": "task_details",
+      "value": "任务详情"
+    },
+    {
+      "name": "task_list",
+      "value": "任务清单"
+    },
+    {
+      "name": "team_mode",
+      "value": "团队模式"
+    },
+    {
+      "name": "team_mode_off",
+      "value": "已关闭团队模式"
+    },
+    {
+      "name": "team_mode_on",
+      "value": "已开启团队模式"
+    },
+    {
+      "name": "tencent_official_plugin",
+      "value": "腾讯官方插件"
+    },
+    {
+      "name": "terminal",
+      "value": "终端"
+    },
+    {
+      "name": "terminal_connection_failed",
+      "value": "终端连接失败："
+    },
+    {
+      "name": "terminal_over_the_dsh_encrypted",
+      "value": "终端（经 DSH 加密通道）"
+    },
+    {
+      "name": "test",
+      "value": "测试"
+    },
+    {
+      "name": "test_connection",
+      "value": "测试连接"
+    },
+    {
+      "name": "test_message_from_the_dsh_harmonyos",
+      "value": "来自 DSH 鸿蒙客户端的测试消息"
+    },
+    {
+      "name": "test_passed",
+      "value": "测试通过 "
+    },
+    {
+      "name": "test_push",
+      "value": "测试推送"
+    },
+    {
+      "name": "testing",
+      "value": "测试中…"
+    },
+    {
+      "name": "the_agent_uses_the_same_browser_and",
+      "value": "agent 与你操作的是同一个浏览器、同一套 cookie：你在这里登录过的网站，agent 直接就是登录状态。agent 的工具调用可能需要你在聊天里批准。"
+    },
+    {
+      "name": "the_app_doesn_t_know_this_type_yet",
+      "value": "这个类型 App 还不认识：可以按插件文档填写键值。"
+    },
+    {
+      "name": "the_attachment_can_no_longer_be_read",
+      "value": "附件已不可读"
+    },
+    {
+      "name": "the_audit_log_records_only_time_site",
+      "value": "审计只记录时间、站点、用途和结果，不含密码。"
+    },
+    {
+      "name": "the_backend_follows_the_mobile_api",
+      "value": "后端接口按 WNLUO/dsh-mobile-plugin 的移动端接口契约实现；界面与交互参考了社区项目 "
+    },
+    {
+      "name": "the_backend_follows_the_mobile_api_2",
+      "value": "后端接口按 WNLUO/dsh-mobile-plugin 的移动端接口契约实现；界面与交互参考了社区项目 stlin256/DSH-Harmony（AGPL-3.0）"
+    },
+    {
+      "name": "the_computer_can_t_read_the_plugin",
+      "value": "电脑读不到插件市场清单（需能访问外网）："
+    },
+    {
+      "name": "the_computer_returned_no_text",
+      "value": "（电脑没有返回文字）"
+    },
+    {
+      "name": "the_configuration_was_changed",
+      "value": "配置在别处被改过，已刷新，请重新保存"
+    },
+    {
+      "name": "the_continuation_target_isn_t_online",
+      "value": "续话目标当前不在线（父会话未运行），稍后再试"
+    },
+    {
+      "name": "the_current_dsh_hasn_t_loaded_the",
+      "value": "当前 DSH 没加载官方 QQ 插件（或版本太旧，没有配置接口），请升级插件后重启 DSH"
+    },
+    {
+      "name": "the_default_model_read_back_by_the",
+      "value": "写入后宿主读回的默认模型没有变化，已尝试恢复原值，请在电脑上核对默认模型"
+    },
+    {
+      "name": "the_default_model_was_just_changed",
+      "value": "默认模型刚在别处被改过，已刷新，请再选一次"
+    },
+    {
+      "name": "the_dsh_plugin_on_the_computer_doesn",
+      "value": "电脑上的 DSH 插件目前不支持旁问（宿主还没有「跑一轮但不写进会话」的能力）。插件更新后这里会直接可用；现在可以在会话里直接问，或新建一个会话来问。"
+    },
+    {
+      "name": "the_extension_goes_through_the",
+      "value": "扩展包走的是加密预览管道（宿主插件 /preview）。经中转时中转需放行 WebSocket 升级。"
+    },
+    {
+      "name": "the_extension_is_installed_but_has",
+      "value": "扩展包已安装，但没有终端模块。在服务器上追加 --terminal（终端以哪个系统用户登录用 --terminal-user 指定，默认 sudo 前的用户）："
+    },
+    {
+      "name": "the_extension_returned_no_pairing",
+      "value": "扩展包没有返回配对令牌"
+    },
+    {
+      "name": "the_host_checks_regularly_and",
+      "value": "宿主定期检查并自动应用新版"
+    },
+    {
+      "name": "the_host_didn_t_reply_with_chunked",
+      "value": "宿主没有按分块信封回包"
+    },
+    {
+      "name": "the_host_didn_t_return_the_new_view",
+      "value": "宿主没有返回设置项的新视图"
+    },
+    {
+      "name": "the_host_didn_t_return_the_saved",
+      "value": "宿主没有返回保存后的渠道"
+    },
+    {
+      "name": "the_host_gave_no_reason",
+      "value": "宿主未说明原因"
+    },
+    {
+      "name": "the_host_has_no_global_default_new",
+      "value": "宿主未设置全局默认（新会话用宿主自己的落点）"
+    },
+    {
+      "name": "the_host_has_no_global_default_so",
+      "value": "宿主当前没有全局默认，手机上无法确认写入落点，请先在电脑上设一次默认模型"
+    },
+    {
+      "name": "the_host_hasn_t_detected_this",
+      "value": "宿主还没识别出这个子代理的模式，暂时读不到对话"
+    },
+    {
+      "name": "the_host_is_missing_an_optional",
+      "value": "宿主缺少该通道的可选依赖（如飞书 SDK），请在电脑端按插件 README 补装"
+    },
+    {
+      "name": "the_host_offered_no_editable_fields",
+      "value": "宿主没有给出可编辑字段，只读：{0}"
+    },
+    {
+      "name": "the_host_plugins_management_api_is",
+      "value": "宿主插件的管理接口比 App 新（v{0}），只读显示；请升级 App。"
+    },
+    {
+      "name": "the_host_returned_a_compressed",
+      "value": "宿主返回了压缩信封，第一期未实现解压"
+    },
+    {
+      "name": "the_interval_must_be_a_number",
+      "value": "间隔要是大于 0 的数字"
+    },
+    {
+      "name": "the_message_channels_plugin_is",
+      "value": "消息通道插件装上了，但 DSH 加载它失败。请看电脑上 DSH 的启动日志，或用下面的命令重装后重启 DSH。"
+    },
+    {
+      "name": "the_message_channels_plugin_is_2",
+      "value": "消息通道插件已经在这台 DSH 上运行，但没装在移动端插件所在的 profile，所以手机访问不到（service-unknown）。"
+    },
+    {
+      "name": "the_message_channels_plugin_must_be",
+      "value": "消息通道插件要和移动端插件装在同一个 DSH profile（不一定是 web：无头移动宿主用 mobile，桌面版用 desktop）。"
+    },
+    {
+      "name": "the_message_channels_plugin_needs_to",
+      "value": "需要安装消息通道插件"
+    },
+    {
+      "name": "the_official_plugins_config_api_is",
+      "value": "官方插件的配置接口暂时不可用："
+    },
+    {
+      "name": "the_official_qq_plugin_also_needs_to",
+      "value": "还需要安装官方 QQ 插件"
+    },
+    {
+      "name": "the_official_qq_plugin_can_t_be",
+      "value": "官方 QQ 插件当前不可配置"
+    },
+    {
+      "name": "the_official_qq_plugin_is_loaded_but",
+      "value": "官方 QQ 插件已加载（{0}），但还没绑定。"
+    },
+    {
+      "name": "the_other_paired_computers_are_not",
+      "value": "其它 {0} 台已配对的电脑不受影响。"
+    },
+    {
+      "name": "the_page_failed_to_open_check_the",
+      "value": "页面打开失败，请检查网址与网络。"
+    },
+    {
+      "name": "the_pairing_reply_is_missing",
+      "value": "配对回包缺少凭据字段"
+    },
+    {
+      "name": "the_phone_can_t_pick_a_model",
+      "value": "手机端不能直接指定模型：契约的定时任务字段里没有 model，模型由所选 Agent 预设或宿主默认决定。"
+    },
+    {
+      "name": "the_plugin_is_registered_but_its",
+      "value": "插件已经登记，但管理接口没有响应：多半是装好后还没重启 DSH，或守护进程形态没在运行。"
+    },
+    {
+      "name": "the_plugin_is_running_but_isn_t",
+      "value": "插件已运行，但没有登记到手机"
+    },
+    {
+      "name": "the_prompt_can_be_at_most_4000",
+      "value": "提示词最长 4000 字"
+    },
+    {
+      "name": "the_prompt_can_t_be_empty",
+      "value": "提示词不能为空"
+    },
+    {
+      "name": "the_qr_code_has_no_instance_id_its",
+      "value": "二维码缺少实例号，不是可用的配对码"
+    },
+    {
+      "name": "the_qr_code_has_no_usable_address",
+      "value": "二维码没有可用的连接地址：请在电脑插件页配好中转或局域网直连，再重新生成一张二维码"
+    },
+    {
+      "name": "the_qr_code_has_no_valid_pairing",
+      "value": "二维码缺少有效的配对票据（ticket）"
+    },
+    {
+      "name": "the_remote_isn_t_github_so_stars_and",
+      "value": "远端不是 GitHub，不显示星标等数据"
+    },
+    {
+      "name": "the_script_detects_apt_dnf_yum",
+      "value": "脚本自动识别 apt / dnf / yum（Debian、Ubuntu、CentOS/Rocky/Alma、openEuler、华为云 EulerOS；x86_64 / arm64），装 Xvfb + "
+    },
+    {
+      "name": "the_script_keeps_existing_channels",
+      "value": "脚本会保留已有通道和配置。升级后重启 DSH（移动宿主服务例如 sudo systemctl restart dsh-host），再点右上角刷新。"
+    },
+    {
+      "name": "the_self_update_shell_changed",
+      "value": "自更新外壳已变更：需在电脑上重启 DSH 后生效。"
+    },
+    {
+      "name": "the_server_browser_goes_through_the",
+      "value": "服务器浏览器走的是预览管道（宿主插件 /preview）。经中转时中转 nginx 需放行 WebSocket 升级。"
+    },
+    {
+      "name": "the_server_browser_is_installed_but",
+      "value": "服务器浏览器已安装，但有服务没在运行："
+    },
+    {
+      "name": "the_server_browser_isn_t_running",
+      "value": "服务器浏览器没有运行：fill_login 需要它（扩展包 --browser 模块）。凭据仍可保存。"
+    },
+    {
+      "name": "the_server_browser_isn_t_running_on",
+      "value": "宿主服务器上还没有运行服务器浏览器（localhost:{0} 没有响应）。"
+    },
+    {
+      "name": "the_server_has_no_extension",
+      "value": "服务器未装扩展包（或连不上）：现在只能「只存手机」，agent 无法使用。安装命令见下方。"
+    },
+    {
+      "name": "the_server_plugin_needs_the_current",
+      "value": "服务器插件需升级到 {0}+：当前消息通道插件是 {1}，"
+    },
+    {
+      "name": "the_share_link_api_isn_t_open_to",
+      "value": "分享链接接口不对普通应用开放。计划按阿里云盘同样方式接入。"
+    },
+    {
+      "name": "the_token_refresh_token_live_only_in",
+      "value": "token / refresh token 只存在服务器的扩展包凭据库里（加密、仅本机），不在手机上、也不会出现在 agent 的对话里。"
+    },
+    {
+      "name": "the_update_is_still_running_tap",
+      "value": "更新仍在进行，稍后点「刷新」查看结果"
+    },
+    {
+      "name": "the_web_ui_didn_t_open_the_current",
+      "value": "网页版没打开：当前连接线路可能够不到电脑的 web 端口。可试「系统浏览器打开」，或在电脑上打开网页版。"
+    },
+    {
+      "name": "the_web_ui_on_the_computer_is",
+      "value": "电脑上的网页版现在不可用（{0}）。"
+    },
+    {
+      "name": "theres_no_qq_scan_binding_or_appid",
+      "value": "还没有 QQ 扫码绑定和 AppID / AppSecret 填写接口。"
+    },
+    {
+      "name": "thinking",
+      "value": "思考"
+    },
+    {
+      "name": "thinking_2",
+      "value": "思考中"
+    },
+    {
+      "name": "thinking_3",
+      "value": "正在思考…"
+    },
+    {
+      "name": "this_approval_has_timed_out_or_was",
+      "value": "这条审批已超时或已被处理"
+    },
+    {
+      "name": "this_branch_has_no_upstream_yet_push",
+      "value": "这条分支还没有上游：先在电脑上推一次建立跟踪"
+    },
+    {
+      "name": "this_channel_has_no_key_yet_set_on",
+      "value": "这条渠道还没配 Key：在电脑上设置 {0}，否则对话会鉴权失败"
+    },
+    {
+      "name": "this_channel_is_managed_by_the",
+      "value": "这个通道由官方插件管理，请在电脑端按官方说明配置。"
+    },
+    {
+      "name": "this_computer_doesn_t_have_the_agent",
+      "value": "这台电脑没有装「智能体团队」能力"
+    },
+    {
+      "name": "this_computer_is_no_longer_in_the",
+      "value": "这台电脑已不在列表里"
+    },
+    {
+      "name": "this_computers_credential_is_no",
+      "value": "这台电脑的凭据已失效。到「设置」切换到另一台，或重新配对这台。"
+    },
+    {
+      "name": "this_credential_will_be_deleted_from",
+      "value": "手机和服务器上的这条凭据都会删除。"
+    },
+    {
+      "name": "this_device_also_accepts_a_0_byte",
+      "value": "该机也接受 0 字节 authTag"
+    },
+    {
+      "name": "this_disconnects_from_and_clears_its",
+      "value": "会断开与「{0}」的连接，并清除它在本机的会话缓存，之后需要在电脑上重新扫码。"
+    },
+    {
+      "name": "this_field_is_required",
+      "value": "这一项必填"
+    },
+    {
+      "name": "this_host_has_no_channels_yet_tap",
+      "value": "这台宿主还没有渠道。点「新建渠道」加一条，或在电脑上先配好。"
+    },
+    {
+      "name": "this_hosts_settings_aren_t_writable",
+      "value": "这台宿主的设置当前不可写，只能查看默认模型"
+    },
+    {
+      "name": "this_hosts_settings_have_no_mcp",
+      "value": "这台宿主的设置里没有 mcp-manager（MCP 管理器没有加载），请在服务器上运行 {0} 后重启 DSH。"
+    },
+    {
+      "name": "this_is_a_write_operation_that",
+      "value": "{0} {1}\n这是写操作，会改变电脑上 DSH 的状态，确定发送？"
+    },
+    {
+      "name": "this_is_an_external_agent_the_host",
+      "value": "这是外部 agent，宿主不提供它的对话记录"
+    },
+    {
+      "name": "this_isn_t_a_dsh_pairing_qr_code",
+      "value": "这不是 DSH 配对二维码"
+    },
+    {
+      "name": "this_item_was_just_changed_elsewhere",
+      "value": "这一项刚在别处被改过，已刷新，请再改一次"
+    },
+    {
+      "name": "this_message_hasn_t_been_sent_to_the",
+      "value": "这条消息还没发给 AI，撤回后不会再发送。"
+    },
+    {
+      "name": "this_model_is_already_in_the_list",
+      "value": "这个模型已经在清单里了"
+    },
+    {
+      "name": "this_phone_also_needs_write",
+      "value": "这台手机还要有写权限（files.write）才能改配置、审批。"
+    },
+    {
+      "name": "this_phone_has_no_write_permission",
+      "value": "这台手机没有「写」权限：请在电脑端 DSH 的设备管理里把它改为可写（files.write）后重试"
+    },
+    {
+      "name": "this_qr_code_has_expired_scan_again",
+      "value": "这张二维码已过期，请重新扫码"
+    },
+    {
+      "name": "this_qr_code_has_expired_scan_the",
+      "value": "这张二维码已过期，请重新扫电脑面板上当前的二维码"
+    },
+    {
+      "name": "this_qr_codes_protocol_version_isn_t",
+      "value": "这张二维码的协议版本不受支持，请在电脑上重新生成"
+    },
+    {
+      "name": "this_servers_extension_is_already",
+      "value": "这台服务器的扩展包已经和另一台手机（或这台手机重装前）配对。为安全起见，需要在服务器上清除配对后再连接："
+    },
+    {
+      "name": "this_subagent_is_unavailable_for_now",
+      "value": "这个子代理暂时不可用"
+    },
+    {
+      "name": "this_subagents_record_is_corrupted",
+      "value": "这个子代理的记录已损坏"
+    },
+    {
+      "name": "this_task_was_just_changed_elsewhere",
+      "value": "这条任务刚在别处被改过：返回列表刷新后再改"
+    },
+    {
+      "name": "this_url_returned_no_model_list_you",
+      "value": "这个地址没有返回模型清单，可以手动添加模型 id"
+    },
+    {
+      "name": "this_wechat_is_bound_to_another_host",
+      "value": "该微信已绑定在别的宿主"
+    },
+    {
+      "name": "this_workspace_isn_t_a_git",
+      "value": "这个工作区不是 Git 仓库"
+    },
+    {
+      "name": "tick_at_least_1_model_fetch_the",
+      "value": "至少勾选 1 个模型（可先拉取模型清单或手动添加）"
+    },
+    {
+      "name": "tick_only_the_repos_and_permissions",
+      "value": "只勾需要的仓库与权限：Contents / Issues / Pull requests 读或读写）。"
+    },
+    {
+      "name": "time_zone_iana_e_g_asia_shanghai",
+      "value": "时区（IANA），例如 Asia/Shanghai"
+    },
+    {
+      "name": "timed_out",
+      "value": "超时"
+    },
+    {
+      "name": "to_connect_to_this_computer_again",
+      "value": "之后想再连这台，需要重新扫码配对。"
+    },
+    {
+      "name": "too_many_failed_attempts_temporarily",
+      "value": "验证失败次数过多，已被系统暂时锁定，请稍后再试"
+    },
+    {
+      "name": "too_many_files_in_the_repo_stats",
+      "value": "仓库文件太多，统计只覆盖了一部分"
+    },
+    {
+      "name": "too_many_items_in_the_folder_only",
+      "value": "目录内容过多，只显示了前一部分"
+    },
+    {
+      "name": "tool_call",
+      "value": "工具调用"
+    },
+    {
+      "name": "tool_requests_elevated_execution",
+      "value": "工具「{0}」请求越权执行"
+    },
+    {
+      "name": "tools",
+      "value": "工具"
+    },
+    {
+      "name": "totp_secret_optional_base32_or",
+      "value": "TOTP 密钥（可选，Base32 或 otpauth://）"
+    },
+    {
+      "name": "tracking",
+      "value": "跟踪 "
+    },
+    {
+      "name": "troubleshooting",
+      "value": "#排错"
+    },
+    {
+      "name": "troubleshooting_2",
+      "value": "排错说明"
+    },
+    {
+      "name": "turn_failed",
+      "value": "本轮出错"
+    },
+    {
+      "name": "turn_failed_2",
+      "value": "本轮出错：{0}"
+    },
+    {
+      "name": "turn_stopped",
+      "value": "本轮已停止"
+    },
+    {
+      "name": "turn_summary_turn",
+      "value": "本轮摘要 · 第 {0} 轮"
+    },
+    {
+      "name": "txt",
+      "value": "{0}中{1}…"
+    },
+    {
+      "name": "types_supported_by_the_host",
+      "value": "宿主支持的类型"
+    },
+    {
+      "name": "unavailable",
+      "value": "不可用"
+    },
+    {
+      "name": "unbind",
+      "value": "解绑"
+    },
+    {
+      "name": "unbind_qq_bot",
+      "value": "解绑 QQ 机器人"
+    },
+    {
+      "name": "unbound",
+      "value": "已解绑"
+    },
+    {
+      "name": "unfinished",
+      "value": "没做完的"
+    },
+    {
+      "name": "uninstall",
+      "value": "卸载"
+    },
+    {
+      "name": "uninstall_failed",
+      "value": "卸载失败："
+    },
+    {
+      "name": "uninstall_its_fully_removed_the_next",
+      "value": "卸载「{0}」？卸载后要等电脑上下次启动 DSH 才会彻底移除，依赖它的功能会失效。"
+    },
+    {
+      "name": "uninstall_plugin",
+      "value": "卸载插件"
+    },
+    {
+      "name": "uninstalling",
+      "value": "卸载中"
+    },
+    {
+      "name": "uninstalling_2",
+      "value": "卸载中…"
+    },
+    {
+      "name": "unknown",
+      "value": "未知"
+    },
+    {
+      "name": "unknown_reason",
+      "value": "未知原因"
+    },
+    {
+      "name": "unknown_type",
+      "value": "未知类型"
+    },
+    {
+      "name": "unknown_version",
+      "value": "未知版本"
+    },
+    {
+      "name": "unnamed_computer",
+      "value": "未命名电脑"
+    },
+    {
+      "name": "unpin",
+      "value": "取消置顶"
+    },
+    {
+      "name": "unstage",
+      "value": "取消暂存"
+    },
+    {
+      "name": "unstage_all",
+      "value": "全部取消暂存"
+    },
+    {
+      "name": "unstage_all_staged_files_the_changes",
+      "value": "把 {0} 个已暂存文件全部移出暂存区？（改动本身保留）"
+    },
+    {
+      "name": "unstaged",
+      "value": "未暂存"
+    },
+    {
+      "name": "unsupported",
+      "value": "不受支持"
+    },
+    {
+      "name": "untitled",
+      "value": "（无标题）"
+    },
+    {
+      "name": "untitled_2",
+      "value": "未命名"
+    },
+    {
+      "name": "untitled_session",
+      "value": "（无标题会话）"
+    },
+    {
+      "name": "up_down_sig_all_correct",
+      "value": "up/down/sig 全对"
+    },
+    {
+      "name": "update_check_failed",
+      "value": "检查更新失败："
+    },
+    {
+      "name": "update_failed",
+      "value": "更新失败："
+    },
+    {
+      "name": "update_failed_see_the_card_for",
+      "value": "更新失败，详情见卡片"
+    },
+    {
+      "name": "update_finished",
+      "value": "更新已完成"
+    },
+    {
+      "name": "update_host_plugin_now",
+      "value": "立即更新宿主插件"
+    },
+    {
+      "name": "update_now",
+      "value": "立即更新"
+    },
+    {
+      "name": "update_task_status",
+      "value": "更新任务状态"
+    },
+    {
+      "name": "update_the_plugin_that_carries_this",
+      "value": "把电脑上承载本 App 连接的插件更新到 {0}？更新期间连接可能短暂中断，"
+    },
+    {
+      "name": "updated",
+      "value": "已更新"
+    },
+    {
+      "name": "updated_2",
+      "value": "更新于"
+    },
+    {
+      "name": "updated_3",
+      "value": "{0}:{1} 更新"
+    },
+    {
+      "name": "updated_addresses",
+      "value": "已更新，共 {0} 条地址"
+    },
+    {
+      "name": "updating",
+      "value": "正在更新{0}…"
+    },
+    {
+      "name": "updating_2",
+      "value": "正在更新…"
+    },
+    {
+      "name": "updating_3",
+      "value": "更新中…"
+    },
+    {
+      "name": "updating_connection_briefly",
+      "value": "正在更新（连接短暂中断，继续等待）…"
+    },
+    {
+      "name": "upgrade_dsh_and_the_mobile_plugin_on",
+      "value": "。请在电脑上把 DSH 与移动端插件升级到最新后重试；升级前这里只能查看。"
+    },
+    {
+      "name": "upgrade_to_with_the_command_below_it",
+      "value": "用下面的命令升级到 {0}（会装进正确的 profile，并能自动登记），再重启 DSH。"
+    },
+    {
+      "name": "upload_failed",
+      "value": "上传失败"
+    },
+    {
+      "name": "upload_start_returned_no_uploadid",
+      "value": "上传开始没有返回 uploadId"
+    },
+    {
+      "name": "upload_to_this_folder",
+      "value": "⬆ 上传到此目录"
+    },
+    {
+      "name": "uploaded",
+      "value": "已上传 {0}"
+    },
+    {
+      "name": "uploading",
+      "value": "正在上传 {0}（{1} / {2}）"
+    },
+    {
+      "name": "uploading_2",
+      "value": "正在上传 {0}…"
+    },
+    {
+      "name": "url_updated_to_the_one_that_worked",
+      "value": "地址已按问通的那个更新（含 /v1）"
+    },
+    {
+      "name": "use_the_browser_tool_to_sign_up_at",
+      "value": "用 browser 工具在 https://example.com 注册账号（用户名 xxx，邮箱 xxx）。遇到验证码或短信验证时停下来告诉我，我在手机「服务器浏览器」里处理完会说「继续」。"
+    },
+    {
+      "name": "use_the_computer_when_it_supports",
+      "value": "电脑支持语音转写时用电脑，否则用手机系统识别"
+    },
+    {
+      "name": "use_the_phones_own_speech",
+      "value": "用手机系统的语音识别，不经过电脑"
+    },
+    {
+      "name": "use_the_server_browser_browser_tool",
+      "value": "用服务器浏览器（browser 工具）打开 https://news.ycombinator.com ，把前 10 条标题和链接整理成表格。"
+    },
+    {
+      "name": "user_base_file_all_read_file_all",
+      "value": "user:base、file:all:read、file:all:write（分享还要 file:share:write）。只填 App ID 时用 PKCE 扫码；也可同时填 App Secret。"
+    },
+    {
+      "name": "username_email",
+      "value": "用户名 / 邮箱"
+    },
+    {
+      "name": "uses_the_official_plugin_tap_for",
+      "value": "使用官方插件，点开看安装方法"
+    },
+    {
+      "name": "usually_leave_empty",
+      "value": "一般留空"
+    },
+    {
+      "name": "valid_until",
+      "value": "有效至 "
+    },
+    {
+      "name": "value",
+      "value": "值"
+    },
+    {
+      "name": "verification_cancelled",
+      "value": "已取消验证"
+    },
+    {
+      "name": "verify_to_view",
+      "value": "验证后查看"
+    },
+    {
+      "name": "version",
+      "value": "版本"
+    },
+    {
+      "name": "version_protocol_dsh_mobile_v2_end",
+      "value": "版本 {0} · 协议 dsh-mobile v2（端到端加密信封）"
+    },
+    {
+      "name": "version_resolution",
+      "value": "版本 {0} · 分辨率 {1}"
+    },
+    {
+      "name": "view",
+      "value": "查看"
+    },
+    {
+      "name": "view_and_control_over_the_dsh",
+      "value": "经 DSH 加密通道查看与操作"
+    },
+    {
+      "name": "view_details",
+      "value": "查看详情"
+    },
+    {
+      "name": "view_full_plan",
+      "value": "查看计划全文"
+    },
+    {
+      "name": "view_or_edit_credentials_for",
+      "value": "查看或编辑 {0} 的凭据"
+    },
+    {
+      "name": "view_subagent_step_details_on_the",
+      "value": "子代理的步骤详情请在电脑端查看"
+    },
+    {
+      "name": "view_vnc_127_0_0_1_5900",
+      "value": "画面（VNC 127.0.0.1:5900）：{0}{1}"
+    },
+    {
+      "name": "viewer_page_failed_to_load",
+      "value": "查看页加载失败："
+    },
+    {
+      "name": "vnc_password_set",
+      "value": " · 已设 VNC 密码"
+    },
+    {
+      "name": "voice_host_failed",
+      "value": "电脑识别失败：{0}（可在设置里改用手机识别）"
+    },
+    {
+      "name": "voice_host_transcribing",
+      "value": "电脑正在识别…"
+    },
+    {
+      "name": "voice_host_unavailable_fallback",
+      "value": "电脑上的 DSH 没有可用的语音识别服务，改用手机识别"
+    },
+    {
+      "name": "voice_input",
+      "value": "语音输入"
+    },
+    {
+      "name": "voice_mic_open_failed",
+      "value": "无法打开麦克风"
+    },
+    {
+      "name": "voice_need_mic",
+      "value": "需要麦克风权限才能语音输入（可在系统设置里开启）"
+    },
+    {
+      "name": "voice_no_text",
+      "value": "没有识别出文字"
+    },
+    {
+      "name": "voice_phone_error",
+      "value": "手机识别出错：{0}"
+    },
+    {
+      "name": "voice_phone_finishing",
+      "value": "正在识别…"
+    },
+    {
+      "name": "voice_phone_unavailable",
+      "value": "这台手机的语音识别不可用"
+    },
+    {
+      "name": "voice_recording_host",
+      "value": "录音中 {0}s / {1}s（电脑识别）· 再点一次结束"
+    },
+    {
+      "name": "voice_recording_phone",
+      "value": "正在听 {0}s（手机识别）· 再点一次结束"
+    },
+    {
+      "name": "voice_too_short",
+      "value": "录音太短"
+    },
+    {
+      "name": "w",
+      "value": "微"
+    },
+    {
+      "name": "waiting_for_scan",
+      "value": "等待扫码"
+    },
+    {
+      "name": "wc",
+      "value": "企"
+    },
+    {
+      "name": "web_search",
+      "value": "网页搜索"
+    },
+    {
+      "name": "web_ui",
+      "value": "网页版"
+    },
+    {
+      "name": "web_ui_browser",
+      "value": "网页版 / 浏览器"
+    },
+    {
+      "name": "wechat_24_hour_window_expired",
+      "value": "微信 24 小时窗口已过：回复和推送会失败。先在微信里给 ClawBot 发一条消息即可重新打开。"
+    },
+    {
+      "name": "wechat_24_hour_window_expired_send",
+      "value": "微信 24 小时窗口已过：先在微信里给 ClawBot 发一条消息，再推送"
+    },
+    {
+      "name": "wechat_clawbot",
+      "value": "微信 ClawBot"
+    },
+    {
+      "name": "wecom",
+      "value": "企业微信"
+    },
+    {
+      "name": "wecom_feishu_wechat_dingtalk",
+      "value": "企业微信 / 飞书 / 微信 / 钉钉 / Telegram / QQ"
+    },
+    {
+      "name": "welcome_message_when_entering_a",
+      "value": "进入会话欢迎语"
+    },
+    {
+      "name": "what_was_done",
+      "value": "做了什么"
+    },
+    {
+      "name": "what_was_seen",
+      "value": "看到了什么"
+    },
+    {
+      "name": "when_a_session_in_im_wants_to_run_a",
+      "value": "IM 里的会话要执行需审批的工具时会出现在这里，也可以直接在 IM 里回复同意 / 拒绝。"
+    },
+    {
+      "name": "when_on_the_ai_in_this_session_can",
+      "value": "开启后，这条会话里的 AI 可以组建多个子代理分工协作（需要电脑上的 DSH 带「智能体团队」能力，只有主会话能切换）。"
+    },
+    {
+      "name": "when_the_agent_calls_fill_login_with",
+      "value": "agent 调用 fill_login 用到「只存手机」的凭据时，请求出现在这里（3 秒刷新）。批准后密码经端到端加密管道一次性下发，"
+    },
+    {
+      "name": "when_the_mobile_plugin_lives_outside",
+      "value": "移动端插件放在 profile 外（如 /opt/dsh-mobile）时，脚本会读服务的 DSH_MOBILE_PROFILE_NODE_MODULES 装进对应 profile。"
+    },
+    {
+      "name": "while_the_app_is_in_the_foreground",
+      "value": "App 在前台时，任何会话需要审批都会弹窗（正在看的会话除外）"
+    },
+    {
+      "name": "who_can_chat",
+      "value": "谁可以对话"
+    },
+    {
+      "name": "with_only_dsh_and_the_mobile_plugin",
+      "value": "只装 DSH 和移动端插件时：会话、文件、工作区与 Git、插件、模型渠道、定时任务、宿主设置都能用。"
+    },
+    {
+      "name": "withdraw",
+      "value": "撤回"
+    },
+    {
+      "name": "withdraw_queued_message",
+      "value": "撤回排队消息"
+    },
+    {
+      "name": "withdrawn",
+      "value": "已撤回"
+    },
+    {
+      "name": "without_root_pure_node_modules_only",
+      "value": "没有 root（只装纯 Node 模块，以当前用户运行）："
+    },
+    {
+      "name": "working",
+      "value": "处理中…"
+    },
+    {
+      "name": "working_folder_new_sessions_open",
+      "value": "工作目录（新会话在这里开）"
+    },
+    {
+      "name": "working_tree_clean_no_uncommitted",
+      "value": "工作区干净，没有未提交的改动"
+    },
+    {
+      "name": "workspace",
+      "value": "工作区"
+    },
+    {
+      "name": "workspace_list",
+      "value": "工作区清单"
+    },
+    {
+      "name": "workspaces_and_git",
+      "value": "工作区与 Git"
+    },
+    {
+      "name": "write",
+      "value": "写入"
+    },
+    {
+      "name": "write_a_commit_message_first",
+      "value": "先写一句提交信息"
+    },
+    {
+      "name": "write_operation_changes_dsh_state_on",
+      "value": "写操作：会改变电脑上 DSH 的状态，发送前会二次确认，请核对 path 与 body。"
+    },
+    {
+      "name": "wrong_qr_ticket_length_scan_again",
+      "value": "二维码票据长度不对，请重新扫码"
+    },
+    {
+      "name": "y",
+      "value": "元"
+    },
+    {
+      "name": "you_can_also_install_the_plugin_form",
+      "value": "也可以在 DSH 网页版「插件」页按 spec 安装插件形态（不需要 root，但凭据库与 agent 同一系统用户，隔离较弱）："
+    },
+    {
+      "name": "yuanbao_bot",
+      "value": "元宝 Bot"
+    }
+  ]
+}

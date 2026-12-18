@@ -6,6 +6,7 @@ import { CodeToken, TOKEN_COMMENT, TOKEN_DIFF_ADD, TOKEN_DIFF_DEL, TOKEN_DIFF_HU
   TOKEN_STRING, TOKEN_TYPE, tokenize } from '../common/Highlight';
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { copyText } from '../common/Util';
+import { T, TF } from '../common/I18n';
 
 const COLLAPSED_LINES: number = 24;
 
@@ -84,12 +85,12 @@ export struct CodeBlock {
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .layoutWeight(1)
-        Text('复制')
+        Text(T('copy'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.accent'))
           .padding({ left: Space.S, right: Space.S, top: Space.XS, bottom: Space.XS })
           .onClick(() => {
-            copyText(this.code, '代码已复制');
+            copyText(this.code, T('code_copied'));
           })
       }
       .width('100%')
@@ -115,7 +116,7 @@ export struct CodeBlock {
       .align(Alignment.TopStart)
 
       if (this.collapsible && this.lineCount() > COLLAPSED_LINES) {
-        Text(this.expanded ? '收起' : `展开全部（${this.lineCount()} 行）`)
+        Text(this.expanded ? T('collapse') : TF('expand_all_lines', this.lineCount()))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.accent'))
           .width('100%')

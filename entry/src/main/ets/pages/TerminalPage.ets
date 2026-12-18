@@ -21,6 +21,7 @@ import { FontSize, Radius, Space } from '../common/Design';
 import { copyText } from '../common/Util';
 import { CompanionGate, companionDeviceName } from '../components/CompanionGate';
 import { CmdBox, InfoBanner, PageHeader } from '../components/Ui';
+import { T } from '../common/I18n';
 
 interface TermTab {
   sid: string;
@@ -46,7 +47,7 @@ class TermBridge {
 
   copy(text: string): void {
     if (text) {
-      copyText(text, '已复制');
+      copyText(text, T('copied'));
     }
   }
 }
@@ -206,18 +207,18 @@ struct TerminalPage {
 
   private subtitle(): string {
     if (this.termState === 'open') {
-      return '已连接 · 宿主 shell';
+      return T('connected_host_shell');
     }
     if (this.termState === 'closed') {
-      return '连接已断开，正在重连…';
+      return T('disconnected_reconnecting');
     }
     if (this.termState === 'connecting') {
-      return '连接中…';
+      return T('connecting_2');
     }
     if (this.termState === 'exit') {
-      return '会话已结束';
+      return T('session_ended');
     }
-    return '经 DSH 加密通道，不开 SSH 端口';
+    return T('over_the_dsh_encrypted_channel_no');
   }
 
   private pasteFromClipboard(): void {
@@ -228,10 +229,10 @@ struct TerminalPage {
           this.js(`window.dshPaste(${JSON.stringify(text)})`, '');
         }
       }).catch(() => {
-        promptAction.showToast({ message: '读取剪贴板失败' });
+        promptAction.showToast({ message: T('couldn_t_read_the_clipboard') });
       });
     } catch (e) {
-      promptAction.showToast({ message: '读取剪贴板失败' });
+      promptAction.showToast({ message: T('couldn_t_read_the_clipboard') });
     }
   }
 
@@ -266,7 +267,7 @@ struct TerminalPage {
               this.send(k.seq);
             })
         }, (k: KeyDef) => k.label)
-        Text('复制')
+        Text(T('copy'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding({ left: Space.S, right: Space.S, top: 6, bottom: 6 })
@@ -292,7 +293,7 @@ struct TerminalPage {
   build() {
     Column() {
       PageHeader({
-        title: '终端', subtitle: this.subtitle(), actionText: this.ready ? '重连' : '刷新',
+        title: T('terminal'), subtitle: this.subtitle(), actionText: this.ready ? T('reconnect') : T('refresh'),
         onBack: () => {
           router.back();
         },
@@ -307,7 +308,7 @@ struct TerminalPage {
       if (this.phase !== 'ready') {
         Column() {
           CompanionGate({
-            phase: this.phase, error: this.gateError, feature: '终端', modules: ['terminal'],
+            phase: this.phase, error: this.gateError, feature: T('terminal'), modules: ['terminal'],
             onRetry: () => {
               void this.connect();
             }
@@ -317,16 +318,16 @@ struct TerminalPage {
       } else if (!this.termInstalled) {
         Column() {
           InfoBanner({
-            text: '扩展包已安装，但没有终端模块。在服务器上追加 --terminal（终端以哪个系统用户登录用 --terminal-user 指定，默认 sudo 前的用户）：',
+            text: T('the_extension_is_installed_but_has'),
             tone: 'info'
           })
           CmdBox({ cmd: companionInstallCommand(['credentials', 'connectors', 'terminal'], false, true) })
-          InfoBanner({ text: '手机直连 SSH（方式 B）尚未提供。', tone: 'info' })
+          InfoBanner({ text: T('direct_ssh_from_the_phone_option_b'), tone: 'info' })
         }
         .layoutWeight(1)
       } else {
         if (this.err) {
-          InfoBanner({ text: '终端连接失败：' + this.err, tone: 'error', actionText: '重试', onAction: () => {
+          InfoBanner({ text: T('terminal_connection_failed') + this.err, tone: 'error', actionText: T('retry'), onAction: () => {
             void this.openTerminal();
           } })
         }
@@ -335,7 +336,7 @@ struct TerminalPage {
             Row({ space: Space.XS }) {
               ForEach(this.tabs, (t: TermTab, i: number) => {
                 Row({ space: Space.XS }) {
-                  Text('会话 ' + t.title)
+                  Text(T('session_2') + t.title)
                     .fontSize(FontSize.COMPACT)
                     .fontColor(i === this.current ? $r('app.color.accent') : $r('app.color.text_secondary'))
                   if (this.tabs.length > 1) {

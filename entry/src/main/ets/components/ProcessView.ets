@@ -7,59 +7,60 @@
  */
 import { TurnStep } from '../common/Models';
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 
 /** 工具名 → 中文类别（只用于显示）。 */
 export function toolLabel(name?: string): string {
   if (!name) {
-    return '工具';
+    return T('tools');
   }
   if (name === 'bash' || name === 'pwsh' || name === 'terminal_send' || name === 'terminal' || name === 'powershell') {
-    return '命令';
+    return T('command');
   }
   if (name === 'read' || name === 'read_image') {
-    return '读取';
+    return T('read');
   }
   if (name === 'write') {
-    return '写入';
+    return T('write');
   }
   if (name === 'edit' || name === 'str_replace_editor' || name === 'apply_patch') {
-    return '编辑';
+    return T('edit_2');
   }
   if (name === 'grep' || name === 'glob') {
-    return '搜索';
+    return T('search');
   }
   if (name === 'web_search') {
-    return '网页搜索';
+    return T('web_search');
   }
   if (name === 'web_fetch') {
-    return '抓取网页';
+    return T('fetch_web_page');
   }
   if (name === 'todo_write') {
-    return '任务清单';
+    return T('task_list');
   }
   if (name === 'exit_plan_mode') {
-    return '计划';
+    return T('plan');
   }
   if (name.startsWith('subagent') || name === 'task' || name === 'agent') {
-    return '子代理';
+    return T('subagents');
   }
   if (name.startsWith('schedule')) {
-    return '定时任务';
+    return T('schedules');
   }
   return name;
 }
 
 export function stateText(state?: string): string {
   if (state === 'running') {
-    return '进行中';
+    return T('in_progress');
   }
   if (state === 'error') {
-    return '失败';
+    return T('failed');
   }
   if (state === 'stopped') {
-    return '已停止';
+    return T('stopped');
   }
-  return '完成';
+  return T('done');
 }
 
 interface KeyedStep {
@@ -107,11 +108,11 @@ export struct ProcessView {
     }
     if (this.live && running !== null) {
       const r: TurnStep = running;
-      const label: string = r.kind === 'think' ? '思考中' : toolLabel(r.name);
+      const label: string = r.kind === 'think' ? T('thinking_2') : toolLabel(r.name);
       return `${label}${r.summary ? ' · ' + r.summary : ''}`;
     }
-    const base: string = `过程 · ${this.steps.length} 步`;
-    return errors > 0 ? `${base} · ${errors} 步失败` : base;
+    const base: string = TF('process_steps', this.steps.length);
+    return errors > 0 ? TF('steps_failed', base, errors) : base;
   }
 
   private iconOf(s: TurnStep): string {
@@ -176,7 +177,7 @@ export struct ProcessView {
                 .fontSize(FontSize.SECTION)
                 .fontColor(this.iconColor(k.step))
                 .width(18)
-              Text(k.step.kind === 'think' ? '思考' : toolLabel(k.step.name))
+              Text(k.step.kind === 'think' ? T('thinking') : toolLabel(k.step.name))
                 .fontSize(FontSize.SECTION)
                 .fontColor($r('app.color.text_primary'))
                 .margin({ right: Space.S })

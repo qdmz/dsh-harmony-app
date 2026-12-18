@@ -6,6 +6,7 @@
  * MAX_ENTRIES 张，翻页回来不重复下载。取数函数由聊天页注入（它持有 ApiClient）。
  */
 import { AttachmentData, MessageImage } from './Models';
+import { T } from './I18n';
 
 export type AttachmentFetcher = (sessionId: string, attachmentId: string) => Promise<AttachmentData>;
 
@@ -43,7 +44,7 @@ export async function loadImageUri(sessionId: string, img: MessageImage): Promis
   }
   const attachmentId: string = img.attachmentId ? img.attachmentId : '';
   if (!attachmentId) {
-    throw new Error('图片缺少数据');
+    throw new Error(T('image_has_no_data'));
   }
   const key: string = `${sessionId}:${attachmentId}`;
   const hit: string | undefined = cache.get(key);
@@ -56,7 +57,7 @@ export async function loadImageUri(sessionId: string, img: MessageImage): Promis
   }
   const f: AttachmentFetcher | null = fetcher;
   if (f === null) {
-    throw new Error('图片暂不可取');
+    throw new Error(T('image_unavailable_for_now'));
   }
   const p: Promise<string> = f(sessionId, attachmentId).then((a: AttachmentData) => {
     const uri: string = dataUri(a.mediaType ? a.mediaType : (img.mediaType ? img.mediaType : 'image/png'), a.data);

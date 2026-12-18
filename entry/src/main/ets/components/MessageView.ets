@@ -12,6 +12,7 @@ import { baseName, copyText } from '../common/Util';
 import { MarkdownView } from './MarkdownView';
 import { MessageImageView } from './MessageImageView';
 import { ProcessView } from './ProcessView';
+import { T, TF } from '../common/I18n';
 
 interface KeyedImage {
   image: MessageImage;
@@ -170,32 +171,32 @@ export struct MessageView {
     if (a.custom) {
       parts.push(a.custom);
     }
-    return parts.length > 0 ? parts.join('、') : '（跳过）';
+    return parts.length > 0 ? parts.join('、') : T('skipped');
   }
 
   private systemText(): string {
     const m: ChatMessage = this.message;
     const kind: string = m.kind ? m.kind : '';
     if (kind === 'turn-error') {
-      return m.message ? `本轮出错：${m.message}` : '本轮出错';
+      return m.message ? TF('turn_failed_2', m.message) : T('turn_failed');
     }
     if (kind === 'compaction') {
-      return m.status === 'running' ? '正在压缩上下文…' : '上下文已压缩';
+      return m.status === 'running' ? T('compacting_context') : T('context_compacted');
     }
     if (kind === 'retry') {
-      return '模型调用失败，正在重试';
+      return T('model_call_failed_retrying');
     }
     if (kind === 'wake') {
-      return m.text ? `定时任务唤醒：${m.text}` : '定时任务唤醒';
+      return m.text ? TF('schedule_wake_up_2', m.text) : T('schedule_wake_up');
     }
     if (kind === 'command') {
-      return m.name ? `已执行 /${m.name}` : '已执行命令';
+      return m.name ? TF('ran', m.name) : T('command_run');
     }
     if (kind === 'max-tokens') {
-      return '回复达到长度上限';
+      return T('reply_hit_the_length_limit');
     }
     if (kind === 'turn-aborted') {
-      return '本轮已停止';
+      return T('turn_stopped');
     }
     return m.text ? m.text : `（${kind}）`;
   }
@@ -224,14 +225,14 @@ export struct MessageView {
   toolCard(b: ContentBlock) {
     Column() {
       if (b.name === 'exit_plan_mode') {
-        Text('计划')
+        Text(T('plan'))
           .fontSize(FontSize.SECTION)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.accent'))
         MarkdownView({ text: planOf(b.argsRaw ? b.argsRaw : ''), baseSize: FontSize.ROW })
       } else if (b.name === 'todo_write') {
         Row() {
-          Text(`任务 ${this.phaseOf(b).index}/${this.phaseOf(b).total}`)
+          Text(TF('task', this.phaseOf(b).index, this.phaseOf(b).total))
             .fontSize(FontSize.SECTION)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.accent'))
@@ -249,7 +250,7 @@ export struct MessageView {
           .width('100%')
           .margin({ top: Space.XS })
       } else {
-        Text(`已创建定时任务${scheduleTitleOf(b.output ? b.output : '') ? '：' + scheduleTitleOf(b.output ? b.output : '') : ''}`)
+        Text(TF('schedule_created_2', scheduleTitleOf(b.output ? b.output : '') ? '：' + scheduleTitleOf(b.output ? b.output : '') : ''))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary'))
       }
@@ -278,7 +279,7 @@ export struct MessageView {
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .ellipsisMode(EllipsisMode.CENTER)
               .layoutWeight(1)
-            Text('预览')
+            Text(T('preview'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.accent'))
           }
@@ -341,19 +342,19 @@ export struct MessageView {
               .borderRadius(Radius.GROUP)
           }
           if (this.message.localState === 'sending') {
-            Text(this.message.localMode === 'steer' ? '插话发送中…' :
-              (this.message.localMode === 'queue' ? '排队发送中…' : '发送中…'))
+            Text(this.message.localMode === 'steer' ? T('steering') :
+              (this.message.localMode === 'queue' ? T('queuing') : T('sending')))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .margin({ top: 2 })
           } else if (this.message.localState === 'sent' && this.message.localMode) {
             // 宿主行到达后本地行会被替换掉，这个标记只在等待确认期间短暂存在
-            Text(this.message.localMode === 'steer' ? '已插话注入' : '已排队，等本轮结束')
+            Text(this.message.localMode === 'steer' ? T('steered_in') : T('queued_until_this_turn_ends'))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .margin({ top: 2 })
           } else if (this.message.localState === undefined && this.marker) {
-            Text(this.marker === 'steer' ? '⚡ 已插话注入当前步' : '⏱ 已排队 · 下一轮处理')
+            Text(this.marker === 'steer' ? T('steered_into_the_current_step') : T('queued_handled_next_turn'))
               .fontSize(FontSize.CAPTION)
               .fontColor(this.marker === 'steer' ? $r('app.color.accent') : $r('app.color.text_secondary'))
               .padding({ left: Space.S, right: Space.S, top: 2, bottom: 2 })
@@ -361,7 +362,7 @@ export struct MessageView {
               .borderRadius(Radius.CHIP)
               .margin({ top: 2 })
           } else if (this.message.localState === 'failed') {
-            Text('发送失败 · 点按重试')
+            Text(T('send_failed_tap_to_retry'))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.danger'))
               .margin({ top: 2 })
@@ -384,12 +385,12 @@ export struct MessageView {
           this.filesRow()
           if (messageText(this.message)) {
             Row() {
-              Text('复制')
+              Text(T('copy'))
                 .fontSize(FontSize.CAPTION)
                 .fontColor($r('app.color.text_tertiary'))
                 .padding({ top: Space.XS, bottom: Space.XS, right: Space.M })
                 .onClick(() => {
-                  copyText(messageText(this.message), '已复制');
+                  copyText(messageText(this.message), T('copied'));
                 })
             }
             .width('100%')

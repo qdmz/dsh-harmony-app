@@ -45,8 +45,11 @@ export function isEnglish(): boolean {
   return english;
 }
 
-/** 按设置值装配资源管理器。EntryAbility.onCreate 里调一次；设置页切换后再调一次。 */
-export function applyLanguage(context: common.Context, lang: string): void {
+/**
+ * 按设置值装配资源管理器。EntryAbility 启动时调；设置页切换后再调一次。
+ * persist=true（只在用户切换语言时）才写系统层的应用偏好语言，避免启动 / 卡片进程把它改回「跟随系统」。
+ */
+export function applyLanguage(context: common.Context, lang: string, persist?: boolean): void {
   const base: resourceManager.ResourceManager = context.resourceManager;
   english = lang === LANG_EN || (lang !== LANG_ZH && systemIsEnglish());
   let mgr: resourceManager.ResourceManager = base;
@@ -59,13 +62,19 @@ export function applyLanguage(context: common.Context, lang: string): void {
       mgr = base;
     }
   }
-  try {
-    i18n.System.setAppPreferredLanguage(lang === LANG_EN ? 'en-Latn-US' : (lang === LANG_ZH ? 'zh-Hans' : 'default'));
-  } catch (e) {
-    // 老系统没有应用偏好语言：只靠上面的覆盖资源管理器
+  if (persist === true) {
+    setPreferred(lang);
   }
   rm = mgr;
   cache = new Map<string, string>();
+}
+
+function setPreferred(lang: string): void {
+  try {
+    i18n.System.setAppPreferredLanguage(lang === LANG_EN ? 'en-Latn-US' : (lang === LANG_ZH ? 'zh-Hans' : 'default'));
+  } catch (e) {
+    // 老系统没有应用偏好语言：只靠覆盖资源管理器
+  }
 }
 
 /** 取一段界面文字。 */
@@ -94,7 +103,7 @@ export function T(key: string): string {
 }
 
 /** 带参数：资源里的 {0}、{1}… 依次换成 args。 */
-export function TF(key: string, ...args: Object[]): string {
+export function TF(key: string, ...args: (Object | null | undefined)[]): string {
   let s: string = T(key);
   for (let i = 0; i < args.length; i++) {
     s = s.split('{' + i + '}').join(String(args[i]));

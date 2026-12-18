@@ -20,6 +20,7 @@ import { ApiError, DeviceIdentity, HostSession, HostWebInfo } from '../common/Mo
 import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { FontSize, Radius, Size, Space } from '../common/Design';
 import { LocalPipeProxy } from '../common/PreviewPipe';
+import { T, TF } from '../common/I18n';
 
 interface HostWebParams {
   mode?: string; // 'host'（默认，打开网页版）| 'browser'（空白浏览器）
@@ -88,7 +89,7 @@ struct HostWebPage {
     if (!params || params.mode !== 'browser') {
       await this.openHostWeb();
     } else {
-      this.statusText = '输入网址后点「打开」，或点「网页版」打开电脑上的 DSH';
+      this.statusText = T('enter_a_url_and_tap_open_or_tap_web');
     }
   }
 
@@ -99,13 +100,13 @@ struct HostWebPage {
     }
     this.loading = true;
     this.errorText = '';
-    this.statusText = '正在向电脑取网页版入口…';
+    this.statusText = T('getting_the_web_ui_entry_from_the');
     try {
       const info: HostWebInfo = await this.client.getHostWeb();
       if (!info.available) {
         this.statusText = '';
-        this.errorText = `电脑上的网页版现在不可用（${info.reason ? info.reason : '宿主未说明原因'}）。` +
-          '请在电脑上打开网页版，或稍后重试。';
+        this.errorText = TF('the_web_ui_on_the_computer_is', info.reason ? info.reason : T('the_host_gave_no_reason')) +
+          T('open_the_web_ui_on_the_computer_or');
         return;
       }
       let url: string = await this.pipeUrl(info);
@@ -114,7 +115,7 @@ struct HostWebPage {
       }
       if (!url) {
         this.statusText = '';
-        this.errorText = '拼不出网页版地址（连接候选不可用）。请在电脑上打开网页版。';
+        this.errorText = T('can_t_build_the_web_ui_address_no');
         return;
       }
       this.isHostWeb = true;
@@ -122,11 +123,11 @@ struct HostWebPage {
       // 地址栏只显示到端口，不把一次性令牌摆在界面上。
       const q: number = url.indexOf('?');
       this.address = q > 0 ? url.substring(0, q) : url;
-      this.statusText = '正在打开电脑上的网页版…';
+      this.statusText = T('opening_the_web_ui_on_the_computer');
       this.controller.loadUrl(url);
     } catch (e) {
       this.statusText = '';
-      this.errorText = e instanceof ApiError ? e.userText() : '取网页版入口失败';
+      this.errorText = e instanceof ApiError ? e.userText() : T('couldn_t_get_the_web_entry');
     } finally {
       this.loading = false;
     }
@@ -150,14 +151,14 @@ struct HostWebPage {
   private openAddress(): void {
     const url: string = this.normalize(this.address);
     if (!url) {
-      promptAction.showToast({ message: '先输入网址' });
+      promptAction.showToast({ message: T('enter_a_url_first') });
       return;
     }
     this.isHostWeb = false;
     this.errorText = '';
     this.currentUrl = url;
     this.address = url;
-    this.statusText = '正在打开…';
+    this.statusText = T('opening');
     this.controller.loadUrl(url);
   }
 
@@ -165,11 +166,11 @@ struct HostWebPage {
   private openInSystemBrowser(): void {
     const url: string = this.currentUrl ? this.currentUrl : this.normalize(this.address);
     if (!url) {
-      promptAction.showToast({ message: '没有可打开的地址' });
+      promptAction.showToast({ message: T('no_address_to_open') });
       return;
     }
     this.ctx().openLink(url).catch(() => {
-      promptAction.showToast({ message: '系统浏览器打开失败' });
+      promptAction.showToast({ message: T('couldn_t_open_in_system_browser') });
     });
   }
 
@@ -199,7 +200,7 @@ struct HostWebPage {
           .onClick(() => {
             router.back();
           })
-        Text('网页版 / 浏览器')
+        Text(T('web_ui_browser'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
@@ -210,7 +211,7 @@ struct HostWebPage {
       .padding({ left: Space.XS, right: Space.S })
 
       Row() {
-        TextInput({ placeholder: '输入网址，如 example.com', text: this.address })
+        TextInput({ placeholder: T('enter_a_url_e_g_example_com'), text: this.address })
           .layoutWeight(1)
           .height(Size.INLINE)
           .backgroundColor($r('app.color.field'))
@@ -221,7 +222,7 @@ struct HostWebPage {
           .onSubmit(() => {
             this.openAddress();
           })
-        Text('打开')
+        Text(T('open'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -233,16 +234,16 @@ struct HostWebPage {
       .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
 
       Row() {
-        this.toolChip(this.loading ? '取入口中…' : '电脑网页版', () => {
+        this.toolChip(this.loading ? T('getting_entry') : T('computer_web_ui'), () => {
           void this.openHostWeb();
         })
-        this.toolChip('系统浏览器打开', () => {
+        this.toolChip(T('open_in_system_browser'), () => {
           this.openInSystemBrowser();
         })
-        this.toolChip('后退', () => {
+        this.toolChip(T('back'), () => {
           this.controller.backward();
         })
-        this.toolChip('刷新', () => {
+        this.toolChip(T('refresh'), () => {
           this.controller.refresh();
         })
       }
@@ -280,8 +281,8 @@ struct HostWebPage {
         .onErrorReceive(() => {
           this.statusText = '';
           this.errorText = this.isHostWeb ?
-            '网页版没打开：当前连接线路可能够不到电脑的 web 端口。可试「系统浏览器打开」，或在电脑上打开网页版。' :
-            '页面打开失败，请检查网址与网络。';
+            T('the_web_ui_didn_t_open_the_current') :
+            T('the_page_failed_to_open_check_the');
         })
     }
     .width('100%')

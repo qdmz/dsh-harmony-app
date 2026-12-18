@@ -1,0 +1,5528 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "DSH Mobile entry module"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "DSH Mobile"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "DSH Mobile"
+    },
+    {
+      "name": "camera_reason",
+      "value": "Scan the pairing QR code shown by the computer plugin"
+    },
+    {
+      "name": "widget_display_name",
+      "value": "DSH sessions"
+    },
+    {
+      "name": "widget_desc",
+      "value": "Shows session status on your computer"
+    },
+    {
+      "name": "EntryFormAbility_desc",
+      "value": "DSH home screen card"
+    },
+    {
+      "name": "EntryFormAbility_label",
+      "value": "DSH sessions"
+    },
+    {
+      "name": "a",
+      "value": "A"
+    },
+    {
+      "name": "a_cron_expression_needs_5_fields",
+      "value": "A cron expression needs 5 fields (minute hour day month weekday), e.g. 0 9 * * 1-5"
+    },
+    {
+      "name": "a_file_named_already_exists",
+      "value": "A file named \"{0}\" already exists. Overwrite it?"
+    },
+    {
+      "name": "a_one_off_subagent_ends_when_it",
+      "value": "A one-off subagent ends when it finishes; you can't send it more messages"
+    },
+    {
+      "name": "a_question_is_waiting_for_your",
+      "value": "A question is waiting for your answer"
+    },
+    {
+      "name": "a_workspace_with_that_name_already",
+      "value": "A workspace with that name already exists"
+    },
+    {
+      "name": "about",
+      "value": "About"
+    },
+    {
+      "name": "about_project_page_github_star",
+      "value": "About · project page (GitHub Star) · extension notes"
+    },
+    {
+      "name": "account",
+      "value": "Account: "
+    },
+    {
+      "name": "actual_value_of_the_first_failure",
+      "value": "Actual value of the first failure: "
+    },
+    {
+      "name": "add",
+      "value": "Add"
+    },
+    {
+      "name": "add_a_note_queued_for_the_subagent",
+      "value": "Add a note (queued for the subagent)"
+    },
+    {
+      "name": "add_a_note_queued_until_this_turn",
+      "value": "Add a note (queued until this turn ends)"
+    },
+    {
+      "name": "add_credential",
+      "value": "Add credential"
+    },
+    {
+      "name": "add_model_id_manually",
+      "value": "Add model id manually"
+    },
+    {
+      "name": "add_them_before_going_live_the_bot",
+      "value": "add them (before going live the bot can only talk to sandbox members) → come back here and save."
+    },
+    {
+      "name": "add_to_dsh",
+      "value": "Add to DSH"
+    },
+    {
+      "name": "added_to_dsh_available_in_new",
+      "value": "Added to DSH; available in new sessions"
+    },
+    {
+      "name": "adding",
+      "value": "Adding…"
+    },
+    {
+      "name": "after_creating_a_bot_on_the_qq_open",
+      "value": "After creating a bot on the QQ Open Platform (q.qq.com), copy the AppID and AppSecret from \"Development settings\". AppSecret is write-only and not shown after saving."
+    },
+    {
+      "name": "after_creating_fill_in_credentials",
+      "value": "After creating, fill in credentials or scan the QR code on the detail page."
+    },
+    {
+      "name": "after_generating_the_authorization",
+      "value": "After generating the authorization QR code, scan and confirm with the Aliyun Drive app (open the QR link on another device, or open the link directly on the phone)."
+    },
+    {
+      "name": "after_installing_restart_dsh_the_way",
+      "value": "After installing, restart DSH the way you usually do, then come back and tap \"Check again\"."
+    },
+    {
+      "name": "after_saving_the_official_plugin",
+      "value": "After saving, the official plugin reloads automatically and active bot sessions are reset."
+    },
+    {
+      "name": "after_updating_you_may_need_to",
+      "value": "After updating you may need to restart DSH on the computer for it to fully apply."
+    },
+    {
+      "name": "after_upgrading_the_server_plugin_a",
+      "value": "After upgrading the server plugin, a QR code appears here; scan it with mobile QQ to create and bind the bot."
+    },
+    {
+      "name": "agent_preset",
+      "value": "Agent preset"
+    },
+    {
+      "name": "agent_preset_decides_the_agent_and",
+      "value": "Agent preset (decides the agent and model for new sessions)"
+    },
+    {
+      "name": "agent_requests_sign_in",
+      "value": "Agent requests sign-in "
+    },
+    {
+      "name": "aliyun_drive_connected",
+      "value": "Aliyun Drive connected"
+    },
+    {
+      "name": "all",
+      "value": "All"
+    },
+    {
+      "name": "all_modules_credentials_connectors",
+      "value": "All modules (credentials, connectors, terminal, server browser):"
+    },
+    {
+      "name": "allow_once",
+      "value": "Allow once"
+    },
+    {
+      "name": "allowlist",
+      "value": "Allowlist"
+    },
+    {
+      "name": "already_exists_overwrite_it_the",
+      "value": "\"{0}\" already exists. Overwrite it? The original content will be replaced."
+    },
+    {
+      "name": "already_in_dsh",
+      "value": "Already in DSH"
+    },
+    {
+      "name": "already_up_to_date",
+      "value": "Already up to date{0}"
+    },
+    {
+      "name": "also_delete_its_credentials_and",
+      "value": "Also delete its credentials and session mapping (the sessions in DSH are kept)."
+    },
+    {
+      "name": "also_install_the_local_proxy_for",
+      "value": "Also install the local proxy for browsing \"via the DSH host\" (127.0.0.1:8888):"
+    },
+    {
+      "name": "an_action_is_waiting_for_your",
+      "value": "An action is waiting for your approval"
+    },
+    {
+      "name": "anyone_can_make_dsh_run_tasks_not",
+      "value": "Anyone can make DSH run tasks; not recommended in groups."
+    },
+    {
+      "name": "api_console",
+      "value": "API console"
+    },
+    {
+      "name": "api_console_host_api_debugging",
+      "value": "API console (host API debugging)"
+    },
+    {
+      "name": "app_credentials_of_a_feishu_open",
+      "value": "App credentials of a Feishu Open Platform custom app"
+    },
+    {
+      "name": "app_secret_optional",
+      "value": "App Secret (optional)"
+    },
+    {
+      "name": "appearance_and_notifications",
+      "value": "Appearance and notifications"
+    },
+    {
+      "name": "applies_next_message",
+      "value": "(applies next message)"
+    },
+    {
+      "name": "approval",
+      "value": "Approval"
+    },
+    {
+      "name": "approval_allow_once",
+      "value": "Allow once"
+    },
+    {
+      "name": "approval_done_allow",
+      "value": "Allowed"
+    },
+    {
+      "name": "approval_done_reject",
+      "value": "Rejected"
+    },
+    {
+      "name": "approval_global_no_detail",
+      "value": "The AI on your computer wants to run an action that needs your approval."
+    },
+    {
+      "name": "approval_global_session",
+      "value": "Session: {0}"
+    },
+    {
+      "name": "approval_global_title",
+      "value": "Approval needed: {0}"
+    },
+    {
+      "name": "approval_global_tool",
+      "value": "Tool call"
+    },
+    {
+      "name": "approval_open_session",
+      "value": "Open session"
+    },
+    {
+      "name": "approval_reject",
+      "value": "Reject"
+    },
+    {
+      "name": "approval_submit_failed",
+      "value": "Submit failed: {0}"
+    },
+    {
+      "name": "approve",
+      "value": "Approve"
+    },
+    {
+      "name": "approve_2",
+      "value": "Approve"
+    },
+    {
+      "name": "approve_plan",
+      "value": "Approve plan"
+    },
+    {
+      "name": "approve_sending_the_password_for_to",
+      "value": "Approve sending the password for {0} to the server browser"
+    },
+    {
+      "name": "approved",
+      "value": "Approved"
+    },
+    {
+      "name": "approved_2",
+      "value": "Approved"
+    },
+    {
+      "name": "appsecret_is_saved_by_the_official",
+      "value": "AppSecret is saved by the official plugin (never sent back to the phone)."
+    },
+    {
+      "name": "archive",
+      "value": "Archive"
+    },
+    {
+      "name": "archived",
+      "value": "Archived"
+    },
+    {
+      "name": "ask",
+      "value": "Ask"
+    },
+    {
+      "name": "ask_a_question_about_this_session_it",
+      "value": "Ask a question about this session; it isn't written to the session history and doesn't interrupt the running turn."
+    },
+    {
+      "name": "asking",
+      "value": "Asking…"
+    },
+    {
+      "name": "assistant",
+      "value": "## Assistant\n\n"
+    },
+    {
+      "name": "at_most_200_models_untick_some",
+      "value": "At most 200 models; untick some"
+    },
+    {
+      "name": "at_most_images_at_a_time",
+      "value": "At most {0} images at a time"
+    },
+    {
+      "name": "audit",
+      "value": "Audit"
+    },
+    {
+      "name": "auth_page_opened_in_the_server",
+      "value": "Auth page opened in the server browser"
+    },
+    {
+      "name": "authorize_in_the_phone_browser",
+      "value": "② Authorize in the phone browser: afterwards the browser jumps to http://127.0.0.1:{0}/… and shows \"can't be reached\"; copy that page's full address back here."
+    },
+    {
+      "name": "authorize_in_the_server_browser",
+      "value": "Authorize in the server browser"
+    },
+    {
+      "name": "authorize_in_the_server_browser_2",
+      "value": "① Authorize in the server browser (recommended): the auth page opens in the server's Chromium and returns to the extension automatically, no copying needed."
+    },
+    {
+      "name": "authorized",
+      "value": "Authorized "
+    },
+    {
+      "name": "auto",
+      "value": "Auto"
+    },
+    {
+      "name": "auto_update",
+      "value": "Auto-update"
+    },
+    {
+      "name": "auto_update_off",
+      "value": "Auto-update off"
+    },
+    {
+      "name": "auto_update_on",
+      "value": "Auto-update on"
+    },
+    {
+      "name": "automation",
+      "value": "Automation"
+    },
+    {
+      "name": "automation_schedules",
+      "value": "Automation (schedules)"
+    },
+    {
+      "name": "available_after_upgrading_the_server",
+      "value": "Available after upgrading the server plugin."
+    },
+    {
+      "name": "awaiting_answer",
+      "value": "Awaiting answer"
+    },
+    {
+      "name": "awaiting_approval",
+      "value": "Awaiting approval"
+    },
+    {
+      "name": "awaiting_scan",
+      "value": "Awaiting scan"
+    },
+    {
+      "name": "back",
+      "value": "Back"
+    },
+    {
+      "name": "back_2",
+      "value": "Back"
+    },
+    {
+      "name": "back_3",
+      "value": "‹ Back"
+    },
+    {
+      "name": "baidu_netdisk",
+      "value": "Baidu Netdisk"
+    },
+    {
+      "name": "binary_file_diff_not_shown",
+      "value": "Binary file, diff not shown"
+    },
+    {
+      "name": "binary_file_preview_not_supported_on",
+      "value": "Binary file, preview not supported on the phone yet"
+    },
+    {
+      "name": "bind",
+      "value": "Bind"
+    },
+    {
+      "name": "bind_by_scanning_recommended",
+      "value": "Bind by scanning (recommended)"
+    },
+    {
+      "name": "bind_by_scanning_with_phone",
+      "value": "Bind by scanning with phone"
+    },
+    {
+      "name": "bind_wechat_by_scanning",
+      "value": "Bind WeChat by scanning"
+    },
+    {
+      "name": "binding_failed",
+      "value": "Binding failed"
+    },
+    {
+      "name": "body_is_not_valid_json",
+      "value": "body is not valid JSON: "
+    },
+    {
+      "name": "body_json_object_leave_empty_for_get",
+      "value": "body (JSON object, leave empty for GET)"
+    },
+    {
+      "name": "body_must_be_a_json_object_like_key",
+      "value": "body must be a JSON object (like {\"key\": \"value\"}); the host doesn't accept arrays / scalars"
+    },
+    {
+      "name": "bot_docs",
+      "value": "Bot docs"
+    },
+    {
+      "name": "both",
+      "value": "Both"
+    },
+    {
+      "name": "both_appid_and_appsecret_are",
+      "value": "Both AppID and AppSecret are required"
+    },
+    {
+      "name": "both_present_on_both_sides_the",
+      "value": "Both: present on both sides; the server is used automatically by default"
+    },
+    {
+      "name": "botid_of_the_wecom_smart_bot_long",
+      "value": "BotID of the WeCom smart bot (long-connection mode)"
+    },
+    {
+      "name": "bound",
+      "value": "Bound"
+    },
+    {
+      "name": "bound_successfully",
+      "value": "Bound successfully"
+    },
+    {
+      "name": "branch",
+      "value": "Branch "
+    },
+    {
+      "name": "branches",
+      "value": "Branches"
+    },
+    {
+      "name": "bring_messages_from_wecom_feishu",
+      "value": "Bring messages from WeCom, Feishu, WeChat ClawBot, DingTalk, Telegram and QQ into DSH sessions, with replies pushed back automatically; approvals can be tapped in IM too."
+    },
+    {
+      "name": "c",
+      "value": "C"
+    },
+    {
+      "name": "can_continue",
+      "value": "Can continue"
+    },
+    {
+      "name": "can_t_build_the_web_ui_address_no",
+      "value": "Can't build the web UI address (no usable connection candidate). Open the web UI on the computer."
+    },
+    {
+      "name": "can_t_connect_the_preview_pipe_route",
+      "value": "Can't connect the preview pipe (route {0}): {1}"
+    },
+    {
+      "name": "can_t_open_a_preview_port_on_the",
+      "value": "Can't open a preview port on the phone"
+    },
+    {
+      "name": "can_t_open_it_link_copied",
+      "value": "Can't open it; link copied"
+    },
+    {
+      "name": "can_t_reach_the_hosts_extension",
+      "value": "Can't reach the host's extension: "
+    },
+    {
+      "name": "cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "cancel_all",
+      "value": "Cancel all"
+    },
+    {
+      "name": "cancel_failed",
+      "value": "Cancel failed"
+    },
+    {
+      "name": "cancel_requested",
+      "value": "Cancel requested"
+    },
+    {
+      "name": "cancelled",
+      "value": "Cancelled"
+    },
+    {
+      "name": "cancelled_2",
+      "value": "{0} cancelled"
+    },
+    {
+      "name": "capabilities",
+      "value": "Capabilities"
+    },
+    {
+      "name": "change",
+      "value": "Change"
+    },
+    {
+      "name": "change_credentials",
+      "value": "Change credentials"
+    },
+    {
+      "name": "change_host_setting",
+      "value": "Change host setting"
+    },
+    {
+      "name": "change_oauth_client",
+      "value": "Change OAuth client"
+    },
+    {
+      "name": "change_open_platform_app_paste",
+      "value": "Change Open Platform app / paste refresh token"
+    },
+    {
+      "name": "change_the_global_default_model_to",
+      "value": "Change the global default model to {0} · {1}?\nNew sessions will use it; existing sessions are not affected."
+    },
+    {
+      "name": "change_to_this_takes_effect_after",
+      "value": "Change {0}.{1} to {2}?\nThis takes effect after restarting DSH on the computer."
+    },
+    {
+      "name": "changed_files",
+      "value": "Changed files"
+    },
+    {
+      "name": "changed_files_2",
+      "value": "Changed {0} files"
+    },
+    {
+      "name": "changed_to_steer",
+      "value": "Changed to steer"
+    },
+    {
+      "name": "changes",
+      "value": "Changes"
+    },
+    {
+      "name": "changes_2",
+      "value": "Changes"
+    },
+    {
+      "name": "changes_take_effect_after_restarting",
+      "value": "Changes take effect after restarting DSH"
+    },
+    {
+      "name": "changes_take_effect_immediately",
+      "value": "Changes take effect immediately"
+    },
+    {
+      "name": "channel",
+      "value": "Channel"
+    },
+    {
+      "name": "channel_2",
+      "value": "Channel {0}"
+    },
+    {
+      "name": "channel_deleted",
+      "value": "Channel deleted"
+    },
+    {
+      "name": "channel_id_editing_doesn_t_change",
+      "value": "Channel id: {0} (editing doesn't change the id; key variable name {1} stays the same)"
+    },
+    {
+      "name": "channel_name",
+      "value": "Channel name"
+    },
+    {
+      "name": "channel_name_can_be_at_most_60",
+      "value": "Channel name can be at most 60 characters"
+    },
+    {
+      "name": "channel_not_established",
+      "value": "Channel not established"
+    },
+    {
+      "name": "channel_offline",
+      "value": "Channel offline"
+    },
+    {
+      "name": "channel_saved_one_more_step_set_the",
+      "value": "Channel saved, one more step: set the key on the computer (see the hint on the page)"
+    },
+    {
+      "name": "channel_url_baseurl",
+      "value": "Channel URL (baseUrl)"
+    },
+    {
+      "name": "channel_url_must_start_with_http_or",
+      "value": "Channel URL must start with http:// or https://"
+    },
+    {
+      "name": "channels",
+      "value": "Channels"
+    },
+    {
+      "name": "check_again",
+      "value": "Check again"
+    },
+    {
+      "name": "check_for_updates",
+      "value": "Check for updates"
+    },
+    {
+      "name": "checked_at",
+      "value": " · checked at "
+    },
+    {
+      "name": "checking",
+      "value": "Checking…"
+    },
+    {
+      "name": "checking_this_package",
+      "value": "Checking this package…"
+    },
+    {
+      "name": "checks_about_every_hours",
+      "value": "Checks about every {0} hours"
+    },
+    {
+      "name": "checks_about_every_minutes",
+      "value": "Checks about every {0} minutes"
+    },
+    {
+      "name": "chinese",
+      "value": "Chinese"
+    },
+    {
+      "name": "choose_channel_type",
+      "value": "Choose channel type"
+    },
+    {
+      "name": "choose_folder",
+      "value": "Choose folder"
+    },
+    {
+      "name": "choose_model",
+      "value": "Choose model"
+    },
+    {
+      "name": "chromium_cdp_9222_tabs",
+      "value": "Chromium (CDP 9222): {0}{1} · {2} tabs"
+    },
+    {
+      "name": "chromium_on_the_host",
+      "value": "Chromium on the host"
+    },
+    {
+      "name": "chromium_x11vnc_viewer_page",
+      "value": "Chromium + x11vnc + viewer page + Playwright MCP, all registered as systemd services that start at boot, ports bound to 127.0.0.1 only. Takes about 3–10 minutes."
+    },
+    {
+      "name": "clear",
+      "value": "Clear"
+    },
+    {
+      "name": "cleared_reconnecting",
+      "value": "Cleared, reconnecting"
+    },
+    {
+      "name": "clock_skew_too_large_calibrated",
+      "value": "Clock skew too large; calibrated automatically and retried"
+    },
+    {
+      "name": "close",
+      "value": "Close"
+    },
+    {
+      "name": "code_copied",
+      "value": "Code copied"
+    },
+    {
+      "name": "collapse",
+      "value": "Collapse"
+    },
+    {
+      "name": "command",
+      "value": "Command"
+    },
+    {
+      "name": "command_copied",
+      "value": "Command copied"
+    },
+    {
+      "name": "command_copied_replace_yourapikey",
+      "value": "Command copied; replace \"YourAPIKey\" with the real key"
+    },
+    {
+      "name": "command_run",
+      "value": "Command run"
+    },
+    {
+      "name": "commit",
+      "value": "Commit"
+    },
+    {
+      "name": "commit_details",
+      "value": "Commit details"
+    },
+    {
+      "name": "commit_details_are_missing_the",
+      "value": "Commit details are missing the commit field"
+    },
+    {
+      "name": "commit_failed",
+      "value": "Commit failed: "
+    },
+    {
+      "name": "commit_files",
+      "value": "Commit {0} files"
+    },
+    {
+      "name": "commit_message_only_staged_files_are",
+      "value": "Commit message (only staged files are committed)"
+    },
+    {
+      "name": "commit_staged_files_to",
+      "value": "Commit {0} staged files to {1}?\n\n{2}"
+    },
+    {
+      "name": "commits",
+      "value": " commits."
+    },
+    {
+      "name": "commits_in_the_last_12_weeks",
+      "value": "Commits in the last 12 weeks"
+    },
+    {
+      "name": "committed",
+      "value": "Committed {0}"
+    },
+    {
+      "name": "committing",
+      "value": "Committing…"
+    },
+    {
+      "name": "common_admin_commands",
+      "value": "Common admin commands"
+    },
+    {
+      "name": "common_endpoints_read_only_tap_to",
+      "value": "Common endpoints (read-only, tap to send)"
+    },
+    {
+      "name": "compacting_context",
+      "value": "Compacting context…"
+    },
+    {
+      "name": "completed",
+      "value": "Completed"
+    },
+    {
+      "name": "computer",
+      "value": "Computer"
+    },
+    {
+      "name": "computer_recognition",
+      "value": "Computer recognition"
+    },
+    {
+      "name": "computer_web_ui",
+      "value": "Computer web UI"
+    },
+    {
+      "name": "computer_web_ui_browser",
+      "value": "Computer web UI / browser"
+    },
+    {
+      "name": "configure",
+      "value": "Configure"
+    },
+    {
+      "name": "configured_credentials",
+      "value": "Configured credentials: "
+    },
+    {
+      "name": "confirm_rejection",
+      "value": "Confirm rejection"
+    },
+    {
+      "name": "confirm_send",
+      "value": "Confirm send"
+    },
+    {
+      "name": "confirm_write_operation",
+      "value": "Confirm write operation"
+    },
+    {
+      "name": "conflicts_resolve_on_the_computer",
+      "value": "Conflicts (resolve on the computer)"
+    },
+    {
+      "name": "connect",
+      "value": "Connect"
+    },
+    {
+      "name": "connect_your_computer",
+      "value": "Connect your computer"
+    },
+    {
+      "name": "connected",
+      "value": "Connected"
+    },
+    {
+      "name": "connected_2",
+      "value": "Connected "
+    },
+    {
+      "name": "connected_host_shell",
+      "value": "Connected · host shell"
+    },
+    {
+      "name": "connected_to_dsh",
+      "value": "Connected to DSH"
+    },
+    {
+      "name": "connecting",
+      "value": "Connecting"
+    },
+    {
+      "name": "connecting_2",
+      "value": "Connecting…"
+    },
+    {
+      "name": "connecting_to_host_localhost_through",
+      "value": "Connecting to host localhost:{0} through the encrypted preview pipe…"
+    },
+    {
+      "name": "connecting_to_the_extension_through",
+      "value": "Connecting to the extension through the encrypted preview pipe…"
+    },
+    {
+      "name": "connection",
+      "value": "Connection "
+    },
+    {
+      "name": "connection_candidates",
+      "value": "Connection candidates"
+    },
+    {
+      "name": "connection_failed",
+      "value": "Connection failed"
+    },
+    {
+      "name": "connection_failed_2",
+      "value": "Connection failed: "
+    },
+    {
+      "name": "connection_lost_trying_to_reconnect",
+      "value": "Connection lost, trying to reconnect"
+    },
+    {
+      "name": "connection_ok_ms",
+      "value": "Connection OK · {0} ms · {1}"
+    },
+    {
+      "name": "connectors",
+      "value": "Connectors"
+    },
+    {
+      "name": "connectors_github_gmail_cloud_drives",
+      "value": "Connectors (GitHub / Gmail / cloud drives)"
+    },
+    {
+      "name": "content",
+      "value": "Content"
+    },
+    {
+      "name": "content_copied",
+      "value": "Content copied"
+    },
+    {
+      "name": "content_too_long_display_truncated",
+      "value": "Content too long, display truncated"
+    },
+    {
+      "name": "context",
+      "value": "Context {0}"
+    },
+    {
+      "name": "context_compacted",
+      "value": "Context compacted"
+    },
+    {
+      "name": "context_length",
+      "value": "Context length"
+    },
+    {
+      "name": "context_length_of_model_must_be_a",
+      "value": "Context length of model {0} must be a positive integer, or empty"
+    },
+    {
+      "name": "contributors",
+      "value": "Contributors"
+    },
+    {
+      "name": "conversation_copied",
+      "value": "Conversation copied"
+    },
+    {
+      "name": "copied",
+      "value": "Copied"
+    },
+    {
+      "name": "copied_2",
+      "value": "{0} copied"
+    },
+    {
+      "name": "copy",
+      "value": "Copy"
+    },
+    {
+      "name": "copy_command",
+      "value": "Copy command"
+    },
+    {
+      "name": "copy_diagnostics",
+      "value": "Copy diagnostics"
+    },
+    {
+      "name": "copy_failed",
+      "value": "Copy failed"
+    },
+    {
+      "name": "copy_it_in_yuanbao_app_bot",
+      "value": "Copy it in Yuanbao app \"派 → 我的 Bot\""
+    },
+    {
+      "name": "copy_key_variable_name",
+      "value": "Copy key variable name"
+    },
+    {
+      "name": "copy_loaded_conversation_markdown",
+      "value": "Copy loaded conversation (Markdown)"
+    },
+    {
+      "name": "copy_session_id",
+      "value": "Copy session ID"
+    },
+    {
+      "name": "copy_variable_name",
+      "value": "Copy variable name"
+    },
+    {
+      "name": "couldn_t_add_workspace",
+      "value": "Couldn't add workspace"
+    },
+    {
+      "name": "couldn_t_confirm_where_the_host",
+      "value": "Couldn't confirm where the host stores the default model; to avoid writing the wrong setting this is read-only. Change the default model on the computer"
+    },
+    {
+      "name": "couldn_t_create_folder",
+      "value": "Couldn't create folder"
+    },
+    {
+      "name": "couldn_t_create_session",
+      "value": "Couldn't create session"
+    },
+    {
+      "name": "couldn_t_fetch_messages",
+      "value": "Couldn't fetch messages: "
+    },
+    {
+      "name": "couldn_t_generate_qr_code",
+      "value": "Couldn't generate QR code: "
+    },
+    {
+      "name": "couldn_t_get_the_web_entry",
+      "value": "Couldn't get the web entry"
+    },
+    {
+      "name": "couldn_t_load_details",
+      "value": "Couldn't load details: "
+    },
+    {
+      "name": "couldn_t_open_in_system_browser",
+      "value": "Couldn't open in system browser"
+    },
+    {
+      "name": "couldn_t_open_the_file_picker",
+      "value": "Couldn't open the file picker"
+    },
+    {
+      "name": "couldn_t_open_the_gallery",
+      "value": "Couldn't open the gallery: "
+    },
+    {
+      "name": "couldn_t_open_the_pairing_reply_the",
+      "value": "Couldn't open the pairing reply (the ticket may have expired); scan again"
+    },
+    {
+      "name": "couldn_t_reach_the_host_through_the",
+      "value": "Couldn't reach the host through the encrypted channel: "
+    },
+    {
+      "name": "couldn_t_read_archive",
+      "value": "Couldn't read archive"
+    },
+    {
+      "name": "couldn_t_read_change_details",
+      "value": "Couldn't read change details: "
+    },
+    {
+      "name": "couldn_t_read_folder",
+      "value": "Couldn't read folder"
+    },
+    {
+      "name": "couldn_t_read_folder_2",
+      "value": "Couldn't read folder: "
+    },
+    {
+      "name": "couldn_t_read_self_update_status",
+      "value": "Couldn't read self-update status"
+    },
+    {
+      "name": "couldn_t_read_self_update_status_2",
+      "value": "Couldn't read self-update status"
+    },
+    {
+      "name": "couldn_t_read_subagent_data_go_back",
+      "value": "Couldn't read subagent data; go back and retry"
+    },
+    {
+      "name": "couldn_t_read_the_channel_list",
+      "value": "Couldn't read the channel list: "
+    },
+    {
+      "name": "couldn_t_read_the_clipboard",
+      "value": "Couldn't read the clipboard"
+    },
+    {
+      "name": "couldn_t_read_the_default_model",
+      "value": "Couldn't read the default model: "
+    },
+    {
+      "name": "couldn_t_read_the_task_data_go_back",
+      "value": "Couldn't read the task data; go back, refresh and try again"
+    },
+    {
+      "name": "couldn_t_read_workspaces",
+      "value": "Couldn't read workspaces: "
+    },
+    {
+      "name": "couldn_t_refresh_addresses",
+      "value": "Couldn't refresh addresses"
+    },
+    {
+      "name": "couldn_t_set_auto_update",
+      "value": "Couldn't set auto-update"
+    },
+    {
+      "name": "create",
+      "value": "Create"
+    },
+    {
+      "name": "create_a_bot_with_botfather_to_get",
+      "value": "Create a bot with @BotFather to get it"
+    },
+    {
+      "name": "create_a_token_at_github_settings",
+      "value": "Create a token at GitHub → Settings → Developer settings → Personal access tokens (Fine-grained recommended, "
+    },
+    {
+      "name": "create_and_switch",
+      "value": "Create and switch"
+    },
+    {
+      "name": "create_branch_from_the_current",
+      "value": "Create branch {0} from the current position and switch to it?"
+    },
+    {
+      "name": "created",
+      "value": "Created"
+    },
+    {
+      "name": "created_paused",
+      "value": "Created (paused)"
+    },
+    {
+      "name": "creating",
+      "value": "Creating…"
+    },
+    {
+      "name": "creating_the_schedule_returned_no",
+      "value": "Creating the schedule returned no task"
+    },
+    {
+      "name": "creating_the_session_returned_no",
+      "value": "Creating the session returned no sessionId"
+    },
+    {
+      "name": "credential_expires",
+      "value": "Credential expires"
+    },
+    {
+      "name": "credential_fields",
+      "value": "+ credential fields"
+    },
+    {
+      "name": "credential_fields_are_masked_by_the",
+      "value": "Credential fields are masked by the plugin. Newest first."
+    },
+    {
+      "name": "credential_relay_p2p_status",
+      "value": "Credential / relay / p2p status"
+    },
+    {
+      "name": "credential_value",
+      "value": "Credential value"
+    },
+    {
+      "name": "credential_vault",
+      "value": "Credential vault"
+    },
+    {
+      "name": "credentials",
+      "value": "Credentials"
+    },
+    {
+      "name": "credentials_are_protected_by_the",
+      "value": "Credentials are protected by the system lock screen / biometrics; verify to view them."
+    },
+    {
+      "name": "credentials_are_write_only_after",
+      "value": "Credentials are write-only: after saving they go to the host over the encrypted channel; the app doesn't keep them and the host never sends the plaintext back."
+    },
+    {
+      "name": "credentials_connectors_terminal_and",
+      "value": "Credentials, connectors, terminal and server browser need the DSH Mobile Companion extension on the server. Without it those pages only show the install command, no errors."
+    },
+    {
+      "name": "credentials_locked",
+      "value": "Credentials locked"
+    },
+    {
+      "name": "credentials_mcp_has_been_added_to",
+      "value": "Credentials MCP has been added to DSH (server name credentials): the agent uses list_sites to see sites and fill_login to sign in inside the server browser, without seeing passwords."
+    },
+    {
+      "name": "credentials_server_side",
+      "value": "Credentials (server side)"
+    },
+    {
+      "name": "cron_expression",
+      "value": "cron expression"
+    },
+    {
+      "name": "cron_needs_a_time_zone_iana_name_e_g",
+      "value": "cron needs a time zone (IANA name, e.g. Asia/Shanghai)"
+    },
+    {
+      "name": "current",
+      "value": "Current"
+    },
+    {
+      "name": "current_code",
+      "value": "Current code "
+    },
+    {
+      "name": "current_connection",
+      "value": "Current connection"
+    },
+    {
+      "name": "current_default",
+      "value": "Current default"
+    },
+    {
+      "name": "current_head",
+      "value": "current HEAD"
+    },
+    {
+      "name": "current_host_requests_use_v2",
+      "value": "Current host: {0} · requests use v2 encrypted envelopes"
+    },
+    {
+      "name": "current_off",
+      "value": "Current: off"
+    },
+    {
+      "name": "current_on",
+      "value": "Current: on"
+    },
+    {
+      "name": "current_page",
+      "value": "Current page: {0}{1}"
+    },
+    {
+      "name": "current_status_unavailable",
+      "value": "Current: status unavailable"
+    },
+    {
+      "name": "custom",
+      "value": "Custom"
+    },
+    {
+      "name": "custom_external_channel_list",
+      "value": "Custom + external channel list"
+    },
+    {
+      "name": "custom_request",
+      "value": "Custom request"
+    },
+    {
+      "name": "d",
+      "value": "D"
+    },
+    {
+      "name": "d_2",
+      "value": "D"
+    },
+    {
+      "name": "dark",
+      "value": "Dark"
+    },
+    {
+      "name": "days",
+      "value": "days"
+    },
+    {
+      "name": "days_2",
+      "value": "{0} days"
+    },
+    {
+      "name": "decrypted_bytes_expected_0",
+      "value": "Decrypted {0} bytes, expected 0"
+    },
+    {
+      "name": "decrypted_plaintext_mismatch",
+      "value": "Decrypted plaintext mismatch: "
+    },
+    {
+      "name": "default_model",
+      "value": "Default model"
+    },
+    {
+      "name": "default_model_updated_applies_to_new",
+      "value": "Default model updated; applies to new sessions"
+    },
+    {
+      "name": "defaults_to_appkey",
+      "value": "Defaults to AppKey"
+    },
+    {
+      "name": "delete",
+      "value": "Delete"
+    },
+    {
+      "name": "delete_channel",
+      "value": "Delete channel"
+    },
+    {
+      "name": "delete_channel_2",
+      "value": "Delete channel"
+    },
+    {
+      "name": "delete_credential",
+      "value": "Delete credential?"
+    },
+    {
+      "name": "delete_custom_channel_its_models",
+      "value": "Delete custom channel \"{0}\" ({1})?\nIts {2} models will disappear from the model list, and sessions using it will be affected."
+    },
+    {
+      "name": "delete_failed",
+      "value": "Delete failed"
+    },
+    {
+      "name": "delete_file",
+      "value": "Delete file"
+    },
+    {
+      "name": "delete_it_won_t_run_again",
+      "value": "Delete \"{0}\"? It won't run again."
+    },
+    {
+      "name": "delete_on_the_computer_this_can_t_be",
+      "value": "Delete \"{0}\" on the computer?\nThis can't be undone."
+    },
+    {
+      "name": "delete_schedule",
+      "value": "Delete schedule"
+    },
+    {
+      "name": "delete_the_pairing_credential_and",
+      "value": "Delete the pairing credential and local cache for \"{0}\"?"
+    },
+    {
+      "name": "delete_this_credential_phone_and",
+      "value": "Delete this credential (phone and server)"
+    },
+    {
+      "name": "deleted",
+      "value": "Deleted"
+    },
+    {
+      "name": "deleted_2",
+      "value": "Deleted \"{0}\""
+    },
+    {
+      "name": "deleted_switched_to",
+      "value": "Deleted \"{0}\", switched to \"{1}\""
+    },
+    {
+      "name": "deletes_the_appid_appsecret_saved_by",
+      "value": "Deletes the AppID / AppSecret saved by the official plugin; after it reloads you're back to QR binding."
+    },
+    {
+      "name": "deleting",
+      "value": "Deleting…"
+    },
+    {
+      "name": "delivered_to",
+      "value": "Delivered to"
+    },
+    {
+      "name": "detached_head",
+      "value": "Detached HEAD"
+    },
+    {
+      "name": "device_id",
+      "value": "Device ID"
+    },
+    {
+      "name": "diagnostics_copied",
+      "value": "Diagnostics copied"
+    },
+    {
+      "name": "diagnostics_copied_2",
+      "value": "Diagnostics copied"
+    },
+    {
+      "name": "diff_too_large_only_the_first_part",
+      "value": "Diff too large, only the first part is shown"
+    },
+    {
+      "name": "dingtalk",
+      "value": "DingTalk"
+    },
+    {
+      "name": "direct_chat",
+      "value": "Direct chat"
+    },
+    {
+      "name": "direct_chat_numeric_user_id_groups",
+      "value": "Direct chat = numeric user id; groups are negative"
+    },
+    {
+      "name": "direct_ssh_from_the_phone_option_b",
+      "value": "Direct SSH from the phone (option B) isn't available yet."
+    },
+    {
+      "name": "directory_listing_response_is",
+      "value": "Directory listing response is missing the listing field"
+    },
+    {
+      "name": "directory_response_is_missing_the",
+      "value": "Directory response is missing the listing field"
+    },
+    {
+      "name": "disable",
+      "value": "Disable"
+    },
+    {
+      "name": "disable_features_that_depend_on_it",
+      "value": "Disable \"{0}\"? Features that depend on it will be unavailable for now; you can enable it again anytime."
+    },
+    {
+      "name": "disable_plugin",
+      "value": "Disable plugin"
+    },
+    {
+      "name": "disabled",
+      "value": "Disabled"
+    },
+    {
+      "name": "disabled_2",
+      "value": "Disabled"
+    },
+    {
+      "name": "disabling",
+      "value": "Disabling…"
+    },
+    {
+      "name": "disconnect",
+      "value": "Disconnect"
+    },
+    {
+      "name": "disconnected",
+      "value": "Disconnected"
+    },
+    {
+      "name": "disconnected_reconnecting",
+      "value": "Disconnected, reconnecting…"
+    },
+    {
+      "name": "done",
+      "value": "Done"
+    },
+    {
+      "name": "done_2",
+      "value": "{0} done"
+    },
+    {
+      "name": "done_now_in_effect",
+      "value": "{0} done, now in effect"
+    },
+    {
+      "name": "done_restart_dsh_on_the_computer_to",
+      "value": "{0} done; restart DSH on the computer to apply"
+    },
+    {
+      "name": "dsh_harmonyos_client",
+      "value": "DSH HarmonyOS client {0}"
+    },
+    {
+      "name": "dsh_mobile",
+      "value": "DSH Mobile"
+    },
+    {
+      "name": "dsh_mobile_channels_failed_to_load",
+      "value": "; dsh-mobile-channels failed to load"
+    },
+    {
+      "name": "dsh_mobile_channels_is_in_the",
+      "value": "; dsh-mobile-channels is in the running plugin list"
+    },
+    {
+      "name": "dsh_mobile_channels_is_not_in_the",
+      "value": "; dsh-mobile-channels is not in the running plugin list"
+    },
+    {
+      "name": "dsh_mobile_harmonyos",
+      "value": "DSH Mobile (HarmonyOS)"
+    },
+    {
+      "name": "dsh_mobile_v2_end_to_end_encrypted",
+      "value": "dsh-mobile v2 (end-to-end encrypted envelope)"
+    },
+    {
+      "name": "dsh_on_this_computer_doesn_t_have",
+      "value": "DSH on this computer doesn't have the \"agent team\" capability, so team mode can't be turned on."
+    },
+    {
+      "name": "dsh_on_this_computer_doesn_t_mount",
+      "value": "DSH on this computer doesn't mount the Forge panel service; reviews and official worktrees aren't available on the phone."
+    },
+    {
+      "name": "dsh_on_this_computer_doesn_t_provide",
+      "value": "DSH on this computer doesn't provide run history yet"
+    },
+    {
+      "name": "dsh_on_this_computer_doesn_t_support",
+      "value": "DSH on this computer doesn't support Forge / worktrees (plugin or host version too old)."
+    },
+    {
+      "name": "dsh_on_this_computer_has_no",
+      "value": "DSH on this computer has no schedules feature (or is too old)"
+    },
+    {
+      "name": "dsh_on_this_computer_has_no_2",
+      "value": "DSH on this computer has no schedules service (or is too old)"
+    },
+    {
+      "name": "dsh_on_this_computer_has_no_self",
+      "value": "DSH on this computer has no self-update shell, so auto-update can't be turned on"
+    },
+    {
+      "name": "dsh_on_this_computer_has_no_self_2",
+      "value": "DSH on this computer has no self-update shell; versions can only be viewed here and updates must be done manually on the computer."
+    },
+    {
+      "name": "dsh_on_this_computer_is_older_and",
+      "value": "DSH on this computer is older and has no plugin management service: the list is view-only"
+    },
+    {
+      "name": "dsh_on_this_computer_is_older_and_2",
+      "value": "DSH on this computer is older and has no plugin self-update API: update manually on the computer"
+    },
+    {
+      "name": "dsh_settings_on_this_computer_aren_t",
+      "value": "DSH settings on this computer aren't writable right now (the host doesn't allow writes); view only"
+    },
+    {
+      "name": "e_g_daily_commit_summary",
+      "value": "e.g. Daily commit summary"
+    },
+    {
+      "name": "e_g_my_relay",
+      "value": "e.g. My relay"
+    },
+    {
+      "name": "e_g_summarize_yesterdays_commits_in",
+      "value": "e.g. Summarize yesterday's commits in the repo and list changes I should look at"
+    },
+    {
+      "name": "e_g_what_did_that_error_just_now",
+      "value": "e.g. What did that error just now mean?"
+    },
+    {
+      "name": "earlier_runs_have_been_cleaned_up_by",
+      "value": "Earlier runs have been cleaned up by the host"
+    },
+    {
+      "name": "earlier_runs_unavailable_runs_before",
+      "value": "Earlier runs unavailable (runs before the host upgrade weren't recorded)"
+    },
+    {
+      "name": "edit",
+      "value": "Edit"
+    },
+    {
+      "name": "edit_2",
+      "value": "Edit"
+    },
+    {
+      "name": "edit_channel",
+      "value": "Edit channel"
+    },
+    {
+      "name": "edit_queued_message",
+      "value": "Edit queued message"
+    },
+    {
+      "name": "edit_schedule",
+      "value": "Edit schedule"
+    },
+    {
+      "name": "empty",
+      "value": "(empty)"
+    },
+    {
+      "name": "empty_host_default",
+      "value": "Empty = host default"
+    },
+    {
+      "name": "empty_host_default_folder",
+      "value": "Empty = host default folder"
+    },
+    {
+      "name": "empty_owner",
+      "value": "Empty = owner"
+    },
+    {
+      "name": "empty_plaintext_ciphertext_length",
+      "value": "Empty-plaintext ciphertext length {0}, expected 28"
+    },
+    {
+      "name": "enable",
+      "value": "Enable"
+    },
+    {
+      "name": "enabled",
+      "value": "Enabled"
+    },
+    {
+      "name": "enabling",
+      "value": "Enabling…"
+    },
+    {
+      "name": "ended",
+      "value": "Ended"
+    },
+    {
+      "name": "enter_a_branch_name_first",
+      "value": "Enter a branch name first"
+    },
+    {
+      "name": "enter_a_channel_name",
+      "value": "Enter a channel name"
+    },
+    {
+      "name": "enter_a_model_id",
+      "value": "Enter a model id"
+    },
+    {
+      "name": "enter_a_number",
+      "value": "Enter a number"
+    },
+    {
+      "name": "enter_a_package_name_or_git_url",
+      "value": "Enter a package name or Git URL first"
+    },
+    {
+      "name": "enter_a_url_and_tap_open_or_tap_web",
+      "value": "Enter a URL and tap \"Open\", or tap \"Web UI\" to open DSH on the computer"
+    },
+    {
+      "name": "enter_a_url_e_g_example_com",
+      "value": "Enter a URL, e.g. example.com"
+    },
+    {
+      "name": "enter_a_url_first",
+      "value": "Enter a URL first"
+    },
+    {
+      "name": "enter_open_platform_credentials",
+      "value": "Enter Open Platform credentials"
+    },
+    {
+      "name": "enter_the_channel_url_baseurl",
+      "value": "Enter the channel URL (baseUrl)"
+    },
+    {
+      "name": "enter_the_number_shown_on_the_phone",
+      "value": "Enter the number shown on the phone"
+    },
+    {
+      "name": "env_variable_name_copied",
+      "value": "Env variable name copied"
+    },
+    {
+      "name": "error",
+      "value": "Error"
+    },
+    {
+      "name": "error_2",
+      "value": "Error"
+    },
+    {
+      "name": "error_3",
+      "value": "Error: "
+    },
+    {
+      "name": "error_code",
+      "value": "(error code {0})"
+    },
+    {
+      "name": "every",
+      "value": "Every"
+    },
+    {
+      "name": "every_2",
+      "value": "Every {0}"
+    },
+    {
+      "name": "everyone",
+      "value": "Everyone"
+    },
+    {
+      "name": "example_prompts_tap_to_copy",
+      "value": "Example prompts (tap to copy)"
+    },
+    {
+      "name": "expand",
+      "value": "Expand"
+    },
+    {
+      "name": "expand_all_lines",
+      "value": "Expand all ({0} lines)"
+    },
+    {
+      "name": "expected",
+      "value": "Expected "
+    },
+    {
+      "name": "expected_got",
+      "value": "Expected {0}, got {1}"
+    },
+    {
+      "name": "expected_got_update_dofinal",
+      "value": "Expected {0}, got {1} (update {2} + doFinal {3})"
+    },
+    {
+      "name": "expires",
+      "value": "Expires "
+    },
+    {
+      "name": "export_yourapikey",
+      "value": "export {0}=YourAPIKey"
+    },
+    {
+      "name": "extension_not_connected",
+      "value": "Extension not connected"
+    },
+    {
+      "name": "extension_not_connected_the_server",
+      "value": "Extension not connected: the server side can't save right now."
+    },
+    {
+      "name": "external",
+      "value": "External"
+    },
+    {
+      "name": "external_agent",
+      "value": "External agent"
+    },
+    {
+      "name": "external_channels_come_from_other",
+      "value": "External channels come from other plugins or the host and are read-only here; change them in the corresponding plugin on the computer."
+    },
+    {
+      "name": "external_read_only",
+      "value": "External, read-only"
+    },
+    {
+      "name": "f",
+      "value": "F"
+    },
+    {
+      "name": "failed",
+      "value": "Failed"
+    },
+    {
+      "name": "failed_2",
+      "value": "Failed · {0}: {1}"
+    },
+    {
+      "name": "failed_3",
+      "value": "{0} failed{1}"
+    },
+    {
+      "name": "failed_4",
+      "value": "✗ Failed · {0}: {1}"
+    },
+    {
+      "name": "failed_ms",
+      "value": "Failed · {0} {1} · {2} ms"
+    },
+    {
+      "name": "failed_ms_2",
+      "value": "Failed · {0} {1} · {2} · {3} ms"
+    },
+    {
+      "name": "failed_to_load",
+      "value": "Failed to load"
+    },
+    {
+      "name": "failed_to_open_stream_frame",
+      "value": "Failed to open stream frame: "
+    },
+    {
+      "name": "failed_to_read",
+      "value": "Failed to read"
+    },
+    {
+      "name": "failed_to_read_2",
+      "value": "Failed to read: "
+    },
+    {
+      "name": "failed_to_read_see_the_message_above",
+      "value": "Failed to read (see the message above)"
+    },
+    {
+      "name": "feishu",
+      "value": "Feishu"
+    },
+    {
+      "name": "feishu_feishu_mainland_china_lark",
+      "value": "feishu = Feishu (mainland China), lark = Lark (international)"
+    },
+    {
+      "name": "fetch_model_list",
+      "value": "Fetch model list"
+    },
+    {
+      "name": "fetch_web_page",
+      "value": "Fetch web page"
+    },
+    {
+      "name": "fetched_models_tick_the_ones_to_keep",
+      "value": "Fetched {0} models{1}; tick the ones to keep"
+    },
+    {
+      "name": "fetching",
+      "value": "Fetching…"
+    },
+    {
+      "name": "file_changes",
+      "value": "File changes"
+    },
+    {
+      "name": "file_chunk_truncated",
+      "value": "File chunk truncated"
+    },
+    {
+      "name": "file_created",
+      "value": "File created"
+    },
+    {
+      "name": "file_is_over_64_mb_uploads_that",
+      "value": "File is over 64 MB; uploads that large aren't supported from the phone yet"
+    },
+    {
+      "name": "file_name_e_g_notes_md",
+      "value": "File name, e.g. notes.md"
+    },
+    {
+      "name": "files",
+      "value": " files"
+    },
+    {
+      "name": "files_2",
+      "value": "Files"
+    },
+    {
+      "name": "fill_in_path_first_e_g_status",
+      "value": "Fill in path first (e.g. /status)"
+    },
+    {
+      "name": "fill_in_the_channel_url_baseurl",
+      "value": "Fill in the channel URL (baseUrl) first"
+    },
+    {
+      "name": "filter_settings",
+      "value": "Filter settings"
+    },
+    {
+      "name": "find_it_useful_give_it_a_star_on",
+      "value": "Find it useful? Give it a Star on GitHub ⭐"
+    },
+    {
+      "name": "finish_authorization",
+      "value": "Finish authorization"
+    },
+    {
+      "name": "finished",
+      "value": "\"{0}\" finished"
+    },
+    {
+      "name": "finished_and_pending_alerts",
+      "value": "Finished and pending alerts"
+    },
+    {
+      "name": "first_add_playwright_mcp_to_dsh_tap",
+      "value": "First add Playwright MCP to DSH: tap the button below (writes the host MCP settings, takes effect immediately), or run sudo dsh-browser register-dsh on the server and restart DSH."
+    },
+    {
+      "name": "first_commit_last_commit",
+      "value": "First commit {0} · last commit {1}"
+    },
+    {
+      "name": "first_find_which_profile_has_the",
+      "value": "First find which profile has the mobile plugin (the part after profiles/ in the output is the name):"
+    },
+    {
+      "name": "first_install_pending_restart",
+      "value": "First install pending restart: restart DSH on the computer for self-update to take effect."
+    },
+    {
+      "name": "fixed_interval",
+      "value": "Fixed interval"
+    },
+    {
+      "name": "fixed_session",
+      "value": "Fixed session"
+    },
+    {
+      "name": "fixed_session_created_on_the",
+      "value": "Fixed session {0} (created on the computer; unchanged on the phone)"
+    },
+    {
+      "name": "folder_created",
+      "value": "Folder created"
+    },
+    {
+      "name": "folder_name",
+      "value": "Folder name"
+    },
+    {
+      "name": "folder_name_can_t_contain_or",
+      "value": "Folder name can't contain / or \\"
+    },
+    {
+      "name": "follow_system",
+      "value": "Follow system"
+    },
+    {
+      "name": "for_qq_use_tencents_official_plugin",
+      "value": "For QQ, use Tencent's official plugin @tencent-connect/dsh-qqbot"
+    },
+    {
+      "name": "for_the_daemon_form_check_systemctl",
+      "value": "For the daemon form, check systemctl --user status dsh-mobile-channels."
+    },
+    {
+      "name": "forge_worktrees",
+      "value": "Forge / worktrees"
+    },
+    {
+      "name": "forge_worktrees_read_only",
+      "value": "Forge / worktrees (read-only)"
+    },
+    {
+      "name": "format",
+      "value": "Format"
+    },
+    {
+      "name": "found_computer_with_candidate",
+      "value": "Found computer \"{0}\" with {1} candidate addresses, pairing…"
+    },
+    {
+      "name": "full_guide_github",
+      "value": "Full guide (GitHub)"
+    },
+    {
+      "name": "generate_a_pairing_code_and_send_it",
+      "value": "Generate a pairing code and send it to the bot in QQ to add that person as an owner or allowlisted member."
+    },
+    {
+      "name": "generate_authorization_qr_code",
+      "value": "Generate authorization QR code"
+    },
+    {
+      "name": "generate_pairing_code",
+      "value": "Generate pairing code"
+    },
+    {
+      "name": "generate_qr_code",
+      "value": "Generate QR code"
+    },
+    {
+      "name": "get_requests_carry_no_body_clear_the",
+      "value": "GET requests carry no body: clear the body or change the method to POST"
+    },
+    {
+      "name": "getting_entry",
+      "value": "Getting entry…"
+    },
+    {
+      "name": "getting_the_web_ui_entry_from_the",
+      "value": "Getting the web UI entry from the computer…"
+    },
+    {
+      "name": "github_data_unavailable_for_now",
+      "value": "GitHub data unavailable for now (private repo or restricted network)"
+    },
+    {
+      "name": "github_fork_watchers",
+      "value": "GitHub {0} · ★ {1} · Fork {2} · Watchers {3}"
+    },
+    {
+      "name": "global_approval_popup",
+      "value": "Global approval popup"
+    },
+    {
+      "name": "gmail_and_google_drive_share_one",
+      "value": "Gmail and Google Drive share one Google Cloud OAuth client of your own (type \"Desktop app\"). Steps: create a project → enable "
+    },
+    {
+      "name": "gmail_api_drive_api_oauth_consent",
+      "value": "Gmail API / Drive API → OAuth consent screen (add yourself as a test user) → Credentials → Create OAuth client ID (Desktop app)."
+    },
+    {
+      "name": "gone",
+      "value": "Gone"
+    },
+    {
+      "name": "got",
+      "value": ", got "
+    },
+    {
+      "name": "group",
+      "value": "Group"
+    },
+    {
+      "name": "group_chat",
+      "value": "Group chat"
+    },
+    {
+      "name": "group_chats_require_bot",
+      "value": "Group chats require @bot"
+    },
+    {
+      "name": "group_openconversationid_cid",
+      "value": "Group openConversationId (cid…)"
+    },
+    {
+      "name": "hasn_t_run_yet",
+      "value": "Hasn't run yet"
+    },
+    {
+      "name": "have_the_other_person_send_these_8",
+      "value": "Have the other person send these 8 digits to the bot in IM to join (one-time)."
+    },
+    {
+      "name": "help",
+      "value": "Help"
+    },
+    {
+      "name": "hide",
+      "value": "Hide"
+    },
+    {
+      "name": "hide_details",
+      "value": "Hide details"
+    },
+    {
+      "name": "hide_dotfiles",
+      "value": "Hide dotfiles"
+    },
+    {
+      "name": "history",
+      "value": "History"
+    },
+    {
+      "name": "hit_an_error_this_turn",
+      "value": "\"{0}\" hit an error this turn"
+    },
+    {
+      "name": "host_default",
+      "value": "Host default"
+    },
+    {
+      "name": "host_localhost_closed_the_pipe",
+      "value": "Host localhost:{0} closed the pipe without a complete HTTP response"
+    },
+    {
+      "name": "host_localhost_didn_t_respond_within",
+      "value": "Host localhost:{0} didn't respond within {1} seconds"
+    },
+    {
+      "name": "host_plugin_self_update",
+      "value": "Host plugin self-update"
+    },
+    {
+      "name": "host_plugin_updated",
+      "value": "Host plugin updated"
+    },
+    {
+      "name": "host_plugins",
+      "value": "Host plugins"
+    },
+    {
+      "name": "host_refused_to_install",
+      "value": "Host refused to install {0}: {1}"
+    },
+    {
+      "name": "host_reply_has_an_unexpected_format",
+      "value": "Host reply has an unexpected format"
+    },
+    {
+      "name": "host_reply_is_not_v2_ciphertext",
+      "value": "Host reply is not v2 ciphertext; refused to read credentials as plaintext"
+    },
+    {
+      "name": "host_reply_is_not_valid_json",
+      "value": "Host reply is not valid JSON"
+    },
+    {
+      "name": "host_settings",
+      "value": "Host settings"
+    },
+    {
+      "name": "host_settings_dsh_on_the_computer",
+      "value": "Host settings (DSH on the computer)"
+    },
+    {
+      "name": "hours",
+      "value": "hours"
+    },
+    {
+      "name": "hours_2",
+      "value": "{0} hours"
+    },
+    {
+      "name": "how_the_agent_uses_it",
+      "value": "How the agent uses it"
+    },
+    {
+      "name": "html_body_style_font_family_sans",
+      "value": "<html><body style=\"font-family:sans-serif;padding:16px\"><h3>Can't reach the host</h3><p>{0}</p>"
+    },
+    {
+      "name": "html_render_markdown_default_plain",
+      "value": "html = render Markdown (default), plain = plain text"
+    },
+    {
+      "name": "http_https_socks5_socks5h_may",
+      "value": "http:// https:// socks5:// socks5h://, may include user:pass@ (the plugin stores the password as a credential, then shows ***@host:port)."
+    },
+    {
+      "name": "i_ve_signed_in_to_the_xxx_site_in",
+      "value": "I've signed in to the xxx site in the server browser. Use the browser tool to open the orders page and export the latest 20 orders as a CSV into the workspace."
+    },
+    {
+      "name": "idle",
+      "value": "Idle"
+    },
+    {
+      "name": "if_jsdelivr_is_unreachable_from",
+      "value": "If jsDelivr is unreachable from mainland China, use GitHub instead:"
+    },
+    {
+      "name": "if_jsdelivr_is_unreachable_use",
+      "value": "If jsDelivr is unreachable, use GitHub instead:"
+    },
+    {
+      "name": "if_this_persists_the_settings_llm",
+      "value": ". If this persists, the settings / llm service may not be enabled on this host; check that DSH has fully started on the computer."
+    },
+    {
+      "name": "image_failed_to_load_tap_to_retry",
+      "value": "Image failed to load, tap to retry"
+    },
+    {
+      "name": "image_has_no_data",
+      "value": "Image has no data"
+    },
+    {
+      "name": "image_larger_than_not_previewed_on",
+      "value": "Image larger than {0}, not previewed on the phone"
+    },
+    {
+      "name": "image_unavailable_for_now",
+      "value": "Image unavailable for now"
+    },
+    {
+      "name": "images",
+      "value": "Images"
+    },
+    {
+      "name": "in_im",
+      "value": "In IM"
+    },
+    {
+      "name": "in_progress",
+      "value": "In progress"
+    },
+    {
+      "name": "incomplete",
+      "value": "(incomplete)"
+    },
+    {
+      "name": "initial_content_optional",
+      "value": "Initial content (optional)"
+    },
+    {
+      "name": "install",
+      "value": "Install"
+    },
+    {
+      "name": "install_by_package_name_git_url",
+      "value": "Install by package name / Git URL"
+    },
+    {
+      "name": "install_failed",
+      "value": "Install failed: "
+    },
+    {
+      "name": "install_in_dsh_on_the_computer",
+      "value": "Install \"{0}\"{1} in DSH on the computer?\n"
+    },
+    {
+      "name": "install_manage",
+      "value": "Install / manage"
+    },
+    {
+      "name": "install_plugin",
+      "value": "Install plugin"
+    },
+    {
+      "name": "install_server_extension_all_modules",
+      "value": "Install server extension (all modules, root)"
+    },
+    {
+      "name": "install_the_message_channels_plugin",
+      "value": "Install the message channels plugin (as the user running DSH, no sudo)"
+    },
+    {
+      "name": "installed",
+      "value": "Installed"
+    },
+    {
+      "name": "installed_and_running_versions",
+      "value": "Installed and running versions differ: the new version is on disk; restart DSH on the computer to apply it."
+    },
+    {
+      "name": "installed_check_again",
+      "value": "Installed, check again"
+    },
+    {
+      "name": "installed_version",
+      "value": "Installed version"
+    },
+    {
+      "name": "installing",
+      "value": "Installing"
+    },
+    {
+      "name": "installing_2",
+      "value": "Installing…"
+    },
+    {
+      "name": "instance_id",
+      "value": "Instance ID"
+    },
+    {
+      "name": "interrupt",
+      "value": "Interrupt"
+    },
+    {
+      "name": "interrupt_failed",
+      "value": "Interrupt failed"
+    },
+    {
+      "name": "interrupt_requested",
+      "value": "Interrupt requested"
+    },
+    {
+      "name": "interrupt_subagent",
+      "value": "Interrupt subagent"
+    },
+    {
+      "name": "interrupting",
+      "value": "Interrupting…"
+    },
+    {
+      "name": "invalid_number_format_4_8_digits",
+      "value": "Invalid number format (4–8 digits)"
+    },
+    {
+      "name": "invalid_proxy_format_supports_http",
+      "value": "Invalid proxy format: supports http:// https:// socks5:// socks5h://, may include user:pass@"
+    },
+    {
+      "name": "invalid_totp_secret_format",
+      "value": "Invalid TOTP secret format"
+    },
+    {
+      "name": "its_current_task_must_be_stopped",
+      "value": "Its current task must be stopped before archiving. Stop and archive?"
+    },
+    {
+      "name": "its_the_current_computer_after",
+      "value": "It's the current computer; after removal the app switches to another one in the list (or back to pairing if none remain)."
+    },
+    {
+      "name": "keep_current_rule",
+      "value": "Keep current rule"
+    },
+    {
+      "name": "keeping_the_existing_rule_the_phone",
+      "value": "Keeping the existing rule: {0} (the phone edits only interval and cron)"
+    },
+    {
+      "name": "key",
+      "value": "Key"
+    },
+    {
+      "name": "key_id",
+      "value": "Key ID"
+    },
+    {
+      "name": "key_set",
+      "value": "Key set"
+    },
+    {
+      "name": "key_value_map_read_only_on_the_phone",
+      "value": "{0}: key-value map, read-only on the phone — {1}"
+    },
+    {
+      "name": "lan_direct",
+      "value": "LAN / direct"
+    },
+    {
+      "name": "lan_direct_relay_addresses",
+      "value": "LAN / direct / relay addresses"
+    },
+    {
+      "name": "language",
+      "value": "Language"
+    },
+    {
+      "name": "language_switched_some_pages_update",
+      "value": "Language switched; some pages update when reopened"
+    },
+    {
+      "name": "large_change_shown_as_a_whole",
+      "value": "Large change, shown as a whole replacement"
+    },
+    {
+      "name": "large_file_only_the_first_part_is",
+      "value": "Large file, only the first part is shown"
+    },
+    {
+      "name": "last_30_days",
+      "value": "Last 30 days"
+    },
+    {
+      "name": "last_thought",
+      "value": "Last thought: "
+    },
+    {
+      "name": "last_update",
+      "value": "Last update"
+    },
+    {
+      "name": "last_update_failed",
+      "value": "Last update failed"
+    },
+    {
+      "name": "last_update_succeeded",
+      "value": "Last update succeeded"
+    },
+    {
+      "name": "latest",
+      "value": "Latest"
+    },
+    {
+      "name": "leave_empty_to_keep",
+      "value": "Leave empty to keep"
+    },
+    {
+      "name": "legacy",
+      "value": "Legacy"
+    },
+    {
+      "name": "let_the_dsh_agent_use_the_server",
+      "value": "Let the DSH agent use the server browser"
+    },
+    {
+      "name": "light",
+      "value": "Light"
+    },
+    {
+      "name": "lines",
+      "value": "Lines"
+    },
+    {
+      "name": "link_copied",
+      "value": "Link copied"
+    },
+    {
+      "name": "load_earlier_runs",
+      "value": "Load earlier runs"
+    },
+    {
+      "name": "load_more",
+      "value": "Load more"
+    },
+    {
+      "name": "load_more_total",
+      "value": "Load more ({0} total)"
+    },
+    {
+      "name": "loaded_plugin_list_read_only",
+      "value": "Loaded plugin list (read-only)"
+    },
+    {
+      "name": "loading",
+      "value": "Loading"
+    },
+    {
+      "name": "loading_2",
+      "value": "Loading…"
+    },
+    {
+      "name": "loading_3",
+      "value": "Loading…"
+    },
+    {
+      "name": "loading_this_steps_details",
+      "value": "Loading this step's details…"
+    },
+    {
+      "name": "local_ahead_by",
+      "value": "\nLocal ahead by "
+    },
+    {
+      "name": "local_http_proxy",
+      "value": "Local HTTP proxy: {0}"
+    },
+    {
+      "name": "local_notifications_while_the_app",
+      "value": "Local notifications while the app runs in the background"
+    },
+    {
+      "name": "local_phone_approval_records",
+      "value": "Local (phone approval records)"
+    },
+    {
+      "name": "local_port_on_the_phone_is_in_use_so",
+      "value": "Local port {0} on the phone is in use, so the web UI can't be opened over the encrypted channel (the local port must match the computer's web port)"
+    },
+    {
+      "name": "logs",
+      "value": "Logs"
+    },
+    {
+      "name": "m",
+      "value": "M"
+    },
+    {
+      "name": "make_this_folder_a_workspace",
+      "value": "Make this folder a workspace"
+    },
+    {
+      "name": "manual_sign_in_to_the_qq_open",
+      "value": "Manual: sign in to the QQ Open Platform q.qq.com → create a bot → copy AppID / AppSecret from \"Development settings\" → in \"Sandbox config\" add your own QQ or a test group "
+    },
+    {
+      "name": "marketplace",
+      "value": "Marketplace"
+    },
+    {
+      "name": "max_output",
+      "value": "Max output"
+    },
+    {
+      "name": "max_output_2",
+      "value": "Max output {0}"
+    },
+    {
+      "name": "max_output_of_model_must_be_a",
+      "value": "Max output of model {0} must be a positive integer, or empty"
+    },
+    {
+      "name": "me",
+      "value": "## Me\n\n"
+    },
+    {
+      "name": "message",
+      "value": "Message…"
+    },
+    {
+      "name": "message_channels",
+      "value": "Message channels"
+    },
+    {
+      "name": "message_channels_and_server",
+      "value": "Message channels and server extensions"
+    },
+    {
+      "name": "message_channels_are_being_run_by",
+      "value": "Message channels are being run by another DSH process on this computer ({0}). Connect to that DSH to manage them, "
+    },
+    {
+      "name": "message_channels_plugin_dsh_mobile",
+      "value": "Message channels plugin dsh-mobile-channels"
+    },
+    {
+      "name": "message_channels_plugin_failed_to",
+      "value": "Message channels plugin failed to load"
+    },
+    {
+      "name": "message_channels_plugin_not_running",
+      "value": "Message channels plugin not running"
+    },
+    {
+      "name": "message_channels_wecom_feishu_wechat",
+      "value": "Message channels (WeCom / Feishu / WeChat / DingTalk / Telegram / QQ) need the DSH plugin dsh-mobile-channels; "
+    },
+    {
+      "name": "message_channels_wecom_feishu_wechat_2",
+      "value": "Message channels (WeCom / Feishu / WeChat / DingTalk / Telegram)"
+    },
+    {
+      "name": "message_format",
+      "value": "Message format"
+    },
+    {
+      "name": "microphone_reason",
+      "value": "Record your voice for voice input, transcribed by DSH on the computer or by the phone"
+    },
+    {
+      "name": "min",
+      "value": "min"
+    },
+    {
+      "name": "min_2",
+      "value": "{0} min"
+    },
+    {
+      "name": "minute_hour_day_month_weekday_e_g_0",
+      "value": "minute hour day month weekday, e.g. 0 9 * * 1-5"
+    },
+    {
+      "name": "mismatch",
+      "value": "Mismatch: "
+    },
+    {
+      "name": "mode_unknown",
+      "value": "Mode unknown"
+    },
+    {
+      "name": "model_call_failed_retrying",
+      "value": "Model call failed, retrying"
+    },
+    {
+      "name": "model_catalog",
+      "value": "Model catalog"
+    },
+    {
+      "name": "model_channels",
+      "value": "Model channels"
+    },
+    {
+      "name": "model_channels_and_default_model",
+      "value": "Model channels and default model"
+    },
+    {
+      "name": "model_providers",
+      "value": "Model providers"
+    },
+    {
+      "name": "models",
+      "value": "{0} models"
+    },
+    {
+      "name": "models_available_per_provider",
+      "value": "Models available per provider"
+    },
+    {
+      "name": "models_selected",
+      "value": "{0} / {1} models selected"
+    },
+    {
+      "name": "more_lines_not_shown",
+      "value": "{0} more lines not shown"
+    },
+    {
+      "name": "move_failed",
+      "value": "Move failed: "
+    },
+    {
+      "name": "move_to_workspace",
+      "value": "Move to workspace"
+    },
+    {
+      "name": "move_to_workspace_2",
+      "value": "Move to workspace…"
+    },
+    {
+      "name": "moved_to",
+      "value": "Moved to \""
+    },
+    {
+      "name": "must_be_at_least",
+      "value": "Must be at least {0}"
+    },
+    {
+      "name": "must_not_exceed",
+      "value": "Must not exceed {0}"
+    },
+    {
+      "name": "n",
+      "value": "N"
+    },
+    {
+      "name": "n_0_byte_authtag_rejected_as_expected",
+      "value": "0-byte authTag rejected as expected: "
+    },
+    {
+      "name": "n_16_byte_authtag_placeholder_init",
+      "value": "16-byte authTag placeholder init succeeded; "
+    },
+    {
+      "name": "n_24h_window_expired",
+      "value": "24h window expired"
+    },
+    {
+      "name": "name",
+      "value": "Name"
+    },
+    {
+      "name": "name_already_exists",
+      "value": "Name already exists"
+    },
+    {
+      "name": "name_can_t_be_empty_or_contain_or",
+      "value": "Name can't be empty or contain / or \\"
+    },
+    {
+      "name": "name_is_required_up_to_120",
+      "value": "Name is required, up to 120 characters"
+    },
+    {
+      "name": "needed_for_servers_in_mainland_china",
+      "value": "Needed for servers in mainland China. If never set, the host env var DSH_CHANNELS_TELEGRAM_PROXY is used; clear and save = direct connection"
+    },
+    {
+      "name": "needs_an_aliyun_drive_open_platform",
+      "value": "Needs an Aliyun Drive Open Platform app (apply at www.alipan.com/developer; available to individual developers). The callback URL can be anything (QR authorization doesn't use it); tick the permissions "
+    },
+    {
+      "name": "needs_setup",
+      "value": "Needs setup"
+    },
+    {
+      "name": "needs_the_dsh_mobile_companion",
+      "value": "\"{0}\" needs the DSH Mobile Companion extension installed on the server running DSH. With only DSH and the mobile plugin installed, "
+    },
+    {
+      "name": "needs_your_answer",
+      "value": "Needs your answer"
+    },
+    {
+      "name": "needs_your_approval",
+      "value": "Needs your approval"
+    },
+    {
+      "name": "network_error",
+      "value": "Network error"
+    },
+    {
+      "name": "network_unreachable",
+      "value": "Network unreachable"
+    },
+    {
+      "name": "network_unreachable_make_sure_the",
+      "value": "Network unreachable; make sure the connection address works"
+    },
+    {
+      "name": "new",
+      "value": ", {0} new"
+    },
+    {
+      "name": "new_2",
+      "value": "New"
+    },
+    {
+      "name": "new_3",
+      "value": "＋ New"
+    },
+    {
+      "name": "new_branch",
+      "value": "New branch"
+    },
+    {
+      "name": "new_branch_name",
+      "value": "New branch name"
+    },
+    {
+      "name": "new_channel",
+      "value": "New channel"
+    },
+    {
+      "name": "new_channel_2",
+      "value": "＋ New channel"
+    },
+    {
+      "name": "new_code",
+      "value": "New code"
+    },
+    {
+      "name": "new_file",
+      "value": "New file"
+    },
+    {
+      "name": "new_file_2",
+      "value": "＋ New file"
+    },
+    {
+      "name": "new_folder",
+      "value": "New folder"
+    },
+    {
+      "name": "new_folder_2",
+      "value": "＋ New folder"
+    },
+    {
+      "name": "new_folder_here",
+      "value": "New folder here"
+    },
+    {
+      "name": "new_messages_while_busy",
+      "value": "New messages while busy"
+    },
+    {
+      "name": "new_name",
+      "value": "New name"
+    },
+    {
+      "name": "new_reply",
+      "value": "New reply"
+    },
+    {
+      "name": "new_reply_2",
+      "value": "New reply"
+    },
+    {
+      "name": "new_schedule",
+      "value": "New schedule"
+    },
+    {
+      "name": "new_session",
+      "value": "New session"
+    },
+    {
+      "name": "new_session_every_time",
+      "value": "New session every time"
+    },
+    {
+      "name": "new_session_here",
+      "value": "New session here"
+    },
+    {
+      "name": "new_session_reused_afterwards",
+      "value": "New session (reused afterwards)"
+    },
+    {
+      "name": "new_sessions_use_this_model_switch",
+      "value": "New sessions use this model; switch existing sessions individually on the chat page"
+    },
+    {
+      "name": "new_version_available",
+      "value": "New version available: {0}"
+    },
+    {
+      "name": "next",
+      "value": "Next"
+    },
+    {
+      "name": "next_2",
+      "value": "Next"
+    },
+    {
+      "name": "next_3",
+      "value": "Next {0}"
+    },
+    {
+      "name": "next_run",
+      "value": "Next run"
+    },
+    {
+      "name": "no_address_to_open",
+      "value": "No address to open"
+    },
+    {
+      "name": "no_archived_sessions",
+      "value": "No archived sessions"
+    },
+    {
+      "name": "no_channels_yet",
+      "value": "No channels yet"
+    },
+    {
+      "name": "no_credential_for_this_site_on_this",
+      "value": "No credential for this site on this phone"
+    },
+    {
+      "name": "no_credentials_yet",
+      "value": "No credentials yet"
+    },
+    {
+      "name": "no_folder",
+      "value": "(no folder)"
+    },
+    {
+      "name": "no_lock_screen_password_fingerprint",
+      "value": "No lock screen password / fingerprint / face set on the phone, allowed directly; setting a lock screen password is recommended"
+    },
+    {
+      "name": "no_logs_yet",
+      "value": "No logs yet"
+    },
+    {
+      "name": "no_matching_sessions",
+      "value": "No matching sessions"
+    },
+    {
+      "name": "no_models_to_choose_from_make_sure",
+      "value": "No models to choose from: make sure this host has channels set up, or check the model catalog on the computer"
+    },
+    {
+      "name": "no_need_to_add_v1_to_openai_style",
+      "value": "No need to add /v1 to OpenAI-style URLs; the host tries it when fetching the list, and the URL is updated to the one that worked."
+    },
+    {
+      "name": "no_read_permission",
+      "value": "No read permission"
+    },
+    {
+      "name": "no_records_yet",
+      "value": "No records yet"
+    },
+    {
+      "name": "no_requests_awaiting_approval",
+      "value": "No requests awaiting approval"
+    },
+    {
+      "name": "no_schedules_yet_tap_new_at_the_top",
+      "value": "No schedules yet. Tap \"New\" at the top right, or ask the assistant in a session to create one (e.g. \"Every morning at 9, summarize yesterday's commits\")."
+    },
+    {
+      "name": "no_sessions_yet",
+      "value": "No sessions yet"
+    },
+    {
+      "name": "no_staged_files_yet",
+      "value": "No staged files yet"
+    },
+    {
+      "name": "no_status_read_yet",
+      "value": "No status read yet"
+    },
+    {
+      "name": "no_text_differences_maybe_only",
+      "value": "No text differences (maybe only permissions or a rename)"
+    },
+    {
+      "name": "no_upstream",
+      "value": "No upstream"
+    },
+    {
+      "name": "no_usable_connection_address",
+      "value": "No usable connection address"
+    },
+    {
+      "name": "no_workspaces_on_the_computer_yet",
+      "value": "No workspaces on the computer yet; create one on the \"Workspaces\" page first."
+    },
+    {
+      "name": "non_text_content",
+      "value": "(non-text content)"
+    },
+    {
+      "name": "none_of_the_addresses_could_be",
+      "value": "None of the addresses could be reached (last error: {0})"
+    },
+    {
+      "name": "none_of_the_addresses_could_be_2",
+      "value": "None of the addresses could be reached (last error: {0}). Make sure DSH is running on the computer and the relay shows connected; when the phone isn't on the same Wi-Fi, LAN addresses can't work and the relay is needed."
+    },
+    {
+      "name": "not_applied",
+      "value": "Not applied"
+    },
+    {
+      "name": "not_connected",
+      "value": "Not connected"
+    },
+    {
+      "name": "not_in_this_version_feasibility_the",
+      "value": "Not in this version. Feasibility: the Baidu Netdisk open platform supports individual developers with OAuth auth-code / device-code flows, and has official APIs for file listing, search, chunked upload and download; "
+    },
+    {
+      "name": "not_installed",
+      "value": "Not installed"
+    },
+    {
+      "name": "not_installed_add_with_proxy_when",
+      "value": "Not installed (add --with-proxy when installing)"
+    },
+    {
+      "name": "not_installed_yet",
+      "value": "Not installed yet?"
+    },
+    {
+      "name": "not_loaded",
+      "value": "Not loaded"
+    },
+    {
+      "name": "not_paired",
+      "value": "Not paired"
+    },
+    {
+      "name": "not_running",
+      "value": "Not running"
+    },
+    {
+      "name": "not_set",
+      "value": "(not set)"
+    },
+    {
+      "name": "not_set_2",
+      "value": "Not set"
+    },
+    {
+      "name": "not_specified",
+      "value": "(not specified)"
+    },
+    {
+      "name": "not_stored_on_the_server_for_totp",
+      "value": "Not stored on the server; for TOTP only the current 6-digit code is sent."
+    },
+    {
+      "name": "not_synced_to_server",
+      "value": " · not synced to server"
+    },
+    {
+      "name": "note",
+      "value": "Note"
+    },
+    {
+      "name": "nothing_is_listening_on_port_on_the",
+      "value": "Nothing is listening on port {0} on the host (extension not installed or not started)"
+    },
+    {
+      "name": "nothing_is_listening_on_port_on_the_2",
+      "value": "Nothing is listening on port {0} on the host (server browser not installed or not started)"
+    },
+    {
+      "name": "nothing_to_approve",
+      "value": "Nothing to approve"
+    },
+    {
+      "name": "nothing_to_show_for_this_step",
+      "value": "Nothing to show for this step"
+    },
+    {
+      "name": "notice",
+      "value": "Notice"
+    },
+    {
+      "name": "official",
+      "value": "Official"
+    },
+    {
+      "name": "official_plugin",
+      "value": "Official plugin"
+    },
+    {
+      "name": "official_plugin_guide",
+      "value": "Official plugin guide"
+    },
+    {
+      "name": "ok",
+      "value": "OK"
+    },
+    {
+      "name": "on",
+      "value": "On"
+    },
+    {
+      "name": "on_the_server_run_sudo_dsh_browser",
+      "value": "On the server run sudo dsh-browser status to check, sudo dsh-browser restart to restart, sudo dsh-browser logs chromium for logs."
+    },
+    {
+      "name": "once_after",
+      "value": "Once, after {0}"
+    },
+    {
+      "name": "once_at_a_set_time",
+      "value": "Once at a set time"
+    },
+    {
+      "name": "once_connected_tap_add_to_dsh_and",
+      "value": "Once connected, tap \"Add to DSH\" and the agent gets mcp__<name>__* tools in new sessions."
+    },
+    {
+      "name": "once_the_credentials_mcp_is_added_to",
+      "value": "Once the credentials MCP is added to DSH, the agent can use these credentials to sign in automatically (needs the server browser module)."
+    },
+    {
+      "name": "one_image_couldn_t_be_read_and_was",
+      "value": "One image couldn't be read and was skipped"
+    },
+    {
+      "name": "one_more_step_set_an_api_key_for",
+      "value": "One more step: set an API key for this channel on the computer"
+    },
+    {
+      "name": "one_off",
+      "value": "One-off"
+    },
+    {
+      "name": "one_off_read_only",
+      "value": "One-off (read-only)"
+    },
+    {
+      "name": "online",
+      "value": "Online"
+    },
+    {
+      "name": "only_the_main_session_can_switch",
+      "value": "Only the main session can switch team mode (not subagent sessions)."
+    },
+    {
+      "name": "only_this_session_takes_effect_with",
+      "value": "Only this session; takes effect with the next message"
+    },
+    {
+      "name": "open",
+      "value": "Open"
+    },
+    {
+      "name": "open_2",
+      "value": "Open ›"
+    },
+    {
+      "name": "open_credential_vault",
+      "value": "Open credential vault"
+    },
+    {
+      "name": "open_file",
+      "value": "Open file"
+    },
+    {
+      "name": "open_github_to_create_a_token",
+      "value": "Open GitHub to create a token"
+    },
+    {
+      "name": "open_google_cloud_console",
+      "value": "Open Google Cloud console"
+    },
+    {
+      "name": "open_in_qq",
+      "value": "Open in QQ"
+    },
+    {
+      "name": "open_in_system_browser",
+      "value": "Open in system browser"
+    },
+    {
+      "name": "open_mobile_pairing_on_the_dsh",
+      "value": "Open \"Mobile pairing\" on the DSH plugin page of the other computer and scan the QR code. Once paired it joins the paired list and becomes the current computer; previously paired computers stay as they are."
+    },
+    {
+      "name": "open_mobile_pairing_on_the_dsh_2",
+      "value": "Open \"Mobile pairing\" on the DSH plugin page on your computer and scan the QR code. When the phone and computer aren't on the same Wi-Fi, traffic goes through the relay (ciphertext only)."
+    },
+    {
+      "name": "open_session",
+      "value": "Open session ›"
+    },
+    {
+      "name": "open_the_app_to_show_sessions",
+      "value": "Open the app to show sessions"
+    },
+    {
+      "name": "open_the_auth_page_in_the_phone",
+      "value": "Open the auth page in the phone browser"
+    },
+    {
+      "name": "open_the_view_anyway",
+      "value": "Open the view anyway"
+    },
+    {
+      "name": "open_the_web_ui_on_the_computer_or",
+      "value": "Open the web UI on the computer, or try again later."
+    },
+    {
+      "name": "openai_compatible",
+      "value": "OpenAI compatible"
+    },
+    {
+      "name": "opening",
+      "value": "Opening…"
+    },
+    {
+      "name": "opening_the_web_ui_on_the_computer",
+      "value": "Opening the web UI on the computer…"
+    },
+    {
+      "name": "operation_failed",
+      "value": "Operation failed"
+    },
+    {
+      "name": "operation_failed_2",
+      "value": "Operation failed: "
+    },
+    {
+      "name": "optional",
+      "value": "Optional"
+    },
+    {
+      "name": "or_enter_appid_appsecret_manually",
+      "value": "Or enter AppID / AppSecret manually"
+    },
+    {
+      "name": "or_install_manually_into_the_profile",
+      "value": "Or install manually into the profile with the mobile plugin"
+    },
+    {
+      "name": "or_install_manually_into_this_dshs",
+      "value": "Or install manually into this DSH's profile: {0}"
+    },
+    {
+      "name": "or_install_together_with_the_unified",
+      "value": "Or install together with the unified DSH Mobile Companion extension (server browser + credentials + connectors + terminal):"
+    },
+    {
+      "name": "or_paste_a_refresh_token_directly",
+      "value": "Or paste a refresh token directly (optional)"
+    },
+    {
+      "name": "or_paste_the_invite_text_the_whole",
+      "value": "Or paste the invite text (the whole string starting with dshpair://)"
+    },
+    {
+      "name": "or_stop_it_this_process_takes_over",
+      "value": "or stop it; this process takes over within 30 seconds."
+    },
+    {
+      "name": "other_answer_optional",
+      "value": "Other answer (optional)"
+    },
+    {
+      "name": "other_paired_computers_are_not",
+      "value": "Other paired computers are not affected."
+    },
+    {
+      "name": "output",
+      "value": "Output"
+    },
+    {
+      "name": "output_files",
+      "value": "Output files"
+    },
+    {
+      "name": "output_hit_the_limit",
+      "value": "Output hit the limit"
+    },
+    {
+      "name": "over_the_dsh_encrypted_channel_no",
+      "value": "Over the DSH encrypted channel, no SSH port opened"
+    },
+    {
+      "name": "overview",
+      "value": "Overview"
+    },
+    {
+      "name": "overwrite",
+      "value": "Overwrite"
+    },
+    {
+      "name": "owner",
+      "value": "Owner"
+    },
+    {
+      "name": "owners_allowed",
+      "value": "{0} owners · {1} allowed"
+    },
+    {
+      "name": "p_host_localhost_when_going_through",
+      "value": "<p>Host localhost:{0}. When going through a relay, make sure the relay allows WebSocket upgrades.</p></body></html>"
+    },
+    {
+      "name": "pair_again",
+      "value": "Pair again"
+    },
+    {
+      "name": "pair_another_computer",
+      "value": "Pair another computer"
+    },
+    {
+      "name": "pair_this_computer_again",
+      "value": "Pair this computer again"
+    },
+    {
+      "name": "pair_with_pasted_text",
+      "value": "Pair with pasted text"
+    },
+    {
+      "name": "paired",
+      "value": "Paired"
+    },
+    {
+      "name": "paired_computers",
+      "value": "Paired computers"
+    },
+    {
+      "name": "paired_verifying_credential",
+      "value": "Paired, verifying credential…"
+    },
+    {
+      "name": "pairing_code",
+      "value": "Pairing code"
+    },
+    {
+      "name": "pairing_failed",
+      "value": "Pairing failed: "
+    },
+    {
+      "name": "pairing_failed_http",
+      "value": "Pairing failed (HTTP {0})"
+    },
+    {
+      "name": "parameters",
+      "value": "Parameters"
+    },
+    {
+      "name": "passed",
+      "value": "Passed · {0}"
+    },
+    {
+      "name": "passed_2",
+      "value": "✓ Passed · {0}"
+    },
+    {
+      "name": "password",
+      "value": "Password"
+    },
+    {
+      "name": "password_already_on_the_server_leave",
+      "value": "Password (already on the server; leave empty to keep)"
+    },
+    {
+      "name": "passwords_never_go_through_the_ai",
+      "value": "Passwords never go through the AI · protected by system authentication"
+    },
+    {
+      "name": "paste_the_redirected_address",
+      "value": "Paste the redirected address"
+    },
+    {
+      "name": "path_e_g_status_or_sessions_limit_5",
+      "value": "path, e.g. /status or /sessions?limit=5"
+    },
+    {
+      "name": "path_may_omit_the_api_mobile_v1",
+      "value": "path may omit the /api/mobile/v1 prefix; put the query string in path and it is split for signing when sent."
+    },
+    {
+      "name": "path_users_x_project_query_log",
+      "value": "{\"path\":\"/Users/x/project\",\"query\":\"log\"}"
+    },
+    {
+      "name": "pause",
+      "value": "Pause"
+    },
+    {
+      "name": "paused",
+      "value": "Paused"
+    },
+    {
+      "name": "paused_schedules_don_t_run_resume",
+      "value": "Paused schedules don't run; resume anytime"
+    },
+    {
+      "name": "pending_running",
+      "value": "{0} pending · {1} running"
+    },
+    {
+      "name": "phone_only",
+      "value": "Phone only"
+    },
+    {
+      "name": "phone_only_approve_on_the_phone_when",
+      "value": "Phone only: approve on the phone when the agent needs it; sent once, never stored on the server"
+    },
+    {
+      "name": "phone_recognition",
+      "value": "Phone recognition"
+    },
+    {
+      "name": "pin",
+      "value": "Pin"
+    },
+    {
+      "name": "pin_4_8_digits",
+      "value": "PIN (4–8 digits)"
+    },
+    {
+      "name": "pipe_send_failed",
+      "value": "Pipe send failed: "
+    },
+    {
+      "name": "plain_dsh_and_extensions",
+      "value": "Plain DSH and extensions"
+    },
+    {
+      "name": "plan",
+      "value": "Plan"
+    },
+    {
+      "name": "plan_2",
+      "value": "Plan {0}"
+    },
+    {
+      "name": "plan_awaiting_review",
+      "value": "Plan awaiting review"
+    },
+    {
+      "name": "playwright_mcp_browser_added_to_dsh",
+      "value": "Playwright MCP (browser) added to DSH; available in new sessions"
+    },
+    {
+      "name": "playwright_mcp_has_been_added_to_dsh",
+      "value": "Playwright MCP has been added to DSH (server name browser). New sessions get mcp__browser__* tools (open pages, click, type, screenshot, read page structure, etc.)."
+    },
+    {
+      "name": "please_revise_the_plan",
+      "value": "Please revise the plan"
+    },
+    {
+      "name": "plugin_form_non_root_install_dsh",
+      "value": "Plugin form / non-root install: dsh-companion reset-pairing (no sudo)"
+    },
+    {
+      "name": "plugin_management_self_update",
+      "value": "Plugin management (self-update / install / enable / marketplace)"
+    },
+    {
+      "name": "plugin_self_update",
+      "value": "Plugin self-update"
+    },
+    {
+      "name": "plugin_upgrade_needed",
+      "value": "Plugin upgrade needed"
+    },
+    {
+      "name": "plugins",
+      "value": "Plugins"
+    },
+    {
+      "name": "plugins_run_on_your_computer_install",
+      "value": "{0} plugins run on your computer; install only from sources you trust."
+    },
+    {
+      "name": "port_is_not_dsh_mobile_companion",
+      "value": "Port {0} is not DSH Mobile Companion"
+    },
+    {
+      "name": "port_is_not_the_dsh_server_browser",
+      "value": "Port {0} is not the DSH server browser"
+    },
+    {
+      "name": "present",
+      "value": "Present"
+    },
+    {
+      "name": "preset_catalog",
+      "value": "Preset catalog"
+    },
+    {
+      "name": "preview",
+      "value": "Preview"
+    },
+    {
+      "name": "preview_pipe_closed_before_it_was",
+      "value": "Preview pipe closed before it was established (route {0}): the relay may not allow WebSocket upgrades"
+    },
+    {
+      "name": "preview_pipe_handshake_failed",
+      "value": "Preview pipe handshake failed: "
+    },
+    {
+      "name": "preview_pipe_handshake_failed_route",
+      "value": "Preview pipe handshake failed (route {0}): {1}"
+    },
+    {
+      "name": "preview_pipe_handshake_timed_out",
+      "value": "Preview pipe handshake timed out (route {0})"
+    },
+    {
+      "name": "previous",
+      "value": "Previous"
+    },
+    {
+      "name": "privacy_mode_in_groups_only_mentions",
+      "value": "Privacy mode: in groups only @mentions / commands / replies are received"
+    },
+    {
+      "name": "probe_result",
+      "value": "Probe result: "
+    },
+    {
+      "name": "probing_the_message_channels_plugin",
+      "value": "Probing the message channels plugin…"
+    },
+    {
+      "name": "process_detail_response_is_missing",
+      "value": "Process detail response is missing the step field"
+    },
+    {
+      "name": "process_steps",
+      "value": "Process · {0} steps"
+    },
+    {
+      "name": "projects",
+      "value": "Projects"
+    },
+    {
+      "name": "prompt_what_to_tell_the_assistant",
+      "value": "Prompt (what to tell the assistant when it runs)"
+    },
+    {
+      "name": "protocol",
+      "value": "Protocol"
+    },
+    {
+      "name": "protocol_self_test_official_test",
+      "value": "Protocol self-test (official test vectors)"
+    },
+    {
+      "name": "protocol_self_test_run_before",
+      "value": "Protocol self-test (run before debugging)"
+    },
+    {
+      "name": "provider_list_and_active_entry",
+      "value": "Provider list and active entry"
+    },
+    {
+      "name": "proxy",
+      "value": "Proxy "
+    },
+    {
+      "name": "proxy_optional",
+      "value": "Proxy (optional)"
+    },
+    {
+      "name": "purpose",
+      "value": "Purpose: "
+    },
+    {
+      "name": "push",
+      "value": "Push"
+    },
+    {
+      "name": "push_branch_to",
+      "value": "Push branch {0} to {1}?{2}\n"
+    },
+    {
+      "name": "pushed",
+      "value": "Pushed{0}"
+    },
+    {
+      "name": "pushing_changes_the_remote_repo_and",
+      "value": "Pushing changes the remote repo and is visible to others right away. It never force-pushes."
+    },
+    {
+      "name": "qq_bot",
+      "value": "QQ bot"
+    },
+    {
+      "name": "qq_open_platform",
+      "value": "QQ Open Platform"
+    },
+    {
+      "name": "qr_code_auto_refreshed_times",
+      "value": "QR code auto-refreshed {0} times"
+    },
+    {
+      "name": "qr_code_expired",
+      "value": "QR code expired"
+    },
+    {
+      "name": "qr_code_expired_generate_a_new_one",
+      "value": "QR code expired, generate a new one"
+    },
+    {
+      "name": "qr_content_corrupted_json_parse",
+      "value": "QR content corrupted (JSON parse failed)"
+    },
+    {
+      "name": "qr_content_corrupted_uri_decode",
+      "value": "QR content corrupted (URI decode failed)"
+    },
+    {
+      "name": "qr_link",
+      "value": "QR link: "
+    },
+    {
+      "name": "queue",
+      "value": "Queue"
+    },
+    {
+      "name": "queue_after_this_turn",
+      "value": "Queue · after this turn"
+    },
+    {
+      "name": "queued_handled_next_turn",
+      "value": "⏱ Queued · handled next turn"
+    },
+    {
+      "name": "queued_sends_after_this_turn_ends",
+      "value": "Queued: sends after this turn ends"
+    },
+    {
+      "name": "queued_sent_in_order_after_this_turn",
+      "value": "Queued ({0}) · sent in order after this turn"
+    },
+    {
+      "name": "queued_until_this_turn_ends",
+      "value": "Queued until this turn ends"
+    },
+    {
+      "name": "queuing",
+      "value": "Queuing…"
+    },
+    {
+      "name": "r",
+      "value": "R"
+    },
+    {
+      "name": "ran",
+      "value": "Ran /{0}"
+    },
+    {
+      "name": "range",
+      "value": "Range {0} ~ {1}"
+    },
+    {
+      "name": "read",
+      "value": "Read"
+    },
+    {
+      "name": "read_only",
+      "value": "Read-only"
+    },
+    {
+      "name": "read_only_shows_the_official",
+      "value": "Read-only: shows the official worktree state bound to this session and host capabilities. Create / clean worktrees and run code review in DSH on the computer."
+    },
+    {
+      "name": "reading_self_update_status",
+      "value": "Reading self-update status…"
+    },
+    {
+      "name": "reading_server_browser_status",
+      "value": "Reading server browser status…"
+    },
+    {
+      "name": "reading_the_qr_code",
+      "value": "Reading the QR code…"
+    },
+    {
+      "name": "reason_for_rejecting_optional",
+      "value": "Reason for rejecting (optional)"
+    },
+    {
+      "name": "received",
+      "value": "Received"
+    },
+    {
+      "name": "recent_logs",
+      "value": "Recent logs"
+    },
+    {
+      "name": "recently_applied",
+      "value": "Recently applied"
+    },
+    {
+      "name": "recently_handled",
+      "value": "Recently handled"
+    },
+    {
+      "name": "recipient",
+      "value": "Recipient "
+    },
+    {
+      "name": "reconnect",
+      "value": "Reconnect"
+    },
+    {
+      "name": "reconnecting",
+      "value": "Reconnecting"
+    },
+    {
+      "name": "record_corrupted",
+      "value": "Record corrupted"
+    },
+    {
+      "name": "recordings_go_to_dsh_on_the_computer",
+      "value": "Recordings go to DSH on the computer for transcription; if the computer can't, you're told and the phone isn't used instead"
+    },
+    {
+      "name": "recount",
+      "value": "Recount"
+    },
+    {
+      "name": "recurrence_rule",
+      "value": "Recurrence rule{0}"
+    },
+    {
+      "name": "refresh",
+      "value": "Refresh"
+    },
+    {
+      "name": "refresh_addresses_from_the_computer",
+      "value": "Refresh addresses from the computer"
+    },
+    {
+      "name": "refresh_failed",
+      "value": "Refresh failed: "
+    },
+    {
+      "name": "refresh_summary",
+      "value": "Refresh summary"
+    },
+    {
+      "name": "refreshing",
+      "value": "Refreshing…"
+    },
+    {
+      "name": "refreshing_2",
+      "value": "Refreshing…"
+    },
+    {
+      "name": "regenerate",
+      "value": "Regenerate"
+    },
+    {
+      "name": "regenerate_qr_code",
+      "value": "Regenerate QR code"
+    },
+    {
+      "name": "region",
+      "value": "Region"
+    },
+    {
+      "name": "reject",
+      "value": "Reject"
+    },
+    {
+      "name": "rejected",
+      "value": "Rejected"
+    },
+    {
+      "name": "relay_connectivity_diagnostics",
+      "value": "Relay connectivity diagnostics"
+    },
+    {
+      "name": "relay_diagnostics",
+      "value": "Relay diagnostics"
+    },
+    {
+      "name": "relay_forwards_ciphertext_only",
+      "value": "Relay (forwards ciphertext only)"
+    },
+    {
+      "name": "reload_messages",
+      "value": "Reload messages"
+    },
+    {
+      "name": "remote_read_only",
+      "value": "Remote (read-only)"
+    },
+    {
+      "name": "remove",
+      "value": "Remove"
+    },
+    {
+      "name": "remove_failed",
+      "value": "Remove failed"
+    },
+    {
+      "name": "remove_from_the_workspace_list_the",
+      "value": "Remove \"{0}\" from the workspace list?\nThe folder and session history on the computer are kept; you can add it back later."
+    },
+    {
+      "name": "remove_this_computer",
+      "value": "Remove this computer"
+    },
+    {
+      "name": "remove_workspace",
+      "value": "Remove workspace"
+    },
+    {
+      "name": "removed",
+      "value": "Removed"
+    },
+    {
+      "name": "rename",
+      "value": "Rename"
+    },
+    {
+      "name": "rename_2",
+      "value": "Rename"
+    },
+    {
+      "name": "rename_failed",
+      "value": "Rename failed"
+    },
+    {
+      "name": "renamed",
+      "value": "Renamed"
+    },
+    {
+      "name": "rendered",
+      "value": "Rendered"
+    },
+    {
+      "name": "reply_hit_the_length_limit",
+      "value": "Reply hit the length limit"
+    },
+    {
+      "name": "reply_is_not_json_http",
+      "value": "{0} reply is not JSON (HTTP {1})"
+    },
+    {
+      "name": "request_changes",
+      "value": "Request changes"
+    },
+    {
+      "name": "request_failed",
+      "value": "Request failed: "
+    },
+    {
+      "name": "request_failed_http",
+      "value": "Request failed (HTTP {0})"
+    },
+    {
+      "name": "requested_changes_submitted_when_you",
+      "value": "Requested changes (submitted when you choose \"Request changes\")"
+    },
+    {
+      "name": "requesting_a_qr_code_from_qq",
+      "value": "Requesting a QR code from QQ…"
+    },
+    {
+      "name": "required_by_this_apps_connection",
+      "value": "Required by this app's connection"
+    },
+    {
+      "name": "response_envelope_is_missing_the_n_c",
+      "value": "Response envelope is missing the n/c fields"
+    },
+    {
+      "name": "restart_dsh_on_the_computer_where_it",
+      "value": "Restart DSH on the computer where it runs"
+    },
+    {
+      "name": "restart_dsh_the_way_you_usually",
+      "value": "Restart DSH the way you usually start it (e.g. dsh web, or for a mobile host's service sudo systemctl restart dsh-host)."
+    },
+    {
+      "name": "result_unknown_refresh_the_list_to",
+      "value": "{0} result unknown; refresh the list to confirm"
+    },
+    {
+      "name": "resume",
+      "value": "Resume"
+    },
+    {
+      "name": "resumed",
+      "value": "Resumed"
+    },
+    {
+      "name": "retry",
+      "value": "Retry"
+    },
+    {
+      "name": "robotcode_optional",
+      "value": "robotCode (optional)"
+    },
+    {
+      "name": "route_tag_optional",
+      "value": "Route tag (optional)"
+    },
+    {
+      "name": "rule",
+      "value": "Rule"
+    },
+    {
+      "name": "run_as_the_normal_user_that_runs_dsh",
+      "value": "Run as the normal user that runs DSH (no sudo). The script finds the profile with the mobile plugin and the running profile and installs into them."
+    },
+    {
+      "name": "run_history",
+      "value": "Run history"
+    },
+    {
+      "name": "run_now",
+      "value": "Run now"
+    },
+    {
+      "name": "run_on_the_computer_where_dsh_runs",
+      "value": "Run on the computer where DSH runs"
+    },
+    {
+      "name": "run_on_the_computer_where_dsh_runs_2",
+      "value": "Run on the computer where DSH runs (as the user running DSH)"
+    },
+    {
+      "name": "run_on_the_computer_where_dsh_runs_3",
+      "value": "Run on the computer where DSH runs (profile detected automatically)"
+    },
+    {
+      "name": "run_on_the_host_server_root",
+      "value": "Run on the host server (root)"
+    },
+    {
+      "name": "run_on_the_server_where_dsh_runs",
+      "value": "Run on the server where DSH runs"
+    },
+    {
+      "name": "running",
+      "value": "Running"
+    },
+    {
+      "name": "running_127_0_0_1",
+      "value": "Running 127.0.0.1:"
+    },
+    {
+      "name": "running_2",
+      "value": "{0} running"
+    },
+    {
+      "name": "running_installed_versions_and_auto",
+      "value": "Running / installed versions and auto-update"
+    },
+    {
+      "name": "running_self_test",
+      "value": "Running self-test…"
+    },
+    {
+      "name": "running_version",
+      "value": "Running version"
+    },
+    {
+      "name": "runs_automatically_on_schedule",
+      "value": "Runs automatically on schedule"
+    },
+    {
+      "name": "runs_on_the_server_mcp_for_the_dsh",
+      "value": "Runs on the server · MCP for the DSH agent"
+    },
+    {
+      "name": "s",
+      "value": "{0} s"
+    },
+    {
+      "name": "s_public_design_notes_and_the",
+      "value": "'s public design notes and the features of the Android client qdmz/dsh-android-app; code, icons and screenshots are made independently by this project."
+    },
+    {
+      "name": "save",
+      "value": "Save"
+    },
+    {
+      "name": "save_and_connect",
+      "value": "Save and connect"
+    },
+    {
+      "name": "save_channel",
+      "value": "Save channel"
+    },
+    {
+      "name": "save_failed",
+      "value": "Save failed"
+    },
+    {
+      "name": "save_failed_2",
+      "value": "Save failed: "
+    },
+    {
+      "name": "save_location",
+      "value": "Save location"
+    },
+    {
+      "name": "save_settings",
+      "value": "Save settings"
+    },
+    {
+      "name": "saved",
+      "value": "Saved"
+    },
+    {
+      "name": "saved_on_the_phone_the_extension_isn",
+      "value": "Saved on the phone; the extension isn't connected, the server side will sync later"
+    },
+    {
+      "name": "saved_takes_effect_after_restarting",
+      "value": "Saved; takes effect after restarting DSH"
+    },
+    {
+      "name": "saved_the_channel_will_reconnect",
+      "value": "Saved; the channel will reconnect automatically"
+    },
+    {
+      "name": "saved_the_official_plugin_is",
+      "value": "Saved; the official plugin is reloading"
+    },
+    {
+      "name": "saving",
+      "value": "Saving"
+    },
+    {
+      "name": "saving_2",
+      "value": "Saving…"
+    },
+    {
+      "name": "saving_doesn_t_take_a_key_the_host",
+      "value": "Saving doesn't take a key. The host reads this channel's key from env var {0}, "
+    },
+    {
+      "name": "saving_doesn_t_take_an_api_key_after",
+      "value": "Saving doesn't take an API key: after saving, set the key on the computer under the env var name shown, otherwise chats will fail authentication."
+    },
+    {
+      "name": "saving_the_schedule_returned_no_task",
+      "value": "Saving the schedule returned no task"
+    },
+    {
+      "name": "scan_again",
+      "value": "Scan again"
+    },
+    {
+      "name": "scan_flow_failed",
+      "value": "Scan flow failed: "
+    },
+    {
+      "name": "scan_not_finished",
+      "value": "Scan not finished: "
+    },
+    {
+      "name": "scan_to_create_bind",
+      "value": "Scan to create / bind"
+    },
+    {
+      "name": "scan_to_create_or_enter_credentials",
+      "value": "Scan to create, or enter credentials"
+    },
+    {
+      "name": "scan_to_pair",
+      "value": "Scan to pair"
+    },
+    {
+      "name": "scan_with_a_wechat_account_that_has",
+      "value": "Scan with a WeChat account that has the ClawBot plugin enabled; the scanner becomes the owner and the channel goes online automatically."
+    },
+    {
+      "name": "scan_with_mobile_qq_and_confirm_as",
+      "value": "Scan with mobile QQ and confirm as prompted; the bot is created and bound automatically, and the official plugin keeps the credentials."
+    },
+    {
+      "name": "scan_with_the_phone_app_to_create",
+      "value": "Scan with the phone app to create the bot / app automatically and fill in the credentials."
+    },
+    {
+      "name": "scanned_confirm_on_your_phone",
+      "value": "Scanned, confirm on your phone"
+    },
+    {
+      "name": "scanned_saving_credentials",
+      "value": "Scanned, saving credentials…"
+    },
+    {
+      "name": "scanned_waiting_for_confirmation",
+      "value": "Scanned, waiting for confirmation"
+    },
+    {
+      "name": "schedule_created",
+      "value": "Schedule created"
+    },
+    {
+      "name": "schedule_created_2",
+      "value": "Schedule created{0}"
+    },
+    {
+      "name": "schedule_type",
+      "value": "Schedule type"
+    },
+    {
+      "name": "schedule_wake_up",
+      "value": "Schedule wake-up"
+    },
+    {
+      "name": "schedule_wake_up_2",
+      "value": "Schedule wake-up: {0}"
+    },
+    {
+      "name": "schedules",
+      "value": "Schedules"
+    },
+    {
+      "name": "search",
+      "value": "Search"
+    },
+    {
+      "name": "search_plugins",
+      "value": "Search plugins"
+    },
+    {
+      "name": "search_titles_folders_or_ids",
+      "value": "Search titles, folders or IDs"
+    },
+    {
+      "name": "secret_read_only_change_it_on_the",
+      "value": "Secret (read-only, change it on the computer): {0}"
+    },
+    {
+      "name": "selected_takes_effect_with_the_next",
+      "value": "Selected; takes effect with the next message"
+    },
+    {
+      "name": "self_test_error",
+      "value": "Self-test error: "
+    },
+    {
+      "name": "self_test_error_2",
+      "value": "✗ Self-test error: "
+    },
+    {
+      "name": "self_updatable",
+      "value": "Self-updatable"
+    },
+    {
+      "name": "self_update_apply_progress",
+      "value": "Self-update apply progress"
+    },
+    {
+      "name": "send",
+      "value": "Send"
+    },
+    {
+      "name": "send_failed",
+      "value": "Send failed"
+    },
+    {
+      "name": "send_failed_2",
+      "value": "Send failed: "
+    },
+    {
+      "name": "send_failed_tap_to_retry",
+      "value": "Send failed · tap to retry"
+    },
+    {
+      "name": "send_request",
+      "value": "Send request"
+    },
+    {
+      "name": "send_the_subagent_another_message",
+      "value": "Send the subagent another message…"
+    },
+    {
+      "name": "send_write_operation",
+      "value": "Send write operation ({0})"
+    },
+    {
+      "name": "sending",
+      "value": "Sending…"
+    },
+    {
+      "name": "sent",
+      "value": "Sent"
+    },
+    {
+      "name": "sent_2",
+      "value": "Sent"
+    },
+    {
+      "name": "sent_out_times",
+      "value": "Sent out {0} times"
+    },
+    {
+      "name": "server",
+      "value": "Server"
+    },
+    {
+      "name": "server_browser",
+      "value": "Server browser"
+    },
+    {
+      "name": "server_browser_not_installed",
+      "value": "Server browser not installed"
+    },
+    {
+      "name": "server_browser_status",
+      "value": "Server browser status"
+    },
+    {
+      "name": "server_browser_unavailable_use",
+      "value": "Server browser unavailable, use option ②"
+    },
+    {
+      "name": "server_extension_dsh_mobile",
+      "value": "Server extension DSH Mobile Companion"
+    },
+    {
+      "name": "server_only_until_another_phone_adds",
+      "value": "Server only (until another phone adds it or this app is reinstalled)"
+    },
+    {
+      "name": "server_plugin_upgrade_needed",
+      "value": "Server plugin upgrade needed"
+    },
+    {
+      "name": "server_side_install_and_management",
+      "value": "Server-side install and management"
+    },
+    {
+      "name": "server_use",
+      "value": "Server use"
+    },
+    {
+      "name": "server_use_stored_encrypted_on_the",
+      "value": "Server use: stored encrypted on the server, the agent can use it automatically; the phone keeps only the site and username"
+    },
+    {
+      "name": "service_addresses_tap_to_set",
+      "value": "Service addresses (tap to set preferred)"
+    },
+    {
+      "name": "session",
+      "value": "Session"
+    },
+    {
+      "name": "session_2",
+      "value": "Session "
+    },
+    {
+      "name": "session_3",
+      "value": "Session \"{0}\""
+    },
+    {
+      "name": "session_ended",
+      "value": "Session ended"
+    },
+    {
+      "name": "session_id_copied",
+      "value": "Session ID copied"
+    },
+    {
+      "name": "session_running",
+      "value": "Session running"
+    },
+    {
+      "name": "session_title",
+      "value": "Session title"
+    },
+    {
+      "name": "sessionid_abc_text_hello_world",
+      "value": "{\"sessionId\":\"abc\",\"text\":\"Hello, world\"}"
+    },
+    {
+      "name": "sessions",
+      "value": "  · {0} sessions"
+    },
+    {
+      "name": "sessions_2",
+      "value": "Sessions"
+    },
+    {
+      "name": "sessions_3",
+      "value": "{0} sessions"
+    },
+    {
+      "name": "sessions_files_plugins_models",
+      "value": "Sessions, files, plugins, models, schedules, message channels and other core features work as usual."
+    },
+    {
+      "name": "set",
+      "value": "Set"
+    },
+    {
+      "name": "set_as_default",
+      "value": "Set as default"
+    },
+    {
+      "name": "set_as_default_model",
+      "value": "Set as default model"
+    },
+    {
+      "name": "set_as_preferred_address",
+      "value": "Set as preferred address"
+    },
+    {
+      "name": "set_leave_empty_to_keep",
+      "value": "✓ Set · leave empty to keep"
+    },
+    {
+      "name": "set_this_name_to_your_api_key_in",
+      "value": "Set this name to your API key in DSH's credentials / environment variables on the computer. Otherwise chats on this channel will fail authentication."
+    },
+    {
+      "name": "setting_up_the_encrypted_preview",
+      "value": "Setting up the encrypted preview channel → host localhost:{0}…"
+    },
+    {
+      "name": "settings",
+      "value": "+ settings"
+    },
+    {
+      "name": "settings_2",
+      "value": "Settings"
+    },
+    {
+      "name": "settings_view_of_dsh_on_the_computer",
+      "value": "Settings view of DSH on the computer"
+    },
+    {
+      "name": "show",
+      "value": "Show"
+    },
+    {
+      "name": "show_dotfiles",
+      "value": "Show dotfiles"
+    },
+    {
+      "name": "show_tool_call_results",
+      "value": "Show tool call results"
+    },
+    {
+      "name": "side_question_doesn_t_interrupt_the",
+      "value": "Side question (doesn't interrupt the main thread)"
+    },
+    {
+      "name": "sign_in_required",
+      "value": "Sign-in required"
+    },
+    {
+      "name": "signed_out_by_another_login",
+      "value": "Signed out by another login"
+    },
+    {
+      "name": "site_domain_e_g_github_com",
+      "value": "Site domain (e.g. github.com)"
+    },
+    {
+      "name": "skip",
+      "value": "Skip"
+    },
+    {
+      "name": "skipped",
+      "value": "(skipped)"
+    },
+    {
+      "name": "slash_commands",
+      "value": "Slash commands"
+    },
+    {
+      "name": "some_services_not_running",
+      "value": "Some services not running"
+    },
+    {
+      "name": "source",
+      "value": "Source"
+    },
+    {
+      "name": "source_2",
+      "value": "Source"
+    },
+    {
+      "name": "staff_userid_direct_chat",
+      "value": "Staff userId (direct chat)"
+    },
+    {
+      "name": "stage",
+      "value": "Stage"
+    },
+    {
+      "name": "stage_all",
+      "value": "Stage all"
+    },
+    {
+      "name": "stage_all_changes_including",
+      "value": "Stage all {0} changes (including untracked new files)?"
+    },
+    {
+      "name": "staged",
+      "value": "Staged"
+    },
+    {
+      "name": "start_over",
+      "value": "Start over"
+    },
+    {
+      "name": "start_scanning",
+      "value": "Start scanning"
+    },
+    {
+      "name": "started",
+      "value": "Started"
+    },
+    {
+      "name": "status",
+      "value": "Status"
+    },
+    {
+      "name": "status_2",
+      "value": "Status: "
+    },
+    {
+      "name": "status_snapshot",
+      "value": "Status snapshot"
+    },
+    {
+      "name": "steer",
+      "value": "Steer"
+    },
+    {
+      "name": "steer_interrupt_and_inject_now",
+      "value": "Steer · interrupt and inject now"
+    },
+    {
+      "name": "steer_interrupt_the_current_turn_and",
+      "value": "Steer (interrupt the current turn and inject now)"
+    },
+    {
+      "name": "steered_in",
+      "value": "Steered in"
+    },
+    {
+      "name": "steered_injected_into_the_current",
+      "value": "Steered: injected into the current turn now"
+    },
+    {
+      "name": "steered_into_the_current_step",
+      "value": "⚡ Steered into the current step"
+    },
+    {
+      "name": "steering",
+      "value": "Steering…"
+    },
+    {
+      "name": "steps_failed",
+      "value": "{0} · {1} steps failed"
+    },
+    {
+      "name": "stlin256_dsh_harmony_agpl_3_0_s",
+      "value": "stlin256/DSH-Harmony (AGPL-3.0)'s public design notes; code, icons and screenshots are made independently by this project."
+    },
+    {
+      "name": "stop_and_archive",
+      "value": "Stop and archive"
+    },
+    {
+      "name": "stop_failed",
+      "value": "Stop failed"
+    },
+    {
+      "name": "stop_this_subagents_current_turn",
+      "value": "Stop this subagent's current turn? Completed steps won't be rolled back, and you can still send messages afterwards."
+    },
+    {
+      "name": "stopped",
+      "value": "Stopped"
+    },
+    {
+      "name": "stopping",
+      "value": "Stopping…"
+    },
+    {
+      "name": "stream_connection_failed",
+      "value": "Stream connection failed: "
+    },
+    {
+      "name": "stream_connection_refused_http",
+      "value": "Stream connection refused (HTTP {0})"
+    },
+    {
+      "name": "stream_mode_bot_of_a_dingtalk_open",
+      "value": "Stream-mode bot of a DingTalk Open Platform app"
+    },
+    {
+      "name": "streamed_output_in_direct_chats",
+      "value": "Streamed output in direct chats"
+    },
+    {
+      "name": "subagent",
+      "value": "Subagent {0}"
+    },
+    {
+      "name": "subagents",
+      "value": "Subagents"
+    },
+    {
+      "name": "submitted_the_host_didn_t_say",
+      "value": "{0} submitted (the host didn't say whether it took effect)"
+    },
+    {
+      "name": "submitted_waiting_for_confirmation",
+      "value": "Submitted, waiting for confirmation"
+    },
+    {
+      "name": "success_ms",
+      "value": "Success · {0} {1} · {2} ms"
+    },
+    {
+      "name": "summary_of_all_sessions",
+      "value": "Summary of all sessions"
+    },
+    {
+      "name": "supports_image_input_vision",
+      "value": "Supports image input (vision)"
+    },
+    {
+      "name": "switch",
+      "value": "Switch"
+    },
+    {
+      "name": "switch_branch",
+      "value": "Switch branch"
+    },
+    {
+      "name": "switch_the_workspace_on_the_computer",
+      "value": "Switch the workspace on the computer to branch {0}?\nSessions running in this folder will see the switched code."
+    },
+    {
+      "name": "switched_to",
+      "value": "Switched to \"{0}\""
+    },
+    {
+      "name": "switched_to_2",
+      "value": "Switched to {0}"
+    },
+    {
+      "name": "switched_to_new_sessions_open_here",
+      "value": "Switched to \"{0}\"; new sessions open here"
+    },
+    {
+      "name": "system",
+      "value": "System"
+    },
+    {
+      "name": "system_authentication_unavailable",
+      "value": "System authentication unavailable, allowed directly; setting a lock screen password is recommended"
+    },
+    {
+      "name": "tags",
+      "value": "Tags"
+    },
+    {
+      "name": "tap_a_subagent_to_view_its",
+      "value": "Tap a subagent to view its conversation; subagents marked \"Can continue\" can be continued or interrupted"
+    },
+    {
+      "name": "tap_a_workspace_to_make_it_current",
+      "value": "Tap a workspace to make it current: new sessions open in its folder."
+    },
+    {
+      "name": "tap_add_at_the_top_right_and_choose",
+      "value": "Tap \"Add\" at the top right and choose WeCom, Feishu, WeChat ClawBot, etc."
+    },
+    {
+      "name": "tap_add_at_the_top_right_and_choose_2",
+      "value": "Tap \"Add\" at the top right and choose where to save: Phone only / Server use / Both."
+    },
+    {
+      "name": "tap_new_at_the_bottom_right_or_open",
+      "value": "Tap \"New\" at the bottom right, or open a session on the computer."
+    },
+    {
+      "name": "tap_the_button_below_to_have_the",
+      "value": "Tap the button below to have the official plugin request a binding QR code from QQ; scan and confirm with mobile QQ to create and bind the bot."
+    },
+    {
+      "name": "tap_to_see_what_this_turn_did",
+      "value": "Tap to see what this turn did"
+    },
+    {
+      "name": "tap_to_view_details",
+      "value": "Tap to view details"
+    },
+    {
+      "name": "target_offline",
+      "value": " · target offline"
+    },
+    {
+      "name": "task",
+      "value": "Task {0}/{1}"
+    },
+    {
+      "name": "task_details",
+      "value": "Task details"
+    },
+    {
+      "name": "task_list",
+      "value": "Task list"
+    },
+    {
+      "name": "team_mode",
+      "value": "Team mode"
+    },
+    {
+      "name": "team_mode_off",
+      "value": "Team mode off"
+    },
+    {
+      "name": "team_mode_on",
+      "value": "Team mode on"
+    },
+    {
+      "name": "tencent_official_plugin",
+      "value": "Tencent official plugin"
+    },
+    {
+      "name": "terminal",
+      "value": "Terminal"
+    },
+    {
+      "name": "terminal_connection_failed",
+      "value": "Terminal connection failed: "
+    },
+    {
+      "name": "terminal_over_the_dsh_encrypted",
+      "value": "Terminal (over the DSH encrypted channel)"
+    },
+    {
+      "name": "test",
+      "value": "Test"
+    },
+    {
+      "name": "test_connection",
+      "value": "Test connection"
+    },
+    {
+      "name": "test_message_from_the_dsh_harmonyos",
+      "value": "Test message from the DSH HarmonyOS client"
+    },
+    {
+      "name": "test_passed",
+      "value": "Test passed "
+    },
+    {
+      "name": "test_push",
+      "value": "Test push"
+    },
+    {
+      "name": "testing",
+      "value": "Testing…"
+    },
+    {
+      "name": "the_agent_uses_the_same_browser_and",
+      "value": "The agent uses the same browser and cookies as you: sites you have signed in to here are already signed in for the agent. The agent's tool calls may need your approval in chat."
+    },
+    {
+      "name": "the_app_doesn_t_know_this_type_yet",
+      "value": "The app doesn't know this type yet: fill in key-value pairs per the plugin docs."
+    },
+    {
+      "name": "the_attachment_can_no_longer_be_read",
+      "value": "The attachment can no longer be read"
+    },
+    {
+      "name": "the_audit_log_records_only_time_site",
+      "value": "The audit log records only time, site, purpose and result, never passwords."
+    },
+    {
+      "name": "the_backend_follows_the_mobile_api",
+      "value": "The backend follows the mobile API contract of WNLUO/dsh-mobile-plugin; UI and interaction reference the community project "
+    },
+    {
+      "name": "the_backend_follows_the_mobile_api_2",
+      "value": "The backend follows the mobile API contract of WNLUO/dsh-mobile-plugin; UI and interaction reference the community project stlin256/DSH-Harmony (AGPL-3.0)"
+    },
+    {
+      "name": "the_computer_can_t_read_the_plugin",
+      "value": "The computer can't read the plugin marketplace list (needs internet access): "
+    },
+    {
+      "name": "the_computer_returned_no_text",
+      "value": "(the computer returned no text)"
+    },
+    {
+      "name": "the_configuration_was_changed",
+      "value": "The configuration was changed elsewhere and has been refreshed; please save again"
+    },
+    {
+      "name": "the_continuation_target_isn_t_online",
+      "value": "The continuation target isn't online right now (parent session not running); try again later"
+    },
+    {
+      "name": "the_current_dsh_hasn_t_loaded_the",
+      "value": "The current DSH hasn't loaded the official QQ plugin (or it's too old to have a config API); upgrade the plugin and restart DSH"
+    },
+    {
+      "name": "the_default_model_read_back_by_the",
+      "value": "The default model read back by the host didn't change after writing; tried to restore the original value. Please check the default model on the computer"
+    },
+    {
+      "name": "the_default_model_was_just_changed",
+      "value": "The default model was just changed elsewhere and has been refreshed; please choose again"
+    },
+    {
+      "name": "the_dsh_plugin_on_the_computer_doesn",
+      "value": "The DSH plugin on the computer doesn't support side questions yet (the host can't \"run a turn without writing it to the session\"). It will work here once the plugin is updated; for now ask in the session directly or start a new session."
+    },
+    {
+      "name": "the_extension_goes_through_the",
+      "value": "The extension goes through the encrypted preview pipe (host plugin /preview). Through a relay, the relay must allow WebSocket upgrades."
+    },
+    {
+      "name": "the_extension_is_installed_but_has",
+      "value": "The extension is installed but has no terminal module. Re-run on the server with --terminal (set the system user the terminal logs in as with --terminal-user; defaults to the user before sudo):"
+    },
+    {
+      "name": "the_extension_returned_no_pairing",
+      "value": "The extension returned no pairing token"
+    },
+    {
+      "name": "the_host_checks_regularly_and",
+      "value": "The host checks regularly and applies new versions automatically"
+    },
+    {
+      "name": "the_host_didn_t_reply_with_chunked",
+      "value": "The host didn't reply with chunked envelopes"
+    },
+    {
+      "name": "the_host_didn_t_return_the_new_view",
+      "value": "The host didn't return the new view of the setting"
+    },
+    {
+      "name": "the_host_didn_t_return_the_saved",
+      "value": "The host didn't return the saved channel"
+    },
+    {
+      "name": "the_host_gave_no_reason",
+      "value": "The host gave no reason"
+    },
+    {
+      "name": "the_host_has_no_global_default_new",
+      "value": "The host has no global default (new sessions use the host's own default)"
+    },
+    {
+      "name": "the_host_has_no_global_default_so",
+      "value": "The host has no global default, so the phone can't confirm where the write lands; set a default model once on the computer first"
+    },
+    {
+      "name": "the_host_hasn_t_detected_this",
+      "value": "The host hasn't detected this subagent's mode yet; its conversation can't be read for now"
+    },
+    {
+      "name": "the_host_is_missing_an_optional",
+      "value": "The host is missing an optional dependency for this channel (e.g. Feishu SDK); install it on the computer following the plugin README"
+    },
+    {
+      "name": "the_host_offered_no_editable_fields",
+      "value": "The host offered no editable fields, read-only: {0}"
+    },
+    {
+      "name": "the_host_plugins_management_api_is",
+      "value": "The host plugin's management API is newer than the app (v{0}); shown read-only. Please update the app."
+    },
+    {
+      "name": "the_host_returned_a_compressed",
+      "value": "The host returned a compressed envelope; decompression isn't implemented yet"
+    },
+    {
+      "name": "the_interval_must_be_a_number",
+      "value": "The interval must be a number greater than 0"
+    },
+    {
+      "name": "the_message_channels_plugin_is",
+      "value": "The message channels plugin is installed, but DSH failed to load it. Check DSH's startup log on the computer, or reinstall with the command below and restart DSH."
+    },
+    {
+      "name": "the_message_channels_plugin_is_2",
+      "value": "The message channels plugin is running on this DSH but isn't installed in the profile with the mobile plugin, so the phone can't reach it (service-unknown)."
+    },
+    {
+      "name": "the_message_channels_plugin_must_be",
+      "value": "The message channels plugin must be in the same DSH profile as the mobile plugin (not necessarily web: headless mobile hosts use mobile, the desktop app uses desktop)."
+    },
+    {
+      "name": "the_message_channels_plugin_needs_to",
+      "value": "The message channels plugin needs to be installed"
+    },
+    {
+      "name": "the_official_plugins_config_api_is",
+      "value": "The official plugin's config API is unavailable for now: "
+    },
+    {
+      "name": "the_official_qq_plugin_also_needs_to",
+      "value": "The official QQ plugin also needs to be installed"
+    },
+    {
+      "name": "the_official_qq_plugin_can_t_be",
+      "value": "The official QQ plugin can't be configured right now"
+    },
+    {
+      "name": "the_official_qq_plugin_is_loaded_but",
+      "value": "The official QQ plugin is loaded ({0}) but not bound yet."
+    },
+    {
+      "name": "the_other_paired_computers_are_not",
+      "value": "The other {0} paired computers are not affected."
+    },
+    {
+      "name": "the_page_failed_to_open_check_the",
+      "value": "The page failed to open; check the URL and network."
+    },
+    {
+      "name": "the_pairing_reply_is_missing",
+      "value": "The pairing reply is missing credential fields"
+    },
+    {
+      "name": "the_phone_can_t_pick_a_model",
+      "value": "The phone can't pick a model directly: the contract's schedule fields have no model; it comes from the chosen agent preset or the host default."
+    },
+    {
+      "name": "the_plugin_is_registered_but_its",
+      "value": "The plugin is registered but its management API doesn't respond: most likely DSH wasn't restarted after installing, or the daemon form isn't running."
+    },
+    {
+      "name": "the_plugin_is_running_but_isn_t",
+      "value": "The plugin is running but isn't registered with the phone"
+    },
+    {
+      "name": "the_prompt_can_be_at_most_4000",
+      "value": "The prompt can be at most 4000 characters"
+    },
+    {
+      "name": "the_prompt_can_t_be_empty",
+      "value": "The prompt can't be empty"
+    },
+    {
+      "name": "the_qr_code_has_no_instance_id_its",
+      "value": "The QR code has no instance ID; it's not a usable pairing code"
+    },
+    {
+      "name": "the_qr_code_has_no_usable_address",
+      "value": "The QR code has no usable address: configure the relay or LAN direct connection on the computer's plugin page, then generate a new QR code"
+    },
+    {
+      "name": "the_qr_code_has_no_valid_pairing",
+      "value": "The QR code has no valid pairing ticket"
+    },
+    {
+      "name": "the_remote_isn_t_github_so_stars_and",
+      "value": "The remote isn't GitHub, so stars and similar data aren't shown"
+    },
+    {
+      "name": "the_script_detects_apt_dnf_yum",
+      "value": "The script detects apt / dnf / yum (Debian, Ubuntu, CentOS/Rocky/Alma, openEuler, Huawei Cloud EulerOS; x86_64 / arm64) and installs Xvfb + "
+    },
+    {
+      "name": "the_script_keeps_existing_channels",
+      "value": "The script keeps existing channels and settings. After upgrading, restart DSH (for a mobile host's service e.g. sudo systemctl restart dsh-host), then tap refresh at the top right."
+    },
+    {
+      "name": "the_self_update_shell_changed",
+      "value": "The self-update shell changed: restart DSH on the computer to apply."
+    },
+    {
+      "name": "the_server_browser_goes_through_the",
+      "value": "The server browser goes through the preview pipe (host plugin /preview). Through a relay, the relay's nginx must allow WebSocket upgrades."
+    },
+    {
+      "name": "the_server_browser_is_installed_but",
+      "value": "The server browser is installed, but some services aren't running: "
+    },
+    {
+      "name": "the_server_browser_isn_t_running",
+      "value": "The server browser isn't running: fill_login needs it (extension --browser module). Credentials can still be saved."
+    },
+    {
+      "name": "the_server_browser_isn_t_running_on",
+      "value": "The server browser isn't running on the host yet (localhost:{0} not responding)."
+    },
+    {
+      "name": "the_server_has_no_extension",
+      "value": "The server has no extension installed (or can't be reached): only \"Phone only\" works for now and the agent can't use it. See the install command below."
+    },
+    {
+      "name": "the_server_plugin_needs_the_current",
+      "value": "The server plugin needs {0}+: the current message channels plugin is {1}, "
+    },
+    {
+      "name": "the_share_link_api_isn_t_open_to",
+      "value": "The share-link API isn't open to ordinary apps. Planned to be added the same way as Aliyun Drive."
+    },
+    {
+      "name": "the_token_refresh_token_live_only_in",
+      "value": "The token / refresh token live only in the extension's credential store on the server (encrypted, local only), not on the phone and never in the agent's conversation."
+    },
+    {
+      "name": "the_update_is_still_running_tap",
+      "value": "The update is still running; tap \"Refresh\" later to see the result"
+    },
+    {
+      "name": "the_web_ui_didn_t_open_the_current",
+      "value": "The web UI didn't open: the current connection route may not reach the computer's web port. Try \"Open in system browser\", or open the web UI on the computer."
+    },
+    {
+      "name": "the_web_ui_on_the_computer_is",
+      "value": "The web UI on the computer is unavailable right now ({0})."
+    },
+    {
+      "name": "theres_no_qq_scan_binding_or_appid",
+      "value": "There's no QQ scan binding or AppID / AppSecret entry API yet."
+    },
+    {
+      "name": "thinking",
+      "value": "Thinking"
+    },
+    {
+      "name": "thinking_2",
+      "value": "Thinking"
+    },
+    {
+      "name": "thinking_3",
+      "value": "Thinking…"
+    },
+    {
+      "name": "this_approval_has_timed_out_or_was",
+      "value": "This approval has timed out or was already handled"
+    },
+    {
+      "name": "this_branch_has_no_upstream_yet_push",
+      "value": "This branch has no upstream yet: push once on the computer to set up tracking"
+    },
+    {
+      "name": "this_channel_has_no_key_yet_set_on",
+      "value": "This channel has no key yet: set {0} on the computer, otherwise chats will fail authentication"
+    },
+    {
+      "name": "this_channel_is_managed_by_the",
+      "value": "This channel is managed by the official plugin; configure it on the computer following the official guide."
+    },
+    {
+      "name": "this_computer_doesn_t_have_the_agent",
+      "value": "This computer doesn't have the \"agent team\" capability"
+    },
+    {
+      "name": "this_computer_is_no_longer_in_the",
+      "value": "This computer is no longer in the list"
+    },
+    {
+      "name": "this_computers_credential_is_no",
+      "value": "This computer's credential is no longer valid. Switch to another one in \"Settings\", or pair this one again."
+    },
+    {
+      "name": "this_credential_will_be_deleted_from",
+      "value": "This credential will be deleted from both the phone and the server."
+    },
+    {
+      "name": "this_device_also_accepts_a_0_byte",
+      "value": "This device also accepts a 0-byte authTag"
+    },
+    {
+      "name": "this_disconnects_from_and_clears_its",
+      "value": "This disconnects from \"{0}\" and clears its session cache on this phone; you'll need to scan again on the computer afterwards."
+    },
+    {
+      "name": "this_field_is_required",
+      "value": "This field is required"
+    },
+    {
+      "name": "this_host_has_no_channels_yet_tap",
+      "value": "This host has no channels yet. Tap \"New channel\" to add one, or set one up on the computer first."
+    },
+    {
+      "name": "this_hosts_settings_aren_t_writable",
+      "value": "This host's settings aren't writable right now; the default model can only be viewed"
+    },
+    {
+      "name": "this_hosts_settings_have_no_mcp",
+      "value": "This host's settings have no mcp-manager (the MCP manager isn't loaded); run {0} on the server, then restart DSH."
+    },
+    {
+      "name": "this_is_a_write_operation_that",
+      "value": "{0} {1}\nThis is a write operation that changes DSH state on the computer. Send it?"
+    },
+    {
+      "name": "this_is_an_external_agent_the_host",
+      "value": "This is an external agent; the host doesn't provide its conversation"
+    },
+    {
+      "name": "this_isn_t_a_dsh_pairing_qr_code",
+      "value": "This isn't a DSH pairing QR code"
+    },
+    {
+      "name": "this_item_was_just_changed_elsewhere",
+      "value": "This item was just changed elsewhere and has been refreshed; please change it again"
+    },
+    {
+      "name": "this_message_hasn_t_been_sent_to_the",
+      "value": "This message hasn't been sent to the AI yet; once withdrawn it won't be sent."
+    },
+    {
+      "name": "this_model_is_already_in_the_list",
+      "value": "This model is already in the list"
+    },
+    {
+      "name": "this_phone_also_needs_write",
+      "value": "This phone also needs write permission (files.write) to change settings and approve."
+    },
+    {
+      "name": "this_phone_has_no_write_permission",
+      "value": "This phone has no \"write\" permission: change it to writable (files.write) in DSH device management on the computer and retry"
+    },
+    {
+      "name": "this_qr_code_has_expired_scan_again",
+      "value": "This QR code has expired; scan again"
+    },
+    {
+      "name": "this_qr_code_has_expired_scan_the",
+      "value": "This QR code has expired; scan the current QR code on the computer's panel again"
+    },
+    {
+      "name": "this_qr_codes_protocol_version_isn_t",
+      "value": "This QR code's protocol version isn't supported; generate a new one on the computer"
+    },
+    {
+      "name": "this_servers_extension_is_already",
+      "value": "This server's extension is already paired with another phone (or this phone before a reinstall). For safety, clear the pairing on the server before connecting:"
+    },
+    {
+      "name": "this_subagent_is_unavailable_for_now",
+      "value": "This subagent is unavailable for now"
+    },
+    {
+      "name": "this_subagents_record_is_corrupted",
+      "value": "This subagent's record is corrupted"
+    },
+    {
+      "name": "this_task_was_just_changed_elsewhere",
+      "value": "This task was just changed elsewhere: go back to the list, refresh, then edit again"
+    },
+    {
+      "name": "this_url_returned_no_model_list_you",
+      "value": "This URL returned no model list; you can add model ids manually"
+    },
+    {
+      "name": "this_wechat_is_bound_to_another_host",
+      "value": "This WeChat is bound to another host"
+    },
+    {
+      "name": "this_workspace_isn_t_a_git",
+      "value": "This workspace isn't a Git repository"
+    },
+    {
+      "name": "tick_at_least_1_model_fetch_the",
+      "value": "Tick at least 1 model (fetch the model list first or add one manually)"
+    },
+    {
+      "name": "tick_only_the_repos_and_permissions",
+      "value": "tick only the repos and permissions you need: Contents / Issues / Pull requests read or read-write)."
+    },
+    {
+      "name": "time_zone_iana_e_g_asia_shanghai",
+      "value": "Time zone (IANA), e.g. Asia/Shanghai"
+    },
+    {
+      "name": "timed_out",
+      "value": "Timed out"
+    },
+    {
+      "name": "to_connect_to_this_computer_again",
+      "value": "To connect to this computer again later you'll need to scan and pair again."
+    },
+    {
+      "name": "too_many_failed_attempts_temporarily",
+      "value": "Too many failed attempts; temporarily locked by the system, try again later"
+    },
+    {
+      "name": "too_many_files_in_the_repo_stats",
+      "value": "Too many files in the repo; stats cover only part of it"
+    },
+    {
+      "name": "too_many_items_in_the_folder_only",
+      "value": "Too many items in the folder, only the first part is shown"
+    },
+    {
+      "name": "tool_call",
+      "value": "Tool call"
+    },
+    {
+      "name": "tool_requests_elevated_execution",
+      "value": "Tool \"{0}\" requests elevated execution"
+    },
+    {
+      "name": "tools",
+      "value": "Tools"
+    },
+    {
+      "name": "totp_secret_optional_base32_or",
+      "value": "TOTP secret (optional, Base32 or otpauth://)"
+    },
+    {
+      "name": "tracking",
+      "value": "Tracking "
+    },
+    {
+      "name": "troubleshooting",
+      "value": "#troubleshooting"
+    },
+    {
+      "name": "troubleshooting_2",
+      "value": "Troubleshooting"
+    },
+    {
+      "name": "turn_failed",
+      "value": "Turn failed"
+    },
+    {
+      "name": "turn_failed_2",
+      "value": "Turn failed: {0}"
+    },
+    {
+      "name": "turn_stopped",
+      "value": "Turn stopped"
+    },
+    {
+      "name": "turn_summary_turn",
+      "value": "Turn summary · turn {0}"
+    },
+    {
+      "name": "txt",
+      "value": "{0}: {1}…"
+    },
+    {
+      "name": "types_supported_by_the_host",
+      "value": "Types supported by the host"
+    },
+    {
+      "name": "unavailable",
+      "value": "Unavailable"
+    },
+    {
+      "name": "unbind",
+      "value": "Unbind"
+    },
+    {
+      "name": "unbind_qq_bot",
+      "value": "Unbind QQ bot"
+    },
+    {
+      "name": "unbound",
+      "value": "Unbound"
+    },
+    {
+      "name": "unfinished",
+      "value": "Unfinished"
+    },
+    {
+      "name": "uninstall",
+      "value": "Uninstall"
+    },
+    {
+      "name": "uninstall_failed",
+      "value": "Uninstall failed: "
+    },
+    {
+      "name": "uninstall_its_fully_removed_the_next",
+      "value": "Uninstall \"{0}\"? It's fully removed the next time DSH starts on the computer, and features that depend on it will stop working."
+    },
+    {
+      "name": "uninstall_plugin",
+      "value": "Uninstall plugin"
+    },
+    {
+      "name": "uninstalling",
+      "value": "Uninstalling"
+    },
+    {
+      "name": "uninstalling_2",
+      "value": "Uninstalling…"
+    },
+    {
+      "name": "unknown",
+      "value": "Unknown"
+    },
+    {
+      "name": "unknown_reason",
+      "value": "Unknown reason"
+    },
+    {
+      "name": "unknown_type",
+      "value": "Unknown type"
+    },
+    {
+      "name": "unknown_version",
+      "value": "Unknown version"
+    },
+    {
+      "name": "unnamed_computer",
+      "value": "Unnamed computer"
+    },
+    {
+      "name": "unpin",
+      "value": "Unpin"
+    },
+    {
+      "name": "unstage",
+      "value": "Unstage"
+    },
+    {
+      "name": "unstage_all",
+      "value": "Unstage all"
+    },
+    {
+      "name": "unstage_all_staged_files_the_changes",
+      "value": "Unstage all {0} staged files? (the changes themselves are kept)"
+    },
+    {
+      "name": "unstaged",
+      "value": "Unstaged"
+    },
+    {
+      "name": "unsupported",
+      "value": "Unsupported"
+    },
+    {
+      "name": "untitled",
+      "value": "(untitled)"
+    },
+    {
+      "name": "untitled_2",
+      "value": "Untitled"
+    },
+    {
+      "name": "untitled_session",
+      "value": "(untitled session)"
+    },
+    {
+      "name": "up_down_sig_all_correct",
+      "value": "up/down/sig all correct"
+    },
+    {
+      "name": "update_check_failed",
+      "value": "Update check failed: "
+    },
+    {
+      "name": "update_failed",
+      "value": "Update failed: "
+    },
+    {
+      "name": "update_failed_see_the_card_for",
+      "value": "Update failed; see the card for details"
+    },
+    {
+      "name": "update_finished",
+      "value": "Update finished"
+    },
+    {
+      "name": "update_host_plugin_now",
+      "value": "Update host plugin now"
+    },
+    {
+      "name": "update_now",
+      "value": "Update now"
+    },
+    {
+      "name": "update_task_status",
+      "value": "Update task status"
+    },
+    {
+      "name": "update_the_plugin_that_carries_this",
+      "value": "Update the plugin that carries this app's connection on the computer to {0}? The connection may drop briefly during the update, "
+    },
+    {
+      "name": "updated",
+      "value": "Updated"
+    },
+    {
+      "name": "updated_2",
+      "value": "Updated"
+    },
+    {
+      "name": "updated_3",
+      "value": "Updated {0}:{1}"
+    },
+    {
+      "name": "updated_addresses",
+      "value": "Updated, {0} addresses"
+    },
+    {
+      "name": "updating",
+      "value": "Updating {0}…"
+    },
+    {
+      "name": "updating_2",
+      "value": "Updating…"
+    },
+    {
+      "name": "updating_3",
+      "value": "Updating…"
+    },
+    {
+      "name": "updating_connection_briefly",
+      "value": "Updating (connection briefly interrupted, still waiting)…"
+    },
+    {
+      "name": "upgrade_dsh_and_the_mobile_plugin_on",
+      "value": ". Upgrade DSH and the mobile plugin on the computer to the latest and retry; until then this is view-only."
+    },
+    {
+      "name": "upgrade_to_with_the_command_below_it",
+      "value": "Upgrade to {0} with the command below (it installs into the right profile and registers automatically), then restart DSH."
+    },
+    {
+      "name": "upload_failed",
+      "value": "Upload failed"
+    },
+    {
+      "name": "upload_start_returned_no_uploadid",
+      "value": "Upload start returned no uploadId"
+    },
+    {
+      "name": "upload_to_this_folder",
+      "value": "⬆ Upload to this folder"
+    },
+    {
+      "name": "uploaded",
+      "value": "Uploaded {0}"
+    },
+    {
+      "name": "uploading",
+      "value": "Uploading {0} ({1} / {2})"
+    },
+    {
+      "name": "uploading_2",
+      "value": "Uploading {0}…"
+    },
+    {
+      "name": "url_updated_to_the_one_that_worked",
+      "value": "URL updated to the one that worked (with /v1)"
+    },
+    {
+      "name": "use_the_browser_tool_to_sign_up_at",
+      "value": "Use the browser tool to sign up at https://example.com (username xxx, email xxx). When you hit a captcha or SMS verification, stop and tell me; I'll handle it in the phone's \"Server browser\" and say \"continue\"."
+    },
+    {
+      "name": "use_the_computer_when_it_supports",
+      "value": "Use the computer when it supports speech transcription, otherwise the phone's speech recognition"
+    },
+    {
+      "name": "use_the_phones_own_speech",
+      "value": "Use the phone's own speech recognition, without the computer"
+    },
+    {
+      "name": "use_the_server_browser_browser_tool",
+      "value": "Use the server browser (browser tool) to open https://news.ycombinator.com and put the top 10 titles and links in a table."
+    },
+    {
+      "name": "user_base_file_all_read_file_all",
+      "value": "user:base, file:all:read, file:all:write (sharing also needs file:share:write). With only the App ID, PKCE QR sign-in is used; you can also fill in the App Secret."
+    },
+    {
+      "name": "username_email",
+      "value": "Username / email"
+    },
+    {
+      "name": "uses_the_official_plugin_tap_for",
+      "value": "Uses the official plugin; tap for install steps"
+    },
+    {
+      "name": "usually_leave_empty",
+      "value": "Usually leave empty"
+    },
+    {
+      "name": "valid_until",
+      "value": "Valid until "
+    },
+    {
+      "name": "value",
+      "value": "Value"
+    },
+    {
+      "name": "verification_cancelled",
+      "value": "Verification cancelled"
+    },
+    {
+      "name": "verify_to_view",
+      "value": "Verify to view"
+    },
+    {
+      "name": "version",
+      "value": "Version"
+    },
+    {
+      "name": "version_protocol_dsh_mobile_v2_end",
+      "value": "Version {0} · protocol dsh-mobile v2 (end-to-end encrypted envelope)"
+    },
+    {
+      "name": "version_resolution",
+      "value": "Version {0} · resolution {1}"
+    },
+    {
+      "name": "view",
+      "value": "View"
+    },
+    {
+      "name": "view_and_control_over_the_dsh",
+      "value": "View and control over the DSH encrypted channel"
+    },
+    {
+      "name": "view_details",
+      "value": "View details"
+    },
+    {
+      "name": "view_full_plan",
+      "value": "View full plan"
+    },
+    {
+      "name": "view_or_edit_credentials_for",
+      "value": "View or edit credentials for {0}"
+    },
+    {
+      "name": "view_subagent_step_details_on_the",
+      "value": "View subagent step details on the computer"
+    },
+    {
+      "name": "view_vnc_127_0_0_1_5900",
+      "value": "View (VNC 127.0.0.1:5900): {0}{1}"
+    },
+    {
+      "name": "viewer_page_failed_to_load",
+      "value": "Viewer page failed to load: "
+    },
+    {
+      "name": "vnc_password_set",
+      "value": " · VNC password set"
+    },
+    {
+      "name": "voice_host_failed",
+      "value": "Computer recognition failed: {0} (you can switch to phone recognition in Settings)"
+    },
+    {
+      "name": "voice_host_transcribing",
+      "value": "Computer is transcribing…"
+    },
+    {
+      "name": "voice_host_unavailable_fallback",
+      "value": "DSH on the computer has no speech recognition service; using phone recognition"
+    },
+    {
+      "name": "voice_input",
+      "value": "Voice input"
+    },
+    {
+      "name": "voice_mic_open_failed",
+      "value": "Can't open the microphone"
+    },
+    {
+      "name": "voice_need_mic",
+      "value": "Microphone permission is required for voice input (enable it in system settings)"
+    },
+    {
+      "name": "voice_no_text",
+      "value": "No text recognized"
+    },
+    {
+      "name": "voice_phone_error",
+      "value": "Phone recognition error: {0}"
+    },
+    {
+      "name": "voice_phone_finishing",
+      "value": "Recognizing…"
+    },
+    {
+      "name": "voice_phone_unavailable",
+      "value": "Speech recognition is not available on this phone"
+    },
+    {
+      "name": "voice_recording_host",
+      "value": "Recording {0}s / {1}s (computer) · tap again to stop"
+    },
+    {
+      "name": "voice_recording_phone",
+      "value": "Listening {0}s (phone) · tap again to stop"
+    },
+    {
+      "name": "voice_too_short",
+      "value": "Recording too short"
+    },
+    {
+      "name": "w",
+      "value": "W"
+    },
+    {
+      "name": "waiting_for_scan",
+      "value": "Waiting for scan"
+    },
+    {
+      "name": "wc",
+      "value": "WC"
+    },
+    {
+      "name": "web_search",
+      "value": "Web search"
+    },
+    {
+      "name": "web_ui",
+      "value": "Web UI"
+    },
+    {
+      "name": "web_ui_browser",
+      "value": "Web UI / browser"
+    },
+    {
+      "name": "wechat_24_hour_window_expired",
+      "value": "WeChat 24-hour window expired: replies and pushes will fail. Send ClawBot a message in WeChat to reopen it."
+    },
+    {
+      "name": "wechat_24_hour_window_expired_send",
+      "value": "WeChat 24-hour window expired: send ClawBot a message in WeChat first, then push"
+    },
+    {
+      "name": "wechat_clawbot",
+      "value": "WeChat ClawBot"
+    },
+    {
+      "name": "wecom",
+      "value": "WeCom"
+    },
+    {
+      "name": "wecom_feishu_wechat_dingtalk",
+      "value": "WeCom / Feishu / WeChat / DingTalk / Telegram / QQ"
+    },
+    {
+      "name": "welcome_message_when_entering_a",
+      "value": "Welcome message when entering a session"
+    },
+    {
+      "name": "what_was_done",
+      "value": "What was done"
+    },
+    {
+      "name": "what_was_seen",
+      "value": "What was seen"
+    },
+    {
+      "name": "when_a_session_in_im_wants_to_run_a",
+      "value": "When a session in IM wants to run a tool that needs approval, it shows up here; you can also reply approve / reject directly in IM."
+    },
+    {
+      "name": "when_on_the_ai_in_this_session_can",
+      "value": "When on, the AI in this session can form several subagents to split the work (needs the \"agent team\" capability in DSH on the computer; only the main session can switch)."
+    },
+    {
+      "name": "when_the_agent_calls_fill_login_with",
+      "value": "When the agent calls fill_login with a \"phone-only\" credential, the request appears here (refreshes every 3 s). Once approved, the password is sent once through the end-to-end encrypted pipe, "
+    },
+    {
+      "name": "when_the_mobile_plugin_lives_outside",
+      "value": "When the mobile plugin lives outside the profile (e.g. /opt/dsh-mobile), the script reads the service's DSH_MOBILE_PROFILE_NODE_MODULES and installs into that profile."
+    },
+    {
+      "name": "while_the_app_is_in_the_foreground",
+      "value": "While the app is in the foreground, any session that needs approval shows a popup (except the one you are viewing)"
+    },
+    {
+      "name": "who_can_chat",
+      "value": "Who can chat"
+    },
+    {
+      "name": "with_only_dsh_and_the_mobile_plugin",
+      "value": "With only DSH and the mobile plugin: sessions, files, workspaces and Git, plugins, model channels, schedules and host settings all work."
+    },
+    {
+      "name": "withdraw",
+      "value": "Withdraw"
+    },
+    {
+      "name": "withdraw_queued_message",
+      "value": "Withdraw queued message"
+    },
+    {
+      "name": "withdrawn",
+      "value": "Withdrawn"
+    },
+    {
+      "name": "without_root_pure_node_modules_only",
+      "value": "Without root (pure Node modules only, runs as the current user):"
+    },
+    {
+      "name": "working",
+      "value": "Working…"
+    },
+    {
+      "name": "working_folder_new_sessions_open",
+      "value": "Working folder (new sessions open here)"
+    },
+    {
+      "name": "working_tree_clean_no_uncommitted",
+      "value": "Working tree clean, no uncommitted changes"
+    },
+    {
+      "name": "workspace",
+      "value": "Workspace"
+    },
+    {
+      "name": "workspace_list",
+      "value": "Workspace list"
+    },
+    {
+      "name": "workspaces_and_git",
+      "value": "Workspaces and Git"
+    },
+    {
+      "name": "write",
+      "value": "Write"
+    },
+    {
+      "name": "write_a_commit_message_first",
+      "value": "Write a commit message first"
+    },
+    {
+      "name": "write_operation_changes_dsh_state_on",
+      "value": "Write operation: changes DSH state on the computer. You'll be asked to confirm before sending; check path and body."
+    },
+    {
+      "name": "wrong_qr_ticket_length_scan_again",
+      "value": "Wrong QR ticket length, scan again"
+    },
+    {
+      "name": "y",
+      "value": "Y"
+    },
+    {
+      "name": "you_can_also_install_the_plugin_form",
+      "value": "You can also install the plugin form by spec on the \"Plugins\" page of DSH web (no root needed, but the credential store shares the agent's system user, so isolation is weaker):"
+    },
+    {
+      "name": "yuanbao_bot",
+      "value": "Yuanbao Bot"
+    }
+  ]
+}

@@ -21,6 +21,7 @@ import {
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { formatTime, openLinkOrCopy } from '../common/Util';
 import { CmdBox, EmptyState, InfoBanner, KindBadge, PageHeader, SectionTitle, StatusChip, Tag } from '../components/Ui';
+import { T, TF } from '../common/I18n';
 
 interface TabItem {
   index: number;
@@ -152,15 +153,15 @@ struct MsgChannelsPage {
   private subtitle(): string {
     const i: ChannelsInfo | null = this.info();
     if (!i) {
-      return '企业微信 / 飞书 / 微信 / 钉钉 / Telegram / QQ';
+      return T('wecom_feishu_wechat_dingtalk');
     }
     return `dsh-mobile-channels v${i.version}` + (i.mode ? ` · ${i.mode}` : '');
   }
 
   private tabs(): TabItem[] {
-    const a: TabItem = { index: 0, label: `通道 ${this.channels.length}` };
-    const b: TabItem = { index: 1, label: '待审批' + (this.pending.length > 0 ? ` ${this.pending.length}` : '') };
-    const c: TabItem = { index: 2, label: '日志' };
+    const a: TabItem = { index: 0, label: TF('channel_2', this.channels.length) };
+    const b: TabItem = { index: 1, label: T('awaiting_approval') + (this.pending.length > 0 ? ` ${this.pending.length}` : '') };
+    const c: TabItem = { index: 2, label: T('logs') };
     return [a, b, c];
   }
 
@@ -197,7 +198,7 @@ struct MsgChannelsPage {
     this.setBusy(a.id, true);
     try {
       await this.mc.decide(a.id, ok);
-      promptAction.showToast({ message: ok ? '已同意' : '已拒绝' });
+      promptAction.showToast({ message: ok ? T('approved_2') : T('rejected') });
     } catch (e) {
       promptAction.showToast({ message: mcErrText(e as Object) });
     }
@@ -215,15 +216,15 @@ struct MsgChannelsPage {
 
   private loginText(k: ChannelKind): string {
     if (kindExternal(k)) {
-      return '使用官方插件，点开看安装方法';
+      return T('uses_the_official_plugin_tap_for');
     }
     if (k.login === 'qr') {
-      return '手机扫码绑定';
+      return T('bind_by_scanning_with_phone');
     }
     if (k.login === 'both') {
-      return '扫码创建，或填写凭据';
+      return T('scan_to_create_or_enter_credentials');
     }
-    return '填写开放平台凭据';
+    return T('enter_open_platform_credentials');
   }
 
   private pickType(k: ChannelKind): void {
@@ -314,15 +315,15 @@ struct MsgChannelsPage {
     const q: Record<string, Object> | null = this.qqRow();
     const st: string = jStr(q, 'state');
     if (i && !infoQqApi(i) && q !== null && st !== 'not-installed') {
-      const c: StateChip = { text: '需升级插件', tone: 'bad' };
+      const c: StateChip = { text: T('plugin_upgrade_needed'), tone: 'bad' };
       return c;
     }
     if (st === 'needs-config') {
-      const c: StateChip = { text: '去绑定', tone: 'neutral' };
+      const c: StateChip = { text: T('bind'), tone: 'neutral' };
       return c;
     }
     if (!st) {
-      const c: StateChip = { text: '查看', tone: 'neutral' };
+      const c: StateChip = { text: T('view'), tone: 'neutral' };
       return c;
     }
     return qqStateChip(st);
@@ -336,63 +337,63 @@ struct MsgChannelsPage {
       return 'App';
     }
     if (d.startsWith('im:')) {
-      return 'IM 里';
+      return T('in_im');
     }
     if (d === 'timeout') {
-      return '超时';
+      return T('timed_out');
     }
     return d;
   }
 
   private outcomeChip(o: string): StateChip {
     if (o === 'allowed-once') {
-      const c: StateChip = { text: '已同意', tone: 'ok' };
+      const c: StateChip = { text: T('approved_2'), tone: 'ok' };
       return c;
     }
     if (o === 'rejected') {
-      const c: StateChip = { text: '已拒绝', tone: 'bad' };
+      const c: StateChip = { text: T('rejected'), tone: 'bad' };
       return c;
     }
-    const c: StateChip = { text: '已取消', tone: 'neutral' };
+    const c: StateChip = { text: T('cancelled'), tone: 'neutral' };
     return c;
   }
 
   private guideTitle(p: ChannelsProbe): string {
     if (p.kind === 'not-running') {
-      return '消息通道插件未运行';
+      return T('message_channels_plugin_not_running');
     }
     if (p.presence === 'loaded') {
-      return '插件已运行，但没有登记到手机';
+      return T('the_plugin_is_running_but_isn_t');
     }
     if (p.presence === 'failed') {
-      return '消息通道插件加载失败';
+      return T('message_channels_plugin_failed_to');
     }
-    return '需要安装消息通道插件';
+    return T('the_message_channels_plugin_needs_to');
   }
 
   private guideText(p: ChannelsProbe): string {
     if (p.kind === 'not-running') {
-      return '插件已经登记，但管理接口没有响应：多半是装好后还没重启 DSH，或守护进程形态没在运行。';
+      return T('the_plugin_is_registered_but_its');
     }
     if (p.presence === 'loaded') {
-      return `消息通道插件已经在这台 DSH 上运行，但没装在移动端插件所在的 profile，所以手机访问不到（service-unknown）。` +
-        `用下面的命令升级到 ${MC_PLUGIN_VERSION}（会装进正确的 profile，并能自动登记），再重启 DSH。`;
+      return T('the_message_channels_plugin_is_2') +
+        TF('upgrade_to_with_the_command_below_it', MC_PLUGIN_VERSION);
     }
     if (p.presence === 'failed') {
-      return '消息通道插件装上了，但 DSH 加载它失败。请看电脑上 DSH 的启动日志，或用下面的命令重装后重启 DSH。';
+      return T('the_message_channels_plugin_is');
     }
-    return '让企业微信、飞书、微信 ClawBot、钉钉、Telegram、QQ 的消息进 DSH 会话，回复自动回推；审批也能在 IM 里点。';
+    return T('bring_messages_from_wecom_feishu');
   }
 
   private presenceText(p: ChannelsProbe): string {
     if (p.presence === 'loaded') {
-      return '；运行中插件清单里有 dsh-mobile-channels';
+      return T('dsh_mobile_channels_is_in_the');
     }
     if (p.presence === 'absent') {
-      return '；运行中插件清单里没有 dsh-mobile-channels';
+      return T('dsh_mobile_channels_is_not_in_the');
     }
     if (p.presence === 'failed') {
-      return '；dsh-mobile-channels 加载失败';
+      return T('dsh_mobile_channels_failed_to_load');
     }
     return '';
   }
@@ -412,23 +413,23 @@ struct MsgChannelsPage {
     Column() {
       EmptyState({ glyph: '✉', title: this.guideTitle(this.probeNow()), text: this.guideText(this.probeNow()) })
       if (this.probeNow().kind === 'not-running') {
-        SectionTitle({ text: '在 DSH 所在电脑上重启 DSH' })
-        Text('用你平时启动 DSH 的方式重启（例如 dsh web，或移动宿主的服务 sudo systemctl restart dsh-host）。' +
-          '守护进程形态请检查 systemctl --user status dsh-mobile-channels。')
+        SectionTitle({ text: T('restart_dsh_on_the_computer_where_it') })
+        Text(T('restart_dsh_the_way_you_usually') +
+          T('for_the_daemon_form_check_systemctl'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.text_secondary'))
           .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE })
       }
-      SectionTitle({ text: '在 DSH 所在电脑上执行（自动识别 profile）' })
+      SectionTitle({ text: T('run_on_the_computer_where_dsh_runs_3') })
       CmdBox({ cmd: MC_INSTALL_COMMAND })
-      Text('以运行 DSH 的普通用户执行（不要 sudo）。脚本会找出装了移动端插件的 profile 和正在运行的 profile 并装进去。' +
-        '装好后用你平时的方式重启 DSH，再回到这里点「重新检测」。')
+      Text(T('run_as_the_normal_user_that_runs_dsh') +
+        T('after_installing_restart_dsh_the_way'))
         .fontSize(FontSize.CAPTION)
         .fontColor($r('app.color.text_tertiary'))
         .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.XS })
-      SectionTitle({ text: this.probeNow().profile ? `或手动装进这台 DSH 的 profile：${this.probeNow().profile}` : '或手动装进移动端插件所在的 profile' })
+      SectionTitle({ text: this.probeNow().profile ? TF('or_install_manually_into_this_dshs', this.probeNow().profile) : T('or_install_manually_into_the_profile') })
       if (!this.probeNow().profile) {
-        Text('先查移动端插件装在哪个 profile（输出里 profiles/ 后面那一段就是名字）：')
+        Text(T('first_find_which_profile_has_the'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE })
@@ -436,30 +437,30 @@ struct MsgChannelsPage {
       }
       CmdBox({ cmd: mcManualCommand(this.probeNow().profile) })
       InfoBanner({
-        text: '消息通道插件要和移动端插件装在同一个 DSH profile（不一定是 web：无头移动宿主用 mobile，桌面版用 desktop）。' +
-          '这台手机还要有写权限（files.write）才能改配置、审批。',
+        text: T('the_message_channels_plugin_must_be') +
+          T('this_phone_also_needs_write'),
         tone: 'info'
       })
       Row({ space: Space.S }) {
-        Button('重新检测')
+        Button(T('check_again'))
           .fontSize(FontSize.ROW)
           .backgroundColor($r('app.color.accent'))
           .fontColor($r('app.color.text_on_accent'))
           .onClick(() => {
             void this.load(false);
           })
-        Button('排错说明')
+        Button(T('troubleshooting_2'))
           .fontSize(FontSize.ROW)
           .backgroundColor($r('app.color.accent_surface'))
           .fontColor($r('app.color.accent'))
           .onClick(() => {
-            openLinkOrCopy(this.ctx(), MC_REPO_URL + '#排错');
+            openLinkOrCopy(this.ctx(), MC_REPO_URL + T('troubleshooting'));
           })
       }
       .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
       .width('100%')
       if (this.probeNow().detail) {
-        Text('探测结果：' + this.probeNow().detail + this.presenceText(this.probeNow()))
+        Text(T('probe_result') + this.probeNow().detail + this.presenceText(this.probeNow()))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.S, bottom: Space.XXL })
@@ -517,10 +518,10 @@ struct MsgChannelsPage {
       Row({ space: Space.S }) {
         StatusChip({ text: this.chipFor(c).text, tone: this.chipFor(c).tone })
         if (c.window === 'closed') {
-          StatusChip({ text: '24h 窗口已过', tone: 'bad' })
+          StatusChip({ text: T('n_24h_window_expired'), tone: 'bad' })
         }
         Blank()
-        Text(`↓${c.countIn}  ↑${c.countOut}` + (c.countErr > 0 ? `  ⚠${c.countErr}` : '') + `  · ${c.sessions} 个会话`)
+        Text(`↓${c.countIn}  ↑${c.countOut}` + (c.countErr > 0 ? `  ⚠${c.countErr}` : '') + TF('sessions', c.sessions))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
       }
@@ -551,8 +552,8 @@ struct MsgChannelsPage {
     Row() {
       KindBadge({ kind: 'qq', size: 44 })
       Column() {
-        Text('QQ 机器人').fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
-        Text('腾讯官方插件' + (jStr(this.qqRow(), 'version') ? ' · ' + jStr(this.qqRow(), 'version') : ''))
+        Text(T('qq_bot')).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium).fontColor($r('app.color.text_primary'))
+        Text(T('tencent_official_plugin') + (jStr(this.qqRow(), 'version') ? ' · ' + jStr(this.qqRow(), 'version') : ''))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
       }
@@ -576,14 +577,14 @@ struct MsgChannelsPage {
   channelList() {
     Column() {
       if (this.readOnly()) {
-        InfoBanner({ text: `宿主插件的管理接口比 App 新（v${this.info() ? this.info()!.apiVersion : 0}），只读显示；请升级 App。`, tone: 'warn' })
+        InfoBanner({ text: TF('the_host_plugins_management_api_is', this.info() ? this.info()!.apiVersion : 0), tone: 'warn' })
       }
       if (this.channels.length === 0) {
-        EmptyState({ glyph: '✉', title: '还没有通道', text: '点右上角「添加」，选择企业微信、飞书、微信 ClawBot 等。' })
+        EmptyState({ glyph: '✉', title: T('no_channels_yet'), text: T('tap_add_at_the_top_right_and_choose') })
         if (this.showQqRow()) {
           this.qqCard()
         }
-        SectionTitle({ text: '宿主支持的类型' })
+        SectionTitle({ text: T('types_supported_by_the_host') })
         Column() {
           ForEach(this.info() ? this.info()!.kinds : [], (k: ChannelKind, i: number) => {
             Column() {
@@ -628,8 +629,8 @@ struct MsgChannelsPage {
     Column() {
       if (this.pending.length === 0) {
         EmptyState({
-          glyph: '✓', title: '没有待审批',
-          text: 'IM 里的会话要执行需审批的工具时会出现在这里，也可以直接在 IM 里回复同意 / 拒绝。'
+          glyph: '✓', title: T('nothing_to_approve'),
+          text: T('when_a_session_in_im_wants_to_run_a')
         })
       }
       ForEach(this.pending, (a: ChannelApproval) => {
@@ -637,7 +638,7 @@ struct MsgChannelsPage {
           Row() {
             KindBadge({ kind: this.channelKindOf(a.channelId), size: 36 })
             Column() {
-              Text(a.toolName ? a.toolName : '工具调用')
+              Text(a.toolName ? a.toolName : T('tool_call'))
                 .fontSize(FontSize.ROW)
                 .fontFamily(MONO_FONT)
                 .fontColor($r('app.color.text_primary'))
@@ -649,7 +650,7 @@ struct MsgChannelsPage {
             .layoutWeight(1)
             .margin({ left: Space.S })
             if (a.expiresAt > 0) {
-              Text('到期 ' + formatTime(a.expiresAt)).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+              Text(T('expires') + formatTime(a.expiresAt)).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
             }
           }
           .width('100%')
@@ -668,7 +669,7 @@ struct MsgChannelsPage {
           }
           Row({ space: Space.S }) {
             Blank()
-            Button('拒绝')
+            Button(T('reject'))
               .fontSize(FontSize.ROW)
               .enabled(!this.isBusy(a.id))
               .backgroundColor($r('app.color.danger_surface'))
@@ -676,7 +677,7 @@ struct MsgChannelsPage {
               .onClick(() => {
                 void this.decide(a, false);
               })
-            Button('同意')
+            Button(T('approve_2'))
               .fontSize(FontSize.ROW)
               .enabled(!this.isBusy(a.id))
               .backgroundColor($r('app.color.accent'))
@@ -695,7 +696,7 @@ struct MsgChannelsPage {
         .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.XS, bottom: Space.XS })
       }, (a: ChannelApproval) => a.id + this.isBusy(a.id))
       if (this.recent.length > 0) {
-        SectionTitle({ text: '最近已处理' })
+        SectionTitle({ text: T('recently_handled') })
         Column() {
           ForEach(this.recent.slice(0, 20), (a: ChannelApproval, i: number) => {
             Column() {
@@ -771,9 +772,9 @@ struct MsgChannelsPage {
       if (!this.logsLoaded) {
         LoadingProgress().width(32).height(32).margin({ top: Space.XXL })
       } else if (this.logs.length === 0) {
-        EmptyState({ glyph: '≡', title: '还没有日志', text: '' })
+        EmptyState({ glyph: '≡', title: T('no_logs_yet'), text: '' })
       } else {
-        Text('凭据字段已由插件打码。最新在上。')
+        Text(T('credential_fields_are_masked_by_the'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_tertiary'))
           .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.S, bottom: Space.XS })
@@ -802,7 +803,7 @@ struct MsgChannelsPage {
   addPanel() {
     Column() {
       Column() {
-        Text(this.pickKind ? kindLabel(this.pickKind.kind, this.pickKind.label) : '选择通道类型')
+        Text(this.pickKind ? kindLabel(this.pickKind.kind, this.pickKind.label) : T('choose_channel_type'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
@@ -840,12 +841,12 @@ struct MsgChannelsPage {
             .fontColor($r('app.color.text_secondary'))
             .margin({ top: Space.S })
             .width('100%')
-          TextInput({ text: this.newLabel, placeholder: '名称' })
+          TextInput({ text: this.newLabel, placeholder: T('name') })
             .margin({ top: Space.M })
             .onChange((v: string) => {
               this.newLabel = v;
             })
-          Text('创建后在详情页填写凭据或扫码。')
+          Text(T('after_creating_fill_in_credentials'))
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
             .margin({ top: Space.XS })
@@ -853,7 +854,7 @@ struct MsgChannelsPage {
         }
         Row({ space: Space.S }) {
           Blank()
-          Button(this.pickKind ? '上一步' : '取消')
+          Button(this.pickKind ? T('back_2') : T('cancel'))
             .fontSize(FontSize.ROW)
             .enabled(!this.creating)
             .backgroundColor($r('app.color.field'))
@@ -866,7 +867,7 @@ struct MsgChannelsPage {
               }
             })
           if (this.pickKind) {
-            Button(this.creating ? '创建中…' : '创建')
+            Button(this.creating ? T('creating') : T('create'))
               .fontSize(FontSize.ROW)
               .enabled(!this.creating)
               .backgroundColor($r('app.color.accent'))
@@ -940,7 +941,7 @@ struct MsgChannelsPage {
         .margin({ top: Space.M })
         Row() {
           Blank()
-          Button('关闭')
+          Button(T('close'))
             .fontSize(FontSize.ROW)
             .backgroundColor($r('app.color.field'))
             .fontColor($r('app.color.text_primary'))
@@ -969,8 +970,8 @@ struct MsgChannelsPage {
     Stack() {
       Column() {
         PageHeader({
-          title: '消息通道', subtitle: this.subtitle(),
-          actionText: this.probe && this.probe.kind === 'ready' && this.tab === 0 && !this.readOnly() ? '添加' : '刷新',
+          title: T('message_channels'), subtitle: this.subtitle(),
+          actionText: this.probe && this.probe.kind === 'ready' && this.tab === 0 && !this.readOnly() ? T('add') : T('refresh'),
           onBack: () => {
             router.back();
           },
@@ -989,8 +990,8 @@ struct MsgChannelsPage {
         if (this.probe && this.probe.kind === 'ready') {
           if (this.info() && infoStandby(this.info()!)) {
             InfoBanner({
-              text: `消息通道正由这台电脑上另一个 DSH 进程运行（${infoStandbyHolder(this.info()!)}）。请连接那个 DSH 管理，` +
-                '或停掉它，本进程 30 秒内自动接管。',
+              text: TF('message_channels_are_being_run_by', infoStandbyHolder(this.info()!)) +
+                T('or_stop_it_this_process_takes_over'),
               tone: 'warn'
             })
           }
@@ -1023,13 +1024,13 @@ struct MsgChannelsPage {
         if (this.loading && !this.probe) {
           Column() {
             LoadingProgress().width(36).height(36)
-            Text('正在探测消息通道插件…').fontSize(FontSize.SECTION).fontColor($r('app.color.text_tertiary')).margin({ top: Space.S })
+            Text(T('probing_the_message_channels_plugin')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_tertiary')).margin({ top: Space.S })
           }
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
         } else if (!this.probe) {
           Column() {
-            InfoBanner({ text: this.errorText ? this.errorText : '加载失败', tone: 'error', actionText: '重试', onAction: () => {
+            InfoBanner({ text: this.errorText ? this.errorText : T('failed_to_load'), tone: 'error', actionText: T('retry'), onAction: () => {
               void this.load(false);
             } })
           }

@@ -10,6 +10,7 @@ import { CodeBlock } from './CodeBlock';
 import { DiffView } from './DiffView';
 import { MarkdownView } from './MarkdownView';
 import { stateText, toolLabel } from './ProcessView';
+import { T } from '../common/I18n';
 
 interface KeyedDiff {
   diff: FileDiff;
@@ -82,7 +83,7 @@ export struct StepDetailView {
     Scroll() {
       Column() {
         Row() {
-          Text(this.detail.kind === 'think' ? '思考' : toolLabel(this.detail.name))
+          Text(this.detail.kind === 'think' ? T('thinking') : toolLabel(this.detail.name))
             .fontSize(FontSize.HEADER)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
@@ -101,7 +102,7 @@ export struct StepDetailView {
         if (this.loading) {
           Row() {
             LoadingProgress().width(24).height(24).color($r('app.color.text_tertiary'))
-            Text('正在取这一步的详情…')
+            Text(T('loading_this_steps_details'))
               .fontSize(FontSize.COMPACT)
               .fontColor($r('app.color.text_secondary'))
               .margin({ left: Space.S })
@@ -118,15 +119,15 @@ export struct StepDetailView {
           }
           if (this.detail.argsRaw) {
             if (this.isCommandTool() && commandOf(this.detail.argsRaw)) {
-              this.section('命令')
+              this.section(T('command'))
               CodeBlock({ code: commandOf(this.detail.argsRaw), lang: 'sh', collapsible: true })
             } else {
-              this.section('参数')
+              this.section(T('parameters'))
               CodeBlock({ code: prettyJson(this.detail.argsRaw), lang: 'json', collapsible: true })
             }
           }
           if (this.diffs().length > 0) {
-            this.section('文件改动')
+            this.section(T('file_changes'))
             ForEach(this.diffs(), (k: KeyedDiff) => {
               DiffView({
                 path: k.diff.path,
@@ -137,17 +138,17 @@ export struct StepDetailView {
             }, (k: KeyedDiff) => k.key)
           }
           if (this.detail.output) {
-            this.section('输出')
+            this.section(T('output'))
             CodeBlock({ code: this.detail.output, lang: this.outputLang(), collapsible: true })
           }
           if (this.detail.truncated) {
-            Text('内容过长，已截断显示')
+            Text(T('content_too_long_display_truncated'))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .margin({ top: Space.S })
           }
           if (!this.detail.argsRaw && !this.detail.output && !this.detail.text && this.diffs().length === 0) {
-            Text('这一步没有可显示的内容')
+            Text(T('nothing_to_show_for_this_step'))
               .fontSize(FontSize.COMPACT)
               .fontColor($r('app.color.text_tertiary'))
               .margin({ top: Space.L })

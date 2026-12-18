@@ -2,6 +2,7 @@
  * 定时任务的显示文字（自动化列表与任务详情共用）。
  */
 import { ScheduleRecord } from './Models';
+import { T, TF } from './I18n';
 
 function pad2(n: number): string {
   return n < 10 ? '0' + n : String(n);
@@ -27,32 +28,32 @@ export function fullTime(iso: string): string {
 
 export function durationText(seconds: number): string {
   if (seconds % 86400 === 0) {
-    return `${seconds / 86400} 天`;
+    return TF('days_2', seconds / 86400);
   }
   if (seconds % 3600 === 0) {
-    return `${seconds / 3600} 小时`;
+    return TF('hours_2', seconds / 3600);
   }
   if (seconds % 60 === 0) {
-    return `${seconds / 60} 分钟`;
+    return TF('min_2', seconds / 60);
   }
-  return `${seconds} 秒`;
+  return TF('s', seconds);
 }
 
 export function ruleText(r: ScheduleRecord): string {
   if (r.kind === 'every' && r.everySeconds) {
-    return `每 ${durationText(r.everySeconds)}`;
+    return TF('every_2', durationText(r.everySeconds));
   }
   if (r.kind === 'after' && r.afterSeconds) {
-    return `${durationText(r.afterSeconds)}后执行一次`;
+    return TF('once_after', durationText(r.afterSeconds));
   }
   if (r.kind === 'at') {
-    return '指定时间执行一次';
+    return T('once_at_a_set_time');
   }
   if (r.kind === 'cron' && r.expression) {
     return `cron ${r.expression}${r.timeZone ? '（' + r.timeZone + '）' : ''}`;
   }
   if (r.kind === 'rrule') {
-    return `重复规则${r.timeZone ? '（' + r.timeZone + '）' : ''}`;
+    return TF('recurrence_rule', r.timeZone ? '（' + r.timeZone + '）' : '');
   }
   if (r.time) {
     return `${r.kind} ${r.time}${r.timeZone ? '（' + r.timeZone + '）' : ''}`;
@@ -62,15 +63,15 @@ export function ruleText(r: ScheduleRecord): string {
 
 export function statusText(r: ScheduleRecord): string {
   if (r.executionActive) {
-    return '运行中';
+    return T('running');
   }
   if (r.status === 'paused') {
-    return '已暂停';
+    return T('paused');
   }
   if (r.status === 'ended' || r.status === 'inactive') {
-    return '已结束';
+    return T('ended');
   }
-  return '启用';
+  return T('enable');
 }
 
 export function nextRunText(r: ScheduleRecord): string {
@@ -82,5 +83,5 @@ export function nextRunText(r: ScheduleRecord): string {
     return '';
   }
   const d: Date = new Date(t);
-  return `下次 ${shortTime(d)}`;
+  return TF('next_3', shortTime(d));
 }

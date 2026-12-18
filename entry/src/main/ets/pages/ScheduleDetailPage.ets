@@ -19,6 +19,7 @@ import { ApiError, ScheduleDelivery, ScheduleHistoryPage, ScheduleRecord } from 
 import { parseScheduleHistory } from '../common/Extras';
 import { fullTime, ruleText, statusText } from '../common/ScheduleText';
 import { FontSize, Radius, Size, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 
 interface ScheduleDetailParams {
   recordJson?: string;
@@ -51,7 +52,7 @@ struct ScheduleDetailPage {
       try {
         this.record = JSON.parse(params.recordJson) as ScheduleRecord;
       } catch (e) {
-        this.errorText = '任务数据读不出来，请返回刷新后再试';
+        this.errorText = T('couldn_t_read_the_task_data_go_back');
       }
     }
     this.client = await openClient(this.ctx());
@@ -74,7 +75,7 @@ struct ScheduleDetailPage {
     if (e instanceof ApiError) {
       return e.userText();
     }
-    return (e as Error).message ? (e as Error).message : '读取失败';
+    return (e as Error).message ? (e as Error).message : T('failed_to_read');
   }
 
   async reload(): Promise<void> {
@@ -114,15 +115,15 @@ struct ScheduleDetailPage {
       this.history = reset ? page.records : this.history.concat(page.records);
       this.nextBefore = page.nextBefore;
       if (!page.nextBefore && page.earlierPruned) {
-        this.earlierNote = '更早的记录已被宿主清理';
+        this.earlierNote = T('earlier_runs_have_been_cleaned_up_by');
       } else if (!page.nextBefore && page.earlierUnavailable) {
-        this.earlierNote = '更早的记录不可用（宿主升级前的运行没有留记录）';
+        this.earlierNote = T('earlier_runs_unavailable_runs_before');
       } else {
         this.earlierNote = '';
       }
     } catch (e) {
       if (e instanceof ApiError && (e.httpStatus === 404 || e.httpStatus === 503)) {
-        this.historyError = '这台电脑的 DSH 版本还不提供运行记录';
+        this.historyError = T('dsh_on_this_computer_doesn_t_provide');
       } else {
         this.historyError = this.errText(e as Object);
       }
@@ -138,7 +139,7 @@ struct ScheduleDetailPage {
     this.busy = true;
     try {
       await this.client.scheduleAction(action, this.record.id);
-      promptAction.showToast({ message: action === 'run' ? '已开始执行' : (action === 'pause' ? '已暂停' : '已恢复') });
+      promptAction.showToast({ message: action === 'run' ? T('started') : (action === 'pause' ? T('paused') : T('resumed')) });
       await this.reload();
     } catch (e) {
       promptAction.showToast({ message: this.errText(e as Object) });
@@ -156,13 +157,13 @@ struct ScheduleDetailPage {
   private targetText(r: ScheduleRecord): string {
     const kind: string = r.target ? r.target.kind : '';
     if (kind === 'new') {
-      return '每次新会话';
+      return T('new_session_every_time');
     }
     if (kind === 'new_once') {
-      return '新会话（之后复用）';
+      return T('new_session_reused_afterwards');
     }
     if (kind === 'session' || r.sessionId) {
-      return '固定会话';
+      return T('fixed_session');
     }
     return '';
   }
@@ -223,18 +224,18 @@ struct ScheduleDetailPage {
           .padding({ left: 6, right: 6, top: 2, bottom: 2 })
       }
       .width('100%')
-      this.field('规则', ruleText(r))
+      this.field(T('rule'), ruleText(r))
       if (r.scheduledAt && r.state === 'active') {
-        this.field('下次运行', fullTime(r.scheduledAt))
+        this.field(T('next_run'), fullTime(r.scheduledAt))
       }
       if (this.targetText(r)) {
-        this.field('投递到', this.targetText(r))
+        this.field(T('delivered_to'), this.targetText(r))
       }
       if (r.createdAt) {
-        this.field('创建于', fullTime(r.createdAt))
+        this.field(T('created'), fullTime(r.createdAt))
       }
       if (r.updatedAt) {
-        this.field('更新于', fullTime(r.updatedAt))
+        this.field(T('updated_2'), fullTime(r.updatedAt))
       }
       if (r.prompt) {
         Text(r.prompt)
@@ -248,17 +249,17 @@ struct ScheduleDetailPage {
           .copyOption(CopyOptions.LocalDevice)
       }
       Row() {
-        this.actionChip('立即运行', 'run')
-        this.actionChip('编辑', 'edit')
+        this.actionChip(T('run_now'), 'run')
+        this.actionChip(T('edit_2'), 'edit')
         if (r.status === 'paused') {
-          this.actionChip('恢复', 'resume')
+          this.actionChip(T('resume'), 'resume')
         } else if (r.state === 'active') {
-          this.actionChip('暂停', 'pause')
+          this.actionChip(T('pause'), 'pause')
         }
       }
       .margin({ top: Space.M })
       if (r.sessionId || r.targetSessionId) {
-        Text('打开会话 ›')
+        Text(T('open_session'))
           .fontSize(FontSize.SECTION)
           .fontColor($r('app.color.accent'))
           .margin({ top: Space.S })
@@ -284,14 +285,14 @@ struct ScheduleDetailPage {
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
         if (d.targetSessionId) {
-          Text('打开 ›')
+          Text(T('open_2'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.accent'))
         }
       }
       .width('100%')
       if (d.scheduledAt && d.deliveredAt && d.scheduledAt !== d.deliveredAt) {
-        Text(`计划 ${fullTime(d.scheduledAt)}`)
+        Text(TF('plan_2', fullTime(d.scheduledAt)))
           .fontSize(FontSize.MICRO)
           .fontColor($r('app.color.text_tertiary'))
           .margin({ top: 2 })
@@ -330,12 +331,12 @@ struct ScheduleDetailPage {
           .onClick(() => {
             router.back();
           })
-        Text('任务详情')
+        Text(T('task_details'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .layoutWeight(1)
-        Text(this.loading ? '刷新中…' : '刷新')
+        Text(this.loading ? T('refreshing_2') : T('refresh'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -359,7 +360,7 @@ struct ScheduleDetailPage {
           if (this.record !== null) {
             this.infoCard(this.record)
           }
-          Text('运行记录')
+          Text(T('run_history'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_secondary'))
             .width('100%')
@@ -370,7 +371,7 @@ struct ScheduleDetailPage {
               .fontColor($r('app.color.text_tertiary'))
               .width('100%')
           } else if (this.history.length === 0 && !this.historyLoading) {
-            Text('还没有运行过')
+            Text(T('hasn_t_run_yet'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_tertiary'))
               .width('100%')
@@ -381,7 +382,7 @@ struct ScheduleDetailPage {
           if (this.historyLoading) {
             LoadingProgress().width(24).height(24).color($r('app.color.text_tertiary')).margin({ top: Space.S })
           } else if (this.nextBefore) {
-            Text('加载更早的记录')
+            Text(T('load_earlier_runs'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.accent'))
               .padding(Space.S)

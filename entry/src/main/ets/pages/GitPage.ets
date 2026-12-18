@@ -21,6 +21,7 @@ import {
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { DiffView } from '../components/DiffView';
 import { GitOverviewView, OverviewLang, parseGitOverview } from '../common/Extras';
+import { T, TF } from '../common/I18n';
 
 interface GitRouteParams {
   workspaceId: string;
@@ -51,22 +52,22 @@ function hunksToUnified(hunks: GitDiffHunk[]): string {
 
 function statusLabel(s: string): string {
   if (s === 'M') {
-    return '改';
+    return T('m');
   }
   if (s === 'A') {
-    return '增';
+    return T('a');
   }
   if (s === 'D') {
-    return '删';
+    return T('d_2');
   }
   if (s === 'R') {
-    return '名';
+    return T('r');
   }
   if (s === '?') {
-    return '新';
+    return T('n');
   }
   if (s === 'U') {
-    return '冲';
+    return T('c');
   }
   return s;
 }
@@ -140,7 +141,7 @@ struct GitPage {
     if (e instanceof ApiError) {
       return e.userText();
     }
-    return (e as Error).message ? (e as Error).message : '操作失败';
+    return (e as Error).message ? (e as Error).message : T('operation_failed');
   }
 
   async refresh(): Promise<void> {
@@ -225,7 +226,7 @@ struct GitPage {
         title: title,
         message: message,
         buttons: [
-          { text: '取消', color: '#7A7D83' },
+          { text: T('cancel'), color: '#7A7D83' },
           { text: ok, color: danger ? '#B3261E' : '#2F6FEB' }
         ]
       });
@@ -248,13 +249,13 @@ struct GitPage {
       const d: GitDiff = await this.client.gitDiff(this.workspaceId, this.repo, f.path,
         commit === '' && f.stage === 'staged', commit);
       if (d.binary) {
-        this.diffNote = '二进制文件，不显示差异';
+        this.diffNote = T('binary_file_diff_not_shown');
       } else if (d.hunks.length === 0) {
-        this.diffNote = '没有文本差异（可能只是权限或改名）';
+        this.diffNote = T('no_text_differences_maybe_only');
       } else {
         this.diffUnified = hunksToUnified(d.hunks);
         if (d.truncated) {
-          this.diffNote = 'diff 太大，只显示了前面一部分';
+          this.diffNote = T('diff_too_large_only_the_first_part');
         }
       }
     } catch (e) {
@@ -287,9 +288,9 @@ struct GitPage {
     if (paths.length === 0) {
       const n: number = unstage ? this.staged.length :
         this.unstaged.length + this.untracked.length + this.conflicted.length;
-      const ok: boolean = await this.confirm(unstage ? '全部取消暂存' : '全部暂存',
-        unstage ? `把 ${n} 个已暂存文件全部移出暂存区？（改动本身保留）` :
-          `把 ${n} 个改动（含未跟踪的新文件）全部加入暂存区？`, unstage ? '取消暂存' : '全部暂存', false);
+      const ok: boolean = await this.confirm(unstage ? T('unstage_all') : T('stage_all'),
+        unstage ? TF('unstage_all_staged_files_the_changes', n) :
+          TF('stage_all_changes_including', n), unstage ? T('unstage') : T('stage_all'), false);
       if (!ok) {
         return;
       }
@@ -311,16 +312,16 @@ struct GitPage {
       return;
     }
     if (!msg) {
-      promptAction.showToast({ message: '先写一句提交信息' });
+      promptAction.showToast({ message: T('write_a_commit_message_first') });
       return;
     }
     if (this.staged.length === 0) {
-      promptAction.showToast({ message: '还没有已暂存的文件' });
+      promptAction.showToast({ message: T('no_staged_files_yet') });
       return;
     }
-    const ok: boolean = await this.confirm('提交',
-      `把 ${this.staged.length} 个已暂存文件提交到 ${this.branch ? '分支 ' + this.branch : '当前 HEAD'}？\n\n${msg}`,
-      '提交', false);
+    const ok: boolean = await this.confirm(T('commit'),
+      TF('commit_staged_files_to', this.staged.length, this.branch ? T('branch') + this.branch : T('current_head'), msg),
+      T('commit'), false);
     if (!ok) {
       return;
     }
@@ -328,7 +329,7 @@ struct GitPage {
     try {
       const hash: string = await this.client.gitCommit(this.workspaceId, this.repo, msg);
       this.commitMsg = '';
-      promptAction.showToast({ message: `已提交 ${hash}` });
+      promptAction.showToast({ message: TF('committed', hash) });
       this.commits = [];
       await this.refresh();
     } catch (e) {
@@ -343,19 +344,19 @@ struct GitPage {
       return;
     }
     if (!this.upstream) {
-      promptAction.showToast({ message: '这条分支还没有上游：先在电脑上推一次建立跟踪' });
+      promptAction.showToast({ message: T('this_branch_has_no_upstream_yet_push') });
       return;
     }
-    const ok: boolean = await this.confirm('推送',
-      `把分支 ${this.branch} 推送到 ${this.upstream}？${this.ahead > 0 ? '\n本地领先 ' + this.ahead + ' 个提交。' : ''}\n` +
-        '推送会改动远端仓库，别人随即可见。不会强制推送。', '推送', true);
+    const ok: boolean = await this.confirm(T('push'),
+      TF('push_branch_to', this.branch, this.upstream, this.ahead > 0 ? T('local_ahead_by') + this.ahead + T('commits') : '') +
+        T('pushing_changes_the_remote_repo_and'), T('push'), true);
     if (!ok) {
       return;
     }
     this.busy = true;
     try {
       const r: GitPushResult = await this.client.gitPush(this.workspaceId, this.repo);
-      promptAction.showToast({ message: `已推送${r.branch ? ' ' + r.branch : ''}` });
+      promptAction.showToast({ message: TF('pushed', r.branch ? ' ' + r.branch : '') });
       await this.refresh();
     } catch (e) {
       promptAction.showToast({ message: this.errText(e as Object) });
@@ -370,20 +371,20 @@ struct GitPage {
     }
     const b: string = name.trim();
     if (!b) {
-      promptAction.showToast({ message: '先填分支名' });
+      promptAction.showToast({ message: T('enter_a_branch_name_first') });
       return;
     }
-    const ok: boolean = await this.confirm(create ? '新建分支' : '切换分支',
-      create ? `从当前位置新建分支 ${b} 并切过去？` :
-        `把电脑上的工作区切到分支 ${b}？\n正在这个目录里跑的会话会看到切换后的代码。`,
-      create ? '新建并切换' : '切换', !create);
+    const ok: boolean = await this.confirm(create ? T('new_branch') : T('switch_branch'),
+      create ? TF('create_branch_from_the_current', b) :
+        TF('switch_the_workspace_on_the_computer', b),
+      create ? T('create_and_switch') : T('switch'), !create);
     if (!ok) {
       return;
     }
     this.busy = true;
     try {
       const now: string = await this.client.gitCheckout(this.workspaceId, this.repo, b, create);
-      promptAction.showToast({ message: `已切到 ${now ? now : b}` });
+      promptAction.showToast({ message: TF('switched_to_2', now ? now : b) });
       this.newBranch = '';
       this.commits = [];
       await this.refresh();
@@ -421,10 +422,10 @@ struct GitPage {
 
   private ghErrorText(code: string): string {
     if (code === 'not-github') {
-      return '远端不是 GitHub，不显示星标等数据';
+      return T('the_remote_isn_t_github_so_stars_and');
     }
     if (code === 'unreadable') {
-      return 'GitHub 数据暂时读不到（可能是私有仓库或网络受限）';
+      return T('github_data_unavailable_for_now');
     }
     return code;
   }
@@ -488,7 +489,7 @@ struct GitPage {
               .width('100%')
           }
           if (this.overview.githubRepo && !this.overview.githubError) {
-            Text(`GitHub ${this.overview.githubRepo} · ★ ${this.overview.stars} · Fork ${this.overview.forks} · 关注 ${this.overview.watchers}`)
+            Text(TF('github_fork_watchers', this.overview.githubRepo, this.overview.stars, this.overview.forks, this.overview.watchers))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_primary'))
               .width('100%')
@@ -501,23 +502,23 @@ struct GitPage {
               .margin({ top: Space.XS })
           }
           Flex({ wrap: FlexWrap.Wrap }) {
-            this.statCell('提交', String(this.overview.commits))
-            this.statCell('贡献者', String(this.overview.contributors))
-            this.statCell('标签', String(this.overview.tags))
-            this.statCell('文件', String(this.overview.files))
-            this.statCell('行数', String(this.overview.lines))
-            this.statCell('近 30 天', `+${this.overview.additions30d} / -${this.overview.deletions30d}`)
+            this.statCell(T('commit'), String(this.overview.commits))
+            this.statCell(T('contributors'), String(this.overview.contributors))
+            this.statCell(T('tags'), String(this.overview.tags))
+            this.statCell(T('files_2'), String(this.overview.files))
+            this.statCell(T('lines'), String(this.overview.lines))
+            this.statCell(T('last_30_days'), `+${this.overview.additions30d} / -${this.overview.deletions30d}`)
           }
           .width('100%')
           .margin({ top: Space.M })
           if (this.overview.firstCommit || this.overview.lastCommit) {
-            Text(`首次提交 ${this.overview.firstCommit.substring(0, 10)} · 最近提交 ${this.overview.lastCommit.substring(0, 10)}`)
+            Text(TF('first_commit_last_commit', this.overview.firstCommit.substring(0, 10), this.overview.lastCommit.substring(0, 10)))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .width('100%')
           }
           if (this.overview.weekly.length > 0) {
-            Text('近 12 周提交')
+            Text(T('commits_in_the_last_12_weeks'))
               .fontSize(FontSize.SECTION)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary'))
@@ -541,7 +542,7 @@ struct GitPage {
             .margin({ top: Space.XS })
           }
           if (this.overview.languages.length > 0) {
-            Text('语言')
+            Text(T('language'))
               .fontSize(FontSize.SECTION)
               .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary'))
@@ -569,13 +570,13 @@ struct GitPage {
             }, (l: OverviewLang) => l.name)
           }
           if (this.overview.truncated) {
-            Text('仓库文件太多，统计只覆盖了一部分')
+            Text(T('too_many_files_in_the_repo_stats'))
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .width('100%')
               .margin({ top: Space.S })
           }
-          Text(this.overviewLoading ? '刷新中…' : '重新统计')
+          Text(this.overviewLoading ? T('refreshing_2') : T('recount'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .padding({ top: Space.M })
@@ -686,25 +687,25 @@ struct GitPage {
       Scroll() {
         Column() {
           if (this.conflicted.length > 0) {
-            this.groupHeader('冲突（请回电脑上解决）', this.conflicted.length, '', false)
+            this.groupHeader(T('conflicts_resolve_on_the_computer'), this.conflicted.length, '', false)
             ForEach(this.conflicted, (f: GitFileChange) => {
               this.fileRow(f, '', false, '')
             }, (f: GitFileChange) => 'c:' + f.path)
           }
-          this.groupHeader('已暂存', this.staged.length, '全部取消', true)
+          this.groupHeader(T('staged'), this.staged.length, T('cancel_all'), true)
           ForEach(this.staged, (f: GitFileChange) => {
-            this.fileRow(f, '取消暂存', true, '')
+            this.fileRow(f, T('unstage'), true, '')
           }, (f: GitFileChange) => 's:' + f.path)
-          this.groupHeader('未暂存', this.unstaged.length + this.untracked.length, '全部暂存', false)
+          this.groupHeader(T('unstaged'), this.unstaged.length + this.untracked.length, T('stage_all'), false)
           ForEach(this.unstaged, (f: GitFileChange) => {
-            this.fileRow(f, '暂存', false, '')
+            this.fileRow(f, T('stage'), false, '')
           }, (f: GitFileChange) => 'u:' + f.path)
           ForEach(this.untracked, (f: GitFileChange) => {
-            this.fileRow(f, '暂存', false, '')
+            this.fileRow(f, T('stage'), false, '')
           }, (f: GitFileChange) => 'n:' + f.path)
           if (this.staged.length + this.unstaged.length + this.untracked.length + this.conflicted.length === 0 &&
             !this.loading) {
-            Text('工作区干净，没有未提交的改动')
+            Text(T('working_tree_clean_no_uncommitted'))
               .fontSize(FontSize.ROW)
               .fontColor($r('app.color.text_secondary'))
               .margin({ top: 32 })
@@ -717,14 +718,14 @@ struct GitPage {
       .scrollBar(BarState.Off)
 
       Column() {
-        TextArea({ placeholder: '提交信息（只提交已暂存的文件）', text: this.commitMsg })
+        TextArea({ placeholder: T('commit_message_only_staged_files_are'), text: this.commitMsg })
           .height(72)
           .backgroundColor($r('app.color.field'))
           .borderRadius(Radius.CONTROL)
           .onChange((v: string) => {
             this.commitMsg = v;
           })
-        Button(this.busy ? '处理中…' : `提交 ${this.staged.length} 个文件`, { type: ButtonType.Normal })
+        Button(this.busy ? T('working') : TF('commit_files', this.staged.length), { type: ButtonType.Normal })
           .width('100%')
           .height(Size.INLINE)
           .fontSize(FontSize.ROW)
@@ -748,7 +749,7 @@ struct GitPage {
   branchesTab() {
     Column() {
       Row() {
-        TextInput({ placeholder: '新分支名', text: this.newBranch })
+        TextInput({ placeholder: T('new_branch_name'), text: this.newBranch })
           .layoutWeight(1)
           .height(Size.INLINE)
           .backgroundColor($r('app.color.field'))
@@ -756,7 +757,7 @@ struct GitPage {
           .onChange((v: string) => {
             this.newBranch = v;
           })
-        Text('新建并切换')
+        Text(T('create_and_switch'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -777,7 +778,7 @@ struct GitPage {
                   .fontColor(b.current ? $r('app.color.accent') : $r('app.color.text_primary'))
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
-                Text(`${b.remote ? '远端（只读）' : (b.upstream ? '跟踪 ' + b.upstream : '无上游')}` +
+                Text(`${b.remote ? T('remote_read_only') : (b.upstream ? T('tracking') + b.upstream : T('no_upstream'))}` +
                   `${typeof b.ahead === 'number' && b.ahead > 0 ? ' · ↑' + b.ahead : ''}` +
                   `${typeof b.behind === 'number' && b.behind > 0 ? ' · ↓' + b.behind : ''}` +
                   `${b.lastCommitTime ? ' · ' + shortTime(b.lastCommitTime) : ''}`)
@@ -787,7 +788,7 @@ struct GitPage {
               .layoutWeight(1)
               .alignItems(HorizontalAlign.Start)
               if (!b.remote && !b.current) {
-                this.smallChip('切换', false, () => {
+                this.smallChip(T('switch'), false, () => {
                   void this.checkout(b.name, false);
                 })
               }
@@ -818,7 +819,7 @@ struct GitPage {
               .maxLines(2)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
             Text(`${c.shortHash} · ${c.author} · ${shortTime(c.time)}` +
-              `${c.filesChanged !== undefined ? ' · ' + c.filesChanged + ' 个文件' : ''}`)
+              `${c.filesChanged !== undefined ? ' · ' + c.filesChanged + T('files') : ''}`)
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
               .margin({ top: 2 })
@@ -833,7 +834,7 @@ struct GitPage {
       }, (c: GitCommit) => c.hash)
       if (this.logMore) {
         ListItem() {
-          Text('加载更多')
+          Text(T('load_more'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .width('100%')
@@ -924,14 +925,14 @@ struct GitPage {
             }
           })
         Column() {
-          Text(this.view === VIEW_DIFF ? this.diffTitle : (this.view === VIEW_COMMIT ? '提交详情' : this.title))
+          Text(this.view === VIEW_DIFF ? this.diffTitle : (this.view === VIEW_COMMIT ? T('commit_details') : this.title))
             .fontSize(FontSize.TITLE)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
           if (this.view === VIEW_MAIN) {
-            Text(this.detached ? '游离 HEAD' : `⎇ ${this.branch}${this.upstream ? ' → ' + this.upstream : ''}` +
+            Text(this.detached ? T('detached_head') : `⎇ ${this.branch}${this.upstream ? ' → ' + this.upstream : ''}` +
               `${this.ahead > 0 ? ' ↑' + this.ahead : ''}${this.behind > 0 ? ' ↓' + this.behind : ''}`)
               .fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary'))
@@ -941,14 +942,14 @@ struct GitPage {
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
         if (this.view === VIEW_MAIN) {
-          Text('推送')
+          Text(T('push'))
             .fontSize(FontSize.COMPACT)
             .fontColor(this.upstream && !this.detached ? $r('app.color.accent') : $r('app.color.text_tertiary'))
             .padding(Space.S)
             .onClick(() => {
               void this.push();
             })
-          Text('刷新')
+          Text(T('refresh'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .padding(Space.S)
@@ -1000,10 +1001,10 @@ struct GitPage {
           .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
         }
         Row() {
-          this.tabButton('变更', TAB_CHANGES)
-          this.tabButton('分支', TAB_BRANCHES)
-          this.tabButton('历史', TAB_HISTORY)
-          this.tabButton('概览', TAB_OVERVIEW)
+          this.tabButton(T('changes'), TAB_CHANGES)
+          this.tabButton(T('branches'), TAB_BRANCHES)
+          this.tabButton(T('history'), TAB_HISTORY)
+          this.tabButton(T('overview'), TAB_OVERVIEW)
         }
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })

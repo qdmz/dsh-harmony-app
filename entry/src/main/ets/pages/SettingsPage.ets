@@ -27,7 +27,7 @@ import {
 import { clearHostCache } from '../common/ChatCache';
 import { runE2eeSelfTest, SelfTestStep } from '../common/E2eeSelfTest';
 import { loadAndApplyLanguage, loadAndApplyTheme, saveLanguage, saveTheme } from '../common/Theme';
-import { LANG_EN, LANG_SYSTEM, LANG_ZH } from '../common/I18n';
+import { LANG_EN, LANG_SYSTEM, LANG_ZH, T, TF } from '../common/I18n';
 import { invalidateVoiceCaps, SETTING_VOICE_MODE, VOICE_AUTO, VOICE_HOST, VOICE_PHONE } from '../common/Voice';
 import { SETTING_GLOBAL_APPROVAL } from '../common/ApprovalHub';
 import { isNotifyEnabled, setNotifyEnabled } from '../common/Notifier';
@@ -74,7 +74,7 @@ struct SettingsPage {
         bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT);
       this.versionText = `${info.versionName}（${info.versionCode}）`;
     } catch (e) {
-      this.versionText = '未知';
+      this.versionText = T('unknown');
     }
     this.themeMode = await loadAndApplyTheme(ctx);
     this.notifyOn = await isNotifyEnabled(ctx);
@@ -106,7 +106,7 @@ struct SettingsPage {
   }
 
   private hostLabel(h: HostSession): string {
-    return h.hostName ? h.hostName : '未命名电脑';
+    return h.hostName ? h.hostName : T('unnamed_computer');
   }
 
   /** 点选切换当前宿主；本页的连接/地址/凭据组随即跟随新当前条。 */
@@ -116,26 +116,26 @@ struct SettingsPage {
     }
     const ok: boolean = await setCurrentHost(this.ctx(), h.instanceId);
     if (!ok) {
-      promptAction.showToast({ message: '这台电脑已不在列表里' });
+      promptAction.showToast({ message: T('this_computer_is_no_longer_in_the') });
       await this.reloadHosts();
       return;
     }
     await this.reloadHosts();
-    promptAction.showToast({ message: `已切换到「${this.hostLabel(h)}」` });
+    promptAction.showToast({ message: TF('switched_to', this.hostLabel(h)) });
   }
 
   /** 删除一条宿主：二次确认，只删该条凭据与它的本地缓存。 */
   async deleteHost(h: HostSession): Promise<void> {
     const isCurrent: boolean = this.host !== null && this.host.instanceId === h.instanceId;
     const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-      title: '删除这台电脑',
-      message: `删除「${this.hostLabel(h)}」的配对凭据与本机缓存？` +
-        (isCurrent ? '它是当前电脑，删除后会自动切换到列表里的另一台（没有剩余时回到配对页）。' :
-          '其它已配对的电脑不受影响。') +
-        '之后想再连这台，需要重新扫码配对。',
+      title: T('remove_this_computer'),
+      message: TF('delete_the_pairing_credential_and', this.hostLabel(h)) +
+        (isCurrent ? T('its_the_current_computer_after') :
+          T('other_paired_computers_are_not')) +
+        T('to_connect_to_this_computer_again'),
       buttons: [
-        { text: '取消', color: '#7A7D83' },
-        { text: '删除', color: '#B3261E' }
+        { text: T('cancel'), color: '#7A7D83' },
+        { text: T('delete'), color: '#B3261E' }
       ]
     });
     if (res.index !== 1) {
@@ -151,8 +151,8 @@ struct SettingsPage {
     }
     await this.reloadHosts();
     promptAction.showToast({
-      message: isCurrent ? `已删除「${this.hostLabel(h)}」，已切换到「${this.hostLabel(next)}」` :
-        `已删除「${this.hostLabel(h)}」`
+      message: isCurrent ? TF('deleted_switched_to', this.hostLabel(h), this.hostLabel(next)) :
+        TF('deleted_2', this.hostLabel(h))
     });
   }
 
@@ -182,7 +182,7 @@ struct SettingsPage {
     await saveHostSession(this.ctx(), s);
     this.host = await loadHostSession(this.ctx());
     await this.rebuildClient();
-    promptAction.showToast({ message: '已设为首选地址' });
+    promptAction.showToast({ message: T('set_as_preferred_address') });
   }
 
   private async rebuildClient(): Promise<void> {
@@ -254,9 +254,9 @@ struct SettingsPage {
       await saveHostSession(this.ctx(), s);
       this.host = await loadHostSession(this.ctx());
       await this.rebuildClient();
-      promptAction.showToast({ message: `已更新，共 ${out.length} 条地址` });
+      promptAction.showToast({ message: TF('updated_addresses', out.length) });
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '刷新地址失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('couldn_t_refresh_addresses') });
     } finally {
       this.busy = false;
     }
@@ -266,30 +266,30 @@ struct SettingsPage {
     if (!this.client) {
       return;
     }
-    this.pingText = '测试中…';
+    this.pingText = T('testing');
     const t0: number = Date.now();
     try {
       await this.client.getStatus();
       const url: string = this.host && this.host.candidates.length > 0 ?
         this.host.candidates[this.host.activeCandidate].url : '';
-      this.pingText = `连接正常 · ${Date.now() - t0} ms · ${url}`;
+      this.pingText = TF('connection_ok_ms', Date.now() - t0, url);
     } catch (e) {
-      this.pingText = e instanceof ApiError ? e.userText() : ('连接失败：' + (e as Error).message);
+      this.pingText = e instanceof ApiError ? e.userText() : (T('connection_failed_2') + (e as Error).message);
     }
   }
 
   async runSelfTest(): Promise<void> {
-    this.selfTestLines = ['自检运行中…'];
+    this.selfTestLines = [T('running_self_test')];
     try {
       const steps: SelfTestStep[] = await runE2eeSelfTest();
-      const lines: string[] = steps.map((s: SelfTestStep) => s.ok ? `✓ 通过 · ${s.name}` : `✗ 失败 · ${s.name}：${s.detail}`);
+      const lines: string[] = steps.map((s: SelfTestStep) => s.ok ? TF('passed_2', s.name) : TF('failed_4', s.name, s.detail));
       const bad: SelfTestStep | undefined = steps.find((s: SelfTestStep) => !s.ok);
       if (bad) {
-        lines.push('首个失败项的实际值：' + bad.detail);
+        lines.push(T('actual_value_of_the_first_failure') + bad.detail);
       }
       this.selfTestLines = lines;
     } catch (e) {
-      this.selfTestLines = ['✗ 自检异常：' + (e as Error).message];
+      this.selfTestLines = [T('self_test_error_2') + (e as Error).message];
     }
   }
 
@@ -300,12 +300,12 @@ struct SettingsPage {
     const target: HostSession = this.host;
     const others: number = this.hosts.length - 1;
     const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-      title: '重新配对这台电脑',
-      message: `会断开与「${this.hostLabel(target)}」的连接，并清除它在本机的会话缓存，之后需要在电脑上重新扫码。` +
-        (others > 0 ? `其它 ${others} 台已配对的电脑不受影响。` : ''),
+      title: T('pair_this_computer_again'),
+      message: TF('this_disconnects_from_and_clears_its', this.hostLabel(target)) +
+        (others > 0 ? TF('the_other_paired_computers_are_not', others) : ''),
       buttons: [
-        { text: '取消', color: '#7A7D83' },
-        { text: '重新配对', color: '#B3261E' }
+        { text: T('cancel'), color: '#7A7D83' },
+        { text: T('pair_again'), color: '#B3261E' }
       ]
     });
     if (res.index !== 1) {
@@ -333,27 +333,27 @@ struct SettingsPage {
   }
 
   private voiceChoices(): ThemeChoice[] {
-    const a: ThemeChoice = { mode: VOICE_AUTO, label: '自动' };
-    const b: ThemeChoice = { mode: VOICE_HOST, label: '电脑识别' };
-    const c: ThemeChoice = { mode: VOICE_PHONE, label: '手机识别' };
+    const a: ThemeChoice = { mode: VOICE_AUTO, label: T('auto') };
+    const b: ThemeChoice = { mode: VOICE_HOST, label: T('computer_recognition') };
+    const c: ThemeChoice = { mode: VOICE_PHONE, label: T('phone_recognition') };
     return [a, b, c];
   }
 
   private langChoices(): ThemeChoice[] {
-    const a: ThemeChoice = { mode: LANG_SYSTEM, label: '跟随系统' };
-    const b: ThemeChoice = { mode: LANG_ZH, label: '中文' };
+    const a: ThemeChoice = { mode: LANG_SYSTEM, label: T('follow_system') };
+    const b: ThemeChoice = { mode: LANG_ZH, label: T('chinese') };
     const c: ThemeChoice = { mode: LANG_EN, label: 'English' };
     return [a, b, c];
   }
 
   private voiceHint(): string {
     if (this.voiceMode === VOICE_HOST) {
-      return '录音发到电脑上的 DSH 转写；电脑不支持时提示，不改用手机';
+      return T('recordings_go_to_dsh_on_the_computer');
     }
     if (this.voiceMode === VOICE_PHONE) {
-      return '用手机系统的语音识别，不经过电脑';
+      return T('use_the_phones_own_speech');
     }
-    return '电脑支持语音转写时用电脑，否则用手机系统识别';
+    return T('use_the_computer_when_it_supports');
   }
 
   /** 切换界面语言：重新装配资源后重建页面栈，让已打开的页面也换成新语言。 */
@@ -368,7 +368,7 @@ struct SettingsPage {
       await router.replaceUrl({ url: 'pages/SessionListPage' });
       await router.pushUrl({ url: 'pages/SettingsPage' });
     } catch (e) {
-      promptAction.showToast({ message: '语言已切换，部分页面重新打开后生效' });
+      promptAction.showToast({ message: T('language_switched_some_pages_update') });
     }
   }
 
@@ -407,9 +407,9 @@ struct SettingsPage {
   }
 
   private themeChoices(): ThemeChoice[] {
-    const a: ThemeChoice = { mode: THEME_SYSTEM, label: '跟随系统' };
-    const b: ThemeChoice = { mode: THEME_LIGHT, label: '浅色' };
-    const c: ThemeChoice = { mode: THEME_DARK, label: '深色' };
+    const a: ThemeChoice = { mode: THEME_SYSTEM, label: T('follow_system') };
+    const b: ThemeChoice = { mode: THEME_LIGHT, label: T('light') };
+    const c: ThemeChoice = { mode: THEME_DARK, label: T('dark') };
     return [a, b, c];
   }
 
@@ -442,7 +442,7 @@ struct SettingsPage {
     .padding({ left: Space.M, right: Space.M })
     .onClick(() => {
       if (copyable && value) {
-        copyText(value, `${label}已复制`);
+        copyText(value, TF('copied_2', label));
       }
     })
   }
@@ -478,7 +478,7 @@ struct SettingsPage {
           .onClick(() => {
             router.back();
           })
-        Text('设置')
+        Text(T('settings_2'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
@@ -491,7 +491,7 @@ struct SettingsPage {
       Scroll() {
         Column() {
           // 已配对的电脑（多宿主切换）
-          this.sectionTitle('已配对的电脑')
+          this.sectionTitle(T('paired_computers'))
           Column() {
             ForEach(this.hosts, (h: HostSession) => {
               Row() {
@@ -516,7 +516,7 @@ struct SettingsPage {
                   .layoutWeight(1)
                   .alignItems(HorizontalAlign.Start)
                   if (this.host && this.host.instanceId === h.instanceId) {
-                    Text('当前')
+                    Text(T('current'))
                       .fontSize(FontSize.MICRO)
                       .fontColor($r('app.color.accent'))
                       .backgroundColor($r('app.color.accent_surface'))
@@ -530,7 +530,7 @@ struct SettingsPage {
                 .onClick(() => {
                   void this.switchHost(h);
                 })
-                Text('删除')
+                Text(T('delete'))
                   .fontSize(FontSize.COMPACT)
                   .fontColor($r('app.color.danger'))
                   .padding({ left: Space.S, right: Space.XS, top: Space.S, bottom: Space.S })
@@ -545,7 +545,7 @@ struct SettingsPage {
             if (this.hosts.length > 0) {
               Divider().color($r('app.color.divider')).margin({ left: Space.M })
             }
-            this.actionRow('配对另一台电脑', false, () => {
+            this.actionRow(T('pair_another_computer'), false, () => {
               router.pushUrl({ url: 'pages/PairPage' });
             })
           }
@@ -555,15 +555,15 @@ struct SettingsPage {
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 当前连接
-          this.sectionTitle('当前连接')
+          this.sectionTitle(T('current_connection'))
           Column() {
-            this.infoRow('电脑', this.host ? (this.host.hostName ? this.host.hostName : '未命名') : '未配对', false)
+            this.infoRow(T('computer'), this.host ? (this.host.hostName ? this.host.hostName : T('untitled_2')) : T('not_paired'), false)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.infoRow('实例 ID', this.host ? this.host.instanceId : '', true)
+            this.infoRow(T('instance_id'), this.host ? this.host.instanceId : '', true)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.infoRow('系统', this.host && this.host.hostPlatform ? this.host.hostPlatform : '—', false)
+            this.infoRow(T('system'), this.host && this.host.hostPlatform ? this.host.hostPlatform : '—', false)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('测试连接', false, () => {
+            this.actionRow(T('test_connection'), false, () => {
               void this.ping();
             })
             if (this.pingText) {
@@ -579,7 +579,7 @@ struct SettingsPage {
           .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
-          this.sectionTitle('服务地址（点选设为首选）')
+          this.sectionTitle(T('service_addresses_tap_to_set'))
           Column() {
             ForEach(this.candidates(), (k: KeyedCandidate) => {
               Row() {
@@ -593,7 +593,7 @@ struct SettingsPage {
                     .fontColor($r('app.color.text_primary'))
                     .maxLines(1)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  Text(k.candidate.kind === 'relay' ? '中转（只转发密文）' : '局域网 / 直连')
+                  Text(k.candidate.kind === 'relay' ? T('relay_forwards_ciphertext_only') : T('lan_direct'))
                     .fontSize(FontSize.CAPTION)
                     .fontColor($r('app.color.text_tertiary'))
                 }
@@ -608,7 +608,7 @@ struct SettingsPage {
               })
             }, (k: KeyedCandidate) => k.key)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow(this.busy ? '正在刷新…' : '从电脑刷新地址列表', false, () => {
+            this.actionRow(this.busy ? T('refreshing') : T('refresh_addresses_from_the_computer'), false, () => {
               void this.refreshCandidates();
             })
           }
@@ -618,16 +618,16 @@ struct SettingsPage {
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 凭据
-          this.sectionTitle('凭据')
+          this.sectionTitle(T('credentials'))
           Column() {
-            this.infoRow('设备 ID', this.host ? this.host.deviceId : '', true)
+            this.infoRow(T('device_id'), this.host ? this.host.deviceId : '', true)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.infoRow('密钥标识', this.identity ? this.identity.keyId : '', true)
+            this.infoRow(T('key_id'), this.identity ? this.identity.keyId : '', true)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.infoRow('凭据到期', this.host && this.host.credentialExpiresAt ?
+            this.infoRow(T('credential_expires'), this.host && this.host.credentialExpiresAt ?
               formatTime(this.host.credentialExpiresAt) : '—', false)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('重新配对这台电脑', true, () => {
+            this.actionRow(T('pair_this_computer_again'), true, () => {
               void this.repair();
             })
           }
@@ -637,7 +637,7 @@ struct SettingsPage {
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 外观与通知
-          this.sectionTitle('外观与通知')
+          this.sectionTitle(T('appearance_and_notifications'))
           Column() {
             Row() {
               ForEach(this.themeChoices(), (t: ThemeChoice) => {
@@ -660,10 +660,10 @@ struct SettingsPage {
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
             Row() {
               Column() {
-                Text('完成与待处理提醒')
+                Text(T('finished_and_pending_alerts'))
                   .fontSize(FontSize.ROW)
                   .fontColor($r('app.color.text_primary'))
-                Text('App 在后台运行时通过本地通知提醒')
+                Text(T('local_notifications_while_the_app'))
                   .fontSize(FontSize.CAPTION)
                   .fontColor($r('app.color.text_tertiary'))
               }
@@ -686,7 +686,7 @@ struct SettingsPage {
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 语言、语音与审批（1.0.6）
-          this.sectionTitle('语言')
+          this.sectionTitle(T('language'))
           Column() {
             this.choiceRow('lang')
           }
@@ -695,7 +695,7 @@ struct SettingsPage {
           .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
-          this.sectionTitle('语音输入')
+          this.sectionTitle(T('voice_input'))
           Column() {
             this.choiceRow('voice')
             Text(this.voiceHint())
@@ -709,14 +709,14 @@ struct SettingsPage {
           .border({ width: 1, color: $r('app.color.card_border') })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
-          this.sectionTitle('审批')
+          this.sectionTitle(T('approval'))
           Column() {
             Row() {
               Column() {
-                Text('全局审批弹窗')
+                Text(T('global_approval_popup'))
                   .fontSize(FontSize.ROW)
                   .fontColor($r('app.color.text_primary'))
-                Text('App 在前台时，任何会话需要审批都会弹窗（正在看的会话除外）')
+                Text(T('while_the_app_is_in_the_foreground'))
                   .fontSize(FontSize.CAPTION)
                   .fontColor($r('app.color.text_tertiary'))
               }
@@ -739,29 +739,29 @@ struct SettingsPage {
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 消息通道与服务器扩展（1.0.6）
-          this.sectionTitle('消息通道与服务器扩展')
+          this.sectionTitle(T('message_channels_and_server'))
           Column() {
-            this.actionRow('消息通道（企业微信 / 飞书 / 微信 / 钉钉 / Telegram）', false, () => {
+            this.actionRow(T('message_channels_wecom_feishu_wechat_2'), false, () => {
               router.pushUrl({ url: 'pages/MsgChannelsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('QQ 机器人', false, () => {
+            this.actionRow(T('qq_bot'), false, () => {
               router.pushUrl({ url: 'pages/QqBotPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('凭据安全卡', false, () => {
+            this.actionRow(T('credential_vault'), false, () => {
               router.pushUrl({ url: 'pages/CredentialsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('连接器（GitHub / Gmail / 云盘）', false, () => {
+            this.actionRow(T('connectors_github_gmail_cloud_drives'), false, () => {
               router.pushUrl({ url: 'pages/ConnectorsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('终端（经 DSH 加密通道）', false, () => {
+            this.actionRow(T('terminal_over_the_dsh_encrypted'), false, () => {
               router.pushUrl({ url: 'pages/TerminalPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('服务器浏览器', false, () => {
+            this.actionRow(T('server_browser'), false, () => {
               router.pushUrl({ url: 'pages/ServerBrowserPage' });
             })
           }
@@ -771,37 +771,37 @@ struct SettingsPage {
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 工具
-          this.sectionTitle('工具')
+          this.sectionTitle(T('tools'))
           Column() {
-            this.actionRow('自动化（定时任务）', false, () => {
+            this.actionRow(T('automation_schedules'), false, () => {
               router.pushUrl({ url: 'pages/AutomationPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('宿主设置（电脑上的 DSH）', false, () => {
+            this.actionRow(T('host_settings_dsh_on_the_computer'), false, () => {
               router.pushUrl({ url: 'pages/HostSettingsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('模型渠道与默认模型', false, () => {
+            this.actionRow(T('model_channels_and_default_model'), false, () => {
               router.pushUrl({ url: 'pages/ChannelsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('接口控制台（宿主 API 调试）', false, () => {
+            this.actionRow(T('api_console_host_api_debugging'), false, () => {
               router.pushUrl({ url: 'pages/ApiConsolePage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('电脑网页版 / 浏览器', false, () => {
+            this.actionRow(T('computer_web_ui_browser'), false, () => {
               router.pushUrl({ url: 'pages/HostWebPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('工作区与 Git', false, () => {
+            this.actionRow(T('workspaces_and_git'), false, () => {
               router.pushUrl({ url: 'pages/WorkspacesPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('插件管理（自更新 / 安装 / 启停 / 市场）', false, () => {
+            this.actionRow(T('plugin_management_self_update'), false, () => {
               router.pushUrl({ url: 'pages/PluginsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.actionRow('协议自检（官方测试向量）', false, () => {
+            this.actionRow(T('protocol_self_test_official_test'), false, () => {
               void this.runSelfTest();
             })
             if (this.selfTestLines.length > 0) {
@@ -824,18 +824,18 @@ struct SettingsPage {
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 关于
-          this.sectionTitle('关于')
+          this.sectionTitle(T('about'))
           Column() {
-            this.actionRow('关于 · 项目地址（GitHub Star）· 扩展包说明', false, () => {
+            this.actionRow(T('about_project_page_github_star'), false, () => {
               router.pushUrl({ url: 'pages/AboutPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.infoRow('版本', this.versionText, false)
+            this.infoRow(T('version'), this.versionText, false)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            this.infoRow('协议', 'dsh-mobile v2（端到端加密信封）', false)
+            this.infoRow(T('protocol'), T('dsh_mobile_v2_end_to_end_encrypted'), false)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
-            Text('后端接口按 WNLUO/dsh-mobile-plugin 的移动端接口契约实现；界面与交互参考了社区项 ' +
-              'stlin256/DSH-Harmony（AGPL-3.0）的公开设计说明，代码、图标与截图均为本工程独立制作。')
+            Text(T('the_backend_follows_the_mobile_api') +
+              T('stlin256_dsh_harmony_agpl_3_0_s'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_tertiary'))
               .padding(Space.M)

@@ -10,6 +10,7 @@ import preferences from '@ohos.data.preferences';
 import formBindingData from '@ohos.app.form.formBindingData';
 import formProvider from '@ohos.app.form.formProvider';
 import { SessionSummary } from './Models';
+import { T, TF } from './I18n';
 
 const CARD_STORE: string = 'dsh_cards';
 const KEY_SNAPSHOT: string = 'snapshot';
@@ -28,7 +29,7 @@ export interface CardSnapshot {
 export function emptySnapshot(): CardSnapshot {
   const s: CardSnapshot = {
     host: 'DSH',
-    summary: '打开 App 后显示会话',
+    summary: T('open_the_app_to_show_sessions'),
     line1: '',
     line2: '',
     line3: '',
@@ -72,17 +73,17 @@ export function buildSnapshot(hostName: string, sessions: SessionSummary[]): Car
   }
   const lines: string[] = [];
   for (let i = 0; i < 3; i++) {
-    lines.push(i < visible.length ? statusMark(visible[i]) + (visible[i].title ? visible[i].title : '（无标题）') : '');
+    lines.push(i < visible.length ? statusMark(visible[i]) + (visible[i].title ? visible[i].title : T('untitled')) : '');
   }
   const now: Date = new Date();
   const snap: CardSnapshot = {
     host: hostName ? hostName : 'DSH',
-    summary: pending > 0 ? `${pending} 个待处理 · ${running} 个进行中` :
-      (running > 0 ? `${running} 个进行中` : `${visible.length} 个会话`),
+    summary: pending > 0 ? TF('pending_running', pending, running) :
+      (running > 0 ? TF('running_2', running) : TF('sessions_3', visible.length)),
     line1: lines[0],
     line2: lines[1],
     line3: lines[2],
-    updated: `${pad2(now.getHours())}:${pad2(now.getMinutes())} 更新`
+    updated: TF('updated_3', pad2(now.getHours()), pad2(now.getMinutes()))
   };
   return snap;
 }

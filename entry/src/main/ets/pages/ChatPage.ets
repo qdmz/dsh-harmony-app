@@ -53,6 +53,7 @@ import { StepDetailView } from '../components/StepDetailView';
 import { ApprovalCard } from '../components/ApprovalCard';
 import { QuestionCard } from '../components/QuestionCard';
 import { MarkdownView } from '../components/MarkdownView';
+import { T, TF } from '../common/I18n';
 
 interface ChatRouteParams {
   sessionId: string;
@@ -73,11 +74,11 @@ interface KeyedAttachment {
 
 function subagentLine(s: SubagentEntry): string {
   if (s.kind !== 'child') {
-    return s.reason === 'corrupt' ? '记录损坏' : (s.reason === 'unsupported' ? '不受支持' : '不可用');
+    return s.reason === 'corrupt' ? T('record_corrupted') : (s.reason === 'unsupported' ? T('unsupported') : T('unavailable'));
   }
-  const mode: string = s.mode === 'continuable' ? '可继续' : (s.mode === 'one-shot' ? '一次性' :
-    (s.mode === 'external' ? '外部' : '模式未知'));
-  return `${s.activity === 'running' ? '运行中' : '空闲'} · ${mode}`;
+  const mode: string = s.mode === 'continuable' ? T('can_continue') : (s.mode === 'one-shot' ? T('one_off') :
+    (s.mode === 'external' ? T('external') : T('mode_unknown')));
+  return `${s.activity === 'running' ? T('running') : T('idle')} · ${mode}`;
 }
 
 const CONN_CONNECTING: string = 'connecting';
@@ -194,7 +195,7 @@ struct ChatPage {
   async aboutToAppear(): Promise<void> {
     const params = router.getParams() as ChatRouteParams;
     this.sessionId = params.sessionId;
-    this.title = params.title ? params.title : '会话';
+    this.title = params.title ? params.title : T('session');
     this.running = params.running === true;
     const ctx = this.ctx();
     const session: HostSession | null = await loadHostSession(ctx);
@@ -555,7 +556,7 @@ struct ChatPage {
         this.errorText = e.userText();
       }
     } else if (show) {
-      this.errorText = '拉取消息失败：' + (e as Error).message;
+      this.errorText = T('couldn_t_fetch_messages') + (e as Error).message;
     }
   }
 
@@ -868,7 +869,7 @@ struct ChatPage {
       }
       if (wasRunning) {
         promptAction.showToast({
-          message: mode === 'steer' ? '已插话：立即注入当前轮次' : '已排队：等本轮结束再发送'
+          message: mode === 'steer' ? T('steered_injected_into_the_current') : T('queued_sends_after_this_turn_ends')
         });
       }
       await this.pullIncremental();
@@ -876,7 +877,7 @@ struct ChatPage {
     } catch (e) {
       this.setLocalState(cmId, 'failed');
       promptAction.showToast({
-        message: e instanceof ApiError ? e.userText() : ('发送失败：' + (e as Error).message)
+        message: e instanceof ApiError ? e.userText() : (T('send_failed_2') + (e as Error).message)
       });
     } finally {
       this.sending = false;
@@ -921,7 +922,7 @@ struct ChatPage {
       await this.client.stopSession(this.sessionId);
     } catch (e) {
       this.stopping = false;
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '停止失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('stop_failed') });
     }
   }
 
@@ -931,7 +932,7 @@ struct ChatPage {
     }
     const room: number = MAX_ATTACHMENTS - this.attachments.length;
     if (room <= 0) {
-      promptAction.showToast({ message: `一次最多 ${MAX_ATTACHMENTS} 张图片` });
+      promptAction.showToast({ message: TF('at_most_images_at_a_time', MAX_ATTACHMENTS) });
       return;
     }
     try {
@@ -945,11 +946,11 @@ struct ChatPage {
           const img: OutgoingImage = await loadImageForSend(uri);
           this.attachments = this.attachments.concat([img]);
         } catch (e) {
-          promptAction.showToast({ message: '有一张图片读取失败，已跳过' });
+          promptAction.showToast({ message: T('one_image_couldn_t_be_read_and_was') });
         }
       }
     } catch (e) {
-      promptAction.showToast({ message: '打开图库失败：' + (e as Error).message });
+      promptAction.showToast({ message: T('couldn_t_open_the_gallery') + (e as Error).message });
     } finally {
       this.attaching = false;
     }
@@ -1051,7 +1052,7 @@ struct ChatPage {
     }
     this.pendingSel = sel;
     this.showModelSheet = false;
-    promptAction.showToast({ message: '已选择，下一条消息生效' });
+    promptAction.showToast({ message: T('selected_takes_effect_with_the_next') });
   }
 
   /* ── 1.0.6：排队消息（session/queue 帧 + /session/queue/update） ─────── */
@@ -1112,13 +1113,13 @@ struct ChatPage {
           const n: QueueItem = { id: x.id, placement: x.placement, text: text };
           return n;
         });
-        promptAction.showToast({ message: '已更新' });
+        promptAction.showToast({ message: T('updated') });
       } else {
         this.queue = this.queue.filter((x: QueueItem) => x.id !== q.id);
-        promptAction.showToast({ message: kind === 'steer' ? '已改为插话' : '已撤回' });
+        promptAction.showToast({ message: kind === 'steer' ? T('changed_to_steer') : T('withdrawn') });
       }
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : ('操作失败：' + (e as Error).message) });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : (T('operation_failed_2') + (e as Error).message) });
     } finally {
       this.queueBusy = false;
     }
@@ -1127,11 +1128,11 @@ struct ChatPage {
   async confirmQueueRemove(q: QueueItem): Promise<void> {
     try {
       const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
-        title: '撤回排队消息',
-        message: '这条消息还没发给 AI，撤回后不会再发送。',
+        title: T('withdraw_queued_message'),
+        message: T('this_message_hasn_t_been_sent_to_the'),
         buttons: [
-          { text: '取消', color: '#7A7D83' },
-          { text: '撤回', color: '#B3261E' }
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('withdraw'), color: '#B3261E' }
         ]
       });
       if (res.index === 1) {
@@ -1259,19 +1260,19 @@ struct ChatPage {
 
   private outcomeLabel(o: string): string {
     if (o === 'completed') {
-      return '已完成';
+      return T('completed');
     }
     if (o === 'stopped') {
-      return '已停止';
+      return T('stopped');
     }
     if (o === 'error') {
-      return '出错';
+      return T('error_2');
     }
     if (o === 'max-tokens') {
-      return '输出到上限';
+      return T('output_hit_the_limit');
     }
     if (o === 'running') {
-      return '运行中';
+      return T('running');
     }
     return o;
   }
@@ -1284,15 +1285,15 @@ struct ChatPage {
     const bits: string[] = [];
     const n: number = this.summaryFiles().length;
     if (n > 0) {
-      bits.push(`改动 ${n} 个文件`);
+      bits.push(TF('changed_files_2', n));
     }
     if (s.stop !== null && s.stop.outboundCount > 0) {
-      bits.push(`对外发出 ${s.stop.outboundCount} 次`);
+      bits.push(TF('sent_out_times', s.stop.outboundCount));
     }
     if (s.outcome) {
       bits.push(this.outcomeLabel(s.outcome));
     }
-    return bits.length > 0 ? bits.join(' · ') : '点开查看这一轮做了什么';
+    return bits.length > 0 ? bits.join(' · ') : T('tap_to_see_what_this_turn_did');
   }
 
   private artifactOf(path: string): ArtifactState | null {
@@ -1323,13 +1324,13 @@ struct ChatPage {
 
   private artifactLabel(a: ArtifactState): string {
     if (a.status === 'ok') {
-      return a.size !== undefined ? formatSize(a.size) : '在';
+      return a.size !== undefined ? formatSize(a.size) : T('present');
     }
     if (a.status === 'missing') {
-      return '已不在';
+      return T('gone');
     }
     if (a.status === 'denied') {
-      return '无权读取';
+      return T('no_read_permission');
     }
     return a.status;
   }
@@ -1424,10 +1425,10 @@ struct ChatPage {
         const t2: Object | undefined = (ans as Record<string, Object>)['text'];
         text = typeof t2 === 'string' ? t2 as string : '';
       }
-      this.sideAnswer = text ? text : '（电脑没有返回文字）';
+      this.sideAnswer = text ? text : T('the_computer_returned_no_text');
     } catch (e) {
       if (e instanceof ApiError && e.code === 'side-question-unsupported') {
-        this.sideNote = '电脑上的 DSH 插件目前不支持旁问（宿主还没有「跑一轮但不写进会话」的能力）。插件更新后这里会直接可用；现在可以在会话里直接问，或新建一个会话来问。';
+        this.sideNote = T('the_dsh_plugin_on_the_computer_doesn');
       } else {
         this.sideNote = e instanceof ApiError ? e.userText() : (e as Error).message;
       }
@@ -1476,7 +1477,7 @@ struct ChatPage {
     this.teamNote = '';
     try {
       await this.client.setTeamMode(this.sessionId, on);
-      promptAction.showToast({ message: on ? '已开启团队模式' : '已关闭团队模式' });
+      promptAction.showToast({ message: on ? T('team_mode_on') : T('team_mode_off') });
       await this.loadTeam();
       if (!this.teamState) {
         this.teamState = on ? 'on' : 'off';
@@ -1484,9 +1485,9 @@ struct ChatPage {
     } catch (e) {
       const code: string = e instanceof ApiError ? e.code : '';
       if (code === 'TEAM_LEAD_REQUIRED' || code === 'team-lead-required') {
-        this.teamNote = '只有主会话能切换团队模式（子代理会话不行）。';
+        this.teamNote = T('only_the_main_session_can_switch');
       } else if (code === 'host-unavailable') {
-        this.teamNote = '这台电脑上的 DSH 没有装「智能体团队」能力，开不了团队模式。';
+        this.teamNote = T('dsh_on_this_computer_doesn_t_have');
       } else {
         this.teamNote = e instanceof ApiError ? e.userText() : (e as Error).message;
       }
@@ -1506,7 +1507,7 @@ struct ChatPage {
       const caps: Record<string, Object> = await this.client.forgeCapabilities();
       if (caps['available'] !== true) {
         const reason: string = typeof caps['reason'] === 'string' ? caps['reason'] as string : '';
-        this.forgeNote = '这台电脑上的 DSH 没有挂载 Forge 面板服务，评审与官方工作树在手机上不可用。' + (reason ? `（${reason}）` : '');
+        this.forgeNote = T('dsh_on_this_computer_doesn_t_mount') + (reason ? `（${reason}）` : '');
         return;
       }
       const st: Record<string, Object> = await this.client.worktreeState(this.sessionId);
@@ -1521,7 +1522,7 @@ struct ChatPage {
     } catch (e) {
       const code: string = e instanceof ApiError ? e.code : '';
       this.forgeNote = code === 'host-unavailable' || code === 'not-found' ?
-        '这台电脑上的 DSH 不支持 Forge / 工作树（插件或宿主版本较旧）。' :
+        T('dsh_on_this_computer_doesn_t_support') :
         (e instanceof ApiError ? e.userText() : (e as Error).message);
     } finally {
       this.forgeLoading = false;
@@ -1541,7 +1542,7 @@ struct ChatPage {
       // 宿主随后推 approval/resolved 收卡；这里先乐观收掉，避免重复点按
       this.approvals = this.approvals.filter((x: ApprovalRequest) => x.approvalId !== a.approvalId);
     } catch (e) {
-      this.interactionError = e instanceof ApiError ? e.userText() : ('提交失败：' + (e as Error).message);
+      this.interactionError = e instanceof ApiError ? e.userText() : (T('commit_failed') + (e as Error).message);
     } finally {
       this.interactionBusy = false;
     }
@@ -1557,7 +1558,7 @@ struct ChatPage {
       await this.client.respondQuestion(q.rpcId, this.sessionId, answers);
       this.questions = this.questions.filter((x: QuestionRequest) => x.rpcId !== q.rpcId);
     } catch (e) {
-      this.interactionError = e instanceof ApiError ? e.userText() : ('提交失败：' + (e as Error).message);
+      this.interactionError = e instanceof ApiError ? e.userText() : (T('commit_failed') + (e as Error).message);
     } finally {
       this.interactionBusy = false;
     }
@@ -1577,7 +1578,7 @@ struct ChatPage {
     try {
       this.stepDetail = await this.client.getStep(this.sessionId, step);
     } catch (e) {
-      this.stepError = e instanceof ApiError ? e.userText() : ('取详情失败：' + (e as Error).message);
+      this.stepError = e instanceof ApiError ? e.userText() : (T('couldn_t_load_details') + (e as Error).message);
     } finally {
       this.stepLoading = false;
     }
@@ -1585,7 +1586,7 @@ struct ChatPage {
 
   private openSubagent(s: SubagentEntry): void {
     if (s.kind !== 'child') {
-      promptAction.showToast({ message: s.reason === 'corrupt' ? '这个子代理的记录已损坏' : '这个子代理暂时不可用' });
+      promptAction.showToast({ message: s.reason === 'corrupt' ? T('this_subagents_record_is_corrupted') : T('this_subagent_is_unavailable_for_now') });
       return;
     }
     this.showMoreSheet = false;
@@ -1611,9 +1612,9 @@ struct ChatPage {
       await this.client.renameSession(this.sessionId, t);
       this.title = t;
       this.showMoreSheet = false;
-      promptAction.showToast({ message: '已重命名' });
+      promptAction.showToast({ message: T('renamed') });
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '重命名失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('rename_failed') });
     }
   }
 
@@ -1624,20 +1625,20 @@ struct ChatPage {
       if (!t || m.kind) {
         continue;
       }
-      parts.push((m.role === 'user' ? '## 我\n\n' : '## 助手\n\n') + t);
+      parts.push((m.role === 'user' ? T('me') : T('assistant')) + t);
     }
     return parts.join('\n\n');
   }
 
   private statusLine(): string {
     if (this.connState === CONN_RECONNECTING) {
-      return '连接中断，正在尝试重连';
+      return T('connection_lost_trying_to_reconnect');
     }
     if (this.stopping) {
-      return '正在停止…';
+      return T('stopping');
     }
     if (this.running) {
-      return '进行中';
+      return T('in_progress');
     }
     return '';
   }
@@ -1672,7 +1673,7 @@ struct ChatPage {
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
       if (this.subagents.length > 0) {
-        Text(`子代理 ${this.subagents.length}`)
+        Text(TF('subagent', this.subagents.length))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.text_secondary'))
           .padding({ left: Space.S, right: Space.S, top: 4, bottom: 4 })
@@ -1731,7 +1732,7 @@ struct ChatPage {
       } else if (this.running && this.liveSteps.length === 0) {
         Row() {
           LoadingProgress().width(18).height(18).color($r('app.color.text_tertiary'))
-          Text('正在思考…')
+          Text(T('thinking_3'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .margin({ left: Space.S })
@@ -1754,7 +1755,7 @@ struct ChatPage {
           .fontColor($r('app.color.accent'))
           .margin({ right: Space.S })
         Column() {
-          Text(`本轮摘要 · 第 ${this.summary !== null ? this.summary.turn : 0} 轮`)
+          Text(TF('turn_summary_turn', this.summary !== null ? this.summary.turn : 0))
             .fontSize(FontSize.ROW)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
@@ -1783,11 +1784,11 @@ struct ChatPage {
       })
       if (this.summaryOpen && this.summary !== null && this.summary.loaded) {
         if (this.summary.stop !== null) {
-          this.summaryList('做了什么', this.summary.stop.did, false)
-          this.summaryList('看到了什么', this.summary.stop.saw, false)
-          this.summaryList('没做完的', this.summary.stop.unfinished, true)
+          this.summaryList(T('what_was_done'), this.summary.stop.did, false)
+          this.summaryList(T('what_was_seen'), this.summary.stop.saw, false)
+          this.summaryList(T('unfinished'), this.summary.stop.unfinished, true)
           if (this.summary.stop.closing) {
-            Text('最后在想：' + this.summary.stop.closing)
+            Text(T('last_thought') + this.summary.stop.closing)
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary'))
               .maxLines(4)
@@ -1797,7 +1798,7 @@ struct ChatPage {
           }
         }
         if (this.summaryFiles().length > 0) {
-          Text('改动的文件' + (this.summary.changesTruncated ? '（不完整）' : ''))
+          Text(T('changed_files') + (this.summary.changesTruncated ? T('incomplete') : ''))
             .fontSize(FontSize.SECTION)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
@@ -1850,14 +1851,14 @@ struct ChatPage {
           }, (f: TurnFileChange) => f.path)
         }
         if (this.summary.changesError) {
-          Text('改动详情读不到：' + this.summary.changesError)
+          Text(T('couldn_t_read_change_details') + this.summary.changesError)
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.danger'))
             .width('100%')
             .margin({ top: Space.XS })
         }
         if (this.extraArtifacts().length > 0) {
-          Text('产出文件')
+          Text(T('output_files'))
             .fontSize(FontSize.SECTION)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
@@ -1887,7 +1888,7 @@ struct ChatPage {
             })
           }, (a: ArtifactState) => a.path)
         }
-        Text('刷新摘要')
+        Text(T('refresh_summary'))
           .fontSize(FontSize.CAPTION)
           .fontColor($r('app.color.accent'))
           .padding({ top: Space.S, bottom: 2 })
@@ -1941,28 +1942,28 @@ struct ChatPage {
   queueDock() {
     if (this.queue.length > 0) {
       Column() {
-        Text(`排队中（${this.queue.length}）· 本轮结束后依次发送`)
+        Text(TF('queued_sent_in_order_after_this_turn', this.queue.length))
           .fontSize(FontSize.CAPTION)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_secondary'))
           .width('100%')
         ForEach(this.queue, (q: QueueItem) => {
           Row() {
-            Text(q.text ? q.text : '（非文本内容）')
+            Text(q.text ? q.text : T('non_text_content'))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_primary'))
               .maxLines(2)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .layoutWeight(1)
-            this.queueChip('编辑', false, () => {
+            this.queueChip(T('edit_2'), false, () => {
               this.openQueueEdit(q);
             })
             if (this.running) {
-              this.queueChip('插话', false, () => {
+              this.queueChip(T('steer'), false, () => {
                 void this.queueAct(q, 'steer', '');
               })
             }
-            this.queueChip('撤回', true, () => {
+            this.queueChip(T('withdraw'), true, () => {
               void this.confirmQueueRemove(q);
             })
           }
@@ -1996,7 +1997,7 @@ struct ChatPage {
   @Builder
   queueEditSheet() {
     Column() {
-      Text('编辑排队消息')
+      Text(T('edit_queued_message'))
         .fontSize(FontSize.HEADER)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.text_primary'))
@@ -2011,7 +2012,7 @@ struct ChatPage {
         .onChange((v: string) => {
           this.queueEditText = v;
         })
-      Button('保存', { type: ButtonType.Normal })
+      Button(T('save'), { type: ButtonType.Normal })
         .width('100%')
         .height(Size.INLINE)
         .backgroundColor($r('app.color.accent'))
@@ -2040,7 +2041,7 @@ struct ChatPage {
           .layoutWeight(1)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text('打开文件')
+        Text(T('open_file'))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.accent'))
           .padding(Space.S)
@@ -2069,17 +2070,17 @@ struct ChatPage {
     Scroll() {
       Column() {
         if (this.extraMode === 'side') {
-          Text('旁问（不打断主线）')
+          Text(T('side_question_doesn_t_interrupt_the'))
             .fontSize(FontSize.HEADER)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
             .width('100%')
-          Text('就着这条会话问一句，不写进会话记录，也不打断正在跑的这一轮。')
+          Text(T('ask_a_question_about_this_session_it'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
             .margin({ top: Space.XS })
-          TextArea({ placeholder: '例如：刚才那个报错是什么意思？', text: this.sideText })
+          TextArea({ placeholder: T('e_g_what_did_that_error_just_now'), text: this.sideText })
             .width('100%')
             .constraintSize({ minHeight: 72, maxHeight: 160 })
             .fontSize(FontSize.BODY)
@@ -2089,7 +2090,7 @@ struct ChatPage {
             .onChange((v: string) => {
               this.sideText = v;
             })
-          Button(this.sideBusy ? '提问中…' : '提问', { type: ButtonType.Normal })
+          Button(this.sideBusy ? T('asking') : T('ask'), { type: ButtonType.Normal })
             .width('100%')
             .height(Size.INLINE)
             .backgroundColor($r('app.color.accent'))
@@ -2118,24 +2119,24 @@ struct ChatPage {
               .margin({ top: Space.M })
           }
         } else if (this.extraMode === 'team') {
-          Text('团队模式')
+          Text(T('team_mode'))
             .fontSize(FontSize.HEADER)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
             .width('100%')
-          Text('开启后，这条会话里的 AI 可以组建多个子代理分工协作（需要电脑上的 DSH 带「智能体团队」能力，只有主会话能切换）。')
+          Text(T('when_on_the_ai_in_this_session_can'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
             .margin({ top: Space.XS })
-          Text(this.teamAvailable === 'no' ? '这台电脑没有装「智能体团队」能力' :
-            (this.teamState === 'on' ? '当前：已开启' : (this.teamState === 'off' ? '当前：已关闭' : '当前：读不到状态')))
+          Text(this.teamAvailable === 'no' ? T('this_computer_doesn_t_have_the_agent') :
+            (this.teamState === 'on' ? T('current_on') : (this.teamState === 'off' ? T('current_off') : T('current_status_unavailable'))))
             .fontSize(FontSize.ROW)
             .fontColor(this.teamState === 'on' ? $r('app.color.success') : $r('app.color.text_secondary'))
             .width('100%')
             .margin({ top: Space.M })
           Row() {
-            Button('开启', { type: ButtonType.Normal })
+            Button(T('on'), { type: ButtonType.Normal })
               .layoutWeight(1)
               .height(Size.INLINE)
               .backgroundColor($r('app.color.accent'))
@@ -2145,7 +2146,7 @@ struct ChatPage {
               .onClick(() => {
                 void this.setTeam(true);
               })
-            Button('关闭', { type: ButtonType.Normal })
+            Button(T('close'), { type: ButtonType.Normal })
               .layoutWeight(1)
               .height(Size.INLINE)
               .backgroundColor($r('app.color.field'))
@@ -2167,12 +2168,12 @@ struct ChatPage {
               .margin({ top: Space.M })
           }
         } else if (this.extraMode === 'forge') {
-          Text('Forge / 工作树')
+          Text(T('forge_worktrees'))
             .fontSize(FontSize.HEADER)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
             .width('100%')
-          Text('只读：显示这条会话绑定的官方工作树状态与宿主能力。创建 / 清理工作树和代码评审请在电脑上的 DSH 里操作。')
+          Text(T('read_only_shows_the_official'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -2199,7 +2200,7 @@ struct ChatPage {
               .borderRadius(Radius.CONTROL)
               .margin({ top: Space.M })
           }
-          Text('刷新')
+          Text(T('refresh'))
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .padding({ top: Space.M })
@@ -2297,7 +2298,7 @@ struct ChatPage {
       }
       if (this.modelLabel()) {
         Row() {
-          Text(this.modelLabel() + (this.pendingSel !== null ? '（下一条生效）' : ''))
+          Text(this.modelLabel() + (this.pendingSel !== null ? T('applies_next_message') : ''))
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_secondary'))
             .maxLines(1)
@@ -2323,8 +2324,8 @@ struct ChatPage {
       }
       if (this.running) {
         Row() {
-          this.sendModeChip('排队 · 等本轮结束', 'queue')
-          this.sendModeChip('插话 · 立即打断注入', 'steer')
+          this.sendModeChip(T('queue_after_this_turn'), 'queue')
+          this.sendModeChip(T('steer_interrupt_and_inject_now'), 'steer')
         }
         .width('100%')
         .padding({ left: Space.M, right: Space.M, top: Space.S })
@@ -2350,7 +2351,7 @@ struct ChatPage {
           })
         TextArea({
           placeholder: this.running ?
-            (this.sendMode === 'steer' ? '插话一句（立即打断当前轮次注入）' : '补充一句（排队，等本轮结束）') : '发消息…',
+            (this.sendMode === 'steer' ? T('steer_interrupt_the_current_turn_and') : T('add_a_note_queued_until_this_turn')) : T('message'),
           text: this.inputText
         })
           .layoutWeight(1)
@@ -2418,13 +2419,13 @@ struct ChatPage {
   @Builder
   modelSheet() {
     Column() {
-      Text('选择模型')
+      Text(T('choose_model'))
         .fontSize(FontSize.HEADER)
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.text_primary'))
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S, bottom: Space.S })
-      Text('只改这个会话，下一条消息发出时生效')
+      Text(T('only_this_session_takes_effect_with'))
         .fontSize(FontSize.SECTION)
         .fontColor($r('app.color.text_tertiary'))
         .width('100%')
@@ -2491,13 +2492,13 @@ struct ChatPage {
   moreSheet() {
     Scroll() {
       Column() {
-        Text('会话')
+        Text(T('session'))
           .fontSize(FontSize.HEADER)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary'))
           .width('100%')
         Row() {
-          TextInput({ placeholder: '会话标题', text: this.renameText })
+          TextInput({ placeholder: T('session_title'), text: this.renameText })
             .layoutWeight(1)
             .height(Size.INLINE)
             .backgroundColor($r('app.color.field'))
@@ -2505,7 +2506,7 @@ struct ChatPage {
             .onChange((v: string) => {
               this.renameText = v;
             })
-          Button('重命名', { type: ButtonType.Normal })
+          Button(T('rename'), { type: ButtonType.Normal })
             .height(Size.INLINE)
             .fontSize(FontSize.ROW)
             .backgroundColor($r('app.color.accent'))
@@ -2520,29 +2521,29 @@ struct ChatPage {
         .margin({ top: Space.M })
 
         Column() {
-          this.moreRow('复制会话 ID', () => {
-            copyText(this.sessionId, '会话 ID 已复制');
+          this.moreRow(T('copy_session_id'), () => {
+            copyText(this.sessionId, T('session_id_copied'));
           })
-          this.moreRow('复制已加载的对话（Markdown）', () => {
-            copyText(this.conversationText(), '对话已复制');
+          this.moreRow(T('copy_loaded_conversation_markdown'), () => {
+            copyText(this.conversationText(), T('conversation_copied'));
           })
-          this.moreRow('重新拉取消息', () => {
+          this.moreRow(T('reload_messages'), () => {
             this.showMoreSheet = false;
             void this.reloadFull();
           })
           if (this.models !== null) {
-            this.moreRow('选择模型', () => {
+            this.moreRow(T('choose_model'), () => {
               this.showMoreSheet = false;
               this.showModelSheet = true;
             })
           }
-          this.moreRow('旁问（不打断主线）', () => {
+          this.moreRow(T('side_question_doesn_t_interrupt_the'), () => {
             this.openExtra('side');
           })
-          this.moreRow('团队模式', () => {
+          this.moreRow(T('team_mode'), () => {
             this.openExtra('team');
           })
-          this.moreRow('Forge / 工作树（只读）', () => {
+          this.moreRow(T('forge_worktrees_read_only'), () => {
             this.openExtra('forge');
           })
         }
@@ -2552,7 +2553,7 @@ struct ChatPage {
         .borderRadius(Radius.GROUP)
 
         if (this.subagents.length > 0) {
-          Text('子代理')
+          Text(T('subagents'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -2580,7 +2581,7 @@ struct ChatPage {
               this.openSubagent(s);
             })
           }, (s: SubagentEntry) => `${s.id}:${s.activity ? s.activity : ''}`)
-          Text('点一个子代理查看对话；「可继续」的子代理可以续写或打断')
+          Text(T('tap_a_subagent_to_view_its'))
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
             .width('100%')
@@ -2619,7 +2620,7 @@ struct ChatPage {
       Column() {
         this.header()
         if (this.connState === CONN_RECONNECTING) {
-          Text('连接中断，正在尝试重连')
+          Text(T('connection_lost_trying_to_reconnect'))
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.warning'))
             .backgroundColor($r('app.color.warning_surface'))

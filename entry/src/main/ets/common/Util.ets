@@ -4,6 +4,7 @@
 import common from '@ohos.app.ability.common';
 import pasteboard from '@ohos.pasteboard';
 import promptAction from '@ohos.promptAction';
+import { T } from './I18n';
 
 /** 复制纯文本到系统剪贴板，并给一句轻提示。 */
 export function copyText(text: string, toast: string): void {
@@ -14,10 +15,10 @@ export function copyText(text: string, toast: string): void {
         promptAction.showToast({ message: toast });
       }
     }).catch(() => {
-      promptAction.showToast({ message: '复制失败' });
+      promptAction.showToast({ message: T('copy_failed') });
     });
   } catch (e) {
-    promptAction.showToast({ message: '复制失败' });
+    promptAction.showToast({ message: T('copy_failed') });
   }
 }
 
@@ -26,11 +27,11 @@ export function openLinkOrCopy(context: common.UIAbilityContext, href: string): 
   const url: string = href.trim();
   if (url.startsWith('http://') || url.startsWith('https://')) {
     context.openLink(url).catch(() => {
-      copyText(url, '无法打开，链接已复制');
+      copyText(url, T('can_t_open_it_link_copied'));
     });
     return;
   }
-  copyText(url, '链接已复制');
+  copyText(url, T('link_copied'));
 }
 
 export function formatSize(bytes?: number): string {
