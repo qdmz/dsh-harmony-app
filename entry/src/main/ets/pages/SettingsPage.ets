@@ -417,9 +417,9 @@ struct SettingsPage {
   sectionTitle(title: string) {
     Text(title)
       .fontSize(FontSize.SECTION)
-      .fontColor($r('app.color.text_tertiary'))
+      .fontColor($r('app.color.section_text'))
       .width('100%')
-      .padding({ left: Space.PAGE + Space.XS, top: Space.L, bottom: Space.XS })
+      .padding({ left: Space.PAGE + Space.XS, top: Space.SECTION, bottom: Space.XS })
   }
 
   @Builder
@@ -552,6 +552,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 当前连接
@@ -577,6 +578,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           this.sectionTitle(T('service_addresses_tap_to_set'))
@@ -615,6 +617,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 凭据
@@ -634,6 +637,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 外观与通知
@@ -683,6 +687,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 语言、语音与审批（1.0.6）
@@ -693,6 +698,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           this.sectionTitle(T('voice_input'))
@@ -707,6 +713,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           this.sectionTitle(T('approval'))
@@ -736,6 +743,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 消息通道与服务器扩展（1.0.6）
@@ -768,6 +776,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 工具
@@ -779,6 +788,10 @@ struct SettingsPage {
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.actionRow(T('host_settings_dsh_on_the_computer'), false, () => {
               router.pushUrl({ url: 'pages/HostSettingsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow(T('ag_settings_row'), false, () => {
+              router.pushUrl({ url: 'pages/AgentsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.actionRow(T('model_channels_and_default_model'), false, () => {
@@ -821,6 +834,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           // 关于
@@ -843,6 +857,7 @@ struct SettingsPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE, bottom: Space.XXL })
         }
         .width('100%')
@@ -853,6 +868,9 @@ struct SettingsPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.bg_subtle'))
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
+    })
   }
 }

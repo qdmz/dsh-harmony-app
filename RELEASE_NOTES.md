@@ -1,5 +1,23 @@
 # Release notes / 版本说明
 
+## 1.0.7（versionCode 1000007，2026-12-18）
+
+**中文**
+
+- 新视觉：全部页面换成柔和灰蓝渐变背景 + 白色圆角 24 卡片（深色同结构），新增共享组件 `components/Kit.ets`（Agent 图标、胶囊 chip、pill 下拉、二选一大卡、全宽主按钮、弹层标题、页底说明）；配色与圆角统一在 `color.json` / `Design.ets`。
+- 新增 Agent 管理页、「拉一个群」底部弹层（会话列表 / Agent 管理页打开）、群进度页（成员卡、审批、最终结论、取消），中英文。
+- 依赖服务器扩展包 1.0.8+ 的 agents / groups 模块（`/api/status` → `features`，安装加 `--agents`）；没装或旧版只显示安装 / 升级命令。
+- 未改：`E2ee.ets`、配对与对话协议。无新权限。
+- 验证：沙箱 tscheck（类型检查、ArkTS 规则、组件 API、组件成员名与内置属性冲突检查）与基线一致；Node 单测 43/43、47/47、新增 16/16（扩展包能力探测、Agent / 群解析、接口路径与请求体）；协议自检模拟 21/21。未在 DevEco / 真机编译运行。
+
+**English**
+
+- New look: every page now uses a soft blue-grey gradient with white 24-radius cards (same structure in dark mode); new shared components in `components/Kit.ets` (agent icon, capsule chip, pill dropdown, two-choice card, full-width primary button, sheet title, footnote); colors and radii centralised in `color.json` / `Design.ets`.
+- New: Agent management page, "Start a group" bottom sheet (from the session list or the agents page), group progress page (member cards, approvals, final conclusion, cancel), in Chinese and English.
+- Requires the agents / groups module of server companion 1.0.8+ (`/api/status` → `features`, install with `--agents`); without it the install / upgrade command is shown.
+- Unchanged: `E2ee.ets`, pairing and chat protocol. No new permissions.
+- Verified with sandbox tscheck (types, ArkTS rules, component APIs, struct members vs built-in attributes) at baseline; Node tests 43/43, 47/47 and 16/16 new; self-test simulation 21/21. Not yet compiled in DevEco or run on a device.
+
 ## 1.0.6（versionCode 1000006，2026-12-17）
 
 **中文**

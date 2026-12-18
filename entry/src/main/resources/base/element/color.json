@@ -2,15 +2,15 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#F6F7FB"
+      "value": "#E9ECF3"
     },
     {
       "name": "bg",
-      "value": "#FCFCFF"
+      "value": "#E9ECF3"
     },
     {
       "name": "bg_subtle",
-      "value": "#F4F5FA"
+      "value": "#E9ECF3"
     },
     {
       "name": "surface",
@@ -22,31 +22,31 @@
     },
     {
       "name": "field",
-      "value": "#EEEFF6"
+      "value": "#EEF1F6"
     },
     {
       "name": "selection",
-      "value": "#E4E5EE"
+      "value": "#DCE2F5"
     },
     {
       "name": "border",
-      "value": "#D2D3DE"
+      "value": "#D5DAE4"
     },
     {
       "name": "divider",
-      "value": "#E6E7EF"
+      "value": "#ECEEF3"
     },
     {
       "name": "text_primary",
-      "value": "#1A1B22"
+      "value": "#1A1D26"
     },
     {
       "name": "text_secondary",
-      "value": "#4A4C5A"
+      "value": "#4A5060"
     },
     {
       "name": "text_tertiary",
-      "value": "#7A7C8B"
+      "value": "#7C8292"
     },
     {
       "name": "text_on_accent",
@@ -54,11 +54,11 @@
     },
     {
       "name": "accent",
-      "value": "#4F5BD5"
+      "value": "#4A5BD4"
     },
     {
       "name": "accent_surface",
-      "value": "#E0E3FF"
+      "value": "#DCE2F5"
     },
     {
       "name": "success",
@@ -86,19 +86,19 @@
     },
     {
       "name": "user_bubble",
-      "value": "#E6E8FF"
+      "value": "#DCE2F5"
     },
     {
       "name": "code_bg",
-      "value": "#F0F1F7"
+      "value": "#F3F5F9"
     },
     {
       "name": "code_border",
-      "value": "#DEDFE9"
+      "value": "#E3E7EE"
     },
     {
       "name": "inline_code_bg",
-      "value": "#EAEBF2"
+      "value": "#EBEEF4"
     },
     {
       "name": "code_keyword",
@@ -142,7 +142,7 @@
     },
     {
       "name": "quote_bar",
-      "value": "#BCC2FF"
+      "value": "#8C9BE0"
     },
     {
       "name": "scrim",
@@ -158,7 +158,51 @@
     },
     {
       "name": "card_border",
-      "value": "#E3E4EE"
+      "value": "#EDEFF4"
+    },
+    {
+      "name": "bg_end",
+      "value": "#DDE2EC"
+    },
+    {
+      "name": "section_text",
+      "value": "#5B6272"
+    },
+    {
+      "name": "chip_bg",
+      "value": "#D9DFEC"
+    },
+    {
+      "name": "accent_border",
+      "value": "#8C9BE0"
+    },
+    {
+      "name": "disabled",
+      "value": "#C9CED8"
+    },
+    {
+      "name": "disabled_text",
+      "value": "#8A90A0"
+    },
+    {
+      "name": "amber",
+      "value": "#D9951F"
+    },
+    {
+      "name": "amber_soft",
+      "value": "#EED7AE"
+    },
+    {
+      "name": "sheet_bg",
+      "value": "#EEF1F6"
+    },
+    {
+      "name": "card_shadow",
+      "value": "#12283A5C"
+    },
+    {
+      "name": "placeholder",
+      "value": "#9AA0AE"
     }
   ]
 }

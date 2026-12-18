@@ -494,6 +494,9 @@ struct WorkspacesPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.bg'))
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
+    })
   }
 }

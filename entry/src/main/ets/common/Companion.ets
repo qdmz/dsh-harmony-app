@@ -163,14 +163,21 @@ export interface CompanionStatus {
   browserCdp: boolean;
   browserMcp: boolean;
   pending: number;
+  /** 1.0.7：能力探测里的 features（如 agents / groups）。 */
+  features: string[];
   error: string;
+}
+
+/** 1.0.7：扩展包是否带某能力（features 数组或 modules.<name> 为 true）。 */
+export function companionHas(s: CompanionStatus | null, feature: string): boolean {
+  return s !== null && s.installed && s.features.indexOf(feature) >= 0;
 }
 
 function notInstalled(error: string): CompanionStatus {
   const s: CompanionStatus = {
     installed: false, version: '', mode: '', claimed: false, credentials: false, connectors: false,
     terminalInstalled: false, terminalUp: false, terminalPort: TERM_PORT, browserCdp: false, browserMcp: false,
-    pending: 0, error: error
+    pending: 0, features: [], error: error
   };
   return s;
 }
@@ -182,11 +189,23 @@ export function parseCompanionStatus(j: Record<string, Object> | null): Companio
   const m: Record<string, Object> | null = jObj(j, 'modules');
   const term: Record<string, Object> | null = jObj(m, 'terminal');
   const br: Record<string, Object> | null = jObj(m, 'browser');
+  const features: string[] = jStrs(j, 'features');
+  const fromModules: string[] = ['agents', 'groups'];
+  for (const name of fromModules) {
+    const mod: Object | undefined = m !== null ? m[name] : undefined;
+    // 扩展包 0.5+：modules.agents = { installed, up, mode }；只有服务在跑才算可用
+    const on: boolean = mod === true || (mod !== undefined && mod !== null && typeof mod === 'object' &&
+      (mod as Record<string, Object>)['up'] === true);
+    if (on && features.indexOf(name) < 0) {
+      features.push(name);
+    }
+  }
   const s: CompanionStatus = {
     installed: true, version: jStr(j, 'version'), mode: jStr(j, 'mode'), claimed: jBool(j, 'claimed'),
     credentials: jBool(m, 'credentials'), connectors: jBool(m, 'connectors'),
     terminalInstalled: jBool(term, 'installed'), terminalUp: jBool(term, 'up'), terminalPort: jNum(term, 'port', TERM_PORT),
-    browserCdp: jBool(br, 'cdp'), browserMcp: jBool(br, 'mcp'), pending: jNum(j, 'pendingRequests', 0), error: ''
+    browserCdp: jBool(br, 'cdp'), browserMcp: jBool(br, 'mcp'), pending: jNum(j, 'pendingRequests', 0),
+    features: features, error: ''
   };
   return s;
 }

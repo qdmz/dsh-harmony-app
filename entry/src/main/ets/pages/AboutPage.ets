@@ -100,6 +100,7 @@ struct AboutPage {
           .backgroundColor($r('app.color.surface_raised'))
           .borderRadius(Radius.GROUP)
           .border({ width: 1, color: $r('app.color.card_border') })
+          .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
           .margin({ left: Space.PAGE, right: Space.PAGE })
 
           SectionTitle({ text: T('plain_dsh_and_extensions') })
@@ -129,6 +130,9 @@ struct AboutPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.bg_subtle'))
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
+    })
   }
 }

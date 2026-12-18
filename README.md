@@ -2,12 +2,21 @@
 
 用手机连接并控制你电脑或服务器上的 DSH（DeepSeek Harness）。扫码或粘贴邀请即可与宿主配对：局域网直连，不在同一网络时自动走中转，中转只转发端到端加密的密文。
 
-- 当前版本：**1.0.6**（versionCode 1000006，2026-12-17，main 已合并，**尚未编译 / 上架**；上一版 1.0.5 在应用市场邀请测试预审中），包名 `com.qdmz.dshclient`
+- 当前版本：**1.0.7**（versionCode 1000007，2026-12-18，main 源码，**尚未编译 / 上架**；上一版 1.0.6 已打包在 [release/1.0.6](release/1.0.6)，2026-12-18 提交应用市场邀请测试），包名 `com.qdmz.dshclient`
 - 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
 - 安装包：最新已打包的是 [release/1.0.5](release/1.0.5)（`.app` 为上架用发布签名包；发布签名的包只能经应用市场分发，不能直接装机），说明见 [v1.0.5 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.5)。**1.0.4 加密层有回退，请勿使用**
 - 应用市场：1.0.5 已于 2026-12-16 提交**邀请测试**（测试期至 2027-03-16），1.0.3 邀请测试仍可用（至 2027-03-03）。公开测试/正式上架需先办 APP 备案（鸿蒙平台、包名 `com.qdmz.dshclient`）与 AI 生成合成服务安全评估，暂未开放
 - English: [README.en.md](README.en.md) · 版本说明：[RELEASE_NOTES.md](RELEASE_NOTES.md)
 - 觉得好用？去 GitHub 点个 Star ⭐ https://github.com/qdmz/dsh-harmony-app
+
+## 1.0.7 更新内容（2026-12-18，对齐安卓 1.0.13）
+
+- **新视觉（全部页面，浅色 + 深色）**：柔和灰蓝渐变背景（不再纯白）、白色圆角 24 卡片与极淡描边 / 轻阴影、分组列表放一张大卡、胶囊 chip、行尾 pill 下拉、二选一大卡（六边形插画）、全宽 56 高大胶囊主按钮、圆角 28 底部弹层，强调色靛蓝 `#4A5BD4`、辅助琥珀 `#D9951F`。颜色全部在 `resources/base|dark/element/color.json`，新组件在 `components/Kit.ets`。
+- **Agent 管理**（设置 → 工具 → Agent 管理与协作群）：服务器扩展包扫描 PATH 里的 Claude Code、Codex CLI、Gemini CLI、Qwen Code、OpenCode、Pi 与 DSH 本身（`dsh headless`），列表显示「版本 · 本机 · 命令可用」与启用开关；每个 Agent 可设默认权限（每次询问 / 自动编辑 / 只读）、一键测试（跑一句 hello，显示耗时与输出）；可添加自定义 Agent：命令行模板（`{prompt}` 走参数，否则走 stdin，含工作目录、环境变量、超时）或任何 OpenAI Chat Completions 兼容服务（Base URL、模型、API Key）。秘密只存服务器扩展包加密库。
+- **拉一个群**（会话列表右下「拉一个群」或 Agent 管理页，底部弹层）：写目标 → 选「分工做」（汇总者先拆成几份、各做一份、最后汇总）或「各想各的」（各自独立回答、互相看不到、由汇总者合成结论）→ 叫上谁（已启用 Agent 多选）→ 各成员权限 → 在哪个文件夹（复用工作区）→ 开始。
+- **群进度**：每个成员一张卡（状态、分到的任务、输出折叠 / 展开 / 复制）、「每次询问」成员的审批（系统对话框弹一次 + 卡内允许一次 / 拒绝）、最终结论卡（Markdown）、取消整个群。
+- **能力探测**：扩展包 `/api/status` 的 `features` 含 `agents` / `groups`（`modules.agents.up`）才显示功能；没装扩展包或没开 agents 模块时显示安装命令（`… | sudo bash -s -- --all --agents`），不报错。接口：`/api/agents`、`/api/agents/scan`、`/api/agents/:id`、`/api/agents/:id/test`、`/api/groups`、`/api/groups/:id`、`/cancel`、`/approve`（App 轮询群详情，未用 SSE）。
+- 版本 1.0.7 / 1000007。`E2ee.ets` 未改动。
 
 ## 1.0.6 更新内容（2026-12-17，对齐安卓 1.0.12）
 
@@ -138,7 +147,7 @@ curl -fsSL https://github.com/qdmz/dsh-mobile-channels/releases/latest/download/
 
 装好后重启 DSH（移动宿主服务如 `sudo systemctl restart dsh-host`），App 里「消息通道」点「重新检测」。改配置 / 审批需要这台手机在 DSH 设备管理里有写权限（files.write）。说明见 https://github.com/qdmz/dsh-mobile-channels
 
-### 5. 可选：服务器扩展包 DSH Mobile Companion（凭据、连接器、终端、服务器浏览器）
+### 5. 可选：服务器扩展包 DSH Mobile Companion（凭据、连接器、终端、服务器浏览器、Agent 管理与协作群）
 
 在 DSH 所在 Linux 服务器上（root）：
 

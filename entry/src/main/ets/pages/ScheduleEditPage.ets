@@ -291,9 +291,9 @@ struct ScheduleEditPage {
   sectionTitle(text: string) {
     Text(text)
       .fontSize(FontSize.SECTION)
-      .fontColor($r('app.color.text_tertiary'))
+      .fontColor($r('app.color.section_text'))
       .width('100%')
-      .padding({ left: Space.PAGE + Space.XS, top: Space.L, bottom: Space.XS })
+      .padding({ left: Space.PAGE + Space.XS, top: Space.SECTION, bottom: Space.XS })
   }
 
   @Builder
@@ -536,6 +536,9 @@ struct ScheduleEditPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.bg_subtle'))
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
+    })
   }
 }

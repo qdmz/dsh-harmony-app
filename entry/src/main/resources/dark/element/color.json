@@ -2,63 +2,63 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#111218"
+      "value": "#12151C"
     },
     {
       "name": "bg",
-      "value": "#111218"
+      "value": "#12151C"
     },
     {
       "name": "bg_subtle",
-      "value": "#111218"
+      "value": "#12151C"
     },
     {
       "name": "surface",
-      "value": "#191A21"
+      "value": "#1E2430"
     },
     {
       "name": "surface_raised",
-      "value": "#1D1E26"
+      "value": "#1E2430"
     },
     {
       "name": "field",
-      "value": "#272831"
+      "value": "#262D3A"
     },
     {
       "name": "selection",
-      "value": "#32333C"
+      "value": "#2A3352"
     },
     {
       "name": "border",
-      "value": "#3C3E4C"
+      "value": "#343C4C"
     },
     {
       "name": "divider",
-      "value": "#2A2B35"
+      "value": "#2A3140"
     },
     {
       "name": "text_primary",
-      "value": "#E3E3EC"
+      "value": "#E6E9F0"
     },
     {
       "name": "text_secondary",
-      "value": "#C5C6D6"
+      "value": "#BCC2D0"
     },
     {
       "name": "text_tertiary",
-      "value": "#8E90A0"
+      "value": "#8A91A2"
     },
     {
       "name": "text_on_accent",
-      "value": "#1B2678"
+      "value": "#0E1230"
     },
     {
       "name": "accent",
-      "value": "#BCC2FF"
+      "value": "#8E9CF2"
     },
     {
       "name": "accent_surface",
-      "value": "#2A3170"
+      "value": "#283160"
     },
     {
       "name": "success",
@@ -86,19 +86,19 @@
     },
     {
       "name": "user_bubble",
-      "value": "#2A3170"
+      "value": "#283160"
     },
     {
       "name": "code_bg",
-      "value": "#191A21"
+      "value": "#181D27"
     },
     {
       "name": "code_border",
-      "value": "#32333C"
+      "value": "#2A3140"
     },
     {
       "name": "inline_code_bg",
-      "value": "#272831"
+      "value": "#262D3A"
     },
     {
       "name": "code_keyword",
@@ -142,7 +142,7 @@
     },
     {
       "name": "quote_bar",
-      "value": "#45475A"
+      "value": "#5E6CC8"
     },
     {
       "name": "scrim",
@@ -158,7 +158,51 @@
     },
     {
       "name": "card_border",
-      "value": "#2A2B35"
+      "value": "#262D3A"
+    },
+    {
+      "name": "bg_end",
+      "value": "#1A1F2A"
+    },
+    {
+      "name": "section_text",
+      "value": "#9AA1B2"
+    },
+    {
+      "name": "chip_bg",
+      "value": "#2A3142"
+    },
+    {
+      "name": "accent_border",
+      "value": "#5E6CC8"
+    },
+    {
+      "name": "disabled",
+      "value": "#3A4150"
+    },
+    {
+      "name": "disabled_text",
+      "value": "#7A8192"
+    },
+    {
+      "name": "amber",
+      "value": "#E0A33A"
+    },
+    {
+      "name": "amber_soft",
+      "value": "#5A4524"
+    },
+    {
+      "name": "sheet_bg",
+      "value": "#171B24"
+    },
+    {
+      "name": "card_shadow",
+      "value": "#33000000"
+    },
+    {
+      "name": "placeholder",
+      "value": "#6E7586"
     }
   ]
 }

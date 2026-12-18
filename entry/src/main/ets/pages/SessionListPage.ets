@@ -31,6 +31,7 @@ import { markdownToPlain } from '../common/Markdown';
 import { updateCards } from '../common/CardData';
 import { EmptyState } from '../components/Ui';
 import { T } from '../common/I18n';
+import { GroupCreateSheet } from '../components/GroupSheet';
 
 const FAST_POLL_MS: number = 15000;
 const SLOW_POLL_MS: number = 60000;
@@ -50,6 +51,8 @@ struct SessionListPage {
   @State pulling: boolean = false;
   // 1.0.6：移动会话到另一个工作区
   @State showMoveSheet: boolean = false;
+  /** 1.0.7：拉一个群底部弹层。 */
+  @State showGroupSheet: boolean = false;
   @State moveWorkspaces: WorkspaceItem[] = [];
   @State moveLoading: boolean = false;
   @State moveError: string = '';
@@ -611,6 +614,16 @@ struct SessionListPage {
   }
 
   @Builder
+  groupSheet() {
+    GroupCreateSheet({
+      onCreated: (groupId: string) => {
+        this.showGroupSheet = false;
+        router.pushUrl({ url: 'pages/GroupPage', params: { 'groupId': groupId } });
+      }
+    })
+  }
+
+  @Builder
   tab(label: string, on: boolean, archived: boolean) {
     Text(label)
       .fontSize(FontSize.COMPACT)
@@ -813,7 +826,13 @@ struct SessionListPage {
             .width('100%')
             .height('100%')
             .divider({ strokeWidth: 0.5, color: $r('app.color.divider'), startMargin: Space.PAGE, endMargin: Space.PAGE })
+            // 1.0.7 新视觉：会话列表放在一张大白卡里
+            .backgroundColor($r('app.color.surface'))
+            .borderRadius(Radius.GROUP)
+            .clip(true)
+            .contentEndOffset(88)
           }
+          .padding({ left: Space.PAGE - Space.XS, right: Space.PAGE - Space.XS })
           .layoutWeight(1)
           .onRefreshing(() => {
             this.revision = '';
@@ -827,23 +846,48 @@ struct SessionListPage {
       .height('100%')
 
       if (!this.showArchived) {
-        Button(this.creating ? T('creating') : T('new_3'), { type: ButtonType.Capsule })
-          .height(Size.ROW_STD)
-          .padding({ left: Space.XL, right: Space.XL })
-          .fontSize(FontSize.ROW)
-          .fontColor($r('app.color.text_on_accent'))
-          .backgroundColor($r('app.color.accent'))
-          .shadow({ radius: 12, color: $r('app.color.scrim'), offsetY: 4 })
-          .margin({ right: Space.XL, bottom: Space.XL })
-          .enabled(!this.creating)
-          .onClick(() => {
-            void this.createSession();
-          })
+        Row({ space: Space.S }) {
+          // 1.0.7：拉一个群（多 Agent 协作，底部弹层）
+          Button(T('ag_pull_a_group'), { type: ButtonType.Capsule })
+            .height(Size.ROW_STD)
+            .padding({ left: Space.L, right: Space.L })
+            .fontSize(FontSize.ROW)
+            .fontColor($r('app.color.accent'))
+            .backgroundColor($r('app.color.surface'))
+            .border({ width: 1.5, color: $r('app.color.accent_border') })
+            .shadow({ radius: 12, color: $r('app.color.card_shadow'), offsetY: 4 })
+            .onClick(() => {
+              this.showGroupSheet = true;
+            })
+          Button(this.creating ? T('creating') : T('new_3'), { type: ButtonType.Capsule })
+            .height(Size.ROW_STD)
+            .padding({ left: Space.XL, right: Space.XL })
+            .fontSize(FontSize.ROW)
+            .fontColor($r('app.color.text_on_accent'))
+            .backgroundColor($r('app.color.accent'))
+            .shadow({ radius: 12, color: $r('app.color.scrim'), offsetY: 4 })
+            .enabled(!this.creating)
+            .onClick(() => {
+              void this.createSession();
+            })
+        }
+        .margin({ right: Space.XL, bottom: Space.XL })
+        .bindSheet(this.showGroupSheet, this.groupSheet(), {
+          height: SheetSize.LARGE,
+          dragBar: true,
+          backgroundColor: $r('app.color.sheet_bg'),
+          onDisappear: () => {
+            this.showGroupSheet = false;
+          }
+        })
       }
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.bg'))
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
+    })
     .bindSheet(this.showMoveSheet, this.moveSheet(), {
       height: SheetSize.MEDIUM,
       dragBar: true,

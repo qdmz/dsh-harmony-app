@@ -37,17 +37,23 @@ export class Space {
   static readonly XXL: number = 28;
   /** 全页水平内边距。 */
   static readonly PAGE: number = 16;
+  /** 1.0.7：分节间距。 */
+  static readonly SECTION: number = 24;
 }
 
 /** 圆角（vp）。 */
 export class Radius {
   static readonly BADGE: number = 6;
   static readonly COMPACT: number = 8;
-  static readonly CONTROL: number = 10;
-  static readonly ROW: number = 12;
+  static readonly CONTROL: number = 14;
+  static readonly ROW: number = 16;
   static readonly CHIP: number = 14;
-  static readonly GROUP: number = 16;
-  static readonly SHEET: number = 24;
+  /** 1.0.7 新视觉：卡片 / 分组卡 / 输入卡 24。 */
+  static readonly GROUP: number = 24;
+  /** 底部弹层 28。 */
+  static readonly SHEET: number = 28;
+  /** 胶囊（chip / pill / 主按钮）：取足够大的值即全圆角。 */
+  static readonly PILL: number = 999;
 }
 
 /** 控件高度（vp）。触控热区不低于 44。 */
@@ -64,6 +70,8 @@ export class Size {
   static readonly IMAGE_MAX: number = 240;
   /** 输入栏附件缩略图边长。 */
   static readonly THUMB: number = 64;
+  /** 1.0.7：全宽主按钮高度。 */
+  static readonly BUTTON: number = 56;
 }
 
 /** 动效时长（ms）。 */

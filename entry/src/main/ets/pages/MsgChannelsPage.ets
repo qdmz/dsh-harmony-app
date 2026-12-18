@@ -541,6 +541,7 @@ struct MsgChannelsPage {
     .backgroundColor($r('app.color.surface_raised'))
     .borderRadius(Radius.GROUP)
     .border({ width: 1, color: $r('app.color.card_border') })
+    .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
     .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.XS, bottom: Space.XS })
     .onClick(() => {
       this.openChannel(c);
@@ -567,6 +568,7 @@ struct MsgChannelsPage {
     .backgroundColor($r('app.color.surface_raised'))
     .borderRadius(Radius.GROUP)
     .border({ width: 1, color: $r('app.color.card_border') })
+    .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
     .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.XS, bottom: Space.XS })
     .onClick(() => {
       this.openQq();
@@ -610,6 +612,7 @@ struct MsgChannelsPage {
         .backgroundColor($r('app.color.surface_raised'))
         .borderRadius(Radius.GROUP)
         .border({ width: 1, color: $r('app.color.card_border') })
+        .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
         .margin({ left: Space.PAGE, right: Space.PAGE })
       } else {
         ForEach(this.channels, (c: ChannelSummary) => {
@@ -693,6 +696,7 @@ struct MsgChannelsPage {
         .backgroundColor($r('app.color.surface_raised'))
         .borderRadius(Radius.GROUP)
         .border({ width: 1, color: $r('app.color.card_border') })
+        .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
         .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.XS, bottom: Space.XS })
       }, (a: ChannelApproval) => a.id + this.isBusy(a.id))
       if (this.recent.length > 0) {
@@ -724,6 +728,7 @@ struct MsgChannelsPage {
         .backgroundColor($r('app.color.surface_raised'))
         .borderRadius(Radius.GROUP)
         .border({ width: 1, color: $r('app.color.card_border') })
+        .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
         .margin({ left: Space.PAGE, right: Space.PAGE })
       }
     }
@@ -792,6 +797,7 @@ struct MsgChannelsPage {
         .backgroundColor($r('app.color.surface_raised'))
         .borderRadius(Radius.GROUP)
         .border({ width: 1, color: $r('app.color.card_border') })
+        .shadow({ radius: 16, color: $r('app.color.card_shadow'), offsetY: 2 })
         .margin({ left: Space.PAGE, right: Space.PAGE })
       }
     }
@@ -1069,5 +1075,9 @@ struct MsgChannelsPage {
     }
     .width('100%')
     .height('100%')
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
+    })
   }
 }

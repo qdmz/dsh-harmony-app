@@ -2395,7 +2395,7 @@ struct ChatPage {
       .padding({ left: Space.XS, right: Space.M, top: Space.S, bottom: Space.M })
     }
     .width('100%')
-    .backgroundColor($r('app.color.bg'))
+    .backgroundColor($r('app.color.bg_end'))
     .border({ width: { top: 0.5 }, color: $r('app.color.divider') })
     .bindSheet(this.showModelSheet, this.modelSheet(), {
       height: SheetSize.MEDIUM,
@@ -2753,7 +2753,10 @@ struct ChatPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.bg'))
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
+    })
     .bindSheet(this.showStepSheet, this.stepSheet(), {
       height: SheetSize.LARGE,
       dragBar: true,

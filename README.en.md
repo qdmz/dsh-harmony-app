@@ -2,10 +2,19 @@
 
 Control the DSH (DeepSeek Harness) running on your computer or server from a HarmonyOS phone. Pair by scanning or pasting an invite: direct on the LAN, through a relay otherwise — the relay only ever sees end-to-end encrypted ciphertext.
 
-- Version: **1.0.6** (versionCode 1000006, 2026-12-17, merged to main, **not yet built / submitted**; 1.0.5 is in AppGallery invite-test pre-review). Bundle `com.qdmz.dshclient`
+- Version: **1.0.7** (versionCode 1000007, 2026-12-18, source on main, **not yet built / submitted**; 1.0.6 is packaged in [release/1.0.6](release/1.0.6) and was submitted to AppGallery invite testing on 2026-12-18). Bundle `com.qdmz.dshclient`
 - Platform: HarmonyOS 6.1.0 (API 23), ArkTS + ArkUI
 - 中文说明：[README.md](README.md) · Release notes: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - Like it? Star it on GitHub ⭐ https://github.com/qdmz/dsh-harmony-app
+
+## What's new in 1.0.7 (parity with Android 1.0.13)
+
+- **New look on every page (light + dark)**: soft blue-grey gradient background, white 24-radius cards with a faint border and light shadow, grouped lists in one card, capsule chips, pill dropdowns, big two-choice cards with hexagon art, full-width 56-high capsule primary buttons, 28-radius bottom sheets; accent indigo `#4A5BD4`, secondary amber `#D9951F`. Colors live in `resources/base|dark/element/color.json`; new components in `components/Kit.ets`.
+- **Agent management** (Settings → Tools → Agents & groups): the server companion scans PATH for Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode Pi and DSH itself (`dsh headless`). Each row shows "version · local · command available" with an enable switch; set a default permission (Ask each time / Auto edit / Read only), run a one-line test (latency + output), or add a custom agent — a CLI command template (`{prompt}` as an argument, otherwise stdin; working dir, env, timeout) or any OpenAI Chat Completions compatible service (Base URL, model, API key). Secrets are stored only in the companion's encrypted vault.
+- **Start a group** (bottom sheet from the session list or the agents page): goal → "Split the work" (the lead splits the goal, each member does a part, the lead merges) or "Think separately" (members answer independently without seeing each other, the lead merges) → who → per-member permissions → folder (workspaces) → Start.
+- **Group progress**: one card per member (status, assigned part, collapsible output, copy), approvals for "Ask each time" members (a system dialog once, plus allow-once / reject in the card), the final conclusion (Markdown), cancel.
+- **Capability probe**: shown only when the companion's `/api/status` lists `agents` / `groups` in `features` (`modules.agents.up`); otherwise the install command (`… | sudo bash -s -- --all --agents`) is shown instead of an error. Endpoints: `/api/agents`, `/api/agents/scan`, `/api/agents/:id`, `/api/agents/:id/test`, `/api/groups`, `/api/groups/:id`, `/cancel`, `/approve` (the app polls group details; SSE not used).
+- Version 1.0.7 / 1000007. `E2ee.ets` unchanged.
 
 ## What's new in 1.0.6 (parity with Android 1.0.12)
 
@@ -31,6 +40,7 @@ Control the DSH (DeepSeek Harness) running on your computer or server from a Har
 | Sessions, files, workspaces / Git, plugins, models, schedules, host settings, web UI | ✅ | ✅ | ✅ |
 | Message channels, QQ bot | install command shown | ✅ | — |
 | Credentials (server side), connectors, terminal, server browser | install command shown (phone-only credentials work) | — | ✅ |
+| Agent management, multi-agent groups (1.0.7) | install command shown | — | ✅ (companion with `agents` / `groups`) |
 
 ## Deployment
 

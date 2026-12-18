@@ -5523,6 +5523,438 @@
     {
       "name": "yuanbao_bot",
       "value": "Yuanbao Bot"
+    },
+    {
+      "name": "ag_add_custom",
+      "value": "Add custom agent"
+    },
+    {
+      "name": "ag_agent_list",
+      "value": "Agents"
+    },
+    {
+      "name": "ag_agent_management",
+      "value": "Agent management"
+    },
+    {
+      "name": "ag_allowed",
+      "value": "Allowed"
+    },
+    {
+      "name": "ag_approval_generic",
+      "value": "A member wants to run an action"
+    },
+    {
+      "name": "ag_approval_title",
+      "value": "{0} needs approval"
+    },
+    {
+      "name": "ag_cancel_group",
+      "value": "Cancel group"
+    },
+    {
+      "name": "ag_cancel_group_confirm",
+      "value": "Cancel group"
+    },
+    {
+      "name": "ag_cancel_group_msg",
+      "value": "All members will be stopped (their process groups are killed). Output so far is kept."
+    },
+    {
+      "name": "ag_cancelling",
+      "value": "Cancelling…"
+    },
+    {
+      "name": "ag_cmd_available",
+      "value": "command available"
+    },
+    {
+      "name": "ag_cmd_unavailable",
+      "value": "command not found"
+    },
+    {
+      "name": "ag_collapse",
+      "value": "Collapse"
+    },
+    {
+      "name": "ag_companion_v",
+      "value": "Companion v{0}"
+    },
+    {
+      "name": "ag_conclusion",
+      "value": "Final conclusion"
+    },
+    {
+      "name": "ag_conclusion_pending",
+      "value": "{0} will merge everything into a conclusion when all members finish."
+    },
+    {
+      "name": "ag_connecting",
+      "value": "Connecting to the server companion…"
+    },
+    {
+      "name": "ag_create_failed",
+      "value": "Couldn't start the group: "
+    },
+    {
+      "name": "ag_create_no_id",
+      "value": "The companion returned no group id"
+    },
+    {
+      "name": "ag_custom",
+      "value": "custom"
+    },
+    {
+      "name": "ag_default_perm",
+      "value": "Default permission"
+    },
+    {
+      "name": "ag_delete_msg",
+      "value": "Removes this custom agent and its stored secrets from the server companion."
+    },
+    {
+      "name": "ag_delete_x",
+      "value": "Delete {0}?"
+    },
+    {
+      "name": "ag_edit_custom",
+      "value": "Edit custom agent"
+    },
+    {
+      "name": "ag_expand",
+      "value": "Show all"
+    },
+    {
+      "name": "ag_f_command",
+      "value": "Command template"
+    },
+    {
+      "name": "ag_f_command_help",
+      "value": "{prompt} is replaced with the task. Without {prompt}, the task is passed on stdin."
+    },
+    {
+      "name": "ag_f_cwd",
+      "value": "Working directory (optional)"
+    },
+    {
+      "name": "ag_f_cwd_hint",
+      "value": "Empty = the folder chosen for the group"
+    },
+    {
+      "name": "ag_f_env",
+      "value": "Environment (KEY=VALUE per line, optional)"
+    },
+    {
+      "name": "ag_f_env_help",
+      "value": "Values are stored only in the companion's encrypted vault; the app neither keeps nor shows them. Lines left empty when editing keep their old value."
+    },
+    {
+      "name": "ag_f_key_help",
+      "value": "The API key is stored only in the companion's encrypted vault. Works with any OpenAI Chat Completions compatible service."
+    },
+    {
+      "name": "ag_f_key_kept",
+      "value": "Saved — leave empty to keep"
+    },
+    {
+      "name": "ag_f_model",
+      "value": "Model"
+    },
+    {
+      "name": "ag_f_name",
+      "value": "Name"
+    },
+    {
+      "name": "ag_f_name_hint",
+      "value": "e.g. My CLI"
+    },
+    {
+      "name": "ag_f_timeout",
+      "value": "Timeout (seconds)"
+    },
+    {
+      "name": "ag_foot_parallel",
+      "value": "Members can't see each other; when all have answered, {0} merges them into one conclusion. Permissions can be set per member."
+    },
+    {
+      "name": "ag_foot_split",
+      "value": "{0} splits the goal into parts, each member does one, then {0} merges the results. Permissions can be set per member."
+    },
+    {
+      "name": "ag_goal_placeholder",
+      "value": "What do you want done?"
+    },
+    {
+      "name": "ag_group_progress",
+      "value": "Group progress"
+    },
+    {
+      "name": "ag_host_default_folder",
+      "value": "Server default folder"
+    },
+    {
+      "name": "ag_how",
+      "value": "How"
+    },
+    {
+      "name": "ag_later",
+      "value": "Later"
+    },
+    {
+      "name": "ag_lead_tag",
+      "value": "Lead"
+    },
+    {
+      "name": "ag_list_foot",
+      "value": "Scans the server PATH for Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode, Pi and DSH itself (dsh headless)."
+    },
+    {
+      "name": "ag_load_failed",
+      "value": "Couldn't load: "
+    },
+    {
+      "name": "ag_local",
+      "value": "local"
+    },
+    {
+      "name": "ag_member_perms",
+      "value": "Member permissions"
+    },
+    {
+      "name": "ag_members",
+      "value": "Members"
+    },
+    {
+      "name": "ag_mode_parallel",
+      "value": "Think separately"
+    },
+    {
+      "name": "ag_mode_parallel_desc",
+      "value": "Everyone answers, then merge"
+    },
+    {
+      "name": "ag_mode_split",
+      "value": "Split the work"
+    },
+    {
+      "name": "ag_mode_split_desc",
+      "value": "Split into parts, one each"
+    },
+    {
+      "name": "ag_needs_companion",
+      "value": "Groups and agent management need the agents module of the server companion (dsh-mobile-companion). Run this on the server where DSH runs:"
+    },
+    {
+      "name": "ag_needs_upgrade",
+      "value": "The server companion {0} has no running agents / groups module. Re-run the installer with --agents:"
+    },
+    {
+      "name": "ag_no_agents",
+      "value": "No agents yet"
+    },
+    {
+      "name": "ag_no_agents_hint",
+      "value": "Tap Scan at the top right, or add a custom agent."
+    },
+    {
+      "name": "ag_no_conclusion",
+      "value": "This group produced no conclusion."
+    },
+    {
+      "name": "ag_no_enabled_agents",
+      "value": "No enabled, available agents. Scan or enable some in Agent management."
+    },
+    {
+      "name": "ag_no_members",
+      "value": "No members"
+    },
+    {
+      "name": "ag_not_paired",
+      "value": "No computer paired yet"
+    },
+    {
+      "name": "ag_page_foot",
+      "value": "Agents run on the server where DSH runs; the phone only sends instructions and shows results."
+    },
+    {
+      "name": "ag_perm_ask",
+      "value": "Ask each time"
+    },
+    {
+      "name": "ag_perm_auto",
+      "value": "Auto edit"
+    },
+    {
+      "name": "ag_perm_readonly",
+      "value": "Read only"
+    },
+    {
+      "name": "ag_progress_foot",
+      "value": "Members set to \"Ask each time\" wait here for your approval before writing files or running commands."
+    },
+    {
+      "name": "ag_pull_a_group",
+      "value": "Start a group"
+    },
+    {
+      "name": "ag_recent_groups",
+      "value": "Recent groups"
+    },
+    {
+      "name": "ag_rejected",
+      "value": "Rejected"
+    },
+    {
+      "name": "ag_scan",
+      "value": "Scan agents"
+    },
+    {
+      "name": "ag_scan_done",
+      "value": "Scan done, {0} available"
+    },
+    {
+      "name": "ag_scanning",
+      "value": "Scanning…"
+    },
+    {
+      "name": "ag_settings_row",
+      "value": "Agents & groups"
+    },
+    {
+      "name": "ag_start",
+      "value": "Start"
+    },
+    {
+      "name": "ag_starting",
+      "value": "Starting…"
+    },
+    {
+      "name": "ag_status_cancelled",
+      "value": "Cancelled"
+    },
+    {
+      "name": "ag_status_done",
+      "value": "Done"
+    },
+    {
+      "name": "ag_status_failed",
+      "value": "Failed"
+    },
+    {
+      "name": "ag_status_planning",
+      "value": "Planning"
+    },
+    {
+      "name": "ag_status_queued",
+      "value": "Queued"
+    },
+    {
+      "name": "ag_status_running",
+      "value": "Running"
+    },
+    {
+      "name": "ag_status_synthesizing",
+      "value": "Merging"
+    },
+    {
+      "name": "ag_status_waiting_approval",
+      "value": "Awaiting approval"
+    },
+    {
+      "name": "ag_subtask_x",
+      "value": "Assigned: {0}"
+    },
+    {
+      "name": "ag_tap_row_to_set_lead",
+      "value": "Tap a row to make that member the lead."
+    },
+    {
+      "name": "ag_test",
+      "value": "Test"
+    },
+    {
+      "name": "ag_test_failed",
+      "value": "Test failed: "
+    },
+    {
+      "name": "ag_test_ok",
+      "value": "Test passed in {0} ms"
+    },
+    {
+      "name": "ag_testing",
+      "value": "Testing…"
+    },
+    {
+      "name": "ag_the_lead",
+      "value": "the lead"
+    },
+    {
+      "name": "ag_type_cli",
+      "value": "CLI"
+    },
+    {
+      "name": "ag_type_openai",
+      "value": "OpenAI compatible"
+    },
+    {
+      "name": "ag_version_x",
+      "value": "v{0}"
+    },
+    {
+      "name": "ag_via_dsh_session",
+      "value": "via DSH session"
+    },
+    {
+      "name": "ag_waiting_turn",
+      "value": "Waiting to start…"
+    },
+    {
+      "name": "ag_which_folder",
+      "value": "Which folder"
+    },
+    {
+      "name": "ag_who",
+      "value": "Who"
+    },
+    {
+      "name": "ag_working",
+      "value": "Working…"
+    },
+    {
+      "name": "ag_remote",
+      "value": "remote service"
+    },
+    {
+      "name": "ag_configured",
+      "value": "configured"
+    },
+    {
+      "name": "ag_not_configured",
+      "value": "incomplete"
+    },
+    {
+      "name": "ag_model_x",
+      "value": "model {0}"
+    },
+    {
+      "name": "ag_openai_readonly",
+      "value": "OpenAI-compatible agents only answer with text and never touch files, so they are always read only."
+    },
+    {
+      "name": "ag_approval_apply",
+      "value": "It drafted a plan in read-only mode. Let it carry the plan out (write files / run commands)?"
+    },
+    {
+      "name": "ag_plan",
+      "value": "Plan"
+    },
+    {
+      "name": "ag_phase_plan",
+      "value": "drafting plan (read only)"
+    },
+    {
+      "name": "ag_phase_apply",
+      "value": "applying"
     }
   ]
 }

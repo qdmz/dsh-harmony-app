@@ -442,5 +442,9 @@ struct ServerBrowserPage {
     }
     .width('100%')
     .height('100%')
+    .linearGradient({
+      direction: GradientDirection.Bottom,
+      colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
+    })
   }
 }

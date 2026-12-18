@@ -5523,6 +5523,438 @@
     {
       "name": "yuanbao_bot",
       "value": "元宝 Bot"
+    },
+    {
+      "name": "ag_add_custom",
+      "value": "添加自定义 Agent"
+    },
+    {
+      "name": "ag_agent_list",
+      "value": "Agent 列表"
+    },
+    {
+      "name": "ag_agent_management",
+      "value": "Agent 管理"
+    },
+    {
+      "name": "ag_allowed",
+      "value": "已允许"
+    },
+    {
+      "name": "ag_approval_generic",
+      "value": "成员请求执行操作"
+    },
+    {
+      "name": "ag_approval_title",
+      "value": "{0} 请求审批"
+    },
+    {
+      "name": "ag_cancel_group",
+      "value": "取消这个群"
+    },
+    {
+      "name": "ag_cancel_group_confirm",
+      "value": "取消群"
+    },
+    {
+      "name": "ag_cancel_group_msg",
+      "value": "所有成员会被停止（整组进程一起结束），已产生的输出保留。"
+    },
+    {
+      "name": "ag_cancelling",
+      "value": "正在取消…"
+    },
+    {
+      "name": "ag_cmd_available",
+      "value": "命令可用"
+    },
+    {
+      "name": "ag_cmd_unavailable",
+      "value": "命令不可用"
+    },
+    {
+      "name": "ag_collapse",
+      "value": "收起"
+    },
+    {
+      "name": "ag_companion_v",
+      "value": "扩展包 v{0}"
+    },
+    {
+      "name": "ag_conclusion",
+      "value": "最终结论"
+    },
+    {
+      "name": "ag_conclusion_pending",
+      "value": "都做完后由 {0} 汇总成结论。"
+    },
+    {
+      "name": "ag_connecting",
+      "value": "正在连接服务器扩展包…"
+    },
+    {
+      "name": "ag_create_failed",
+      "value": "没能开群："
+    },
+    {
+      "name": "ag_create_no_id",
+      "value": "扩展包没返回群编号"
+    },
+    {
+      "name": "ag_custom",
+      "value": "自定义"
+    },
+    {
+      "name": "ag_default_perm",
+      "value": "默认权限"
+    },
+    {
+      "name": "ag_delete_msg",
+      "value": "从服务器扩展包里删除这个自定义 Agent 及其保存的秘密。"
+    },
+    {
+      "name": "ag_delete_x",
+      "value": "删除 {0}？"
+    },
+    {
+      "name": "ag_edit_custom",
+      "value": "编辑自定义 Agent"
+    },
+    {
+      "name": "ag_expand",
+      "value": "展开全部"
+    },
+    {
+      "name": "ag_f_command",
+      "value": "命令模板"
+    },
+    {
+      "name": "ag_f_command_help",
+      "value": "{prompt} 会替换成任务内容；模板里没有 {prompt} 时，任务从标准输入传入。"
+    },
+    {
+      "name": "ag_f_cwd",
+      "value": "工作目录（可选）"
+    },
+    {
+      "name": "ag_f_cwd_hint",
+      "value": "留空 = 用群选的文件夹"
+    },
+    {
+      "name": "ag_f_env",
+      "value": "环境变量（每行 KEY=VALUE，可选）"
+    },
+    {
+      "name": "ag_f_env_help",
+      "value": "值只保存在服务器扩展包的加密库里，App 不留存也不回显；编辑时值留空的行不会覆盖原值。"
+    },
+    {
+      "name": "ag_f_key_help",
+      "value": "API Key 只保存在服务器扩展包的加密库里。支持任何兼容 OpenAI Chat Completions 的服务。"
+    },
+    {
+      "name": "ag_f_key_kept",
+      "value": "已保存，留空不修改"
+    },
+    {
+      "name": "ag_f_model",
+      "value": "模型"
+    },
+    {
+      "name": "ag_f_name",
+      "value": "名称"
+    },
+    {
+      "name": "ag_f_name_hint",
+      "value": "如 My CLI"
+    },
+    {
+      "name": "ag_f_timeout",
+      "value": "超时（秒）"
+    },
+    {
+      "name": "ag_foot_parallel",
+      "value": "互相看不到，都答完了由 {0} 合成一个结论。可按成员单独设置权限。"
+    },
+    {
+      "name": "ag_foot_split",
+      "value": "{0} 先把目标拆成几份，各成员各做一份，最后由 {0} 汇总。可按成员单独设置权限。"
+    },
+    {
+      "name": "ag_goal_placeholder",
+      "value": "想做成什么？"
+    },
+    {
+      "name": "ag_group_progress",
+      "value": "群进度"
+    },
+    {
+      "name": "ag_host_default_folder",
+      "value": "服务器默认目录"
+    },
+    {
+      "name": "ag_how",
+      "value": "怎么做"
+    },
+    {
+      "name": "ag_later",
+      "value": "稍后"
+    },
+    {
+      "name": "ag_lead_tag",
+      "value": "汇总"
+    },
+    {
+      "name": "ag_list_foot",
+      "value": "扫描服务器 PATH 里的 Claude Code、Codex CLI、Gemini CLI、Qwen Code、OpenCode、Pi 与 DSH 本身（dsh headless）。"
+    },
+    {
+      "name": "ag_load_failed",
+      "value": "读取失败："
+    },
+    {
+      "name": "ag_local",
+      "value": "本机"
+    },
+    {
+      "name": "ag_member_perms",
+      "value": "各成员权限"
+    },
+    {
+      "name": "ag_members",
+      "value": "成员"
+    },
+    {
+      "name": "ag_mode_parallel",
+      "value": "各想各的"
+    },
+    {
+      "name": "ag_mode_parallel_desc",
+      "value": "都答一遍，再合成结论"
+    },
+    {
+      "name": "ag_mode_split",
+      "value": "分工做"
+    },
+    {
+      "name": "ag_mode_split_desc",
+      "value": "拆成几件，各做一份"
+    },
+    {
+      "name": "ag_needs_companion",
+      "value": "拉群与 Agent 管理需要服务器扩展包（dsh-mobile-companion）的 agents 模块。在 DSH 所在服务器上运行下面的命令安装："
+    },
+    {
+      "name": "ag_needs_upgrade",
+      "value": "服务器扩展包 {0} 没有开启 Agent / 协作群模块（或服务没在运行），重新运行安装命令并带上 --agents："
+    },
+    {
+      "name": "ag_no_agents",
+      "value": "还没有可用的 Agent"
+    },
+    {
+      "name": "ag_no_agents_hint",
+      "value": "点右上角「扫描」，或添加自定义 Agent。"
+    },
+    {
+      "name": "ag_no_conclusion",
+      "value": "这个群没有产出结论。"
+    },
+    {
+      "name": "ag_no_enabled_agents",
+      "value": "没有已启用且可用的 Agent。到「Agent 管理」里扫描或启用。"
+    },
+    {
+      "name": "ag_no_members",
+      "value": "没有成员"
+    },
+    {
+      "name": "ag_not_paired",
+      "value": "还没有配对电脑"
+    },
+    {
+      "name": "ag_page_foot",
+      "value": "Agent 在 DSH 所在服务器上运行；手机只发指令、看结果。"
+    },
+    {
+      "name": "ag_perm_ask",
+      "value": "每次询问"
+    },
+    {
+      "name": "ag_perm_auto",
+      "value": "自动编辑"
+    },
+    {
+      "name": "ag_perm_readonly",
+      "value": "只读"
+    },
+    {
+      "name": "ag_progress_foot",
+      "value": "「每次询问」的成员要写文件或执行命令时会在这里等你审批。"
+    },
+    {
+      "name": "ag_pull_a_group",
+      "value": "拉一个群"
+    },
+    {
+      "name": "ag_recent_groups",
+      "value": "最近的群"
+    },
+    {
+      "name": "ag_rejected",
+      "value": "已拒绝"
+    },
+    {
+      "name": "ag_scan",
+      "value": "扫描 Agent"
+    },
+    {
+      "name": "ag_scan_done",
+      "value": "扫描完成，{0} 个可用"
+    },
+    {
+      "name": "ag_scanning",
+      "value": "扫描中…"
+    },
+    {
+      "name": "ag_settings_row",
+      "value": "Agent 管理与协作群"
+    },
+    {
+      "name": "ag_start",
+      "value": "开始"
+    },
+    {
+      "name": "ag_starting",
+      "value": "正在开群…"
+    },
+    {
+      "name": "ag_status_cancelled",
+      "value": "已取消"
+    },
+    {
+      "name": "ag_status_done",
+      "value": "已完成"
+    },
+    {
+      "name": "ag_status_failed",
+      "value": "失败"
+    },
+    {
+      "name": "ag_status_planning",
+      "value": "拆分中"
+    },
+    {
+      "name": "ag_status_queued",
+      "value": "排队中"
+    },
+    {
+      "name": "ag_status_running",
+      "value": "进行中"
+    },
+    {
+      "name": "ag_status_synthesizing",
+      "value": "汇总中"
+    },
+    {
+      "name": "ag_status_waiting_approval",
+      "value": "等待审批"
+    },
+    {
+      "name": "ag_subtask_x",
+      "value": "分到的任务：{0}"
+    },
+    {
+      "name": "ag_tap_row_to_set_lead",
+      "value": "点一行把该成员设为汇总者。"
+    },
+    {
+      "name": "ag_test",
+      "value": "测试"
+    },
+    {
+      "name": "ag_test_failed",
+      "value": "测试失败："
+    },
+    {
+      "name": "ag_test_ok",
+      "value": "测试通过，用时 {0} ms"
+    },
+    {
+      "name": "ag_testing",
+      "value": "测试中…"
+    },
+    {
+      "name": "ag_the_lead",
+      "value": "汇总者"
+    },
+    {
+      "name": "ag_type_cli",
+      "value": "命令行 CLI"
+    },
+    {
+      "name": "ag_type_openai",
+      "value": "OpenAI 兼容"
+    },
+    {
+      "name": "ag_version_x",
+      "value": "版本 {0}"
+    },
+    {
+      "name": "ag_via_dsh_session",
+      "value": "经 DSH 会话"
+    },
+    {
+      "name": "ag_waiting_turn",
+      "value": "等待开始…"
+    },
+    {
+      "name": "ag_which_folder",
+      "value": "在哪个文件夹"
+    },
+    {
+      "name": "ag_who",
+      "value": "叫上谁"
+    },
+    {
+      "name": "ag_working",
+      "value": "正在干活…"
+    },
+    {
+      "name": "ag_remote",
+      "value": "远程服务"
+    },
+    {
+      "name": "ag_configured",
+      "value": "已配置"
+    },
+    {
+      "name": "ag_not_configured",
+      "value": "未配置完整"
+    },
+    {
+      "name": "ag_model_x",
+      "value": "模型 {0}"
+    },
+    {
+      "name": "ag_openai_readonly",
+      "value": "OpenAI 兼容 Agent 只回答文字、不改文件，权限固定为只读。"
+    },
+    {
+      "name": "ag_approval_apply",
+      "value": "它先只读出了方案，要按方案执行（会写文件 / 运行命令）吗？"
+    },
+    {
+      "name": "ag_plan",
+      "value": "拆分方案"
+    },
+    {
+      "name": "ag_phase_plan",
+      "value": "只读出方案"
+    },
+    {
+      "name": "ag_phase_apply",
+      "value": "执行中"
     }
   ]
 }

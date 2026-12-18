@@ -14,11 +14,11 @@ export struct SectionTitle {
 
   build() {
     Text(this.text)
-      .fontSize(FontSize.SECTION)
+      .fontSize(FontSize.COMPACT)
       .fontWeight(FontWeight.Medium)
-      .fontColor($r('app.color.text_tertiary'))
+      .fontColor($r('app.color.section_text'))
       .width('100%')
-      .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.L, bottom: Space.S })
+      .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.SECTION, bottom: Space.S })
   }
 }
 
@@ -314,6 +314,6 @@ export struct PageHeader {
     .width('100%')
     .height(56)
     .padding({ left: Space.XS, right: Space.XS })
-    .backgroundColor($r('app.color.bg_subtle'))
+    .backgroundColor(Color.Transparent)
   }
 }
