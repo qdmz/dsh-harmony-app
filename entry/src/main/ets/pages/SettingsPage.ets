@@ -626,6 +626,26 @@ struct SettingsPage {
               router.pushUrl({ url: 'pages/PluginsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('技能与 Agent 预设', false, () => {
+              router.pushUrl({ url: 'pages/SkillsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('MCP 服务器', false, () => {
+              router.pushUrl({ url: 'pages/McpPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('扩展页', false, () => {
+              router.pushUrl({ url: 'pages/ExtensionsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('收藏（离线库）', false, () => {
+              router.pushUrl({ url: 'pages/FavoritesPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow('换机同步', false, () => {
+              router.pushUrl({ url: 'pages/DeviceSyncPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.actionRow('协议自检（官方测试向量）', false, () => {
               void this.runSelfTest();
             })
