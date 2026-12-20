@@ -2,9 +2,20 @@
 
 用手机连接并控制你电脑或服务器上的 DSH（DeepSeek Harness）。扫码或粘贴邀请即可与宿主配对：局域网直连，不在同一网络时自动走中转，中转只转发端到端加密的密文。
 
-- 当前版本：**1.0.5**（versionCode 1000005，开发中），包名 `com.qdmz.dshclient`
+- 当前版本：**1.0.6**（versionCode 1000006，开发中），包名 `com.qdmz.dshclient`
 - 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
 - 安装包：最新已发布包为 [release/1.0.3](release/1.0.3)（`.app` 为上架用发布包，已被应用市场接收；发布签名的 `.hap` 只能经应用市场分发，不能直接装机），说明见 [v1.0.3 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.3)；1.0.4 已提交应用市场公开测试
+
+## 1.0.6 同步安卓版（开发中，未构建验证）
+
+- 技能与 Agent 预设（此前鸿蒙缺失，安卓 PresetsSkills 对应）：技能列表/预览/新建/编辑/停用/回收站恢复，预设列表/读正文/设默认/复制/删除；入口会话列表「技能」chip 与设置「工具」。
+- 产物文件管理：聊天「⋯」→「会话产物」，presentedFiles + 文本识别，html 预览、mp4 播放、图片/文本预览、其它文件下载到缓存；可收藏。
+- 收藏离线库：本地收藏、全文搜索、标签、整库 JSON 导出/导入；聊天可收藏整段对话。
+- 扩展页宿主：extension/catalog 清单、按 files 逐文件拉取并 sha256 核对落缓存、ArkWeb 打开；bridge 与安卓同协议（ReactNativeWebView.postMessage，fetch 经 /extension/data 代取，action 仅 chat.draft 复制草稿）。
+- MCP 服务器：列表/启停/添加/编辑/删除（host-settings mcp-manager）。
+- 换机同步：偏好文本导出/导入（不含凭据）+ 一次性同步券申领。
+- UI 与安卓版统一：靛蓝 #4A5BD4 主色、灰蓝底 + 白色 24vp 圆角卡、胶囊 chip、28vp 弹层。
+- 仍缺（见 SYNC-1.0.6.md）：概览/协作群、消息通道/QQ、Companion 系（终端/凭据/连接器/Agent 管理）、服务器浏览器、完整内置浏览器、统计/设备页、划词（鸿蒙无 ProcessText 对应）、GitHub PR、远程推送与 App 自更新。
 
 ## 1.0.5 计划功能（开发中）
 

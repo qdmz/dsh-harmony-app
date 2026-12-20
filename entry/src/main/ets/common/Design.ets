@@ -5,8 +5,8 @@
  * `resources/dark/element/color.json`（深色），页面里用 `$r('app.color.xxx')` 取，
  * 系统亮暗切换时自动换值，App 内「外观」设置通过 applicationContext.setColorMode 覆盖。
  *
- * 取值参考了社区鸿蒙客户端的公开设计说明（中性灰阶 + 蓝色强调、4 的倍数间距、
- * 44vp 触控热区），数值与实现均为本工程独立编写。
+ * 1.0.6 起与安卓版 UI 统一：靛蓝 #4A5BD4 主色、灰蓝底 #E9ECF3 + 白色 24vp 圆角卡、
+ * 胶囊 chip、28vp 底部弹层（安卓 Theme.kt 同口径）；44vp 触控热区不变。
  */
 
 /** 字号（fp）。新增层级先改这里，页面里不要散落魔法数。 */
@@ -43,11 +43,11 @@ export class Space {
 export class Radius {
   static readonly BADGE: number = 6;
   static readonly COMPACT: number = 8;
-  static readonly CONTROL: number = 10;
+  static readonly CONTROL: number = 14;
   static readonly ROW: number = 12;
   static readonly CHIP: number = 14;
-  static readonly GROUP: number = 16;
-  static readonly SHEET: number = 24;
+  static readonly GROUP: number = 24;
+  static readonly SHEET: number = 28;
 }
 
 /** 控件高度（vp）。触控热区不低于 44。 */

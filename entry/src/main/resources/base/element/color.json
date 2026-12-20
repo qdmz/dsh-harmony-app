@@ -2,15 +2,15 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#FFFFFF"
+      "value": "#E9ECF3"
     },
     {
       "name": "bg",
-      "value": "#FFFFFF"
+      "value": "#E9ECF3"
     },
     {
       "name": "bg_subtle",
-      "value": "#F7F8FA"
+      "value": "#E9ECF3"
     },
     {
       "name": "surface",
@@ -22,31 +22,31 @@
     },
     {
       "name": "field",
-      "value": "#F4F5F7"
+      "value": "#EEF1F6"
     },
     {
       "name": "selection",
-      "value": "#ECEFF3"
+      "value": "#DCE2F5"
     },
     {
       "name": "border",
-      "value": "#DCDFE4"
+      "value": "#DCE0E9"
     },
     {
       "name": "divider",
-      "value": "#E8E9EC"
+      "value": "#DCE0E9"
     },
     {
       "name": "text_primary",
-      "value": "#17181B"
+      "value": "#1A1D26"
     },
     {
       "name": "text_secondary",
-      "value": "#5F646A"
+      "value": "#5B6272"
     },
     {
       "name": "text_tertiary",
-      "value": "#7A7D83"
+      "value": "#8A90A0"
     },
     {
       "name": "text_on_accent",
@@ -54,51 +54,51 @@
     },
     {
       "name": "accent",
-      "value": "#3A66F5"
+      "value": "#4A5BD4"
     },
     {
       "name": "accent_surface",
-      "value": "#EAF0FF"
+      "value": "#DCE2F5"
     },
     {
       "name": "success",
-      "value": "#1A7A42"
+      "value": "#1E7F4E"
     },
     {
       "name": "success_surface",
-      "value": "#E7F5EC"
+      "value": "#DDF3E5"
     },
     {
       "name": "warning",
-      "value": "#8A5A00"
+      "value": "#B25E00"
     },
     {
       "name": "warning_surface",
-      "value": "#FFF4DC"
+      "value": "#FFEBD3"
     },
     {
       "name": "danger",
-      "value": "#B3261E"
+      "value": "#C62828"
     },
     {
       "name": "danger_surface",
-      "value": "#FDECEA"
+      "value": "#FFE2DE"
     },
     {
       "name": "user_bubble",
-      "value": "#EEF2F8"
+      "value": "#DCE2F5"
     },
     {
       "name": "code_bg",
-      "value": "#F5F6F8"
+      "value": "#F2F4F9"
     },
     {
       "name": "code_border",
-      "value": "#E3E5E9"
+      "value": "#E6EAF2"
     },
     {
       "name": "inline_code_bg",
-      "value": "#EEF0F3"
+      "value": "#EEF1F6"
     },
     {
       "name": "code_keyword",
@@ -142,7 +142,7 @@
     },
     {
       "name": "quote_bar",
-      "value": "#C9CDD3"
+      "value": "#8C9BE0"
     },
     {
       "name": "scrim",
