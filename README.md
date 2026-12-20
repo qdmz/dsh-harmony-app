@@ -2,11 +2,11 @@
 
 用手机连接并控制你电脑或服务器上的 DSH（DeepSeek Harness）。扫码或粘贴邀请即可与宿主配对：局域网直连，不在同一网络时自动走中转，中转只转发端到端加密的密文。
 
-- 当前版本：**1.0.6**（versionCode 1000006，开发中），包名 `com.qdmz.dshclient`
+- 当前版本：**1.0.7**（versionCode 1000007，开发中），包名 `com.qdmz.dshclient`
 - 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
 - 安装包：最新已发布包为 [release/1.0.3](release/1.0.3)（`.app` 为上架用发布包，已被应用市场接收；发布签名的 `.hap` 只能经应用市场分发，不能直接装机），说明见 [v1.0.3 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.3)；1.0.4 已提交应用市场公开测试
 
-## 1.0.6 同步安卓版（开发中，未构建验证）
+## 1.0.7 同步安卓版（开发中，未构建验证）
 
 - 技能与 Agent 预设（此前鸿蒙缺失，安卓 PresetsSkills 对应）：技能列表/预览/新建/编辑/停用/回收站恢复，预设列表/读正文/设默认/复制/删除；入口会话列表「技能」chip 与设置「工具」。
 - 产物文件管理：聊天「⋯」→「会话产物」，presentedFiles + 文本识别，html 预览、mp4 播放、图片/文本预览、其它文件下载到缓存；可收藏。
