@@ -61,7 +61,7 @@
 - **Git 概览**：Git 页新增「概览」标签（提交数、贡献者、标签、文件与行数、近 30 天增删、近 12 周提交、语言占比、GitHub 星标），切换仓库时重新统计
 - **移动会话**：会话列表长按 →「移动到工作区…」
 - **英文界面**：设置 → 语言：跟随系统 / 中文 / English；全部界面文字在 `resources/{base,zh_CN,en_US}/element/string.json`
-- 截图：沙箱无模拟器，待编译后补到 [docs/screenshots/v1.0.6](docs/screenshots/v1.0.6)
+- 截图：1.0.9 云模拟器实截见下方「运行效果」与 [docs/screenshots/v1.0.9](docs/screenshots/v1.0.9)
 
 ## 1.0.5 更新内容（2026-12-16）
 
@@ -87,11 +87,11 @@
 
 ## 运行效果
 
-模拟器 HarmonyOS 6.1，连接自建 DSH（经中转），模型 DeepSeek-V4.1-Flash：
+1.0.9 于华为开发者空间鸿蒙云模拟器（HarmonyOS 7.0）连接测试宿主 DSH-Demo1 实截：
 
-| 会话列表（已连接） | 对话：自我介绍 | 对话：效率建议 | 桌面图标 |
-|---|---|---|---|
-| ![会话列表](docs/screenshots/01-sessions.jpg) | ![对话1](docs/screenshots/02-chat-intro.jpg) | ![对话2](docs/screenshots/03-chat-tips.jpg) | ![桌面](docs/screenshots/04-home.jpg) |
+| 概览 | 左侧抽屉 | 会话列表 | 聊天 | 用量统计 |
+|---|---|---|---|---|
+| ![概览](docs/screenshots/v1.0.9/01-overview.jpeg) | ![抽屉](docs/screenshots/v1.0.9/02-drawer.jpeg) | ![会话](docs/screenshots/v1.0.9/03-sessions.jpeg) | ![聊天](docs/screenshots/v1.0.9/04-chat.jpeg) | ![统计](docs/screenshots/v1.0.9/05-stats.jpeg) |
 
 ## 功能
 

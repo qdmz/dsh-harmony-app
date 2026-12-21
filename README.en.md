@@ -85,4 +85,8 @@ DevEco Studio 6.x, or `hvigorw assembleHap --mode module -p product=default -p b
 
 ## Screenshots
 
-To be captured after the 1.0.6 build — see [docs/screenshots/v1.0.6](docs/screenshots/v1.0.6). Earlier screenshots: [docs/screenshots](docs/screenshots).
+1.0.9 captured on the Huawei DevStation HarmonyOS cloud emulator (HarmonyOS 7.0) paired with the DSH-Demo1 test host:
+
+| Overview | Drawer | Sessions | Chat | Usage stats |
+|---|---|---|---|---|
+| ![Overview](docs/screenshots/v1.0.9/01-overview.jpeg) | ![Drawer](docs/screenshots/v1.0.9/02-drawer.jpeg) | ![Sessions](docs/screenshots/v1.0.9/03-sessions.jpeg) | ![Chat](docs/screenshots/v1.0.9/04-chat.jpeg) | ![Stats](docs/screenshots/v1.0.9/05-stats.jpeg) |
