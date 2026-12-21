@@ -254,7 +254,8 @@ struct ExtensionsPage {
           text = strOf(params as Record<string, Object>, 'text');
         }
         copyText(text.substring(0, 8000), '草稿已复制，粘贴到会话输入框');
-        this.replyBridge(id, true, { 'result': { 'opened': 'clipboard' } });
+        const openedResult: Record<string, Object> = { 'opened': 'clipboard' };
+        this.replyBridge(id, true, { 'result': openedResult });
       } else {
         this.replyBridge(id, false, {
           'code': 'extension-action-unknown',

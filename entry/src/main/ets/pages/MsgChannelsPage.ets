@@ -255,7 +255,7 @@ struct MsgChannelsPage {
     }
   }
 
-  async create(): Promise<void> {
+  async createChannel(): Promise<void> {
     if (!this.mc || !this.pickKind || this.creating) {
       return;
     }
@@ -879,7 +879,7 @@ struct MsgChannelsPage {
               .backgroundColor($r('app.color.accent'))
               .fontColor($r('app.color.text_on_accent'))
               .onClick(() => {
-                void this.create();
+                void this.createChannel();
               })
           }
         }
