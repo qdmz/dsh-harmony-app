@@ -814,6 +814,26 @@ struct SettingsPage {
               router.pushUrl({ url: 'pages/PluginsPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow(T('sync_skills_presets'), false, () => {
+              router.pushUrl({ url: 'pages/SkillsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow(T('sync_mcp_servers'), false, () => {
+              router.pushUrl({ url: 'pages/McpPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow(T('sync_extensions'), false, () => {
+              router.pushUrl({ url: 'pages/ExtensionsPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow(T('sync_favorites_offline'), false, () => {
+              router.pushUrl({ url: 'pages/FavoritesPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow(T('sync_device_sync'), false, () => {
+              router.pushUrl({ url: 'pages/DeviceSyncPage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.actionRow(T('protocol_self_test_official_test'), false, () => {
               void this.runSelfTest();
             })

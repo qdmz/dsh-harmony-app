@@ -2,12 +2,24 @@
 
 Control the DSH (DeepSeek Harness) running on your computer or server from a HarmonyOS phone. Pair by scanning or pasting an invite: direct on the LAN, through a relay otherwise — the relay only ever sees end-to-end encrypted ciphertext.
 
-- Version: **1.0.7** (versionCode 1000007, 2026-12-18, source on main, **not yet built / submitted**; 1.0.6 is packaged in [release/1.0.6](release/1.0.6) and was submitted to AppGallery invite testing on 2026-12-18). Bundle `com.qdmz.dshclient`
+- Version: **1.0.8** (versionCode 1000008, 2026-12-21, source on main, **to be built in Huawei DevStation and submitted to invite testing**; 1.0.6 is packaged in [release/1.0.6](release/1.0.6) and was submitted to AppGallery invite testing on 2026-12-18). Bundle `com.qdmz.dshclient`
 - Platform: HarmonyOS 6.1.0 (API 23), ArkTS + ArkUI
 - 中文说明：[README.md](README.md) · Release notes: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - Like it? Star it on GitHub ⭐ https://github.com/qdmz/dsh-harmony-app
 
-## What's new in 1.0.7 (parity with Android 1.0.13)
+## What's new in 1.0.8 (2026-12-21, the two 1.0.7 lines merged)
+
+- **Merge note**: 1.0.7 existed on two parallel lines — the main line (new look, agent management, groups; see below, never released on its own) and an Android-parity line (six new pages). 1.0.8 merges the parity pages into the main line for a single build.
+- **Skills & agent presets** (Settings → Tools, or "Skills" atop the session list): list / preview / create / edit / disable / restore skills; read, set-default, copy and delete presets.
+- **MCP servers** (Settings → Tools): list, enable/disable, add, edit, delete; env/headers are never shown or edited on the phone.
+- **Extension pages** (Settings → Tools): catalog, per-file download with sha256 check, opened in ArkWeb; bridge supports ready/error/card/close/toast/fetch/action, fetch proxied via `/extension/data`.
+- **Favorites (offline library)** (Settings → Tools, or "Favorites" atop the session list): local save, search, tag filter, detail / copy / delete, manual entries, whole-library JSON export/import via clipboard; favorite a whole conversation from chat "More".
+- **Session artifacts** (chat "More" → Session artifacts): `presentedFiles` plus path detection in text, host existence/size check, HTML / video / audio / image / text preview, other files downloaded to cache, favorite and copy path.
+- **Device sync** (Settings → Tools): credential-free preferences export/import as text, one-time sync ticket claim and copy.
+- New entry labels are localized (zh/en); the six new pages themselves are still Chinese-only internally for now.
+- Version 1.0.8 / 1000008. `E2ee.ets` unchanged. No hvigor in the sandbox; builds run in Huawei DevStation.
+
+## What's new in 1.0.7 (parity with Android 1.0.13, not released separately; merged into 1.0.8)
 
 - **New look on every page (light + dark)**: soft blue-grey gradient background, white 24-radius cards with a faint border and light shadow, grouped lists in one card, capsule chips, pill dropdowns, big two-choice cards with hexagon art, full-width 56-high capsule primary buttons, 28-radius bottom sheets; accent indigo `#4A5BD4`, secondary amber `#D9951F`. Colors live in `resources/base|dark/element/color.json`; new components in `components/Kit.ets`.
 - **Agent management** (Settings → Tools → Agents & groups): the server companion scans PATH for Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode Pi and DSH itself (`dsh headless`). Each row shows "version · local · command available" with an enable switch; set a default permission (Ask each time / Auto edit / Read only), run a one-line test (latency + output), or add a custom agent — a CLI command template (`{prompt}` as an argument, otherwise stdin; working dir, env, timeout) or any OpenAI Chat Completions compatible service (Base URL, model, API key). Secrets are stored only in the companion's encrypted vault.

@@ -1,5 +1,21 @@
 # Release notes / 版本说明
 
+## 1.0.8（versionCode 1000008，2026-12-21）
+
+**中文**
+
+- 两版 1.0.7 合并：主线（新视觉、Agent 管理、「拉一个群」、群进度，见下 1.0.7 条，未单独发布）为底，合入安卓同步线 6 个新页面——技能与 Agent 预设、MCP 服务器、扩展页宿主、收藏离线库、会话产物、换机同步。
+- 入口：设置 → 工具新增五项；会话列表顶部「技能」「收藏」；聊天「更多」新增会话产物、收藏本会话对话。新入口文案中英双语；6 个新页面内部文案暂为中文。
+- 未改：`E2ee.ets`、配对与对话协议。无新权限。
+- 验证：合并冲突 9 处按口径解决（视觉/颜色/README 以主线为准，页面注册取并集，入口嫁接进主线结构）；新页面引用的颜色、Design token、common 符号逐项核对存在。沙箱无 hvigor，未本地编译，构建与真机冒烟走华为实践中心 + 邀请测试。
+
+**English**
+
+- Merges the two 1.0.7 lines: the main line (new look, agent management, start-a-group, group progress; see 1.0.7 below, never released alone) plus six Android-parity pages — skills & agent presets, MCP servers, extension pages, favorites offline library, session artifacts, device sync.
+- Entries: five new rows under Settings → Tools; "Skills" / "Favorites" atop the session list; session artifacts and favorite-conversation in chat "More". New entry labels are localized; the six pages are Chinese-only internally for now.
+- Unchanged: `E2ee.ets`, pairing and chat protocol. No new permissions.
+- Verified: 9 merge conflicts resolved per plan (visuals/colors/README from main, page registry union, entries grafted into main structure); colors, design tokens and common symbols referenced by the new pages checked present. No hvigor in the sandbox — build and device smoke test go through Huawei DevStation and invite testing.
+
 ## 1.0.7（versionCode 1000007，2026-12-18）
 
 **中文**

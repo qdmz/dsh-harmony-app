@@ -5955,6 +5955,42 @@
     {
       "name": "ag_phase_apply",
       "value": "执行中"
+    },
+    {
+      "name": "sync_skills_presets",
+      "value": "技能与 Agent 预设"
+    },
+    {
+      "name": "sync_mcp_servers",
+      "value": "MCP 服务器"
+    },
+    {
+      "name": "sync_extensions",
+      "value": "扩展页"
+    },
+    {
+      "name": "sync_favorites_offline",
+      "value": "收藏（离线库）"
+    },
+    {
+      "name": "sync_device_sync",
+      "value": "换机同步"
+    },
+    {
+      "name": "sync_session_artifacts",
+      "value": "会话产物（mp4 / html / 文件）"
+    },
+    {
+      "name": "sync_favorite_conversation",
+      "value": "收藏本会话对话"
+    },
+    {
+      "name": "sync_skills_short",
+      "value": "技能"
+    },
+    {
+      "name": "sync_favorites_short",
+      "value": "收藏"
     }
   ]
 }

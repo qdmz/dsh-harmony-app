@@ -41,7 +41,7 @@ import { T, TF } from './I18n';
 
 export const API_PREFIX: string = '/api/mobile/v1';
 /** 随请求头 X-Dsh-App-Version 上报的 App 版本（与 AppScope/app.json5 的 versionName 一致）。 */
-export const APP_VERSION: string = '1.0.7';
+export const APP_VERSION: string = '1.0.8';
 
 export interface ApiRequestOptions {
   /** 留在 URL 上的查询参数（有序，签名按此顺序）。 */

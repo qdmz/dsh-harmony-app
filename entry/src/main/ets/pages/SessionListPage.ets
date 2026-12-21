@@ -704,6 +704,26 @@ struct SessionListPage {
             .onClick(() => {
               router.pushUrl({ url: 'pages/HostWebPage' });
             })
+          Text(T('sync_skills_short'))
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.text_primary'))
+            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CHIP)
+            .margin({ left: Space.XS })
+            .onClick(() => {
+              router.pushUrl({ url: 'pages/SkillsPage' });
+            })
+          Text(T('sync_favorites_short'))
+            .fontSize(FontSize.COMPACT)
+            .fontColor($r('app.color.text_primary'))
+            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.CHIP)
+            .margin({ left: Space.XS })
+            .onClick(() => {
+              router.pushUrl({ url: 'pages/FavoritesPage' });
+            })
           Text('⚙')
             .fontSize(20)
             .fontColor($r('app.color.text_primary'))

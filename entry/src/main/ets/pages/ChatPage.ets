@@ -46,6 +46,7 @@ import {
 import { setAttachmentFetcher } from '../common/ImageLoader';
 import { loadImageForSend, pickImageUris } from '../common/MediaPick';
 import { FontSize, Radius, Size, Space } from '../common/Design';
+import { addFavorite } from '../common/Favorites';
 import { baseName, copyText, formatSize, prettyJson } from '../common/Util';
 import { MessageView, messageText } from '../components/MessageView';
 import { ProcessView } from '../components/ProcessView';
@@ -2527,6 +2528,14 @@ struct ChatPage {
           this.moreRow(T('copy_loaded_conversation_markdown'), () => {
             copyText(this.conversationText(), T('conversation_copied'));
           })
+          this.moreRow(T('sync_session_artifacts'), () => {
+            this.showMoreSheet = false;
+            router.pushUrl({ url: 'pages/ArtifactsPage', params: { 'sessionId': this.sessionId } });
+          })
+          this.moreRow(T('sync_favorite_conversation'), () => {
+            this.showMoreSheet = false;
+            void this.favoriteConversation();
+          })
           this.moreRow(T('reload_messages'), () => {
             this.showMoreSheet = false;
             void this.reloadFull();
@@ -2594,6 +2603,25 @@ struct ChatPage {
     .height('100%')
     .align(Alignment.Top)
     .backgroundColor($r('app.color.surface'))
+  }
+
+  async favoriteConversation(): Promise<void> {
+    const text: string = this.conversationText();
+    if (!text) {
+      promptAction.showToast({ message: '还没有可收藏的对话' });
+      return;
+    }
+    await addFavorite(this.ctx(), {
+      id: 'fav-' + Date.now().toString(),
+      title: this.title ? this.title : '会话收藏',
+      body: text,
+      tags: '会话',
+      note: '',
+      sessionId: this.sessionId,
+      path: '',
+      createdAt: Date.now()
+    });
+    promptAction.showToast({ message: '已收藏到离线库' });
   }
 
   @Builder
