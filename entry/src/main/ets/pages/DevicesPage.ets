@@ -875,7 +875,7 @@ struct DevicesPage {
       if (this.editingKey === key) {
         Row() {
           TextInput({ text: this.editDraft })
-            .type(key === 'lanPort' ? InputType.NUMBER : InputType.Normal)
+            .type(key === 'lanPort' ? InputType.Number : InputType.Normal)
             .layoutWeight(1)
             .height(Size.INLINE)
             .backgroundColor($r('app.color.field'))
