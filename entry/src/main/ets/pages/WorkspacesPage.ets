@@ -18,6 +18,7 @@ import { ApiError, DirCrumb, DirEntry, DirListing, WorkspaceItem, WorkspaceRef }
 import { getCurrentWorkspace, setCurrentWorkspace } from '../common/Store';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 function wsTitle(w: WorkspaceItem): string {
   if (w.title) {
@@ -33,6 +34,7 @@ function wsTitle(w: WorkspaceItem): string {
 @Entry
 @Component
 struct WorkspacesPage {
+  @State showDrawer: boolean = false;
   @State items: WorkspaceItem[] = [];
   @State currentId: string = '';
   @State loading: boolean = true;
@@ -336,8 +338,10 @@ struct WorkspacesPage {
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹')
           .fontSize(28)
           .fontColor($r('app.color.text_primary'))
@@ -498,5 +502,9 @@ struct WorkspacesPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/WorkspacesPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

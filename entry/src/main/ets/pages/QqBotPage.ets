@@ -18,6 +18,7 @@ import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { openLinkOrCopy } from '../common/Util';
 import { CmdBox, InfoBanner, KindBadge, PageHeader, SectionTitle, StatusChip, Tag } from '../components/Ui';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay } from '../components/NavDrawer';
 
 interface Choice {
   key: string;
@@ -27,6 +28,7 @@ interface Choice {
 @Entry
 @Component
 struct QqBotPage {
+  @State showDrawer: boolean = false;
   @State loading: boolean = true;
   @State errorText: string = '';
   @State view: QqView | null = null;
@@ -747,8 +749,10 @@ struct QqBotPage {
   }
 
   build() {
+    Stack() {
     Column() {
       PageHeader({
+        showMenu: true, onMenu: () => { this.showDrawer = true; },
         title: T('qq_bot'),
         subtitle: T('tencent_official_plugin') + (this.status() && this.status()!.version ? ' · ' + this.status()!.version : ''),
         actionText: T('refresh'),
@@ -795,5 +799,9 @@ struct QqBotPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/QqBotPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

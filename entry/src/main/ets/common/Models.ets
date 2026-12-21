@@ -35,6 +35,7 @@ export interface PairInvite {
   code?: string; // 六位配对码（v1 老形状用；v2 不实现手输码，见 Pairing.ets 说明）
   proto?: number; // 宿主写死 2
   ticket: string; // 43 字符 base64url，解码后 32 字节；只在二维码里，绝不经过中转
+  ticketId?: string; // 同步券消费时带：宿主靠请求体 ticketId 从一次性券表取票据
   relayUrl?: string;
   relayUrls?: string[];
   lanUrls?: string[];

@@ -23,9 +23,10 @@ import common from '@ohos.app.ability.common';
 import promptAction from '@ohos.promptAction';
 import { ApiClient, GetMessagesOpts, SseConnection } from '../common/ApiClient';
 import {
-  ApiError, ApprovalRequest, ArtifactState, AttachmentData, ChatMessage, DeviceIdentity, HostSession, MessageImage,
-  MessagesResult, ModelEffort, ModelEntry, ModelGroup, ModelSelection, ModelsInfo, OutgoingImage, QuestionAnswer,
-  QuestionRequest, QueueItem, RunSummary, StepDetail, StopSummary, SubagentEntry, TurnFileChange, TurnStep
+  ApiError, ApprovalRequest, ArtifactState, AttachmentData, ChatMessage, ContentBlock, DeviceIdentity, HostSession,
+  MessageImage, MessagesResult, ModelEffort, ModelEntry, ModelGroup, ModelSelection, ModelsInfo, OutgoingImage,
+  QuestionAnswer, QuestionRequest, QueueItem, RunSummary, StepDetail, StopSummary, SubagentEntry, TurnFileChange,
+  TurnStep
 } from '../common/Models';
 import {
   LastTurn, lastTurnOf, normalizeOutcome, parseArtifacts, parseChanges, parseQueueFrame, parseStopSummary,
@@ -71,6 +72,31 @@ interface ModelRow {
 interface KeyedAttachment {
   image: OutgoingImage;
   key: string;
+}
+
+/**
+ * 扩展卡片（1.0.9）：模型用 extension_present 工具在会话里声明一张卡
+ * （args { extension, title, detail }，宿主在 blocks 里保留 argsRaw），
+ * 卡的身份是那次调用的 callId；扩展页之后经 bridge kind=card 回写的
+ * 标题/说明落在宿主账本，App 用 GET /extension/cards?sessionId 拉回覆盖显示。
+ * 数据里没有按钮数组：唯一的动作是打开声明它的扩展（与 bridge action 口径一致，
+ * 写动作不透传）。安卓 ChatScreen 尚未渲染此类卡、bridge card 只弹 toast 标题。
+ */
+interface ExtCardState {
+  cardId: string;
+  extension: string;
+  title: string;
+  detail: string;
+  updatedAt: number;
+}
+
+interface ExtCardView {
+  key: string;
+  cardId: string;
+  extension: string;
+  title: string;
+  detail: string;
+  updated: boolean;
 }
 
 function subagentLine(s: SubagentEntry): string {
@@ -163,6 +189,8 @@ struct ChatPage {
   @State forgeText: string = '';
   @State forgeNote: string = '';
   @State forgeLoading: boolean = false;
+  // 1.0.9：扩展卡片状态回写（GET /extension/cards，cardId → 最新标题/说明）
+  @State extCardStates: ExtCardState[] = [];
 
   private sessionId: string = '';
   /** 本页会话所属宿主 instanceId：消息缓存/阅读位置按它隔离。 */
@@ -231,6 +259,7 @@ struct ChatPage {
     });
     void this.loadModels();
     void this.loadSubagents();
+    void this.loadExtCards();
     this.refreshSummaryTurn(false);
     this.visible = true;
     AppStorage.setOrCreate<string>(KEY_OPEN_SESSION, this.sessionId);
@@ -245,6 +274,7 @@ struct ChatPage {
     this.visible = true;
     AppStorage.setOrCreate<string>(KEY_OPEN_SESSION, this.sessionId);
     void this.loadSubagents(); // 从子代理页回来时活动状态可能变了
+    void this.loadExtCards(); // 从扩展页回来时卡状态可能已被回写
     // 从后台/别的页回来：流不在就立刻重连，并补一次增量
     if (this.stream === null) {
       this.reconnectAttempt = 0;
@@ -409,7 +439,16 @@ struct ChatPage {
     const text: number = messageText(m).length;
     const imgs: number = m.images ? m.images.length : 0;
     const files: number = m.presentedFiles ? m.presentedFiles.length : 0;
-    return `${m.id}|${m.seq ? m.seq : 0}|${text}|${steps}|${imgs}|${files}|${m.localState ? m.localState : ''}|${m.localMode ? m.localMode : ''}|${m.status ? m.status : ''}|${this.markerOf(m)}`;
+    // 含扩展卡片的行把回写状态签进 key，卡标题/说明被回写后这一行才会重画
+    let extSig: string = '';
+    if (m.blocks && m.blocks.some((b: ContentBlock) => b.name === 'extension_present')) {
+      let upd: number = 0;
+      for (const s of this.extCardStates) {
+        upd += s.updatedAt;
+      }
+      extSig = `|ext${this.extCardStates.length}:${upd}`;
+    }
+    return `${m.id}|${m.seq ? m.seq : 0}|${text}|${steps}|${imgs}|${files}|${m.localState ? m.localState : ''}|${m.localMode ? m.localMode : ''}|${m.status ? m.status : ''}|${this.markerOf(m)}${extSig}`;
   }
 
   /** 把一批消息并进列表：同 id 覆盖（过程清单等会在原行上更新），新 id 追加；对上 clientMessageId 的乐观行被替换。 */
@@ -2624,6 +2663,167 @@ struct ChatPage {
     promptAction.showToast({ message: '已收藏到离线库' });
   }
 
+  /* ── 扩展卡片（1.0.9，extension_present 声明 + /extension/cards 回写） ── */
+
+  async loadExtCards(): Promise<void> {
+    if (!this.client || !this.sessionId) {
+      return;
+    }
+    try {
+      const r: Record<string, Object> = await this.client.extensionCards(this.sessionId);
+      const list: ExtCardState[] = [];
+      const raw: Object | undefined = r['cards'];
+      if (Array.isArray(raw)) {
+        for (const it of raw as Object[]) {
+          if (it === null || typeof it !== 'object') {
+            continue;
+          }
+          const o: Record<string, Object> = it as Record<string, Object>;
+          const cardId: Object | undefined = o['cardId'];
+          if (typeof cardId !== 'string' || !cardId) {
+            continue;
+          }
+          const ext: Object | undefined = o['extension'];
+          const ttl: Object | undefined = o['title'];
+          const dtl: Object | undefined = o['detail'];
+          const upd: Object | undefined = o['updatedAt'];
+          const s: ExtCardState = {
+            cardId: cardId,
+            extension: typeof ext === 'string' ? ext : '',
+            title: typeof ttl === 'string' ? ttl : '',
+            detail: typeof dtl === 'string' ? dtl : '',
+            updatedAt: typeof upd === 'number' ? upd : 0
+          };
+          list.push(s);
+        }
+      }
+      this.extCardStates = list;
+    } catch (e) {
+      // 老宿主无 /extension/cards：卡只按声明时的标题/说明画，不报错
+    }
+  }
+
+  /** 一条消息里 extension_present 声明的卡（回写状态按 cardId 覆盖标题/说明）。 */
+  private extCardsOf(m: ChatMessage): ExtCardView[] {
+    const out: ExtCardView[] = [];
+    const blocks: ContentBlock[] = m.blocks ? m.blocks : [];
+    for (let i = 0; i < blocks.length; i++) {
+      const b: ContentBlock = blocks[i];
+      if (b.type !== 'tool-call' || b.name !== 'extension_present' || !b.argsRaw) {
+        continue;
+      }
+      let extension: string = '';
+      let title: string = '';
+      let detail: string = '';
+      try {
+        const v: Record<string, Object> = JSON.parse(b.argsRaw) as Record<string, Object>;
+        const e: Object | undefined = v['extension'];
+        const t: Object | undefined = v['title'];
+        const d: Object | undefined = v['detail'];
+        extension = typeof e === 'string' ? e : '';
+        title = typeof t === 'string' ? t : '';
+        detail = typeof d === 'string' ? d : '';
+      } catch (err) {
+        continue;
+      }
+      if (!extension && !title) {
+        continue;
+      }
+      const cardId: string = b.callId ? b.callId : '';
+      let updated: boolean = false;
+      for (const s of this.extCardStates) {
+        if (cardId && s.cardId === cardId) {
+          if (s.title) {
+            title = s.title;
+          }
+          if (s.detail) {
+            detail = s.detail;
+          }
+          if (s.extension && !extension) {
+            extension = s.extension;
+          }
+          updated = s.updatedAt > 0;
+        }
+      }
+      const view: ExtCardView = {
+        key: `${m.id}:ext:${i}:${cardId}:${title}:${detail}`,
+        cardId: cardId,
+        extension: extension,
+        title: title,
+        detail: detail,
+        updated: updated
+      };
+      out.push(view);
+    }
+    return out;
+  }
+
+  @Builder
+  extCard(c: ExtCardView) {
+    Column() {
+      Row() {
+        Text(T('extcard_label'))
+          .fontSize(FontSize.SECTION)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.accent'))
+        if (c.extension) {
+          Text(c.extension)
+            .fontSize(FontSize.MICRO)
+            .fontColor($r('app.color.text_secondary'))
+            .backgroundColor($r('app.color.field'))
+            .borderRadius(Radius.BADGE)
+            .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+            .margin({ left: Space.S })
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        if (c.updated) {
+          Text(T('extcard_updated'))
+            .fontSize(FontSize.CAPTION)
+            .fontColor($r('app.color.text_tertiary'))
+            .margin({ left: Space.S })
+        }
+      }
+      .width('100%')
+      if (c.title) {
+        Text(c.title)
+          .fontSize(FontSize.ROW)
+          .fontWeight(FontWeight.Medium)
+          .fontColor($r('app.color.text_primary'))
+          .width('100%')
+          .margin({ top: Space.XS })
+      }
+      if (c.detail) {
+        Text(c.detail)
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.text_secondary'))
+          .width('100%')
+          .margin({ top: 2 })
+      }
+      Row() {
+        Text(T('extcard_open'))
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.accent'))
+          .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+          .backgroundColor($r('app.color.field'))
+          .borderRadius(Radius.CHIP)
+          .onClick(() => {
+            // 带 slug 进扩展页：当前扩展页按清单打开（slug 供其直达对应扩展）
+            router.pushUrl({ url: 'pages/ExtensionsPage', params: { 'slug': c.extension } });
+          })
+      }
+      .width('100%')
+      .margin({ top: Space.S })
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Start)
+    .padding(Space.M)
+    .backgroundColor($r('app.color.bg_subtle'))
+    .border({ width: 1, color: $r('app.color.card_border') })
+    .borderRadius(Radius.ROW)
+    .margin({ bottom: Space.S })
+  }
+
   @Builder
   moreRow(label: string, action: () => void) {
     Row() {
@@ -2673,23 +2873,33 @@ struct ChatPage {
             }
             ForEach(this.messages, (m: ChatMessage) => {
               ListItem() {
-                MessageView({
-                  message: m,
-                  sessionId: this.sessionId,
-                  marker: this.markerOf(m),
-                  onOpenImage: (uri: string) => {
-                    this.lightboxUri = uri;
-                  },
-                  onOpenStep: (step: TurnStep) => {
-                    void this.openStep(step);
-                  },
-                  onOpenPath: (path: string) => {
-                    this.openPath(path);
-                  },
-                  onRetry: (msg: ChatMessage) => {
-                    void this.retry(msg);
-                  }
-                })
+                Column() {
+                  MessageView({
+                    message: m,
+                    sessionId: this.sessionId,
+                    marker: this.markerOf(m),
+                    onOpenImage: (uri: string) => {
+                      this.lightboxUri = uri;
+                    },
+                    onOpenStep: (step: TurnStep) => {
+                      void this.openStep(step);
+                    },
+                    onOpenPath: (path: string) => {
+                      this.openPath(path);
+                    },
+                    onRetry: (msg: ChatMessage) => {
+                      void this.retry(msg);
+                    }
+                  })
+                  ForEach(this.extCardsOf(m), (c: ExtCardView) => {
+                    Column() {
+                      this.extCard(c)
+                    }
+                    .width('100%')
+                    .padding({ left: Space.PAGE, right: Space.PAGE })
+                  }, (c: ExtCardView) => c.key)
+                }
+                .width('100%')
               }
             }, (m: ChatMessage) => this.keyOf(m))
             ListItem() {

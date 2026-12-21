@@ -6021,5 +6021,1466 @@
       "name": "nav_qq_bot",
       "value": "QQ 机器人"
     }
+ ,
+    {
+      "name": "nav_overview",
+      "value": "概览"
+    },
+    {
+      "name": "nav_workspaces_files",
+      "value": "工作区与文件"
+    },
+    {
+      "name": "nav_browser",
+      "value": "内置浏览器"
+    },
+    {
+      "name": "nav_plugins",
+      "value": "插件管理"
+    },
+    {
+      "name": "nav_models_channels",
+      "value": "模型与渠道"
+    },
+    {
+      "name": "nav_presets",
+      "value": "Agent 预设"
+    },
+    {
+      "name": "nav_devices",
+      "value": "设备与连接"
+    },
+    {
+      "name": "nav_stats",
+      "value": "用量统计"
+    },
+    {
+      "name": "nav_clip",
+      "value": "划词入口"
+    },
+    {
+      "name": "nav_app_settings",
+      "value": "App 设置"
+    },
+    {
+      "name": "br_title",
+      "value": "内置浏览器"
+    },
+    {
+      "name": "br_subtitle",
+      "value": "输入网址或搜索词，手机直连打开"
+    },
+    {
+      "name": "br_addr_hint",
+      "value": "输入网址或搜索词，如 example.com"
+    },
+    {
+      "name": "br_forward",
+      "value": "前进"
+    },
+    {
+      "name": "br_stop",
+      "value": "停止"
+    },
+    {
+      "name": "br_close",
+      "value": "关闭"
+    },
+    {
+      "name": "br_bookmarks",
+      "value": "书签"
+    },
+    {
+      "name": "br_history",
+      "value": "历史记录"
+    },
+    {
+      "name": "br_recent",
+      "value": "最近访问"
+    },
+    {
+      "name": "br_no_bookmarks",
+      "value": "还没有书签。打开一个页面后点 ☆ 收藏。"
+    },
+    {
+      "name": "br_no_history",
+      "value": "还没有浏览记录。"
+    },
+    {
+      "name": "br_clear_history",
+      "value": "清空历史"
+    },
+    {
+      "name": "br_history_cleared",
+      "value": "已清空历史记录"
+    },
+    {
+      "name": "br_bookmark_added",
+      "value": "已加入书签"
+    },
+    {
+      "name": "br_bookmark_removed",
+      "value": "已移除书签"
+    },
+    {
+      "name": "br_no_page",
+      "value": "先打开一个页面"
+    },
+    {
+      "name": "br_loading",
+      "value": "正在加载 {0}%"
+    },
+    {
+      "name": "br_start_hint",
+      "value": "在地址栏输入网址（如 example.com）或搜索词即可打开；本机/私网地址自动补 http，其余补 https。"
+    },
+    {
+      "name": "br_open_host_web",
+      "value": "打开电脑网页版"
+    },
+    {
+      "name": "br_host_web_sub",
+      "value": "电脑上 DSH 的完整管理界面（一次性登录令牌现取）"
+    },
+    {
+      "name": "br_route_note",
+      "value": "说明：鸿蒙版浏览器为手机直连。安卓版的「经宿主代理」线路与输入电脑端口经加密通道预览，在本页没有；电脑上的网页请用「电脑网页版」，宿主 Chromium 请用服务器浏览器。"
+    },
+    {
+      "name": "clip_title",
+      "value": "划词入口"
+    },
+    {
+      "name": "clip_subtitle",
+      "value": "把其它 App 的文字发到 DSH"
+    },
+    {
+      "name": "clip_how",
+      "value": "鸿蒙手机没有安卓那种选字菜单入口（系统划词服务只支持外接键盘鼠标的 2in1 设备），所以在其它 App 里请用下面两种方式："
+    },
+    {
+      "name": "clip_way_share",
+      "value": "分享菜单：在微信、浏览器、文档里点「分享」，选择 DSH，文字会自动带到本页。"
+    },
+    {
+      "name": "clip_way_copy",
+      "value": "复制粘贴：复制一段文字，回到本页点「粘贴剪贴板」。"
+    },
+    {
+      "name": "clip_then",
+      "value": "拿到文字后可以："
+    },
+    {
+      "name": "clip_opt_new",
+      "value": "发到新对话——带着这段文字开一个新会话"
+    },
+    {
+      "name": "clip_opt_fav",
+      "value": "存收藏——存进收藏离线库，带「划词」标签，可全文搜索"
+    },
+    {
+      "name": "clip_paste_hint",
+      "value": "把要发送的文字粘贴到这里，或点下面「粘贴剪贴板」"
+    },
+    {
+      "name": "clip_paste_btn",
+      "value": "粘贴剪贴板"
+    },
+    {
+      "name": "clip_paste_empty",
+      "value": "剪贴板里没有文字"
+    },
+    {
+      "name": "clip_paste_failed",
+      "value": "读取剪贴板失败"
+    },
+    {
+      "name": "clip_send_new",
+      "value": "新建会话发送"
+    },
+    {
+      "name": "clip_sending",
+      "value": "正在创建会话…"
+    },
+    {
+      "name": "clip_save_fav",
+      "value": "存收藏"
+    },
+    {
+      "name": "clip_saved",
+      "value": "已存入收藏"
+    },
+    {
+      "name": "clip_tag",
+      "value": "划词"
+    },
+    {
+      "name": "clip_open_favorites",
+      "value": "去看收藏"
+    },
+    {
+      "name": "clip_empty",
+      "value": "先粘贴或输入一段文字"
+    },
+    {
+      "name": "clip_no_host",
+      "value": "还没有配对电脑，先配对后才能发到新对话；存收藏不受影响。"
+    },
+    {
+      "name": "clip_send_failed",
+      "value": "会话已创建，但消息发送失败，可在会话里重发。"
+    },
+    {
+      "name": "clip_create_failed",
+      "value": "创建会话失败，请检查与电脑的连接。"
+    },
+    {
+      "name": "clip_from_share",
+      "value": "已收到分享的文字，确认后选择去向。"
+    },
+    {
+      "name": "fav_deleted",
+      "value": "已删除收藏"
+    },
+    {
+      "name": "fav_fill_body_first",
+      "value": "先填内容"
+    },
+    {
+      "name": "fav_saved",
+      "value": "已收藏"
+    },
+    {
+      "name": "fav_import_not_json",
+      "value": "剪贴板里不是收藏库 JSON"
+    },
+    {
+      "name": "fav_imported",
+      "value": "已导入 {0} 条收藏"
+    },
+    {
+      "name": "fav_import_failed",
+      "value": "导入失败：剪贴板内容不是收藏库 JSON"
+    },
+    {
+      "name": "fav_export",
+      "value": "导出"
+    },
+    {
+      "name": "fav_import",
+      "value": "导入"
+    },
+    {
+      "name": "fav_export_copied",
+      "value": "收藏库 JSON 已复制，可粘贴到新机导入"
+    },
+    {
+      "name": "fav_search_placeholder",
+      "value": "搜索标题、正文、标签（空格分隔多关键词）"
+    },
+    {
+      "name": "fav_title_optional",
+      "value": "标题（可空）"
+    },
+    {
+      "name": "fav_tags_optional",
+      "value": "标签（逗号分隔，可空）"
+    },
+    {
+      "name": "fav_body_placeholder",
+      "value": "收藏内容"
+    },
+    {
+      "name": "fav_save",
+      "value": "保存收藏"
+    },
+    {
+      "name": "fav_tags_label",
+      "value": "标签：{0}"
+    },
+    {
+      "name": "fav_open_source",
+      "value": "打开来源会话"
+    },
+    {
+      "name": "fav_empty",
+      "value": "还没有收藏。在会话里长按消息收藏，或点右上角「新建」手动加一条；离线也能看。"
+    },
+    {
+      "name": "fav_no_match",
+      "value": "没有匹配「{0}」的收藏"
+    },
+    {
+      "name": "fav_tag_filter",
+      "value": "标签筛选：{0}（点此清除）"
+    },
+    {
+      "name": "art_title",
+      "value": "会话产物"
+    },
+    {
+      "name": "art_missing_session",
+      "value": "缺少会话 ID"
+    },
+    {
+      "name": "art_load_failed",
+      "value": "读取失败：{0}"
+    },
+    {
+      "name": "art_cached_path_copied",
+      "value": "已下载到 App 缓存，路径已复制：{0}"
+    },
+    {
+      "name": "art_fetch_failed",
+      "value": "产物拉取失败，请确认文件还在电脑上"
+    },
+    {
+      "name": "art_favorited",
+      "value": "已收藏到离线库"
+    },
+    {
+      "name": "art_tag",
+      "value": "产物"
+    },
+    {
+      "name": "art_video_hint",
+      "value": "播放器打不开时，可在文件页找到原文件，或让助手转成 mp4 再发。"
+    },
+    {
+      "name": "art_empty",
+      "value": "这个会话还没有识别到产物文件。对话里交付的 mp4/html/图片/文档会出现在这里。"
+    },
+    {
+      "name": "art_missing",
+      "value": "已缺失"
+    },
+    {
+      "name": "art_fetching",
+      "value": "拉取中…"
+    },
+    {
+      "name": "art_copy_path",
+      "value": "复制路径"
+    },
+    {
+      "name": "art_path_copied",
+      "value": "路径已复制"
+    },
+    {
+      "name": "art_save_to_file",
+      "value": "保存到文件"
+    },
+    {
+      "name": "art_saved_to_file",
+      "value": "已保存到所选位置：{0}"
+    },
+    {
+      "name": "art_save_failed",
+      "value": "保存失败：{0}"
+    },
+    {
+      "name": "art_save_fallback",
+      "value": "系统保存没成功，已下载到 App 缓存，路径已复制：{0}"
+    },
+    {
+      "name": "dsync_export_title",
+      "value": "导出偏好（不含凭据）"
+    },
+    {
+      "name": "dsync_export_hint",
+      "value": "主题、通知开关、语言、宿主名与收藏计数。让新机扫下面的二维码，或复制文本粘贴导入；宿主配对仍走扫码，凭据不进同步文本。"
+    },
+    {
+      "name": "dsync_copy_export",
+      "value": "复制导出文本"
+    },
+    {
+      "name": "dsync_export_copied",
+      "value": "导出文本已复制"
+    },
+    {
+      "name": "dsync_import_title",
+      "value": "导入偏好"
+    },
+    {
+      "name": "dsync_import_placeholder",
+      "value": "粘贴旧机的同步文本或同步券"
+    },
+    {
+      "name": "dsync_import_clipboard",
+      "value": "从剪贴板导入"
+    },
+    {
+      "name": "dsync_apply_text",
+      "value": "应用上方文本"
+    },
+    {
+      "name": "dsync_scan_import",
+      "value": "扫码导入"
+    },
+    {
+      "name": "dsync_not_sync_text",
+      "value": "这不是换机同步文本"
+    },
+    {
+      "name": "dsync_imported",
+      "value": "偏好已导入（主题/通知/语言）。宿主配对仍需扫码，不带凭据。"
+    },
+    {
+      "name": "dsync_imported_hosts",
+      "value": "偏好已导入。宿主（{0}）需在本机重新配对，收藏请用收藏页导入备份。"
+    },
+    {
+      "name": "dsync_import_failed",
+      "value": "导入失败：文本不是有效的同步 JSON"
+    },
+    {
+      "name": "dsync_clipboard_failed",
+      "value": "读剪贴板失败，可手动粘贴到下方输入框"
+    },
+    {
+      "name": "dsync_ticket_title",
+      "value": "一次性同步券"
+    },
+    {
+      "name": "dsync_ticket_hint",
+      "value": "给新机申领入场券（10 分钟有效）。新机在本页扫码或粘贴券文本即可配对加入；券文本不要发给别人。"
+    },
+    {
+      "name": "dsync_ticket_claim",
+      "value": "申领同步券"
+    },
+    {
+      "name": "dsync_ticket_claiming",
+      "value": "申领中…"
+    },
+    {
+      "name": "dsync_ticket_claimed",
+      "value": "同步券已申领，10 分钟内有效"
+    },
+    {
+      "name": "dsync_ticket_claim_failed",
+      "value": "申领失败（老宿主可能没有同步券）"
+    },
+    {
+      "name": "dsync_ticket_copy",
+      "value": "复制同步券"
+    },
+    {
+      "name": "dsync_ticket_copied",
+      "value": "同步券已复制"
+    },
+    {
+      "name": "dsync_qr_failed",
+      "value": "二维码没生成出来，可复制下方文本到新机粘贴导入。"
+    },
+    {
+      "name": "dsync_scan_failed",
+      "value": "扫码未完成：{0}"
+    },
+    {
+      "name": "dsync_ticket_incomplete",
+      "value": "同步券信息不完整（缺宿主地址或票据），请在旧机重新申领。"
+    },
+    {
+      "name": "dsync_ticket_pairing",
+      "value": "正在用同步券配对…"
+    },
+    {
+      "name": "dsync_ticket_paired",
+      "value": "已通过同步券配对到 {0}"
+    },
+    {
+      "name": "dsync_ticket_pair_failed",
+      "value": "同步券配对失败：{0}"
+    },
+    {
+      "name": "dsync_pair_code_hint",
+      "value": "这是电脑的配对二维码，请到配对页扫码；本页只导入同步文本/同步券。"
+    },
+    {
+      "name": "extcard_label",
+      "value": "扩展卡片"
+    },
+    {
+      "name": "extcard_open",
+      "value": "打开扩展"
+    },
+    {
+      "name": "extcard_updated",
+      "value": "已更新"
+    },
+    {
+      "name": "gitpr_all",
+      "value": "全部"
+    },
+    {
+      "name": "gitpr_checks",
+      "value": "检查"
+    },
+    {
+      "name": "gitpr_checks_none",
+      "value": "没有检查"
+    },
+    {
+      "name": "gitpr_checks_unavailable",
+      "value": "检查读取失败：{0}"
+    },
+    {
+      "name": "gitpr_closed",
+      "value": "已关闭"
+    },
+    {
+      "name": "gitpr_comments",
+      "value": "评论"
+    },
+    {
+      "name": "gitpr_comments_none",
+      "value": "没有评论"
+    },
+    {
+      "name": "gitpr_comments_unavailable",
+      "value": "评论读取失败：{0}"
+    },
+    {
+      "name": "gitpr_detail",
+      "value": "PR 详情"
+    },
+    {
+      "name": "gitpr_draft",
+      "value": "草稿"
+    },
+    {
+      "name": "gitpr_empty",
+      "value": "没有符合条件的 PR"
+    },
+    {
+      "name": "gitpr_mark_ready",
+      "value": "标为可评审"
+    },
+    {
+      "name": "gitpr_mark_ready_done",
+      "value": "已标为可评审"
+    },
+    {
+      "name": "gitpr_mark_ready_msg",
+      "value": "把草稿 PR #{0}「{1}」标为可评审？评审者会收到通知。"
+    },
+    {
+      "name": "gitpr_merge",
+      "value": "合并"
+    },
+    {
+      "name": "gitpr_merge_commit",
+      "value": "Merge 提交"
+    },
+    {
+      "name": "gitpr_merge_method",
+      "value": "合并方式"
+    },
+    {
+      "name": "gitpr_merge_msg",
+      "value": "用「{2}」合并 PR #{0}「{1}」到 {3}？合并后不能在手机上撤销。"
+    },
+    {
+      "name": "gitpr_merge_squash",
+      "value": "Squash 合并"
+    },
+    {
+      "name": "gitpr_mergeable",
+      "value": "可合并：{0}"
+    },
+    {
+      "name": "gitpr_mergeable_no",
+      "value": "否"
+    },
+    {
+      "name": "gitpr_mergeable_unknown",
+      "value": "计算中"
+    },
+    {
+      "name": "gitpr_mergeable_yes",
+      "value": "是"
+    },
+    {
+      "name": "gitpr_merged",
+      "value": "已合并"
+    },
+    {
+      "name": "gitpr_merged_done",
+      "value": "已合并 #{0}"
+    },
+    {
+      "name": "gitpr_not_github",
+      "value": "这个仓库的远端不是 GitHub，PR 功能不可用"
+    },
+    {
+      "name": "gitpr_open",
+      "value": "进行中"
+    },
+    {
+      "name": "gitpr_open_browser",
+      "value": "在浏览器打开"
+    },
+    {
+      "name": "gitpr_tab",
+      "value": "PR"
+    },
+    {
+      "name": "gitpr_unavailable",
+      "value": "PR 功能不可用（宿主可能不支持）：{0}"
+    },
+    {
+      "name": "upd_available",
+      "value": "应用市场有新版本"
+    },
+    {
+      "name": "upd_checking",
+      "value": "正在检查…"
+    },
+    {
+      "name": "upd_current_version",
+      "value": "当前版本 {0}"
+    },
+    {
+      "name": "upd_failed",
+      "value": "暂时查不到更新信息，可到应用市场详情页查看"
+    },
+    {
+      "name": "upd_latest",
+      "value": "已是最新版本（{0}）"
+    },
+    {
+      "name": "upd_note",
+      "value": "更新通过华为应用市场发布"
+    },
+    {
+      "name": "upd_open_store",
+      "value": "在应用市场查看"
+    },
+    {
+      "name": "upd_section",
+      "value": "版本更新"
+    },
+    {
+      "name": "ov_computer",
+      "value": "电脑"
+    },
+    {
+      "name": "ov_offline",
+      "value": "离线"
+    },
+    {
+      "name": "ov_plugin_v",
+      "value": "插件 v{0}"
+    },
+    {
+      "name": "ov_missing_host",
+      "value": "宿主缺少：{0}"
+    },
+    {
+      "name": "ov_missing_sep",
+      "value": "、"
+    },
+    {
+      "name": "ov_settings_service",
+      "value": "设置服务"
+    },
+    {
+      "name": "ov_config_writer",
+      "value": "配置写入"
+    },
+    {
+      "name": "ov_plugin_manager",
+      "value": "插件管理器"
+    },
+    {
+      "name": "ov_headless_note",
+      "value": "检测到这台 DSH 是以无头方式（host.js）启动的，"
+    },
+    {
+      "name": "ov_missing_effect",
+      "value": "宿主设置、渠道管理、MCP 服务器和插件管理会不可用。"
+    },
+    {
+      "name": "ov_fix_title",
+      "value": "在电脑上这样修复"
+    },
+    {
+      "name": "ov_fix_1",
+      "value": "在运行 DSH 的电脑 / 服务器上，先停掉当前的 DSH 进程（如果你用的是 node host.js 或 dsh-mobile-plugin 命令启动，就是它）。"
+    },
+    {
+      "name": "ov_fix_2",
+      "value": "确认装了 DSH 启动器（版本与插件同一代，例如 0.2.3-alpha.3）："
+    },
+    {
+      "name": "ov_fix_3",
+      "value": "把移动插件装进 web 这个 profile（已装过可跳过）："
+    },
+    {
+      "name": "ov_fix_4",
+      "value": "改用 profile 方式启动（DSH_HOME 保持原来那个目录，配对与会话都在里面，不用重新配对）："
+    },
+    {
+      "name": "ov_fix_5",
+      "value": "如果本来就是 dsh web 启动的：打开 ~/.dsh/profiles/<profile>/cordis.patch.yml，删掉把 settings、config-editor、plugin-manager 设成 disabled: true 的行，然后重启 DSH。"
+    },
+    {
+      "name": "ov_fix_6",
+      "value": "重启后回到这里点「重试」。手机端无法远程替你开启这些宿主模块（契约没有对应接口）。"
+    },
+    {
+      "name": "ov_today",
+      "value": "今天"
+    },
+    {
+      "name": "ov_needs_you",
+      "value": "等你处理"
+    },
+    {
+      "name": "ov_tokens_today",
+      "value": "今日 Token"
+    },
+    {
+      "name": "ov_chats_today",
+      "value": "今日对话"
+    },
+    {
+      "name": "ov_shortcuts",
+      "value": "快捷入口"
+    },
+    {
+      "name": "ov_browser",
+      "value": "浏览器"
+    },
+    {
+      "name": "ov_usage",
+      "value": "用量"
+    },
+    {
+      "name": "ov_devices",
+      "value": "设备"
+    },
+    {
+      "name": "ov_presets",
+      "value": "Agent 预设"
+    },
+    {
+      "name": "ov_pair_new",
+      "value": "配对新电脑"
+    },
+    {
+      "name": "ov_switch_host",
+      "value": "切换电脑"
+    },
+    {
+      "name": "ov_ai_note",
+      "value": "AI 生成的内容都会标注「AI 生成」，请自行甄别。"
+    },
+    {
+      "name": "st_title",
+      "value": "用量统计"
+    },
+    {
+      "name": "st_today",
+      "value": "今天"
+    },
+    {
+      "name": "st_yesterday",
+      "value": "昨天"
+    },
+    {
+      "name": "st_3d",
+      "value": "3 天"
+    },
+    {
+      "name": "st_7d",
+      "value": "7 天"
+    },
+    {
+      "name": "st_30d",
+      "value": "30 天"
+    },
+    {
+      "name": "st_raw",
+      "value": "原始数据"
+    },
+    {
+      "name": "st_charts",
+      "value": "图表"
+    },
+    {
+      "name": "st_total_tokens",
+      "value": "总 Tokens"
+    },
+    {
+      "name": "st_input_output",
+      "value": "输入 {0} · 输出 {1}"
+    },
+    {
+      "name": "st_cache_hit",
+      "value": "缓存命中率"
+    },
+    {
+      "name": "st_cache_hit_sub",
+      "value": "命中 {0} tokens"
+    },
+    {
+      "name": "st_sessions",
+      "value": "会话"
+    },
+    {
+      "name": "st_turns",
+      "value": "{0} 轮对话"
+    },
+    {
+      "name": "st_requests",
+      "value": "模型请求"
+    },
+    {
+      "name": "st_active_days",
+      "value": "活跃 {0} 天"
+    },
+    {
+      "name": "st_llm_time",
+      "value": "模型耗时"
+    },
+    {
+      "name": "st_tool_time",
+      "value": "工具耗时"
+    },
+    {
+      "name": "st_active_total",
+      "value": "总活跃 {0}"
+    },
+    {
+      "name": "st_daily",
+      "value": "每日 Token 用量"
+    },
+    {
+      "name": "st_daily_sub",
+      "value": "按天堆叠：未缓存输入 / 缓存读 / 缓存写 / 输出"
+    },
+    {
+      "name": "st_uncached",
+      "value": "未缓存输入"
+    },
+    {
+      "name": "st_cache_read",
+      "value": "缓存读"
+    },
+    {
+      "name": "st_cache_write",
+      "value": "缓存写"
+    },
+    {
+      "name": "st_output",
+      "value": "输出"
+    },
+    {
+      "name": "st_range_req",
+      "value": "区间内 {0} 次请求 · {1} 轮"
+    },
+    {
+      "name": "st_breakdown",
+      "value": "Token 构成"
+    },
+    {
+      "name": "st_by_model",
+      "value": "按模型"
+    },
+    {
+      "name": "st_by_model_sub",
+      "value": "{0} 个模型 · 按计费 tokens 排序"
+    },
+    {
+      "name": "st_no_model_data",
+      "value": "这个区间还没有按模型记账的数据"
+    },
+    {
+      "name": "st_top_sessions",
+      "value": "用量最多的会话"
+    },
+    {
+      "name": "st_unknown_model",
+      "value": "未知模型"
+    },
+    {
+      "name": "st_req_count",
+      "value": "{0} 次请求"
+    },
+    {
+      "name": "st_turns_count",
+      "value": "{0} 轮"
+    },
+    {
+      "name": "st_last",
+      "value": "最近 {0}"
+    },
+    {
+      "name": "st_composition",
+      "value": "最近一次请求的上下文构成"
+    },
+    {
+      "name": "st_ctx_system",
+      "value": "系统提示"
+    },
+    {
+      "name": "st_ctx_tools",
+      "value": "工具定义"
+    },
+    {
+      "name": "st_ctx_messages",
+      "value": "对话消息"
+    },
+    {
+      "name": "st_heatmap",
+      "value": "活跃热力图"
+    },
+    {
+      "name": "st_heatmap_sub",
+      "value": "每格一天，颜色越深 token 越多"
+    },
+    {
+      "name": "st_untracked",
+      "value": "未归属到日期的用量 {0}"
+    },
+    {
+      "name": "st_history",
+      "value": "首采前历史 {0}"
+    },
+    {
+      "name": "st_generated_at",
+      "value": "统计时间 {0}"
+    },
+    {
+      "name": "st_empty_title",
+      "value": "还没有用量数据"
+    },
+    {
+      "name": "st_empty_text",
+      "value": "这个区间内宿主没有记到 token 用量，聊一轮再回来看看。"
+    },
+    {
+      "name": "st_dur_sec",
+      "value": "{0} 秒"
+    },
+    {
+      "name": "st_dur_min",
+      "value": "{0} 分 {1} 秒"
+    },
+    {
+      "name": "st_dur_hour",
+      "value": "{0} 小时 {1} 分"
+    },
+    {
+      "name": "dv_title",
+      "value": "设备与连接"
+    },
+    {
+      "name": "dv_tab_connection",
+      "value": "本机连接"
+    },
+    {
+      "name": "dv_tab_paired",
+      "value": "已配对设备"
+    },
+    {
+      "name": "dv_tab_relay",
+      "value": "中转与局域网"
+    },
+    {
+      "name": "dv_tab_inbox",
+      "value": "收件箱与开关"
+    },
+    {
+      "name": "dv_current_computer",
+      "value": "当前电脑"
+    },
+    {
+      "name": "dv_instance_id",
+      "value": "实例号"
+    },
+    {
+      "name": "dv_clock_offset",
+      "value": "时钟偏移"
+    },
+    {
+      "name": "dv_proto_v",
+      "value": "v{0}（端到端加密）"
+    },
+    {
+      "name": "dv_routes",
+      "value": "连接线路（按顺序尝试）"
+    },
+    {
+      "name": "dv_refresh_routes",
+      "value": "从宿主刷新"
+    },
+    {
+      "name": "dv_routes_refreshed",
+      "value": "已从宿主刷新线路"
+    },
+    {
+      "name": "dv_relay_route",
+      "value": "中转"
+    },
+    {
+      "name": "dv_lan_route",
+      "value": "局域网/直连"
+    },
+    {
+      "name": "dv_probe",
+      "value": "探活"
+    },
+    {
+      "name": "dv_reachable",
+      "value": "可达"
+    },
+    {
+      "name": "dv_unreachable",
+      "value": "不可达"
+    },
+    {
+      "name": "dv_add_route",
+      "value": "添加线路"
+    },
+    {
+      "name": "dv_route_hint",
+      "value": "http(s)://地址:端口"
+    },
+    {
+      "name": "dv_invalid_route",
+      "value": "地址要以 http 开头"
+    },
+    {
+      "name": "dv_host_status",
+      "value": "宿主状态"
+    },
+    {
+      "name": "dv_paired_computers",
+      "value": "已配对的电脑（{0}）"
+    },
+    {
+      "name": "dv_current_mark",
+      "value": "当前"
+    },
+    {
+      "name": "dv_unpair",
+      "value": "解除配对"
+    },
+    {
+      "name": "dv_unpair_msg",
+      "value": "将通知电脑吊销本机凭据并清除本地记录，之后需要重新扫码。"
+    },
+    {
+      "name": "dv_rename_title",
+      "value": "电脑名称（仅本机显示）"
+    },
+    {
+      "name": "dv_delete_host_msg",
+      "value": "删除「{0}」的本地配对记录？之后连这台电脑需要重新扫码。"
+    },
+    {
+      "name": "dv_paired_hint",
+      "value": "这台电脑上仍有效的手机。吊销后对方需要重新扫码。"
+    },
+    {
+      "name": "dv_this_phone",
+      "value": "（本机）"
+    },
+    {
+      "name": "dv_device",
+      "value": "设备"
+    },
+    {
+      "name": "dv_revoke",
+      "value": "吊销"
+    },
+    {
+      "name": "dv_revoked",
+      "value": "已吊销"
+    },
+    {
+      "name": "dv_revoke_title",
+      "value": "吊销设备"
+    },
+    {
+      "name": "dv_revoke_msg",
+      "value": "吊销 {0}？"
+    },
+    {
+      "name": "dv_last_seen",
+      "value": "最近 {0}"
+    },
+    {
+      "name": "dv_no_devices_title",
+      "value": "没有已配对设备"
+    },
+    {
+      "name": "dv_no_devices_text",
+      "value": "宿主没有返回仍有效的手机列表。"
+    },
+    {
+      "name": "dv_relay_warn",
+      "value": "修改中转 / 局域网配置可能让当前连接断开（尤其是本机正在走的那条线路），请谨慎。"
+    },
+    {
+      "name": "dv_relay_master",
+      "value": "远程控制（中转）总开关"
+    },
+    {
+      "name": "dv_relay_name",
+      "value": "电脑名称"
+    },
+    {
+      "name": "dv_relay_url",
+      "value": "中转地址 relayUrl"
+    },
+    {
+      "name": "dv_lan_enabled",
+      "value": "局域网直连"
+    },
+    {
+      "name": "dv_lan_discovery",
+      "value": "局域网发现"
+    },
+    {
+      "name": "dv_lan_port_fixed",
+      "value": "固定局域网端口"
+    },
+    {
+      "name": "dv_lan_port",
+      "value": "局域网端口"
+    },
+    {
+      "name": "dv_pairing_policy",
+      "value": "配对策略（code / deny）"
+    },
+    {
+      "name": "dv_ip_policy",
+      "value": "IP 版本策略"
+    },
+    {
+      "name": "dv_control_report",
+      "value": "上报连接状态到控制面"
+    },
+    {
+      "name": "dv_not_set",
+      "value": "（未设置）"
+    },
+    {
+      "name": "dv_port_number",
+      "value": "端口要填数字"
+    },
+    {
+      "name": "dv_diagnostics",
+      "value": "诊断"
+    },
+    {
+      "name": "dv_probe_action",
+      "value": "探测"
+    },
+    {
+      "name": "dv_check_port",
+      "value": "检查端口"
+    },
+    {
+      "name": "dv_restart_sidecar",
+      "value": "重启边车"
+    },
+    {
+      "name": "dv_reconnect_requested",
+      "value": "已请求重连"
+    },
+    {
+      "name": "dv_sidecar_restarted",
+      "value": "已重启中转边车"
+    },
+    {
+      "name": "dv_result",
+      "value": "结果"
+    },
+    {
+      "name": "dv_full_config",
+      "value": "完整配置"
+    },
+    {
+      "name": "dv_inbox_title",
+      "value": "手机上传收件箱"
+    },
+    {
+      "name": "dv_inbox_root",
+      "value": "位置"
+    },
+    {
+      "name": "dv_inbox_files",
+      "value": "文件"
+    },
+    {
+      "name": "dv_inbox_files_v",
+      "value": "{0} 个 · {1}"
+    },
+    {
+      "name": "dv_inbox_cleanable",
+      "value": "可清理"
+    },
+    {
+      "name": "dv_inbox_keep",
+      "value": "保留"
+    },
+    {
+      "name": "dv_inbox_keep_v",
+      "value": "{0} 小时"
+    },
+    {
+      "name": "dv_inbox_auto",
+      "value": "按龄自动清理"
+    },
+    {
+      "name": "dv_browse",
+      "value": "浏览"
+    },
+    {
+      "name": "dv_clean_expired",
+      "value": "清理过期文件"
+    },
+    {
+      "name": "dv_clean_title",
+      "value": "清理收件箱"
+    },
+    {
+      "name": "dv_clean_msg",
+      "value": "删除超过保留时长的文件？"
+    },
+    {
+      "name": "dv_clean",
+      "value": "清理"
+    },
+    {
+      "name": "dv_cleaned",
+      "value": "已清理"
+    },
+    {
+      "name": "dv_narration",
+      "value": "过程播报"
+    },
+    {
+      "name": "dv_narration_label",
+      "value": "让宿主在运行时播报过程"
+    },
+    {
+      "name": "ov_clip",
+      "value": "划词入口"
+    },
+    {
+      "name": "sk_load_failed",
+      "value": "读取失败：{0}"
+    },
+    {
+      "name": "sk_disabled_trash",
+      "value": "已停用（移入回收站）"
+    },
+    {
+      "name": "sk_reenabled",
+      "value": "已恢复启用"
+    },
+    {
+      "name": "sk_set_default_preset",
+      "value": "已设为默认预设"
+    },
+    {
+      "name": "sk_copied_as",
+      "value": "已复制为 {0}"
+    },
+    {
+      "name": "sk_preset_deleted",
+      "value": "已删除预设"
+    },
+    {
+      "name": "sk_enter_skill_name",
+      "value": "先填技能名"
+    },
+    {
+      "name": "sk_skill_saved",
+      "value": "已保存技能"
+    },
+    {
+      "name": "sk_save_conflict",
+      "value": "保存失败（可能与电脑端改动冲突，重新打开再改）"
+    },
+    {
+      "name": "sk_title",
+      "value": "技能与预设"
+    },
+    {
+      "name": "sk_new_skill",
+      "value": "新建技能"
+    },
+    {
+      "name": "sk_skill_template",
+      "value": "---\nname: my-skill\ndescription: 一句话说明这个技能做什么\n---\n\n# 技能说明\n"
+    },
+    {
+      "name": "sk_tab_skills",
+      "value": "技能"
+    },
+    {
+      "name": "sk_tab_presets",
+      "value": "Agent 预设"
+    },
+    {
+      "name": "sk_tab_trash",
+      "value": "回收站"
+    },
+    {
+      "name": "sk_skill_name_hint",
+      "value": "技能名（如 my-skill）"
+    },
+    {
+      "name": "sk_scope_user",
+      "value": "范围：用户级"
+    },
+    {
+      "name": "sk_scope_workspace",
+      "value": "范围：工作区级"
+    },
+    {
+      "name": "sk_skill_md_hint",
+      "value": "SKILL.md 全文"
+    },
+    {
+      "name": "sk_empty_skills",
+      "value": "还没有可编辑的技能。点右上角「新建技能」，或在电脑上放 SKILL.md。"
+    },
+    {
+      "name": "sk_empty_presets",
+      "value": "宿主没有返回预设。"
+    },
+    {
+      "name": "sk_empty_trash",
+      "value": "回收站是空的。"
+    },
+    {
+      "name": "sk_set_default",
+      "value": "设默认"
+    },
+    {
+      "name": "sk_reenable",
+      "value": "恢复启用"
+    },
+    {
+      "name": "mcp_load_failed",
+      "value": "读取失败：{0}"
+    },
+    {
+      "name": "mcp_enter_server_id",
+      "value": "先填服务器 ID"
+    },
+    {
+      "name": "mcp_saved_applies",
+      "value": "已保存，改动即时生效"
+    },
+    {
+      "name": "mcp_title",
+      "value": "MCP 服务器"
+    },
+    {
+      "name": "mcp_intro",
+      "value": "MCP 服务器给 AI 提供额外工具。stdio 型在电脑上启动进程，HTTP 型连 Streamable HTTP 地址。手机上无法测试连接，保存后在新会话里看工具是否出现。"
+    },
+    {
+      "name": "mcp_server_id_hint",
+      "value": "服务器 ID（如 browser）"
+    },
+    {
+      "name": "mcp_type_http",
+      "value": "类型：HTTP"
+    },
+    {
+      "name": "mcp_type_stdio",
+      "value": "类型：stdio（点此切换）"
+    },
+    {
+      "name": "mcp_url_hint",
+      "value": "URL（如 http://127.0.0.1:8931/mcp）"
+    },
+    {
+      "name": "mcp_command_hint",
+      "value": "命令（如 npx -y @scope/server）"
+    },
+    {
+      "name": "mcp_secret_warning",
+      "value": "注意：env / headers 里的密钥是明文存宿主配置的，本页不回显也不编辑；编辑保存时会原样保留这些高级字段。"
+    },
+    {
+      "name": "mcp_empty",
+      "value": "还没有配置 MCP 服务器。点右上角「添加」。"
+    },
+    {
+      "name": "ext_load_failed",
+      "value": "读取失败：{0}"
+    },
+    {
+      "name": "ext_page_error",
+      "value": "扩展页报错"
+    },
+    {
+      "name": "ext_card",
+      "value": "扩展卡片"
+    },
+    {
+      "name": "ext_not_connected",
+      "value": "未连接宿主"
+    },
+    {
+      "name": "ext_data_fetch_failed",
+      "value": "扩展数据代取失败"
+    },
+    {
+      "name": "ext_draft_copied",
+      "value": "草稿已复制，粘贴到会话输入框"
+    },
+    {
+      "name": "ext_action_unavailable",
+      "value": "这个动作 App 未开放"
+    },
+    {
+      "name": "ext_illegal_path",
+      "value": "扩展包含非法路径：{0}"
+    },
+    {
+      "name": "ext_empty_file",
+      "value": "扩展文件为空：{0}"
+    },
+    {
+      "name": "ext_checksum_failed",
+      "value": "文件校验失败：{0}"
+    },
+    {
+      "name": "ext_missing_index",
+      "value": "扩展包缺 index.html"
+    },
+    {
+      "name": "ext_open_failed",
+      "value": "扩展打开失败：{0}"
+    },
+    {
+      "name": "ext_title",
+      "value": "扩展页"
+    },
+    {
+      "name": "ext_empty",
+      "value": "这台电脑没有给手机声明扩展页。宿主插件升级后，扩展会出现在这里。"
+    },
+    {
+      "name": "ext_opening",
+      "value": "打开中…"
+    },
+    {
+      "name": "ext_open",
+      "value": "打开扩展"
+    }
   ]
 }

@@ -21,10 +21,12 @@ import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { copyText, openLinkOrCopy } from '../common/Util';
 import { CmdBox, EmptyState, InfoBanner, PageHeader, SectionTitle, StatusChip } from '../components/Ui';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay } from '../components/NavDrawer';
 
 @Entry
 @Component
 struct ServerBrowserPage {
+  @State showDrawer: boolean = false;
   @State stage: string = 'connecting'; // connecting | pipe-failed | not-installed | degraded | ready
   @State step: string = '';
   @State err: string = '';
@@ -331,6 +333,7 @@ struct ServerBrowserPage {
     Stack() {
       Column() {
         PageHeader({
+        showMenu: true, onMenu: () => { this.showDrawer = true; },
           title: T('server_browser'), subtitle: this.status && this.status.activeUrl ? this.status.activeUrl : T('view_and_control_over_the_dsh'),
           actionText: T('refresh'),
           onBack: () => {
@@ -439,6 +442,8 @@ struct ServerBrowserPage {
       if (this.panel) {
         this.sheet()
       }
+
+      NavDrawerOverlay({ current: 'pages/ServerBrowserPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
     }
     .width('100%')
     .height('100%')

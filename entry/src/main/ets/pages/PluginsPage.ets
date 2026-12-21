@@ -32,6 +32,7 @@ import { b64urlEncode } from '../common/Bytes';
 import { randomBytes } from '../common/E2ee';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 const TAB_INSTALLED: number = 0;
 const TAB_MARKET: number = 1;
@@ -154,6 +155,7 @@ function intervalText(ms: number | undefined): string {
 @Entry
 @Component
 struct PluginsPage {
+  @State showDrawer: boolean = false;
   @State tab: number = TAB_INSTALLED;
   @State bundles: PluginBundle[] = [];
   @State legacy: PluginItem[] = [];
@@ -1017,8 +1019,10 @@ struct PluginsPage {
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹')
           .fontSize(28)
           .fontColor($r('app.color.text_primary'))
@@ -1130,5 +1134,9 @@ struct PluginsPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/PluginsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

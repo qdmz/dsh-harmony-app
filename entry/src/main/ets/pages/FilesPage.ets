@@ -24,6 +24,7 @@ import { FontSize, Radius, Size, Space } from '../common/Design';
 import { PickedFile, pickDocumentFile } from '../common/MediaPick';
 import { baseName, formatSize, formatTime } from '../common/Util';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 interface FilesParams {
   path?: string;
@@ -32,6 +33,7 @@ interface FilesParams {
 @Entry
 @Component
 struct FilesPage {
+  @State showDrawer: boolean = false;
   @State listing: DirListing | null = null;
   @State loading: boolean = true;
   @State errorText: string = '';
@@ -328,8 +330,10 @@ struct FilesPage {
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹')
           .fontSize(28)
           .fontColor($r('app.color.text_primary'))
@@ -581,5 +585,9 @@ struct FilesPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/FilesPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

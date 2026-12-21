@@ -25,6 +25,7 @@ import { formatTime } from '../common/Util';
 import { CompanionGate, companionDeviceName } from '../components/CompanionGate';
 import { EmptyState, InfoBanner, PageHeader, SectionTitle, Tag } from '../components/Ui';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay } from '../components/NavDrawer';
 
 interface CredRowData {
   id: string;
@@ -50,6 +51,7 @@ interface TabItem {
 @Entry
 @Component
 struct CredentialsPage {
+  @State showDrawer: boolean = false;
   @State unlocked: boolean = false;
   @State lockNote: string = '';
   @State phase: string = 'connecting';
@@ -710,6 +712,7 @@ struct CredentialsPage {
     Stack() {
       Column() {
         PageHeader({
+        showMenu: true, onMenu: () => { this.showDrawer = true; },
           title: T('credentials'), subtitle: T('passwords_never_go_through_the_ai'),
           actionText: this.unlocked && this.tab === 0 ? T('add') : T('refresh'),
           onBack: () => {
@@ -786,6 +789,8 @@ struct CredentialsPage {
       if (this.editing) {
         this.editor()
       }
+
+      NavDrawerOverlay({ current: 'pages/CredentialsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
     }
     .width('100%')
     .height('100%')

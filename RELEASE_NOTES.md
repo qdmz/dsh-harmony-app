@@ -4,15 +4,19 @@
 
 **中文**
 
-- 导航与安卓版一致：会话列表左上角 ☰ 打开左侧抽屉菜单，分组（工作 / 宿主管理 / 其它）与条目对齐安卓版，全部功能一处可达，不再埋在设置里。
-- 修复 1.0.8 顶部一排功能 chip 把标题、宿主名与设置齿轮挤出屏幕的问题：撤掉 chip 行，顶部只留 ☰、标题/宿主、⚙。
-- 未改：`E2ee.ets`、配对与对话协议。无新权限。沙箱无 hvigor，未本地编译，构建与真机冒烟走华为实践中心 + 邀请测试。
+- 与安卓版界面与功能补齐：抽屉菜单全顶层页可用（☰，分组条目对齐安卓，单色字标图标，宽屏常驻），修复 1.0.8 顶部 chip 挤出标题/宿主/齿轮。
+- 新增概览、用量统计、设备与连接、内置浏览器、划词入口五页；系统分享文本可直接新建会话。
+- 换机同步二维码生成与扫码导入、同步券扫码配对；Git PR 列表/详情/合并；扩展卡片聊天内渲染；关于页应用市场更新检查。
+- 技能/MCP/扩展/收藏/产物/换机同步六页文案中英双语齐全；收藏搜索分词加权；产物可保存到系统文件。
+- 平台限制如实说明：鸿蒙手机无选字菜单划词入口（改用分享/粘贴），其余差异见 SYNC-1.0.9.md。无新权限。沙箱无 hvigor 未本地编译，构建与真机冒烟走实践中心 + 邀请测试。
 
 **English**
 
-- Navigation now matches Android: ☰ at the top-left of the session list opens a left drawer with the same groups (Work / Host / More) and entries; everything is reachable from one place instead of buried in Settings.
-- Fixes 1.0.8's top chip row pushing the title, host name and settings gear off-screen: the chip row is gone; the top bar keeps only ☰, title/host and ⚙.
-- Unchanged: `E2ee.ets`, pairing and chat protocol. No new permissions. No hvigor in the sandbox; build and on-device smoke test via Huawei DevStation + invite testing.
+- Brought to Android parity: drawer menu on every top-level page (☰, same groups/entries, monochrome glyph icons, pinned on wide screens), fixing 1.0.8's top chips pushing title/host/gear off-screen.
+- New Overview, Usage, Devices & links, built-in Browser and Clip to DSH pages; system-shared text can start a session directly.
+- Device-sync QR generation and scan import, sync-ticket pairing by scan; Git PR list/detail/merge; extension cards in chat; AppGallery update check on About.
+- Skills/MCP/Extensions/Favorites/Artifacts/DeviceSync fully localized zh/en; tokenized weighted favorites search; artifacts save to system files.
+- Platform limits stated plainly: no text-selection clip entry on HarmonyOS phones (share/paste instead); see SYNC-1.0.9.md for the rest. No new permissions. No hvigor in the sandbox; build and on-device smoke test via DevStation + invite testing.
 
 ## 1.0.8（versionCode 1000008，2026-12-21）
 

@@ -22,7 +22,7 @@ import { scanBarcode, scanCore } from '@kit.ScanKit';
 // 注意：ScanOptions 在 scanBarcode 命名空间下，不在 scanCore 下
 import { ApiClient } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession, PairInvite } from '../common/Models';
-import { candidatesOf, pairWithInvite, parseInvite } from '../common/Pairing';
+import { candidatesOf, pairWithInvite, parseInvite, parseSyncTicket } from '../common/Pairing';
 import { listHostSessions, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { runE2eeSelfTest, SelfTestStep } from '../common/E2eeSelfTest';
 import { T, TF } from '../common/I18n';
@@ -79,7 +79,8 @@ struct PairPage {
     this.busy = true;
     this.statusText = T('reading_the_qr_code');
     try {
-      const invite: PairInvite = parseInvite(raw);
+      const ticketInvite: PairInvite | null = parseSyncTicket(raw);
+      const invite: PairInvite = ticketInvite ? ticketInvite : parseInvite(raw);
       const names: string[] = candidatesOf(invite).map((c) => c.url);
       this.statusText = TF('found_computer_with_candidate', invite.name ? invite.name : invite.instanceId, names.length);
       const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(this.ctx(), DEVICE_DISPLAY_NAME);

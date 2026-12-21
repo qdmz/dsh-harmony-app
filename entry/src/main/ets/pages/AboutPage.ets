@@ -1,9 +1,18 @@
 /**
  * 关于（1.0.6，对齐安卓 1.0.9）：版本、项目地址（Star）、消息通道插件、服务器扩展包说明与安装命令、协议与设计声明。
  * 外链点按交给系统浏览器打开（打不开时复制链接）。
+ *
+ * 检查更新（1.0.9）：鸿蒙走华为应用市场，不接安卓的 GitHub Release 口径。
+ * 官方方式是 AppGallery Kit 的 updateManager.checkAppUpdate（API 12+）查市场
+ * 在架版本，有新版再 showUpdateDialog 弹系统升级框（点升级跳市场详情页）；
+ * 另给「在应用市场查看」用 want（ohos.want.action.appdetail +
+ * store://appgallery.huawei.com/app/detail?id=<bundleName>）直达详情页兜底
+ * （邀请测试/未正式上架时 checkAppUpdate 会抛错，详情页仍可看）。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
+import Want from '@ohos.app.ability.Want';
+import { updateManager } from '@kit.AppGalleryKit';
 import { APP_VERSION } from '../common/ApiClient';
 import { COMPANION_DOCS, COMPANION_INSTALL_ALL } from '../common/Companion';
 import { MC_INSTALL_COMMAND, MC_REPO_URL } from '../common/MobileChannels';
@@ -11,6 +20,7 @@ import { FontSize, Radius, Space } from '../common/Design';
 import { openLinkOrCopy } from '../common/Util';
 import { CmdBox, PageHeader, SectionTitle } from '../components/Ui';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay } from '../components/NavDrawer';
 
 const PROJECT_URL: string = 'https://github.com/qdmz/dsh-harmony-app';
 
@@ -25,8 +35,50 @@ interface LinkItem {
 @Entry
 @Component
 struct AboutPage {
+  @State showDrawer: boolean = false;
+  @State updBusy: boolean = false;
+  @State updStatus: string = '';
+
   private ctx(): common.UIAbilityContext {
     return getContext(this) as common.UIAbilityContext;
+  }
+
+  /** 应用市场详情页（want 深链；拉不起时退到 App Linking 网页链接）。 */
+  async openStoreDetail(): Promise<void> {
+    const ctx: common.UIAbilityContext = this.ctx();
+    const bundleName: string = ctx.abilityInfo.bundleName;
+    const want: Want = {
+      action: 'ohos.want.action.appdetail',
+      uri: 'store://appgallery.huawei.com/app/detail?id=' + bundleName
+    };
+    try {
+      await ctx.startAbility(want);
+    } catch (e) {
+      openLinkOrCopy(ctx, 'https://appgallery.huawei.com/app/detail?id=' + bundleName);
+    }
+  }
+
+  /** 查应用市场是否有新版；有则弹系统升级框（升级跳市场详情页）。 */
+  async checkUpdate(): Promise<void> {
+    if (this.updBusy) {
+      return;
+    }
+    this.updBusy = true;
+    this.updStatus = T('upd_checking');
+    try {
+      const result: updateManager.CheckUpdateResult = await updateManager.checkAppUpdate(this.ctx());
+      if (result.updateAvailable === updateManager.UpdateAvailableCode.LATER_VERSION_EXIST) {
+        this.updStatus = T('upd_available');
+        await updateManager.showUpdateDialog(this.ctx());
+      } else {
+        this.updStatus = TF('upd_latest', APP_VERSION);
+      }
+    } catch (e) {
+      // 未正式上架/邀请测试/市场不可用都会抛错：明示并留详情页入口，不当崩溃
+      this.updStatus = T('upd_failed');
+    } finally {
+      this.updBusy = false;
+    }
   }
 
   private links(): LinkItem[] {
@@ -43,8 +95,10 @@ struct AboutPage {
   }
 
   build() {
+    Stack() {
     Column() {
       PageHeader({
+        showMenu: true, onMenu: () => { this.showDrawer = true; },
         title: T('about'), subtitle: TF('dsh_harmonyos_client', APP_VERSION), actionText: '',
         onBack: () => {
           router.back();
@@ -61,6 +115,41 @@ struct AboutPage {
           }
           .width('100%')
           .padding({ top: Space.XL, bottom: Space.L })
+
+          SectionTitle({ text: T('upd_section') })
+          Column() {
+            Row() {
+              Column() {
+                Text(TF('upd_current_version', APP_VERSION)).fontSize(FontSize.ROW)
+                  .fontColor($r('app.color.text_primary'))
+                Text(this.updStatus ? this.updStatus : T('upd_note')).fontSize(FontSize.CAPTION)
+                  .fontColor($r('app.color.text_tertiary')).margin({ top: 2 })
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+              Text(this.updBusy ? T('upd_checking') : T('check_for_updates'))
+                .fontSize(FontSize.COMPACT)
+                .fontColor($r('app.color.accent'))
+                .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+                .backgroundColor($r('app.color.field'))
+                .borderRadius(Radius.CHIP)
+                .opacity(this.updBusy ? 0.4 : 1)
+                .onClick(() => {
+                  void this.checkUpdate();
+                })
+            }
+            .width('100%')
+            Text(T('upd_open_store'))
+              .fontSize(FontSize.COMPACT)
+              .fontColor($r('app.color.accent'))
+              .padding({ top: Space.M, bottom: Space.XS })
+              .onClick(() => {
+                void this.openStoreDetail();
+              })
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .padding({ left: Space.PAGE, right: Space.PAGE })
 
           SectionTitle({ text: T('projects') })
           Column() {
@@ -134,5 +223,9 @@ struct AboutPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/AboutPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

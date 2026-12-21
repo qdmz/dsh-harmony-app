@@ -22,6 +22,7 @@ import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { formatTime, openLinkOrCopy } from '../common/Util';
 import { CmdBox, EmptyState, InfoBanner, KindBadge, PageHeader, SectionTitle, StatusChip, Tag } from '../components/Ui';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay } from '../components/NavDrawer';
 
 interface TabItem {
   index: number;
@@ -31,6 +32,7 @@ interface TabItem {
 @Entry
 @Component
 struct MsgChannelsPage {
+  @State showDrawer: boolean = false;
   @State loading: boolean = true;
   @State errorText: string = '';
   @State probe: ChannelsProbe | null = null;
@@ -976,6 +978,7 @@ struct MsgChannelsPage {
     Stack() {
       Column() {
         PageHeader({
+        showMenu: true, onMenu: () => { this.showDrawer = true; },
           title: T('message_channels'), subtitle: this.subtitle(),
           actionText: this.probe && this.probe.kind === 'ready' && this.tab === 0 && !this.readOnly() ? T('add') : T('refresh'),
           onBack: () => {
@@ -1072,6 +1075,8 @@ struct MsgChannelsPage {
       if (this.integrationKind) {
         this.integrationPanel()
       }
+
+      NavDrawerOverlay({ current: 'pages/MsgChannelsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
     }
     .width('100%')
     .height('100%')

@@ -33,6 +33,7 @@ import { SETTING_GLOBAL_APPROVAL } from '../common/ApprovalHub';
 import { isNotifyEnabled, setNotifyEnabled } from '../common/Notifier';
 import { FontSize, Radius, Size, Space, THEME_DARK, THEME_LIGHT, THEME_SYSTEM } from '../common/Design';
 import { copyText, formatTime } from '../common/Util';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 interface KeyedCandidate {
   candidate: ConnectCandidate;
@@ -48,6 +49,7 @@ interface ThemeChoice {
 @Entry
 @Component
 struct SettingsPage {
+  @State showDrawer: boolean = false;
   @State host: HostSession | null = null;
   @State hosts: HostSession[] = [];
   @State identity: DeviceIdentity | null = null;
@@ -467,8 +469,10 @@ struct SettingsPage {
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹')
           .fontSize(28)
           .fontColor($r('app.color.text_primary'))
@@ -892,5 +896,9 @@ struct SettingsPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/SettingsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

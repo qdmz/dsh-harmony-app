@@ -19,10 +19,12 @@ import { copyText, openLinkOrCopy } from '../common/Util';
 import { CompanionGate, companionDeviceName } from '../components/CompanionGate';
 import { InfoBanner, PageHeader, SectionTitle, StatusChip } from '../components/Ui';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay } from '../components/NavDrawer';
 
 @Entry
 @Component
 struct ConnectorsPage {
+  @State showDrawer: boolean = false;
   @State phase: string = 'connecting';
   @State gateError: string = '';
   @State rows: Record<string, Object>[] = [];
@@ -609,6 +611,7 @@ struct ConnectorsPage {
     Stack() {
       Column() {
         PageHeader({
+        showMenu: true, onMenu: () => { this.showDrawer = true; },
           title: T('connectors'), subtitle: T('runs_on_the_server_mcp_for_the_dsh'), actionText: T('refresh'),
           onBack: () => {
             router.back();
@@ -665,6 +668,8 @@ struct ConnectorsPage {
       if (this.dlg) {
         this.dialog()
       }
+
+      NavDrawerOverlay({ current: 'pages/ConnectorsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
     }
     .width('100%')
     .height('100%')

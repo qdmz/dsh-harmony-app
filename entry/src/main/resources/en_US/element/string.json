@@ -6021,5 +6021,1466 @@
       "name": "nav_qq_bot",
       "value": "QQ bot"
     }
+ ,
+    {
+      "name": "nav_overview",
+      "value": "Overview"
+    },
+    {
+      "name": "nav_workspaces_files",
+      "value": "Workspaces & files"
+    },
+    {
+      "name": "nav_browser",
+      "value": "Browser"
+    },
+    {
+      "name": "nav_plugins",
+      "value": "Plugins"
+    },
+    {
+      "name": "nav_models_channels",
+      "value": "Models & channels"
+    },
+    {
+      "name": "nav_presets",
+      "value": "Agent presets"
+    },
+    {
+      "name": "nav_devices",
+      "value": "Devices & links"
+    },
+    {
+      "name": "nav_stats",
+      "value": "Usage"
+    },
+    {
+      "name": "nav_clip",
+      "value": "Clip to DSH"
+    },
+    {
+      "name": "nav_app_settings",
+      "value": "App settings"
+    },
+    {
+      "name": "br_title",
+      "value": "Built-in browser"
+    },
+    {
+      "name": "br_subtitle",
+      "value": "Enter a URL or search terms; opens via phone direct"
+    },
+    {
+      "name": "br_addr_hint",
+      "value": "URL or search terms, e.g. example.com"
+    },
+    {
+      "name": "br_forward",
+      "value": "Forward"
+    },
+    {
+      "name": "br_stop",
+      "value": "Stop"
+    },
+    {
+      "name": "br_close",
+      "value": "Close"
+    },
+    {
+      "name": "br_bookmarks",
+      "value": "Bookmarks"
+    },
+    {
+      "name": "br_history",
+      "value": "History"
+    },
+    {
+      "name": "br_recent",
+      "value": "Recent"
+    },
+    {
+      "name": "br_no_bookmarks",
+      "value": "No bookmarks yet. Open a page and tap ☆ to save it."
+    },
+    {
+      "name": "br_no_history",
+      "value": "No browsing history yet."
+    },
+    {
+      "name": "br_clear_history",
+      "value": "Clear history"
+    },
+    {
+      "name": "br_history_cleared",
+      "value": "History cleared"
+    },
+    {
+      "name": "br_bookmark_added",
+      "value": "Bookmark added"
+    },
+    {
+      "name": "br_bookmark_removed",
+      "value": "Bookmark removed"
+    },
+    {
+      "name": "br_no_page",
+      "value": "Open a page first"
+    },
+    {
+      "name": "br_loading",
+      "value": "Loading {0}%"
+    },
+    {
+      "name": "br_start_hint",
+      "value": "Type a URL (e.g. example.com) or search terms in the address bar. Local/private addresses get http, others https."
+    },
+    {
+      "name": "br_open_host_web",
+      "value": "Open computer web UI"
+    },
+    {
+      "name": "br_host_web_sub",
+      "value": "Full DSH management UI on the computer (one-time login token fetched on open)"
+    },
+    {
+      "name": "br_route_note",
+      "value": "Note: this browser connects directly from the phone. The Android build's via-host proxy route and computer-port preview over the encrypted channel are not on this page; use the computer web UI for pages on the computer and the server browser for the host Chromium."
+    },
+    {
+      "name": "clip_title",
+      "value": "Clip to DSH"
+    },
+    {
+      "name": "clip_subtitle",
+      "value": "Send text from other apps to DSH"
+    },
+    {
+      "name": "clip_how",
+      "value": "HarmonyOS phones have no Android-style selection-menu entry (the system word-selection service only supports 2-in-1 devices with an external keyboard and mouse), so from other apps use one of these:"
+    },
+    {
+      "name": "clip_way_share",
+      "value": "Share menu: tap Share in WeChat, a browser or a doc, choose DSH, and the text lands on this page."
+    },
+    {
+      "name": "clip_way_copy",
+      "value": "Copy and paste: copy some text, come back here and tap Paste clipboard."
+    },
+    {
+      "name": "clip_then",
+      "value": "With the text here you can:"
+    },
+    {
+      "name": "clip_opt_new",
+      "value": "Send to a new chat — start a session with this text"
+    },
+    {
+      "name": "clip_opt_fav",
+      "value": "Save to Favorites — offline library, tagged clipped, full-text searchable"
+    },
+    {
+      "name": "clip_paste_hint",
+      "value": "Paste the text to send here, or tap Paste clipboard below"
+    },
+    {
+      "name": "clip_paste_btn",
+      "value": "Paste clipboard"
+    },
+    {
+      "name": "clip_paste_empty",
+      "value": "No text on the clipboard"
+    },
+    {
+      "name": "clip_paste_failed",
+      "value": "Couldn't read the clipboard"
+    },
+    {
+      "name": "clip_send_new",
+      "value": "Send to new session"
+    },
+    {
+      "name": "clip_sending",
+      "value": "Creating session…"
+    },
+    {
+      "name": "clip_save_fav",
+      "value": "Save to Favorites"
+    },
+    {
+      "name": "clip_saved",
+      "value": "Saved to favorites"
+    },
+    {
+      "name": "clip_tag",
+      "value": "clipped"
+    },
+    {
+      "name": "clip_open_favorites",
+      "value": "Open Favorites"
+    },
+    {
+      "name": "clip_empty",
+      "value": "Paste or type some text first"
+    },
+    {
+      "name": "clip_no_host",
+      "value": "No computer paired yet — pair first to send to a new chat; saving to Favorites still works."
+    },
+    {
+      "name": "clip_send_failed",
+      "value": "Session created, but the message failed to send; resend it in the chat."
+    },
+    {
+      "name": "clip_create_failed",
+      "value": "Couldn't create the session; check the connection to the computer."
+    },
+    {
+      "name": "clip_from_share",
+      "value": "Shared text received — check it and choose where it goes."
+    },
+    {
+      "name": "fav_deleted",
+      "value": "Favorite deleted"
+    },
+    {
+      "name": "fav_fill_body_first",
+      "value": "Enter some content first"
+    },
+    {
+      "name": "fav_saved",
+      "value": "Saved to favorites"
+    },
+    {
+      "name": "fav_import_not_json",
+      "value": "Clipboard doesn't contain a favorites backup (JSON)"
+    },
+    {
+      "name": "fav_imported",
+      "value": "Imported {0} favorites"
+    },
+    {
+      "name": "fav_import_failed",
+      "value": "Import failed: clipboard content isn't a favorites backup (JSON)"
+    },
+    {
+      "name": "fav_export",
+      "value": "Export"
+    },
+    {
+      "name": "fav_import",
+      "value": "Import"
+    },
+    {
+      "name": "fav_export_copied",
+      "value": "Favorites backup (JSON) copied — paste it on the new phone to import"
+    },
+    {
+      "name": "fav_search_placeholder",
+      "value": "Search title, body, tags (space-separated keywords)"
+    },
+    {
+      "name": "fav_title_optional",
+      "value": "Title (optional)"
+    },
+    {
+      "name": "fav_tags_optional",
+      "value": "Tags (comma separated, optional)"
+    },
+    {
+      "name": "fav_body_placeholder",
+      "value": "Favorite content"
+    },
+    {
+      "name": "fav_save",
+      "value": "Save favorite"
+    },
+    {
+      "name": "fav_tags_label",
+      "value": "Tags: {0}"
+    },
+    {
+      "name": "fav_open_source",
+      "value": "Open source chat"
+    },
+    {
+      "name": "fav_empty",
+      "value": "No favorites yet. Long-press a message in a chat to save it, or tap New at the top right. Works offline."
+    },
+    {
+      "name": "fav_no_match",
+      "value": "No favorites match \"{0}\""
+    },
+    {
+      "name": "fav_tag_filter",
+      "value": "Tag filter: {0} (tap to clear)"
+    },
+    {
+      "name": "art_title",
+      "value": "Session artifacts"
+    },
+    {
+      "name": "art_missing_session",
+      "value": "Missing session ID"
+    },
+    {
+      "name": "art_load_failed",
+      "value": "Failed to load: {0}"
+    },
+    {
+      "name": "art_cached_path_copied",
+      "value": "Downloaded to app cache; path copied: {0}"
+    },
+    {
+      "name": "art_fetch_failed",
+      "value": "Couldn't fetch the artifact — check the file is still on the computer"
+    },
+    {
+      "name": "art_favorited",
+      "value": "Saved to the offline favorites library"
+    },
+    {
+      "name": "art_tag",
+      "value": "artifact"
+    },
+    {
+      "name": "art_video_hint",
+      "value": "If the player can't open it, find the original in Files, or ask the assistant to convert it to mp4."
+    },
+    {
+      "name": "art_empty",
+      "value": "No artifacts detected in this chat yet. Delivered mp4/html/images/docs will show up here."
+    },
+    {
+      "name": "art_missing",
+      "value": "Missing"
+    },
+    {
+      "name": "art_fetching",
+      "value": "Fetching…"
+    },
+    {
+      "name": "art_copy_path",
+      "value": "Copy path"
+    },
+    {
+      "name": "art_path_copied",
+      "value": "Path copied"
+    },
+    {
+      "name": "art_save_to_file",
+      "value": "Save to file"
+    },
+    {
+      "name": "art_saved_to_file",
+      "value": "Saved to the chosen location: {0}"
+    },
+    {
+      "name": "art_save_failed",
+      "value": "Save failed: {0}"
+    },
+    {
+      "name": "art_save_fallback",
+      "value": "System save failed; downloaded to app cache and copied the path: {0}"
+    },
+    {
+      "name": "dsync_export_title",
+      "value": "Export preferences (no credentials)"
+    },
+    {
+      "name": "dsync_export_hint",
+      "value": "Theme, notifications, language, host name and favorites count. Scan the QR code on the new phone, or copy the text and paste it there. Host pairing still uses its own QR code; no credentials are in this text."
+    },
+    {
+      "name": "dsync_copy_export",
+      "value": "Copy export text"
+    },
+    {
+      "name": "dsync_export_copied",
+      "value": "Export text copied"
+    },
+    {
+      "name": "dsync_import_title",
+      "value": "Import preferences"
+    },
+    {
+      "name": "dsync_import_placeholder",
+      "value": "Paste the sync text or sync ticket from the old phone"
+    },
+    {
+      "name": "dsync_import_clipboard",
+      "value": "Import from clipboard"
+    },
+    {
+      "name": "dsync_apply_text",
+      "value": "Apply the text above"
+    },
+    {
+      "name": "dsync_scan_import",
+      "value": "Scan to import"
+    },
+    {
+      "name": "dsync_not_sync_text",
+      "value": "This isn't device-sync text"
+    },
+    {
+      "name": "dsync_imported",
+      "value": "Preferences imported (theme/notifications/language). Host pairing still needs its QR code; no credentials included."
+    },
+    {
+      "name": "dsync_imported_hosts",
+      "value": "Preferences imported. Re-pair host(s) ({0}) on this phone; import favorites from the Favorites page."
+    },
+    {
+      "name": "dsync_import_failed",
+      "value": "Import failed: the text isn't valid sync JSON"
+    },
+    {
+      "name": "dsync_clipboard_failed",
+      "value": "Couldn't read the clipboard — paste into the box below instead"
+    },
+    {
+      "name": "dsync_ticket_title",
+      "value": "One-time sync ticket"
+    },
+    {
+      "name": "dsync_ticket_hint",
+      "value": "Mint an entry ticket for the new phone (valid 10 minutes). On the new phone, scan it here or paste the ticket text to pair. Don't share the ticket."
+    },
+    {
+      "name": "dsync_ticket_claim",
+      "value": "Mint ticket"
+    },
+    {
+      "name": "dsync_ticket_claiming",
+      "value": "Minting…"
+    },
+    {
+      "name": "dsync_ticket_claimed",
+      "value": "Ticket minted — valid for 10 minutes"
+    },
+    {
+      "name": "dsync_ticket_claim_failed",
+      "value": "Mint failed (older hosts may not support sync tickets)"
+    },
+    {
+      "name": "dsync_ticket_copy",
+      "value": "Copy ticket"
+    },
+    {
+      "name": "dsync_ticket_copied",
+      "value": "Ticket copied"
+    },
+    {
+      "name": "dsync_qr_failed",
+      "value": "Couldn't generate the QR code — copy the text below and paste it on the new phone."
+    },
+    {
+      "name": "dsync_scan_failed",
+      "value": "Scan not finished: {0}"
+    },
+    {
+      "name": "dsync_ticket_incomplete",
+      "value": "The sync ticket is incomplete (missing host address or ticket) — mint a new one on the old phone."
+    },
+    {
+      "name": "dsync_ticket_pairing",
+      "value": "Pairing with the sync ticket…"
+    },
+    {
+      "name": "dsync_ticket_paired",
+      "value": "Paired with {0} via sync ticket"
+    },
+    {
+      "name": "dsync_ticket_pair_failed",
+      "value": "Sync-ticket pairing failed: {0}"
+    },
+    {
+      "name": "dsync_pair_code_hint",
+      "value": "That's the computer's pairing QR code — scan it on the pairing page. This page imports sync text/tickets only."
+    },
+    {
+      "name": "extcard_label",
+      "value": "Extension card"
+    },
+    {
+      "name": "extcard_open",
+      "value": "Open extension"
+    },
+    {
+      "name": "extcard_updated",
+      "value": "Updated"
+    },
+    {
+      "name": "gitpr_all",
+      "value": "All"
+    },
+    {
+      "name": "gitpr_checks",
+      "value": "Checks"
+    },
+    {
+      "name": "gitpr_checks_none",
+      "value": "No checks"
+    },
+    {
+      "name": "gitpr_checks_unavailable",
+      "value": "Couldn't load checks: {0}"
+    },
+    {
+      "name": "gitpr_closed",
+      "value": "Closed"
+    },
+    {
+      "name": "gitpr_comments",
+      "value": "Comments"
+    },
+    {
+      "name": "gitpr_comments_none",
+      "value": "No comments"
+    },
+    {
+      "name": "gitpr_comments_unavailable",
+      "value": "Couldn't load comments: {0}"
+    },
+    {
+      "name": "gitpr_detail",
+      "value": "Pull request"
+    },
+    {
+      "name": "gitpr_draft",
+      "value": "draft"
+    },
+    {
+      "name": "gitpr_empty",
+      "value": "No pull requests match"
+    },
+    {
+      "name": "gitpr_mark_ready",
+      "value": "Mark ready for review"
+    },
+    {
+      "name": "gitpr_mark_ready_done",
+      "value": "Marked ready for review"
+    },
+    {
+      "name": "gitpr_mark_ready_msg",
+      "value": "Mark draft PR #{0} \"{1}\" as ready for review? Reviewers will be notified."
+    },
+    {
+      "name": "gitpr_merge",
+      "value": "Merge"
+    },
+    {
+      "name": "gitpr_merge_commit",
+      "value": "Merge commit"
+    },
+    {
+      "name": "gitpr_merge_method",
+      "value": "Merge method"
+    },
+    {
+      "name": "gitpr_merge_msg",
+      "value": "Merge PR #{0} \"{1}\" into {3} using \"{2}\"? This cannot be undone from the phone."
+    },
+    {
+      "name": "gitpr_merge_squash",
+      "value": "Squash merge"
+    },
+    {
+      "name": "gitpr_mergeable",
+      "value": "Mergeable: {0}"
+    },
+    {
+      "name": "gitpr_mergeable_no",
+      "value": "No"
+    },
+    {
+      "name": "gitpr_mergeable_unknown",
+      "value": "Computing"
+    },
+    {
+      "name": "gitpr_mergeable_yes",
+      "value": "Yes"
+    },
+    {
+      "name": "gitpr_merged",
+      "value": "Merged"
+    },
+    {
+      "name": "gitpr_merged_done",
+      "value": "Merged #{0}"
+    },
+    {
+      "name": "gitpr_not_github",
+      "value": "This repository's remote isn't GitHub; PRs are unavailable"
+    },
+    {
+      "name": "gitpr_open",
+      "value": "Open"
+    },
+    {
+      "name": "gitpr_open_browser",
+      "value": "Open in browser"
+    },
+    {
+      "name": "gitpr_tab",
+      "value": "PR"
+    },
+    {
+      "name": "gitpr_unavailable",
+      "value": "PRs are unavailable (the host may not support them): {0}"
+    },
+    {
+      "name": "upd_available",
+      "value": "A new version is available in AppGallery"
+    },
+    {
+      "name": "upd_checking",
+      "value": "Checking…"
+    },
+    {
+      "name": "upd_current_version",
+      "value": "Current version {0}"
+    },
+    {
+      "name": "upd_failed",
+      "value": "Couldn't check for updates right now; see the AppGallery listing"
+    },
+    {
+      "name": "upd_latest",
+      "value": "You're on the latest version ({0})"
+    },
+    {
+      "name": "upd_note",
+      "value": "Updates are published through Huawei AppGallery"
+    },
+    {
+      "name": "upd_open_store",
+      "value": "View in AppGallery"
+    },
+    {
+      "name": "upd_section",
+      "value": "Updates"
+    },
+    {
+      "name": "ov_computer",
+      "value": "Computer"
+    },
+    {
+      "name": "ov_offline",
+      "value": "Offline"
+    },
+    {
+      "name": "ov_plugin_v",
+      "value": "Plugin v{0}"
+    },
+    {
+      "name": "ov_missing_host",
+      "value": "Host is missing: {0}"
+    },
+    {
+      "name": "ov_missing_sep",
+      "value": ", "
+    },
+    {
+      "name": "ov_settings_service",
+      "value": "Settings service"
+    },
+    {
+      "name": "ov_config_writer",
+      "value": "Config writer"
+    },
+    {
+      "name": "ov_plugin_manager",
+      "value": "Plugin manager"
+    },
+    {
+      "name": "ov_headless_note",
+      "value": "This DSH appears to have been started headless (host.js), "
+    },
+    {
+      "name": "ov_missing_effect",
+      "value": "so host settings, channel management, MCP servers and plugin management won't be available."
+    },
+    {
+      "name": "ov_fix_title",
+      "value": "Fix it on the computer"
+    },
+    {
+      "name": "ov_fix_1",
+      "value": "On the computer/server running DSH, stop the current DSH process (the one started with node host.js or the dsh-mobile-plugin command)."
+    },
+    {
+      "name": "ov_fix_2",
+      "value": "Make sure the DSH launcher is installed (same generation as the plugin, e.g. 0.2.3-alpha.3):"
+    },
+    {
+      "name": "ov_fix_3",
+      "value": "Install the mobile plugin into the web profile (skip if already installed):"
+    },
+    {
+      "name": "ov_fix_4",
+      "value": "Start DSH with a profile instead (keep the same DSH_HOME — pairing and sessions live there, no re-pairing needed):"
+    },
+    {
+      "name": "ov_fix_5",
+      "value": "If DSH already runs via dsh web: open ~/.dsh/profiles/<profile>/cordis.patch.yml, remove rows that set settings, config-editor or plugin-manager to disabled: true, then restart DSH."
+    },
+    {
+      "name": "ov_fix_6",
+      "value": "After restarting, come back and tap Retry. The phone cannot enable these host modules remotely (the mobile contract has no endpoint for it)."
+    },
+    {
+      "name": "ov_today",
+      "value": "Today"
+    },
+    {
+      "name": "ov_needs_you",
+      "value": "Needs you"
+    },
+    {
+      "name": "ov_tokens_today",
+      "value": "Tokens today"
+    },
+    {
+      "name": "ov_chats_today",
+      "value": "Chats today"
+    },
+    {
+      "name": "ov_shortcuts",
+      "value": "Shortcuts"
+    },
+    {
+      "name": "ov_browser",
+      "value": "Browser"
+    },
+    {
+      "name": "ov_usage",
+      "value": "Usage"
+    },
+    {
+      "name": "ov_devices",
+      "value": "Devices"
+    },
+    {
+      "name": "ov_presets",
+      "value": "Presets"
+    },
+    {
+      "name": "ov_pair_new",
+      "value": "Pair a new computer"
+    },
+    {
+      "name": "ov_switch_host",
+      "value": "Switch computer"
+    },
+    {
+      "name": "ov_ai_note",
+      "value": "AI-generated content is labeled \"AI generated\"; please judge it yourself."
+    },
+    {
+      "name": "st_title",
+      "value": "Usage"
+    },
+    {
+      "name": "st_today",
+      "value": "Today"
+    },
+    {
+      "name": "st_yesterday",
+      "value": "Yesterday"
+    },
+    {
+      "name": "st_3d",
+      "value": "3 days"
+    },
+    {
+      "name": "st_7d",
+      "value": "7 days"
+    },
+    {
+      "name": "st_30d",
+      "value": "30 days"
+    },
+    {
+      "name": "st_raw",
+      "value": "Raw data"
+    },
+    {
+      "name": "st_charts",
+      "value": "Charts"
+    },
+    {
+      "name": "st_total_tokens",
+      "value": "Total tokens"
+    },
+    {
+      "name": "st_input_output",
+      "value": "Input {0} · output {1}"
+    },
+    {
+      "name": "st_cache_hit",
+      "value": "Cache hit rate"
+    },
+    {
+      "name": "st_cache_hit_sub",
+      "value": "{0} tokens hit"
+    },
+    {
+      "name": "st_sessions",
+      "value": "Sessions"
+    },
+    {
+      "name": "st_turns",
+      "value": "{0} turns"
+    },
+    {
+      "name": "st_requests",
+      "value": "Model requests"
+    },
+    {
+      "name": "st_active_days",
+      "value": "Active {0} days"
+    },
+    {
+      "name": "st_llm_time",
+      "value": "Model time"
+    },
+    {
+      "name": "st_tool_time",
+      "value": "Tool time"
+    },
+    {
+      "name": "st_active_total",
+      "value": "Total active {0}"
+    },
+    {
+      "name": "st_daily",
+      "value": "Daily token usage"
+    },
+    {
+      "name": "st_daily_sub",
+      "value": "Stacked by day: uncached input / cache read / cache write / output"
+    },
+    {
+      "name": "st_uncached",
+      "value": "Uncached input"
+    },
+    {
+      "name": "st_cache_read",
+      "value": "Cache read"
+    },
+    {
+      "name": "st_cache_write",
+      "value": "Cache write"
+    },
+    {
+      "name": "st_output",
+      "value": "Output"
+    },
+    {
+      "name": "st_range_req",
+      "value": "{0} requests · {1} turns in range"
+    },
+    {
+      "name": "st_breakdown",
+      "value": "Token breakdown"
+    },
+    {
+      "name": "st_by_model",
+      "value": "By model"
+    },
+    {
+      "name": "st_by_model_sub",
+      "value": "{0} models · sorted by billed tokens"
+    },
+    {
+      "name": "st_no_model_data",
+      "value": "No per-model data in this range yet"
+    },
+    {
+      "name": "st_top_sessions",
+      "value": "Top sessions by usage"
+    },
+    {
+      "name": "st_unknown_model",
+      "value": "Unknown model"
+    },
+    {
+      "name": "st_req_count",
+      "value": "{0} requests"
+    },
+    {
+      "name": "st_turns_count",
+      "value": "{0} turns"
+    },
+    {
+      "name": "st_last",
+      "value": "Last {0}"
+    },
+    {
+      "name": "st_composition",
+      "value": "Context breakdown of the latest request"
+    },
+    {
+      "name": "st_ctx_system",
+      "value": "System prompt"
+    },
+    {
+      "name": "st_ctx_tools",
+      "value": "Tool definitions"
+    },
+    {
+      "name": "st_ctx_messages",
+      "value": "Messages"
+    },
+    {
+      "name": "st_heatmap",
+      "value": "Activity heatmap"
+    },
+    {
+      "name": "st_heatmap_sub",
+      "value": "One cell per day; darker means more tokens"
+    },
+    {
+      "name": "st_untracked",
+      "value": "Usage not attributed to a date {0}"
+    },
+    {
+      "name": "st_history",
+      "value": "History before first sample {0}"
+    },
+    {
+      "name": "st_generated_at",
+      "value": "As of {0}"
+    },
+    {
+      "name": "st_empty_title",
+      "value": "No usage data yet"
+    },
+    {
+      "name": "st_empty_text",
+      "value": "The host recorded no token usage in this range. Chat a turn and check back."
+    },
+    {
+      "name": "st_dur_sec",
+      "value": "{0} s"
+    },
+    {
+      "name": "st_dur_min",
+      "value": "{0} min {1} s"
+    },
+    {
+      "name": "st_dur_hour",
+      "value": "{0} h {1} min"
+    },
+    {
+      "name": "dv_title",
+      "value": "Devices"
+    },
+    {
+      "name": "dv_tab_connection",
+      "value": "This connection"
+    },
+    {
+      "name": "dv_tab_paired",
+      "value": "Paired devices"
+    },
+    {
+      "name": "dv_tab_relay",
+      "value": "Relay & LAN"
+    },
+    {
+      "name": "dv_tab_inbox",
+      "value": "Inbox & switches"
+    },
+    {
+      "name": "dv_current_computer",
+      "value": "Current computer"
+    },
+    {
+      "name": "dv_instance_id",
+      "value": "Instance ID"
+    },
+    {
+      "name": "dv_clock_offset",
+      "value": "Clock offset"
+    },
+    {
+      "name": "dv_proto_v",
+      "value": "v{0} (end-to-end encrypted)"
+    },
+    {
+      "name": "dv_routes",
+      "value": "Routes (tried in order)"
+    },
+    {
+      "name": "dv_refresh_routes",
+      "value": "Refresh from host"
+    },
+    {
+      "name": "dv_routes_refreshed",
+      "value": "Routes refreshed from host"
+    },
+    {
+      "name": "dv_relay_route",
+      "value": "Relay"
+    },
+    {
+      "name": "dv_lan_route",
+      "value": "LAN / direct"
+    },
+    {
+      "name": "dv_probe",
+      "value": "Probe"
+    },
+    {
+      "name": "dv_reachable",
+      "value": "Reachable"
+    },
+    {
+      "name": "dv_unreachable",
+      "value": "Unreachable"
+    },
+    {
+      "name": "dv_add_route",
+      "value": "Add route"
+    },
+    {
+      "name": "dv_route_hint",
+      "value": "http(s)://address:port"
+    },
+    {
+      "name": "dv_invalid_route",
+      "value": "The address must start with http"
+    },
+    {
+      "name": "dv_host_status",
+      "value": "Host status"
+    },
+    {
+      "name": "dv_paired_computers",
+      "value": "Paired computers ({0})"
+    },
+    {
+      "name": "dv_current_mark",
+      "value": "Current"
+    },
+    {
+      "name": "dv_unpair",
+      "value": "Unpair"
+    },
+    {
+      "name": "dv_unpair_msg",
+      "value": "The computer will be told to revoke this phone's credential and local records will be cleared; you'll need to scan again."
+    },
+    {
+      "name": "dv_rename_title",
+      "value": "Computer name (shown only on this phone)"
+    },
+    {
+      "name": "dv_delete_host_msg",
+      "value": "Delete the local pairing record for \"{0}\"? You'll need to scan again to connect to it."
+    },
+    {
+      "name": "dv_paired_hint",
+      "value": "Phones still valid on this computer. A revoked phone must scan again."
+    },
+    {
+      "name": "dv_this_phone",
+      "value": " (this phone)"
+    },
+    {
+      "name": "dv_device",
+      "value": "Device"
+    },
+    {
+      "name": "dv_revoke",
+      "value": "Revoke"
+    },
+    {
+      "name": "dv_revoked",
+      "value": "Revoked"
+    },
+    {
+      "name": "dv_revoke_title",
+      "value": "Revoke device"
+    },
+    {
+      "name": "dv_revoke_msg",
+      "value": "Revoke {0}?"
+    },
+    {
+      "name": "dv_last_seen",
+      "value": "Last {0}"
+    },
+    {
+      "name": "dv_no_devices_title",
+      "value": "No paired devices"
+    },
+    {
+      "name": "dv_no_devices_text",
+      "value": "The host returned no still-valid phones."
+    },
+    {
+      "name": "dv_relay_warn",
+      "value": "Changing relay / LAN settings may drop the current connection (especially the route this phone is using). Be careful."
+    },
+    {
+      "name": "dv_relay_master",
+      "value": "Remote control (relay) master switch"
+    },
+    {
+      "name": "dv_relay_name",
+      "value": "Computer name"
+    },
+    {
+      "name": "dv_relay_url",
+      "value": "Relay URL (relayUrl)"
+    },
+    {
+      "name": "dv_lan_enabled",
+      "value": "LAN direct"
+    },
+    {
+      "name": "dv_lan_discovery",
+      "value": "LAN discovery"
+    },
+    {
+      "name": "dv_lan_port_fixed",
+      "value": "Fixed LAN port"
+    },
+    {
+      "name": "dv_lan_port",
+      "value": "LAN port"
+    },
+    {
+      "name": "dv_pairing_policy",
+      "value": "Pairing policy (code / deny)"
+    },
+    {
+      "name": "dv_ip_policy",
+      "value": "IP version policy"
+    },
+    {
+      "name": "dv_control_report",
+      "value": "Report connection status to control plane"
+    },
+    {
+      "name": "dv_not_set",
+      "value": "(not set)"
+    },
+    {
+      "name": "dv_port_number",
+      "value": "The port must be a number"
+    },
+    {
+      "name": "dv_diagnostics",
+      "value": "Diagnostics"
+    },
+    {
+      "name": "dv_probe_action",
+      "value": "Probe"
+    },
+    {
+      "name": "dv_check_port",
+      "value": "Check port"
+    },
+    {
+      "name": "dv_restart_sidecar",
+      "value": "Restart sidecar"
+    },
+    {
+      "name": "dv_reconnect_requested",
+      "value": "Reconnect requested"
+    },
+    {
+      "name": "dv_sidecar_restarted",
+      "value": "Relay sidecar restarted"
+    },
+    {
+      "name": "dv_result",
+      "value": "Result"
+    },
+    {
+      "name": "dv_full_config",
+      "value": "Full config"
+    },
+    {
+      "name": "dv_inbox_title",
+      "value": "Phone upload inbox"
+    },
+    {
+      "name": "dv_inbox_root",
+      "value": "Location"
+    },
+    {
+      "name": "dv_inbox_files",
+      "value": "Files"
+    },
+    {
+      "name": "dv_inbox_files_v",
+      "value": "{0} files · {1}"
+    },
+    {
+      "name": "dv_inbox_cleanable",
+      "value": "Cleanable"
+    },
+    {
+      "name": "dv_inbox_keep",
+      "value": "Keep"
+    },
+    {
+      "name": "dv_inbox_keep_v",
+      "value": "{0} h"
+    },
+    {
+      "name": "dv_inbox_auto",
+      "value": "Auto-clean by age"
+    },
+    {
+      "name": "dv_browse",
+      "value": "Browse"
+    },
+    {
+      "name": "dv_clean_expired",
+      "value": "Clean expired files"
+    },
+    {
+      "name": "dv_clean_title",
+      "value": "Clean inbox"
+    },
+    {
+      "name": "dv_clean_msg",
+      "value": "Delete files older than the retention period?"
+    },
+    {
+      "name": "dv_clean",
+      "value": "Clean"
+    },
+    {
+      "name": "dv_cleaned",
+      "value": "Cleaned"
+    },
+    {
+      "name": "dv_narration",
+      "value": "Narration"
+    },
+    {
+      "name": "dv_narration_label",
+      "value": "Let the host narrate progress while running"
+    },
+    {
+      "name": "ov_clip",
+      "value": "Clip"
+    },
+    {
+      "name": "sk_load_failed",
+      "value": "Read failed: {0}"
+    },
+    {
+      "name": "sk_disabled_trash",
+      "value": "Disabled (moved to trash)"
+    },
+    {
+      "name": "sk_reenabled",
+      "value": "Re-enabled"
+    },
+    {
+      "name": "sk_set_default_preset",
+      "value": "Set as the default preset"
+    },
+    {
+      "name": "sk_copied_as",
+      "value": "Copied as {0}"
+    },
+    {
+      "name": "sk_preset_deleted",
+      "value": "Preset deleted"
+    },
+    {
+      "name": "sk_enter_skill_name",
+      "value": "Enter a skill name first"
+    },
+    {
+      "name": "sk_skill_saved",
+      "value": "Skill saved"
+    },
+    {
+      "name": "sk_save_conflict",
+      "value": "Save failed (it may conflict with changes on the computer; reopen it and edit again)"
+    },
+    {
+      "name": "sk_title",
+      "value": "Skills & presets"
+    },
+    {
+      "name": "sk_new_skill",
+      "value": "New skill"
+    },
+    {
+      "name": "sk_skill_template",
+      "value": "---\nname: my-skill\ndescription: One line on what this skill does\n---\n\n# Skill instructions\n"
+    },
+    {
+      "name": "sk_tab_skills",
+      "value": "Skills"
+    },
+    {
+      "name": "sk_tab_presets",
+      "value": "Agent presets"
+    },
+    {
+      "name": "sk_tab_trash",
+      "value": "Trash"
+    },
+    {
+      "name": "sk_skill_name_hint",
+      "value": "Skill name (e.g. my-skill)"
+    },
+    {
+      "name": "sk_scope_user",
+      "value": "Scope: user level"
+    },
+    {
+      "name": "sk_scope_workspace",
+      "value": "Scope: workspace level"
+    },
+    {
+      "name": "sk_skill_md_hint",
+      "value": "Full SKILL.md content"
+    },
+    {
+      "name": "sk_empty_skills",
+      "value": "No editable skills yet. Tap “New skill” at the top right, or put a SKILL.md on the computer."
+    },
+    {
+      "name": "sk_empty_presets",
+      "value": "The host returned no presets."
+    },
+    {
+      "name": "sk_empty_trash",
+      "value": "Trash is empty."
+    },
+    {
+      "name": "sk_set_default",
+      "value": "Set as default"
+    },
+    {
+      "name": "sk_reenable",
+      "value": "Re-enable"
+    },
+    {
+      "name": "mcp_load_failed",
+      "value": "Read failed: {0}"
+    },
+    {
+      "name": "mcp_enter_server_id",
+      "value": "Enter a server ID first"
+    },
+    {
+      "name": "mcp_saved_applies",
+      "value": "Saved; changes apply immediately"
+    },
+    {
+      "name": "mcp_title",
+      "value": "MCP servers"
+    },
+    {
+      "name": "mcp_intro",
+      "value": "MCP servers give the AI extra tools. A stdio server starts a process on the computer; an HTTP server connects to a Streamable HTTP address. Connections cannot be tested on the phone — after saving, check a new session to see whether the tools appear."
+    },
+    {
+      "name": "mcp_server_id_hint",
+      "value": "Server ID (e.g. browser)"
+    },
+    {
+      "name": "mcp_type_http",
+      "value": "Type: HTTP"
+    },
+    {
+      "name": "mcp_type_stdio",
+      "value": "Type: stdio (tap to switch)"
+    },
+    {
+      "name": "mcp_url_hint",
+      "value": "URL (e.g. http://127.0.0.1:8931/mcp)"
+    },
+    {
+      "name": "mcp_command_hint",
+      "value": "Command (e.g. npx -y @scope/server)"
+    },
+    {
+      "name": "mcp_secret_warning",
+      "value": "Note: secrets in env / headers are stored in plain text in the host configuration. This page neither shows nor edits them, and saving an edit keeps those advanced fields unchanged."
+    },
+    {
+      "name": "mcp_empty",
+      "value": "No MCP servers configured yet. Tap “Add” at the top right."
+    },
+    {
+      "name": "ext_load_failed",
+      "value": "Read failed: {0}"
+    },
+    {
+      "name": "ext_page_error",
+      "value": "Extension page error"
+    },
+    {
+      "name": "ext_card",
+      "value": "Extension card"
+    },
+    {
+      "name": "ext_not_connected",
+      "value": "Not connected to the host"
+    },
+    {
+      "name": "ext_data_fetch_failed",
+      "value": "Failed to fetch extension data"
+    },
+    {
+      "name": "ext_draft_copied",
+      "value": "Draft copied; paste it into the chat input"
+    },
+    {
+      "name": "ext_action_unavailable",
+      "value": "This action is not available in the app"
+    },
+    {
+      "name": "ext_illegal_path",
+      "value": "Extension contains an illegal path: {0}"
+    },
+    {
+      "name": "ext_empty_file",
+      "value": "Extension file is empty: {0}"
+    },
+    {
+      "name": "ext_checksum_failed",
+      "value": "File checksum mismatch: {0}"
+    },
+    {
+      "name": "ext_missing_index",
+      "value": "Extension package has no index.html"
+    },
+    {
+      "name": "ext_open_failed",
+      "value": "Couldn't open the extension: {0}"
+    },
+    {
+      "name": "ext_title",
+      "value": "Extensions"
+    },
+    {
+      "name": "ext_empty",
+      "value": "This computer has not declared any extension pages for the phone. Once the host plugin is upgraded, extensions will appear here."
+    },
+    {
+      "name": "ext_opening",
+      "value": "Opening…"
+    },
+    {
+      "name": "ext_open",
+      "value": "Open extension"
+    }
   ]
 }

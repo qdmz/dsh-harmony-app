@@ -17,9 +17,11 @@ import { API_PREFIX, ApiClient } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession } from '../common/Models';
 import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { FontSize, Radius, Size, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 import { b64Decode, utf8Decode } from '../common/Bytes';
 import { sha256Hex } from '../common/E2ee';
 import { copyText } from '../common/Util';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 interface ExtFile {
   path: string;
@@ -55,6 +57,7 @@ function strOf(o: Record<string, Object>, k: string): string {
 @Entry
 @Component
 struct ExtensionsPage {
+  @State showDrawer: boolean = false;
   @State rows: ExtRow[] = [];
   @State loading: boolean = true;
   @State errorText: string = '';
@@ -83,6 +86,15 @@ struct ExtensionsPage {
       void saveHostSession(ctx, s);
     });
     await this.load();
+    // 聊天扩展卡片「打开扩展」带 slug 直达：清单里有就直接打开。
+    const params = router.getParams() as Record<string, Object>;
+    const slug: string = params && typeof params['slug'] === 'string' ? params['slug'] as string : '';
+    if (slug) {
+      const row: ExtRow | undefined = this.rows.find((r: ExtRow) => r.slug === slug);
+      if (row) {
+        await this.openExt(row);
+      }
+    }
   }
 
   async load(): Promise<void> {
@@ -124,7 +136,7 @@ struct ExtensionsPage {
       }
       this.errorText = '';
     } catch (e) {
-      this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+      this.errorText = e instanceof ApiError ? e.userText() : TF('ext_load_failed', (e as Error).message);
     } finally {
       this.loading = false;
     }
@@ -200,11 +212,11 @@ struct ExtensionsPage {
       return;
     }
     if (kind === 'error') {
-      promptAction.showToast({ message: strOf(msg, 'message') || '扩展页报错' });
+      promptAction.showToast({ message: strOf(msg, 'message') || T('ext_page_error') });
       return;
     }
     if (kind === 'card') {
-      promptAction.showToast({ message: strOf(msg, 'title') || '扩展卡片' });
+      promptAction.showToast({ message: strOf(msg, 'title') || T('ext_card') });
       return;
     }
     if (kind === 'toast') {
@@ -220,7 +232,7 @@ struct ExtensionsPage {
       const id: string = strOf(msg, 'id');
       try {
         if (!this.client) {
-          throw new Error('未连接宿主');
+          throw new Error(T('ext_not_connected'));
         }
         const body: Record<string, Object> = {
           'service': strOf(msg, 'service'),
@@ -240,7 +252,7 @@ struct ExtensionsPage {
         this.replyBridge(id, true, res);
       } catch (e) {
         this.replyBridge(id, false, {
-          'error': e instanceof ApiError ? e.userText() : '扩展数据代取失败'
+          'error': e instanceof ApiError ? e.userText() : T('ext_data_fetch_failed')
         });
       }
       return;
@@ -253,13 +265,13 @@ struct ExtensionsPage {
         if (params && typeof params === 'object') {
           text = strOf(params as Record<string, Object>, 'text');
         }
-        copyText(text.substring(0, 8000), '草稿已复制，粘贴到会话输入框');
+        copyText(text.substring(0, 8000), T('ext_draft_copied'));
         const openedResult: Record<string, Object> = { 'opened': 'clipboard' };
         this.replyBridge(id, true, { 'result': openedResult });
       } else {
         this.replyBridge(id, false, {
           'code': 'extension-action-unknown',
-          'error': '这个动作 App 未开放'
+          'error': T('ext_action_unavailable')
         });
       }
     }
@@ -282,21 +294,21 @@ struct ExtensionsPage {
       let hasIndex: boolean = false;
       for (const f of wanted) {
         if (!this.safeRelPath(f.path)) {
-          throw new Error('扩展包含非法路径：' + f.path);
+          throw new Error(TF('ext_illegal_path', f.path));
         }
         const r: Record<string, Object> = await this.client.request<Record<string, Object>>(
           'GET', API_PREFIX + '/extension/catalog/file',
           { publicQuery: [['slug', row.slug], ['path', f.path]] });
         const content: string = strOf(r, 'content');
         if (!content) {
-          throw new Error('扩展文件为空：' + f.path);
+          throw new Error(TF('ext_empty_file', f.path));
         }
         const bytes: Uint8Array = b64Decode(content);
         const expectSha: string = f.sha256 || strOf(r, 'sha256');
         if (expectSha) {
           const actualSha: string = await sha256Hex(bytes);
           if (actualSha !== expectSha.toLowerCase()) {
-            throw new Error('文件校验失败：' + f.path);
+            throw new Error(TF('ext_checksum_failed', f.path));
           }
         }
         if (f.path === 'index.html') {
@@ -315,13 +327,13 @@ struct ExtensionsPage {
         }
       }
       if (!hasIndex) {
-        throw new Error('扩展包缺 index.html');
+        throw new Error(T('ext_missing_index'));
       }
       this.openTitle = row.name;
       this.openUri = 'file://' + dir + '/index.html';
     } catch (e) {
       promptAction.showToast({
-        message: e instanceof ApiError ? e.userText() : ('扩展打开失败：' + (e as Error).message)
+        message: e instanceof ApiError ? e.userText() : TF('ext_open_failed', (e as Error).message)
       });
     } finally {
       this.busySlug = '';
@@ -329,8 +341,10 @@ struct ExtensionsPage {
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹').fontSize(28).fontColor($r('app.color.text_primary'))
           .width(Size.ICON_HIT).height(Size.ICON_HIT).textAlign(TextAlign.Center)
           .onClick(() => {
@@ -341,11 +355,11 @@ struct ExtensionsPage {
               router.back();
             }
           })
-        Text(this.openTitle ? this.openTitle : '扩展页')
+        Text(this.openTitle ? this.openTitle : T('ext_title'))
           .fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary')).layoutWeight(1)
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text('刷新').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+        Text(T('refresh')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
           .onClick(() => { void this.load(); })
       }
       .width('100%').height(Size.HEADER).padding({ left: Space.XS, right: Space.S })
@@ -369,7 +383,7 @@ struct ExtensionsPage {
       } else if (this.loading && this.rows.length === 0) {
         LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
       } else if (this.rows.length === 0 && !this.errorText) {
-        Text('这台电脑没有给手机声明扩展页。宿主插件升级后，扩展会出现在这里。')
+        Text(T('ext_empty'))
           .fontSize(FontSize.ROW).fontColor($r('app.color.text_secondary')).textAlign(TextAlign.Center)
           .padding({ left: Space.XXL, right: Space.XXL }).margin({ top: 48 })
       } else {
@@ -393,7 +407,7 @@ struct ExtensionsPage {
                     .width('100%').maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
                     .margin({ top: Space.XS })
                 }
-                Text(this.busySlug === row.slug ? '打开中…' : '打开扩展')
+                Text(this.busySlug === row.slug ? T('ext_opening') : T('ext_open'))
                   .fontSize(FontSize.SECTION).fontColor($r('app.color.accent'))
                   .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
                   .backgroundColor($r('app.color.field')).borderRadius(Radius.CHIP)
@@ -411,5 +425,9 @@ struct ExtensionsPage {
       }
     }
     .width('100%').height('100%').backgroundColor($r('app.color.bg_subtle'))
+      NavDrawerOverlay({ current: 'pages/ExtensionsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

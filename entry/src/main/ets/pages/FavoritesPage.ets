@@ -9,10 +9,13 @@ import pasteboard from '@ohos.pasteboard';
 import { FavoriteItem, loadFavorites, saveFavorites, searchFavorites } from '../common/Favorites';
 import { FontSize, Radius, Size, Space } from '../common/Design';
 import { copyText } from '../common/Util';
+import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 @Entry
 @Component
 struct FavoritesPage {
+  @State showDrawer: boolean = false;
   @State items: FavoriteItem[] = [];
   @State query: string = '';
   @State tag: string = '';
@@ -38,12 +41,12 @@ struct FavoritesPage {
     this.items = this.items.filter((x: FavoriteItem) => x.id !== it.id);
     await saveFavorites(this.ctx(), this.items);
     this.detail = null;
-    promptAction.showToast({ message: '已删除收藏' });
+    promptAction.showToast({ message: T('fav_deleted') });
   }
 
   async addManual(): Promise<void> {
     if (!this.newBody.trim()) {
-      promptAction.showToast({ message: '先填内容' });
+      promptAction.showToast({ message: T('fav_fill_body_first') });
       return;
     }
     const item: FavoriteItem = {
@@ -62,7 +65,7 @@ struct FavoritesPage {
     this.newTitle = '';
     this.newBody = '';
     this.newTags = '';
-    promptAction.showToast({ message: '已收藏' });
+    promptAction.showToast({ message: T('fav_saved') });
   }
 
   async importFromClipboard(): Promise<void> {
@@ -72,7 +75,7 @@ struct FavoritesPage {
       const text: string = data.getPrimaryText();
       const arr: Object = JSON.parse(text) as Object;
       if (!Array.isArray(arr)) {
-        promptAction.showToast({ message: '剪贴板里不是收藏库 JSON' });
+        promptAction.showToast({ message: T('fav_import_not_json') });
         return;
       }
       const incoming: FavoriteItem[] = arr as FavoriteItem[];
@@ -88,33 +91,35 @@ struct FavoritesPage {
         }
       }
       await saveFavorites(this.ctx(), this.items);
-      promptAction.showToast({ message: '已导入 ' + added + ' 条收藏' });
+      promptAction.showToast({ message: TF('fav_imported', added) });
     } catch (e) {
-      promptAction.showToast({ message: '导入失败：剪贴板内容不是收藏库 JSON' });
+      promptAction.showToast({ message: T('fav_import_failed') });
     }
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹').fontSize(28).fontColor($r('app.color.text_primary'))
           .width(Size.ICON_HIT).height(Size.ICON_HIT).textAlign(TextAlign.Center)
           .onClick(() => { router.back(); })
-        Text('收藏').fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
+        Text(T('sync_favorites_short')).fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary')).layoutWeight(1)
-        Text('导出').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+        Text(T('fav_export')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
           .onClick(() => {
             copyText(JSON.stringify(this.items), '');
-            promptAction.showToast({ message: '收藏库 JSON 已复制，可粘贴到新机导入' });
+            promptAction.showToast({ message: T('fav_export_copied') });
           })
-        Text('导入').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+        Text(T('fav_import')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
           .onClick(() => { void this.importFromClipboard(); })
-        Text('新建').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+        Text(T('new_2')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
           .onClick(() => { this.adding = true; })
       }
       .width('100%').height(Size.HEADER).padding({ left: Space.XS, right: Space.S })
 
-      Search({ placeholder: '搜索标题、正文、标签', value: this.query })
+      Search({ placeholder: T('fav_search_placeholder'), value: this.query })
         .height(Size.INLINE).backgroundColor($r('app.color.field'))
         .margin({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
         .onChange((v: string) => { this.query = v; })
@@ -122,22 +127,22 @@ struct FavoritesPage {
       if (this.adding) {
         Scroll() {
           Column() {
-            TextInput({ placeholder: '标题（可空）', text: this.newTitle })
+            TextInput({ placeholder: T('fav_title_optional'), text: this.newTitle })
               .height(Size.ROW_STD).backgroundColor($r('app.color.field')).borderRadius(Radius.CONTROL)
               .onChange((v: string) => { this.newTitle = v; })
-            TextInput({ placeholder: '标签（逗号分隔，可空）', text: this.newTags })
+            TextInput({ placeholder: T('fav_tags_optional'), text: this.newTags })
               .height(Size.ROW_STD).backgroundColor($r('app.color.field')).borderRadius(Radius.CONTROL)
               .margin({ top: Space.S })
               .onChange((v: string) => { this.newTags = v; })
-            TextArea({ placeholder: '收藏内容', text: this.newBody })
+            TextArea({ placeholder: T('fav_body_placeholder'), text: this.newBody })
               .height(300).backgroundColor($r('app.color.field')).borderRadius(Radius.CONTROL)
               .margin({ top: Space.S })
               .onChange((v: string) => { this.newBody = v; })
             Row() {
               Blank()
-              Text('取消').fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
+              Text(T('cancel')).fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
                 .onClick(() => { this.adding = false; })
-              Text('保存收藏').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+              Text(T('fav_save')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
                 .onClick(() => { void this.addManual(); })
             }
             .width('100%').margin({ top: Space.S })
@@ -152,24 +157,24 @@ struct FavoritesPage {
             Text(this.detail.title).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary')).layoutWeight(1)
               .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-            Text('复制').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+            Text(T('copy')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
               .onClick(() => {
                 if (this.detail) {
-                  copyText(this.detail.body, '已复制');
+                  copyText(this.detail.body, T('copied'));
                 }
               })
-            Text('删除').fontSize(FontSize.COMPACT).fontColor($r('app.color.danger')).padding(Space.S)
+            Text(T('delete')).fontSize(FontSize.COMPACT).fontColor($r('app.color.danger')).padding(Space.S)
               .onClick(() => {
                 if (this.detail) {
                   void this.remove(this.detail);
                 }
               })
-            Text('关闭').fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
+            Text(T('close')).fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
               .onClick(() => { this.detail = null; })
           }
           .width('100%')
           if (this.detail.tags) {
-            Text('标签：' + this.detail.tags).fontSize(FontSize.SECTION)
+            Text(TF('fav_tags_label', this.detail.tags)).fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary')).width('100%').margin({ bottom: Space.S })
           }
           Scroll() {
@@ -179,7 +184,7 @@ struct FavoritesPage {
           .layoutWeight(1).width('100%')
             .backgroundColor($r('app.color.surface_raised')).borderRadius(Radius.GROUP)
           if (this.detail.sessionId) {
-            Text('打开来源会话').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+            Text(T('fav_open_source')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
               .padding(Space.M)
               .onClick(() => {
                 if (this.detail) {
@@ -195,7 +200,7 @@ struct FavoritesPage {
         .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.L })
         .alignItems(HorizontalAlign.Start)
       } else if (this.shown().length === 0) {
-        Text('还没有收藏。在会话里长按消息收藏，或点右上角「新建」手动加一条；离线也能看。')
+        Text(this.query.trim() ? TF('fav_no_match', this.query.trim()) : T('fav_empty'))
           .fontSize(FontSize.ROW).fontColor($r('app.color.text_secondary')).textAlign(TextAlign.Center)
           .padding({ left: Space.XXL, right: Space.XXL }).margin({ top: 48 })
       } else {
@@ -225,11 +230,15 @@ struct FavoritesPage {
         .layoutWeight(1).width('100%')
       }
       if (this.tag) {
-        Text('标签筛选：' + this.tag + '（点此清除）').fontSize(FontSize.SECTION)
+        Text(TF('fav_tag_filter', this.tag)).fontSize(FontSize.SECTION)
           .fontColor($r('app.color.accent')).padding(Space.S)
           .onClick(() => { this.tag = ''; })
       }
     }
     .width('100%').height('100%').backgroundColor($r('app.color.bg_subtle'))
+      NavDrawerOverlay({ current: 'pages/FavoritesPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

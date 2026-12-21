@@ -2,16 +2,21 @@
 
 Control the DSH (DeepSeek Harness) running on your computer or server from a HarmonyOS phone. Pair by scanning or pasting an invite: direct on the LAN, through a relay otherwise — the relay only ever sees end-to-end encrypted ciphertext.
 
-- Version: **1.0.9** (versionCode 1000009, 2026-12-21, source on main, to be built in Huawei DevStation and submitted to invite testing; 1.0.8 was submitted to invite testing on 2026-12-21 and is under review). Bundle `com.qdmz.dshclient`
+- Version: **1.0.9** (versionCode 1000009, 2026-12-21, source on main, brought to Android parity, to be built in Huawei DevStation and submitted to invite testing; 1.0.8 invite testing passed). Bundle `com.qdmz.dshclient`
 - Platform: HarmonyOS 6.1.0 (API 23), ArkTS + ArkUI
 - 中文说明：[README.md](README.md) · Release notes: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - Like it? Star it on GitHub ⭐ https://github.com/qdmz/dsh-harmony-app
 
-## What's new in 1.0.9 (2026-12-21, navigation matches Android)
+## What's new in 1.0.9 (2026-12-21, UI and features brought to Android parity)
 
-- **Left drawer menu**: the ☰ at the top-left of the session list opens a drawer with the same groups and entries as Android (Work / Host / More): sessions, agent groups, workspaces, files, extension pages, favorites, artifacts, web UI, server browser, terminal, credentials, connectors, schedules, agent management, plugins, model channels, message channels, QQ bot, MCP servers, skills & agent presets, host settings, API console, device sync, settings, about.
-- **Top chip row removed**: in 1.0.8 the six top chips pushed the title, host name and settings gear off-screen (confirmed on a real device); 1.0.9 keeps only ☰, title/host and ⚙ up top, like Android.
-- Version 1.0.9 / 1000009. `E2ee.ets` unchanged. No hvigor in the sandbox; builds run in Huawei DevStation.
+- **Drawer on every top-level page**: shared drawer component (`components/NavDrawer.ets`), ☰ on 29 top-level pages; groups and entries match Android's 27 items (Work / Host / More), plus Files, Web UI, QQ bot and About. Icons are uniform monochrome glyphs, no color emoji. The 1.0.8 top chip row (which pushed title/host/gear off-screen) is gone. On wide screens (≥840vp) the drawer stays pinned on Overview and Sessions.
+- **New pages**: Overview (host status, today cards, 25 quick entries, missing-module warning with fix commands), Usage stats (ranges, metric cards, daily stacked bars, composition, model ranking, heatmap), Devices & links (connection / paired-device revoke / relay & LAN / inbox tabs), built-in Browser (address bar, back/forward/reload, bookmarks, history, host web UI entry), Clip to DSH (paste/share text into a new session or favorites; HarmonyOS phones have no text-selection menu entry — see SYNC-1.0.9.md for platform evidence).
+- **System share intake**: share text from other apps into DSH Mobile and start a session with it (`ohos.want.action.sendData` + general.text).
+- **Device-sync QR codes**: export and sync tickets render QR codes via ScanKit's official generator; scan to import preferences or redeem a sync ticket for pairing (also from the pair page on a new phone); ticketId is forwarded to the host.
+- **Git PRs**: list/filter/detail/checks/comments/mark-ready/merge (Squash/Merge), with a clear unavailable notice on non-GitHub remotes. **Extension cards** render in chat and deep-link to the extension. **About-page update check** via AppGallery Kit plus store detail link.
+- **Localization completed**: Skills/MCP/Extensions/Favorites/Artifacts/DeviceSync internals are fully zh/en (365 new string keys across all three resource sets).
+- **Favorites search** is multi-keyword tokenized and weighted; **artifacts** can be saved to system files and http audio/video plays inline.
+- Remaining differences and platform limits are itemized in [SYNC-1.0.9.md](SYNC-1.0.9.md). Version 1.0.9 / 1000009. No hvigor in the sandbox; not compiled locally — build in Huawei DevStation, then submit to invite testing.
 
 ## What's new in 1.0.8 (2026-12-21, the two 1.0.7 lines merged, submitted to invite testing, under review)
 

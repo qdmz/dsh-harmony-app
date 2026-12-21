@@ -29,6 +29,21 @@
             "actions": [
               "action.system.home"
             ]
+          },
+          {
+            // 系统分享接收（1.0.9 划词入口）：其它 App 分享文字/链接/文本文件到 DSH。
+            // 只声明 general.text（含 plain-text/hyperlink 子类型），不声明 general.file：
+            // 文件内容导入会话的去向未定，不假装能接任意文件。接收逻辑见 EntryAbility.captureShare。
+            "actions": [
+              "ohos.want.action.sendData"
+            ],
+            "uris": [
+              {
+                "scheme": "file",
+                "utd": "general.text",
+                "maxFileSupported": 1
+              }
+            ]
           }
         ]
       }

@@ -26,10 +26,12 @@ import { CompanionGate, companionDeviceName } from '../components/CompanionGate'
 import { GroupCreateSheet } from '../components/GroupSheet';
 import { AgentIcon, FootNote, PillSelect, PrimaryButton, SheetTitle } from '../components/Kit';
 import { CmdBox, EmptyState, InfoBanner, PageHeader, SectionTitle } from '../components/Ui';
+import { NavDrawerOverlay } from '../components/NavDrawer';
 
 @Entry
 @Component
 struct AgentsPage {
+  @State showDrawer: boolean = false;
   @State phase: string = 'connecting';
   @State gateError: string = '';
   @State hasAgents: boolean = false;
@@ -633,8 +635,10 @@ struct AgentsPage {
   }
 
   build() {
+    Stack() {
     Column() {
       PageHeader({
+        showMenu: true, onMenu: () => { this.showDrawer = true; },
         title: T('ag_agent_management'),
         subtitle: this.version ? TF('ag_companion_v', this.version) : '',
         actionText: this.phase === 'ready' && this.hasAgents ? (this.scanning ? T('ag_scanning') : T('ag_scan')) : '',
@@ -683,6 +687,10 @@ struct AgentsPage {
         this.showGroup = false;
       }
     })
+      NavDrawerOverlay({ current: 'pages/AgentsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 
   aboutToDisappear(): void {

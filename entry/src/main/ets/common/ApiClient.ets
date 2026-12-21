@@ -1243,6 +1243,56 @@ export class ApiClient {
     return json as Object as GitPushResult;
   }
 
+  /* ── Git PR（与安卓 Endpoints 同口径；宿主只对 GitHub 远端开放） ────── */
+
+  /** PR 列表：state = open / closed / merged / all。回包 { notGithub?, prs:[...] }。 */
+  async gitPrs(workspaceId: string, repo: string, state: string): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    q.push(['state', state]);
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/git/prs', { publicQuery: q });
+  }
+
+  /** 某个 PR 的检查：回包 { checks:[{ name, conclusion }] }。 */
+  async gitPrChecks(workspaceId: string, repo: string, number: number): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    q.push(['number', String(number)]);
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/git/pr/checks', { publicQuery: q });
+  }
+
+  /** 某个 PR 的评论：回包 { comments:[{ author, createdAt, body }] }。 */
+  async gitPrComments(workspaceId: string, repo: string, number: number): Promise<Record<string, Object>> {
+    const q: Array<[string, string]> = this.gitQuery(workspaceId, repo);
+    q.push(['number', String(number)]);
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/git/pr/comments', { publicQuery: q });
+  }
+
+  /** 草稿 PR 标为可评审。 */
+  async gitPrReady(workspaceId: string, repo: string, number: number): Promise<Record<string, Object>> {
+    const body: Record<string, Object> = this.gitBody(workspaceId, repo);
+    body['number'] = number;
+    return await this.request<Record<string, Object>>('POST', API_PREFIX + '/git/pr/ready', { body: body });
+  }
+
+  /** 合并 PR：method = squash / merge（与安卓一致，不提供 rebase）。 */
+  async gitPrMerge(workspaceId: string, repo: string, number: number,
+    method: string): Promise<Record<string, Object>> {
+    const body: Record<string, Object> = this.gitBody(workspaceId, repo);
+    body['number'] = number;
+    body['method'] = method;
+    return await this.request<Record<string, Object>>('POST', API_PREFIX + '/git/pr/merge', { body: body });
+  }
+
+  /* ── 扩展卡片（聊天内 extension_present 声明卡的状态回写） ─────────── */
+
+  /**
+   * 这条会话里被扩展回写过的卡状态：{ cards:[{ cardId, extension, title, detail, updatedAt }] }。
+   * cardId 是声明那次 extension_present 工具调用的 callId；老宿主无此端点会抛错，调用方静默降级。
+   */
+  async extensionCards(sessionId: string): Promise<Record<string, Object>> {
+    return await this.request<Record<string, Object>>('GET', API_PREFIX + '/extension/cards',
+      { publicQuery: [['sessionId', sessionId]] });
+  }
+
   /* ── 宿主设置（/host-settings、/host-settings/mutate） ─────────────────── */
 
   /** 宿主设置命名空间（只读、已脱敏：密钥只给路径与是否已设置）。 */

@@ -15,10 +15,12 @@ import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '..
 import { FontSize, Radius, Size, Space } from '../common/Design';
 import { nextRunText, ruleText, statusText } from '../common/ScheduleText';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 @Entry
 @Component
 struct AutomationPage {
+  @State showDrawer: boolean = false;
   @State records: ScheduleRecord[] = [];
   @State loading: boolean = true;
   @State errorText: string = '';
@@ -152,8 +154,10 @@ struct AutomationPage {
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹')
           .fontSize(28)
           .fontColor($r('app.color.text_primary'))
@@ -280,5 +284,9 @@ struct AutomationPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/AutomationPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

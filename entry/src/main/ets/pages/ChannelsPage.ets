@@ -32,6 +32,7 @@ import {
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { copyText } from '../common/Util';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 interface ProtocolChoice {
   id: string;
@@ -151,6 +152,7 @@ function findDefaultTarget(namespaces: HostSettingsNamespace[], current: ModelSe
 @Entry
 @Component
 struct ChannelsPage {
+  @State showDrawer: boolean = false;
   @State channels: Channel[] = [];
   @State loading: boolean = true;
   @State errorText: string = '';
@@ -598,6 +600,7 @@ struct ChannelsPage {
   @Builder
   header(title: string) {
     Row() {
+      NavMenuButton({ onTap: () => { this.showDrawer = true; } })
       Text('‹')
         .fontSize(28)
         .fontColor($r('app.color.text_primary'))
@@ -1156,6 +1159,7 @@ struct ChannelsPage {
   }
 
   build() {
+    Stack() {
     Column() {
       this.header(this.formMode === '' ? T('model_channels') : (this.formMode === 'new' ? T('new_channel') : T('edit_channel')))
       Scroll() {
@@ -1176,5 +1180,9 @@ struct ChannelsPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/ChannelsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

@@ -12,6 +12,8 @@ import { API_PREFIX, ApiClient } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession } from '../common/Models';
 import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { FontSize, Radius, Size, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 interface McpRow {
   id: string;
@@ -29,6 +31,7 @@ function strOf(o: Record<string, Object>, k: string): string {
 @Entry
 @Component
 struct McpPage {
+  @State showDrawer: boolean = false;
   @State rows: McpRow[] = [];
   @State loading: boolean = true;
   @State errorText: string = '';
@@ -101,7 +104,7 @@ struct McpPage {
       }
       this.errorText = '';
     } catch (e) {
-      this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+      this.errorText = e instanceof ApiError ? e.userText() : TF('mcp_load_failed', (e as Error).message);
     } finally {
       this.loading = false;
     }
@@ -129,14 +132,14 @@ struct McpPage {
       this.editing = false;
       await this.load();
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '保存失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('save_failed') });
     }
   }
 
   async saveEdit(): Promise<void> {
     const id: string = this.editId.trim();
     if (!id) {
-      promptAction.showToast({ message: '先填服务器 ID' });
+      promptAction.showToast({ message: T('mcp_enter_server_id') });
       return;
     }
     const entry: Record<string, Object> = {};
@@ -158,18 +161,20 @@ struct McpPage {
       ops.push(this.opUnset(['servers', this.editOriginalId]));
     }
     ops.push(this.opSet(['servers', id], entry));
-    await this.mutate(ops, '已保存，改动即时生效');
+    await this.mutate(ops, T('mcp_saved_applies'));
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹').fontSize(28).fontColor($r('app.color.text_primary'))
           .width(Size.ICON_HIT).height(Size.ICON_HIT).textAlign(TextAlign.Center)
           .onClick(() => { router.back(); })
-        Text('MCP 服务器').fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
+        Text(T('mcp_title')).fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary')).layoutWeight(1)
-        Text('添加').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+        Text(T('add')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
           .onClick(() => {
             this.editing = true;
             this.editId = '';
@@ -183,7 +188,7 @@ struct McpPage {
       }
       .width('100%').height(Size.HEADER).padding({ left: Space.XS, right: Space.S })
 
-      Text('MCP 服务器给 AI 提供额外工具。stdio 型在电脑上启动进程，HTTP 型连 Streamable HTTP 地址。手机上无法测试连接，保存后在新会话里看工具是否出现。')
+      Text(T('mcp_intro'))
         .fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary'))
         .width('100%').padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
 
@@ -195,38 +200,38 @@ struct McpPage {
       if (this.editing) {
         Scroll() {
           Column() {
-            TextInput({ placeholder: '服务器 ID（如 browser）', text: this.editId })
+            TextInput({ placeholder: T('mcp_server_id_hint'), text: this.editId })
               .height(Size.ROW_STD).backgroundColor($r('app.color.field')).borderRadius(Radius.CONTROL)
               .onChange((v: string) => { this.editId = v; })
             Row() {
-              Text(this.editHttp ? '类型：HTTP' : '类型：stdio（点此切换）')
+              Text(this.editHttp ? T('mcp_type_http') : T('mcp_type_stdio'))
                 .fontSize(FontSize.COMPACT).fontColor($r('app.color.text_primary'))
                 .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
                 .backgroundColor($r('app.color.field')).borderRadius(Radius.CHIP)
                 .onClick(() => { this.editHttp = !this.editHttp; })
               Blank()
-              Text('启用').fontSize(FontSize.COMPACT).fontColor($r('app.color.text_primary'))
+              Text(T('enable')).fontSize(FontSize.COMPACT).fontColor($r('app.color.text_primary'))
               Toggle({ type: ToggleType.Switch, isOn: this.editEnabled })
                 .onChange((on: boolean) => { this.editEnabled = on; })
             }
             .width('100%').margin({ top: Space.S, bottom: Space.S })
             if (this.editHttp) {
-              TextInput({ placeholder: 'URL（如 http://127.0.0.1:8931/mcp）', text: this.editUrl })
+              TextInput({ placeholder: T('mcp_url_hint'), text: this.editUrl })
                 .height(Size.ROW_STD).backgroundColor($r('app.color.field')).borderRadius(Radius.CONTROL)
                 .onChange((v: string) => { this.editUrl = v; })
             } else {
-              TextInput({ placeholder: '命令（如 npx -y @scope/server）', text: this.editCommand })
+              TextInput({ placeholder: T('mcp_command_hint'), text: this.editCommand })
                 .height(Size.ROW_STD).backgroundColor($r('app.color.field')).borderRadius(Radius.CONTROL)
                 .onChange((v: string) => { this.editCommand = v; })
             }
-            Text('注意：env / headers 里的密钥是明文存宿主配置的，本页不回显也不编辑；编辑保存时会原样保留这些高级字段。')
+            Text(T('mcp_secret_warning'))
               .fontSize(FontSize.SECTION).fontColor($r('app.color.warning'))
               .width('100%').margin({ top: Space.S })
             Row() {
               Blank()
-              Text('取消').fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
+              Text(T('cancel')).fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
                 .onClick(() => { this.editing = false; })
-              Text('保存').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+              Text(T('save')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
                 .onClick(() => { void this.saveEdit(); })
             }
             .width('100%').margin({ top: Space.S })
@@ -238,7 +243,7 @@ struct McpPage {
       } else if (this.loading && this.rows.length === 0) {
         LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
       } else if (this.rows.length === 0 && !this.errorText) {
-        Text('还没有配置 MCP 服务器。点右上角「添加」。')
+        Text(T('mcp_empty'))
           .fontSize(FontSize.ROW).fontColor($r('app.color.text_secondary')).textAlign(TextAlign.Center)
           .padding({ left: Space.XXL, right: Space.XXL }).margin({ top: 48 })
       } else {
@@ -250,7 +255,7 @@ struct McpPage {
                   Text(row.id).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.text_primary')).layoutWeight(1)
                     .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-                  Text(row.enabled ? '已启用' : '已停用').fontSize(FontSize.MICRO)
+                  Text(row.enabled ? T('enabled') : T('disabled_2')).fontSize(FontSize.MICRO)
                     .fontColor(row.enabled ? $r('app.color.success') : $r('app.color.text_tertiary'))
                     .backgroundColor(row.enabled ? $r('app.color.success_surface') : $r('app.color.field'))
                     .borderRadius(Radius.BADGE).padding({ left: 6, right: 6, top: 2, bottom: 2 })
@@ -259,7 +264,7 @@ struct McpPage {
                     .onChange((on: boolean) => {
                       if (on !== row.enabled) {
                         void this.mutate([this.opSet(['servers', row.id, 'enabled'], on)],
-                          on ? '已启用' : '已停用');
+                          on ? T('enabled') : T('disabled_2'));
                       }
                     })
                 }
@@ -269,7 +274,7 @@ struct McpPage {
                   .width('100%').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                   .margin({ top: Space.XS })
                 Row() {
-                  Text('编辑').fontSize(FontSize.SECTION).fontColor($r('app.color.text_primary'))
+                  Text(T('edit_2')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_primary'))
                     .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
                     .backgroundColor($r('app.color.field')).borderRadius(Radius.CHIP)
                     .margin({ right: Space.S })
@@ -283,11 +288,11 @@ struct McpPage {
                       this.editOriginalId = row.id;
                       this.editRaw = row.raw;
                     })
-                  Text('删除').fontSize(FontSize.SECTION).fontColor($r('app.color.danger'))
+                  Text(T('delete')).fontSize(FontSize.SECTION).fontColor($r('app.color.danger'))
                     .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
                     .backgroundColor($r('app.color.field')).borderRadius(Radius.CHIP)
                     .onClick(() => {
-                      void this.mutate([this.opUnset(['servers', row.id])], '已删除');
+                      void this.mutate([this.opUnset(['servers', row.id])], T('deleted'));
                     })
                 }
                 .margin({ top: Space.S })
@@ -302,5 +307,9 @@ struct McpPage {
       }
     }
     .width('100%').height('100%').backgroundColor($r('app.color.bg_subtle'))
+      NavDrawerOverlay({ current: 'pages/McpPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

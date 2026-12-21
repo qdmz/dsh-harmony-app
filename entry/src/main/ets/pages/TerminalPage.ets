@@ -22,6 +22,7 @@ import { copyText } from '../common/Util';
 import { CompanionGate, companionDeviceName } from '../components/CompanionGate';
 import { CmdBox, InfoBanner, PageHeader } from '../components/Ui';
 import { T } from '../common/I18n';
+import { NavDrawerOverlay } from '../components/NavDrawer';
 
 interface TermTab {
   sid: string;
@@ -55,6 +56,7 @@ class TermBridge {
 @Entry
 @Component
 struct TerminalPage {
+  @State showDrawer: boolean = false;
   @State phase: string = 'connecting';
   @State gateError: string = '';
   @State termInstalled: boolean = true;
@@ -291,8 +293,10 @@ struct TerminalPage {
   }
 
   build() {
+    Stack() {
     Column() {
       PageHeader({
+        showMenu: true, onMenu: () => { this.showDrawer = true; },
         title: T('terminal'), subtitle: this.subtitle(), actionText: this.ready ? T('reconnect') : T('refresh'),
         onBack: () => {
           router.back();
@@ -407,5 +411,9 @@ struct TerminalPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/TerminalPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

@@ -12,7 +12,9 @@ import { API_PREFIX, ApiClient } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession } from '../common/Models';
 import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { FontSize, Radius, Size, Space } from '../common/Design';
+import { T, TF } from '../common/I18n';
 import { copyText } from '../common/Util';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 interface RowItem {
   id: string;
@@ -57,6 +59,7 @@ function rowsOf(resp: Record<string, Object>, keys: string[]): RowItem[] {
 @Entry
 @Component
 struct SkillsPage {
+  @State showDrawer: boolean = false;
   @State tab: string = 'skills'; // skills | presets | trash
   @State rows: RowItem[] = [];
   @State loading: boolean = true;
@@ -86,6 +89,12 @@ struct SkillsPage {
     this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
     });
+    // 抽屉「技能 / Agent 预设」两项同页不同 tab，靠路由参数区分。
+    const params = router.getParams() as Record<string, Object>;
+    const tab: string = params && typeof params['tab'] === 'string' ? params['tab'] as string : '';
+    if (tab === 'skills' || tab === 'presets' || tab === 'trash') {
+      this.tab = tab;
+    }
     await this.load();
   }
 
@@ -107,7 +116,7 @@ struct SkillsPage {
       }
       this.errorText = '';
     } catch (e) {
-      this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+      this.errorText = e instanceof ApiError ? e.userText() : TF('sk_load_failed', (e as Error).message);
       this.rows = [];
     } finally {
       this.loading = false;
@@ -137,7 +146,7 @@ struct SkillsPage {
         this.detailBody = strOf(r, 'content') || strOf(r, 'body') || JSON.stringify(r, null, 2);
       }
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '读取失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('failed_to_read') });
     }
   }
 
@@ -149,34 +158,34 @@ struct SkillsPage {
       if (action === 'delete-skill') {
         await this.client.request<Record<string, Object>>('POST', API_PREFIX + '/skill/delete',
           { body: { 'name': row.title, 'scope': row.scope, 'baseRevision': strOf(row.raw, 'revision') } });
-        promptAction.showToast({ message: '已停用（移入回收站）' });
+        promptAction.showToast({ message: T('sk_disabled_trash') });
       } else if (action === 'restore') {
         await this.client.request<Record<string, Object>>('POST', API_PREFIX + '/skill/trash/restore',
           { body: { 'entry': row.id } });
-        promptAction.showToast({ message: '已恢复启用' });
+        promptAction.showToast({ message: T('sk_reenabled') });
       } else if (action === 'default') {
         await this.client.request<Record<string, Object>>('POST', API_PREFIX + '/agent-presets/default',
           { body: { 'agentPreset': row.id } });
-        promptAction.showToast({ message: '已设为默认预设' });
+        promptAction.showToast({ message: T('sk_set_default_preset') });
       } else if (action === 'copy') {
         await this.client.request<Record<string, Object>>('POST', API_PREFIX + '/agent-presets/copy',
           { body: { 'from': row.id, 'agentPreset': row.id + '-copy' } });
-        promptAction.showToast({ message: '已复制为 ' + row.id + '-copy' });
+        promptAction.showToast({ message: TF('sk_copied_as', row.id + '-copy') });
       } else if (action === 'remove-preset') {
         await this.client.request<Record<string, Object>>('POST', API_PREFIX + '/agent-presets/remove',
           { body: { 'agentPreset': row.id } });
-        promptAction.showToast({ message: '已删除预设' });
+        promptAction.showToast({ message: T('sk_preset_deleted') });
       }
       this.detailTitle = '';
       await this.load();
     } catch (e) {
-      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : '操作失败' });
+      promptAction.showToast({ message: e instanceof ApiError ? e.userText() : T('operation_failed') });
     }
   }
 
   async saveEdit(): Promise<void> {
     if (!this.client || !this.editName.trim()) {
-      promptAction.showToast({ message: '先填技能名' });
+      promptAction.showToast({ message: T('sk_enter_skill_name') });
       return;
     }
     try {
@@ -192,13 +201,13 @@ struct SkillsPage {
           body: { 'name': this.editName.trim(), 'scope': this.editScope, 'content': this.editBody }
         });
       }
-      promptAction.showToast({ message: '已保存技能' });
+      promptAction.showToast({ message: T('sk_skill_saved') });
       this.editing = false;
       this.tab = 'skills';
       await this.load();
     } catch (e) {
       promptAction.showToast({
-        message: e instanceof ApiError ? e.userText() : '保存失败（可能与电脑端改动冲突，重新打开再改）'
+        message: e instanceof ApiError ? e.userText() : T('sk_save_conflict')
       });
     }
   }
@@ -234,29 +243,31 @@ struct SkillsPage {
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹').fontSize(28).fontColor($r('app.color.text_primary'))
           .width(Size.ICON_HIT).height(Size.ICON_HIT).textAlign(TextAlign.Center)
           .onClick(() => { router.back(); })
-        Text('技能与预设').fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
+        Text(T('sk_title')).fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary')).layoutWeight(1)
-        Text('新建技能').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+        Text(T('sk_new_skill')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
           .onClick(() => {
             this.editing = true;
             this.editName = '';
             this.editScope = 'user';
             this.editRevision = '';
             this.editBase = '';
-            this.editBody = '---\nname: my-skill\ndescription: 一句话说明这个技能做什么\n---\n\n# 技能说明\n';
+            this.editBody = T('sk_skill_template');
           })
       }
       .width('100%').height(Size.HEADER).padding({ left: Space.XS, right: Space.S })
 
       Row() {
-        this.tabChip('技能', 'skills')
-        this.tabChip('Agent 预设', 'presets')
-        this.tabChip('回收站', 'trash')
+        this.tabChip(T('sk_tab_skills'), 'skills')
+        this.tabChip(T('sk_tab_presets'), 'presets')
+        this.tabChip(T('sk_tab_trash'), 'trash')
       }
       .width('100%').padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
 
@@ -268,23 +279,23 @@ struct SkillsPage {
       if (this.editing) {
         Scroll() {
           Column() {
-            TextInput({ placeholder: '技能名（如 my-skill）', text: this.editName })
+            TextInput({ placeholder: T('sk_skill_name_hint'), text: this.editName })
               .height(Size.ROW_STD).backgroundColor($r('app.color.field')).borderRadius(Radius.CONTROL)
               .onChange((v: string) => { this.editName = v; })
             Row() {
-              Text('范围：' + (this.editScope === 'user' ? '用户级' : '工作区级'))
+              Text(this.editScope === 'user' ? T('sk_scope_user') : T('sk_scope_workspace'))
                 .fontSize(FontSize.COMPACT).fontColor($r('app.color.text_primary'))
                 .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
                 .backgroundColor($r('app.color.field')).borderRadius(Radius.CHIP)
                 .onClick(() => { this.editScope = this.editScope === 'user' ? 'workspace' : 'user'; })
               Blank()
-              Text('取消').fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
+              Text(T('cancel')).fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
                 .onClick(() => { this.editing = false; })
-              Text('保存').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+              Text(T('save')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
                 .onClick(() => { void this.saveEdit(); })
             }
             .width('100%').margin({ top: Space.S, bottom: Space.S })
-            TextArea({ placeholder: 'SKILL.md 全文', text: this.editBody })
+            TextArea({ placeholder: T('sk_skill_md_hint'), text: this.editBody })
               .height(420).backgroundColor($r('app.color.field')).borderRadius(Radius.CONTROL)
               .fontSize(FontSize.CODE)
               .onChange((v: string) => { this.editBody = v; })
@@ -298,17 +309,17 @@ struct SkillsPage {
           Row() {
             Text(this.detailTitle).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary')).layoutWeight(1)
-            Text('复制').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
-              .onClick(() => { copyText(this.detailBody, '已复制'); })
+            Text(T('copy')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+              .onClick(() => { copyText(this.detailBody, T('copied')); })
             if (this.tab === 'skills') {
-              Text('编辑').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+              Text(T('edit_2')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
                 .onClick(() => {
                   this.editing = true;
                   this.editName = this.detailTitle;
                   this.editBody = this.detailBody;
                 })
             }
-            Text('关闭').fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
+            Text(T('close')).fontSize(FontSize.COMPACT).fontColor($r('app.color.text_secondary')).padding(Space.S)
               .onClick(() => { this.detailTitle = ''; })
           }
           .width('100%')
@@ -325,8 +336,8 @@ struct SkillsPage {
       } else if (this.loading && this.rows.length === 0) {
         LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
       } else if (this.rows.length === 0 && !this.errorText) {
-        Text(this.tab === 'skills' ? '还没有可编辑的技能。点右上角「新建技能」，或在电脑上放 SKILL.md。' :
-          (this.tab === 'presets' ? '宿主没有返回预设。' : '回收站是空的。'))
+        Text(this.tab === 'skills' ? T('sk_empty_skills') :
+          (this.tab === 'presets' ? T('sk_empty_presets') : T('sk_empty_trash')))
           .fontSize(FontSize.ROW).fontColor($r('app.color.text_secondary')).textAlign(TextAlign.Center)
           .padding({ left: Space.XXL, right: Space.XXL }).margin({ top: 48 })
       } else {
@@ -351,13 +362,13 @@ struct SkillsPage {
                 }
                 Row() {
                   if (this.tab === 'skills') {
-                    this.actChip('停用', row, 'delete-skill')
+                    this.actChip(T('disable'), row, 'delete-skill')
                   } else if (this.tab === 'presets') {
-                    this.actChip('设默认', row, 'default')
-                    this.actChip('复制', row, 'copy')
-                    this.actChip('删除', row, 'remove-preset')
+                    this.actChip(T('sk_set_default'), row, 'default')
+                    this.actChip(T('copy'), row, 'copy')
+                    this.actChip(T('delete'), row, 'remove-preset')
                   } else {
-                    this.actChip('恢复启用', row, 'restore')
+                    this.actChip(T('sk_reenable'), row, 'restore')
                   }
                 }
                 .margin({ top: Space.S })
@@ -377,5 +388,9 @@ struct SkillsPage {
       }
     }
     .width('100%').height('100%').backgroundColor($r('app.color.bg_subtle'))
+      NavDrawerOverlay({ current: 'pages/SkillsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

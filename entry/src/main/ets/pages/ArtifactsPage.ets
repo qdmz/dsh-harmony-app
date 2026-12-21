@@ -1,8 +1,9 @@
 /**
  * 会话产物（1.0.6 同步安卓版 ArtifactScreen/SessionArtifacts，此前鸿蒙点了没反应）。
  * 列表：宿主 presentedFiles 优先 + 消息文本本地识别，POST /session/artifacts 查存在/大小。
- * 预览：html 落缓存文件用 ArkWeb 打开；mp4 等落缓存用 Video 播放；图片/文本走 FilePreviewPage；
- * 其它文件拉到缓存并复制路径（鸿蒙无通用保存 picker 时的降级，见 SYNC-1.0.6.md）。
+ * 预览：html 落缓存文件用 ArkWeb 打开；mp4 等落缓存用 Video 播放（http 视频/音频
+ * 直接网络播放）；图片/文本走 FilePreviewPage；其它文件可「保存到文件」走系统文档
+ * picker（DocumentViewPicker.save，官方保存用户文件指南），失败回落缓存+复制路径。
  * 入口：ChatPage「⋯」→ 会话产物；路由参数 sessionId。
  */
 import router from '@ohos.router';
@@ -10,6 +11,7 @@ import common from '@ohos.app.ability.common';
 import promptAction from '@ohos.promptAction';
 import fs from '@ohos.file.fs';
 import { webview } from '@kit.ArkWeb';
+import { picker } from '@kit.CoreFileKit';
 import { API_PREFIX, ApiClient } from '../common/ApiClient';
 import {
   ApiError, ChatMessage, DeviceIdentity, FileBytes, HostSession, MessagesResult
@@ -19,6 +21,11 @@ import { FontSize, Radius, Size, Space } from '../common/Design';
 import { ArtifactRef, artifactKind, artifactName, detectArtifacts } from '../common/ArtifactDetect';
 import { addFavorite } from '../common/Favorites';
 import { copyText } from '../common/Util';
+import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
+
+/** 本机设备显示名（与 PairPage 同口径，配对时报给宿主，不是界面文案）。 */
+const DEVICE_DISPLAY_NAME: string = 'HarmonyOS 手机';
 
 interface ArtifactsParams {
   sessionId?: string;
@@ -48,6 +55,7 @@ function sizeTextOf(bytes: number): string {
 @Entry
 @Component
 struct ArtifactsPage {
+  @State showDrawer: boolean = false;
   @State rows: ArtifactRow[] = [];
   @State loading: boolean = true;
   @State errorText: string = '';
@@ -72,7 +80,7 @@ struct ArtifactsPage {
       router.replaceUrl({ url: 'pages/PairPage' });
       return;
     }
-    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, DEVICE_DISPLAY_NAME);
     this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
     });
@@ -82,7 +90,7 @@ struct ArtifactsPage {
   async load(): Promise<void> {
     if (!this.client || !this.sessionId) {
       this.loading = false;
-      this.errorText = '缺少会话 ID';
+      this.errorText = T('art_missing_session');
       return;
     }
     this.loading = true;
@@ -146,7 +154,7 @@ struct ArtifactsPage {
       });
       this.errorText = '';
     } catch (e) {
-      this.errorText = e instanceof ApiError ? e.userText() : ('读取失败：' + (e as Error).message);
+      this.errorText = e instanceof ApiError ? e.userText() : TF('art_load_failed', (e as Error).message);
     } finally {
       this.loading = false;
     }
@@ -174,6 +182,13 @@ struct ArtifactsPage {
 
   async openRow(row: ArtifactRow): Promise<void> {
     if (row.path.startsWith('http')) {
+      if (row.kind === 'video' || row.kind === 'audio') {
+        // 网络视频/音频直接用 Video 组件播，不绕浏览器页。
+        this.previewTitle = row.name;
+        this.previewKind = row.kind;
+        this.previewUri = row.path;
+        return;
+      }
       router.pushUrl({ url: 'pages/HostWebPage', params: { 'mode': 'browser', 'url': row.path } });
       return;
     }
@@ -196,14 +211,58 @@ struct ArtifactsPage {
       this.previewUri = 'file://' + local;
       if (row.kind !== 'html' && row.kind !== 'video' && row.kind !== 'audio') {
         copyText(local, '');
-        promptAction.showToast({ message: '已下载到 App 缓存，路径已复制：' + local });
+        promptAction.showToast({ message: TF('art_cached_path_copied', local) });
         this.previewTitle = '';
         this.previewUri = '';
       }
     } catch (e) {
       promptAction.showToast({
-        message: e instanceof ApiError ? e.userText() : '产物拉取失败，请确认文件还在电脑上'
+        message: e instanceof ApiError ? e.userText() : T('art_fetch_failed')
       });
+    } finally {
+      this.busyPath = '';
+    }
+  }
+
+  /**
+   * 保存到文件：拉字节后走系统文档 picker 让用户选位置（DocumentViewPicker.save，
+   * 无需存储权限，返回的 uri 有读写授权），再把字节写进去。用户取消静默返回；
+   * picker/写入失败回落到 App 缓存 + 复制路径，不让文件丢在半路。
+   */
+  async saveRow(row: ArtifactRow): Promise<void> {
+    if (!this.client || this.busyPath || row.path.startsWith('http')) {
+      return;
+    }
+    this.busyPath = row.path;
+    let bytes: Uint8Array | null = null;
+    try {
+      const fb: FileBytes = await this.client.readFile(row.path, this.sessionId, 128 * 1024 * 1024);
+      bytes = fb.bytes;
+      const options: picker.DocumentSaveOptions = new picker.DocumentSaveOptions();
+      options.newFileNames = [row.name];
+      const documentPicker: picker.DocumentViewPicker = new picker.DocumentViewPicker(this.ctx());
+      const uris: string[] = await documentPicker.save(options);
+      if (!uris || uris.length === 0) {
+        promptAction.showToast({ message: T('cancelled') });
+        return;
+      }
+      const file: fs.File = fs.openSync(uris[0], fs.OpenMode.READ_WRITE);
+      try {
+        fs.writeSync(file.fd, bytes.buffer as ArrayBuffer);
+      } finally {
+        fs.closeSync(file);
+      }
+      promptAction.showToast({ message: TF('art_saved_to_file', row.name) });
+    } catch (e) {
+      if (bytes !== null) {
+        const local: string = this.writeCache(row.name, bytes);
+        copyText(local, '');
+        promptAction.showToast({ message: TF('art_save_fallback', local) });
+      } else {
+        promptAction.showToast({
+          message: e instanceof ApiError ? e.userText() : TF('art_save_failed', (e as Error).message)
+        });
+      }
     } finally {
       this.busyPath = '';
     }
@@ -214,18 +273,20 @@ struct ArtifactsPage {
       id: 'fav-' + Date.now().toString(),
       title: row.name,
       body: row.path,
-      tags: '产物',
+      tags: T('art_tag'),
       note: '',
       sessionId: this.sessionId,
       path: row.path,
       createdAt: Date.now()
     });
-    promptAction.showToast({ message: '已收藏到离线库' });
+    promptAction.showToast({ message: T('art_favorited') });
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹').fontSize(28).fontColor($r('app.color.text_primary'))
           .width(Size.ICON_HIT).height(Size.ICON_HIT).textAlign(TextAlign.Center)
           .onClick(() => {
@@ -236,11 +297,11 @@ struct ArtifactsPage {
               router.back();
             }
           })
-        Text(this.previewTitle ? this.previewTitle : '会话产物')
+        Text(this.previewTitle ? this.previewTitle : T('art_title'))
           .fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary')).layoutWeight(1)
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text('刷新').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
+        Text(T('refresh')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent')).padding(Space.S)
           .onClick(() => { void this.load(); })
       }
       .width('100%').height(Size.HEADER).padding({ left: Space.XS, right: Space.S })
@@ -261,7 +322,7 @@ struct ArtifactsPage {
             .width('100%').height(320)
             .controls(true)
             .autoPlay(true)
-          Text('播放器打不开时，可在文件页找到原文件，或让助手转成 mp4 再发。')
+          Text(T('art_video_hint'))
             .fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary'))
             .padding(Space.M)
         }
@@ -269,7 +330,7 @@ struct ArtifactsPage {
       } else if (this.loading && this.rows.length === 0) {
         LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
       } else if (this.rows.length === 0 && !this.errorText) {
-        Text('这个会话还没有识别到产物文件。对话里交付的 mp4/html/图片/文档会出现在这里。')
+        Text(T('art_empty'))
           .fontSize(FontSize.ROW).fontColor($r('app.color.text_secondary')).textAlign(TextAlign.Center)
           .padding({ left: Space.XXL, right: Space.XXL }).margin({ top: 48 })
       } else {
@@ -281,7 +342,7 @@ struct ArtifactsPage {
                   Text(row.name).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.text_primary')).layoutWeight(1)
                     .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-                  Text(row.missing ? '已缺失' : (row.sizeText ? row.sizeText : row.kind))
+                  Text(row.missing ? T('art_missing') : (row.sizeText ? row.sizeText : row.kind))
                     .fontSize(FontSize.MICRO)
                     .fontColor(row.missing ? $r('app.color.danger') : $r('app.color.text_secondary'))
                     .backgroundColor($r('app.color.field')).borderRadius(Radius.BADGE)
@@ -291,22 +352,29 @@ struct ArtifactsPage {
                 Text(row.path).fontSize(FontSize.SECTION).fontColor($r('app.color.text_tertiary'))
                   .width('100%').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
                   .margin({ top: Space.XS })
-                Row() {
-                  Text(this.busyPath === row.path ? '拉取中…' : '打开')
+                Flex({ wrap: FlexWrap.Wrap }) {
+                  Text(this.busyPath === row.path ? T('art_fetching') : T('open'))
                     .fontSize(FontSize.SECTION).fontColor($r('app.color.accent'))
                     .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
                     .backgroundColor($r('app.color.field')).borderRadius(Radius.CHIP)
                     .margin({ right: Space.S })
                     .onClick(() => { void this.openRow(row); })
-                  Text('收藏').fontSize(FontSize.SECTION).fontColor($r('app.color.text_primary'))
+                  if (!row.path.startsWith('http')) {
+                    Text(T('art_save_to_file')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_primary'))
+                      .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+                      .backgroundColor($r('app.color.field')).borderRadius(Radius.CHIP)
+                      .margin({ right: Space.S })
+                      .onClick(() => { void this.saveRow(row); })
+                  }
+                  Text(T('sync_favorites_short')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_primary'))
                     .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
                     .backgroundColor($r('app.color.field')).borderRadius(Radius.CHIP)
                     .margin({ right: Space.S })
                     .onClick(() => { void this.favorite(row); })
-                  Text('复制路径').fontSize(FontSize.SECTION).fontColor($r('app.color.text_primary'))
+                  Text(T('art_copy_path')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_primary'))
                     .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
                     .backgroundColor($r('app.color.field')).borderRadius(Radius.CHIP)
-                    .onClick(() => { copyText(row.path, '路径已复制'); })
+                    .onClick(() => { copyText(row.path, T('art_path_copied')); })
                 }
                 .margin({ top: Space.S })
               }
@@ -321,5 +389,9 @@ struct ArtifactsPage {
       }
     }
     .width('100%').height('100%').backgroundColor($r('app.color.bg_subtle'))
+      NavDrawerOverlay({ current: 'pages/ArtifactsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

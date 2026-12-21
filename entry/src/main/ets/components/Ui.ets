@@ -261,19 +261,33 @@ export struct KindBadge {
   }
 }
 
-/** 页顶栏：返回 + 标题（可带副标题）+ 右侧文字按钮。 */
+/** 页顶栏：菜单（可选）+ 返回 + 标题（可带副标题）+ 右侧文字按钮。 */
 @Component
 export struct PageHeader {
   @Prop title: string = '';
   @Prop subtitle: string = '';
   @Prop actionText: string = '';
+  @Prop showMenu: boolean = false;
   onBack: () => void = () => {
   };
   onAction: () => void = () => {
   };
+  onMenu: () => void = () => {
+  };
 
   build() {
     Row() {
+      if (this.showMenu) {
+        Text('☰')
+          .fontSize(22)
+          .fontColor($r('app.color.text_primary'))
+          .width(44)
+          .height(44)
+          .textAlign(TextAlign.Center)
+          .onClick(() => {
+            this.onMenu();
+          })
+      }
       Text('‹')
         .fontSize(28)
         .fontColor($r('app.color.text_primary'))

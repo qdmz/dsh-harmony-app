@@ -19,6 +19,7 @@ import {
 } from '../common/Models';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 const ROW_HEADER: string = 'header';
 const ROW_FIELD: string = 'field';
@@ -64,6 +65,7 @@ function secretText(slots: HostSecretSlot[]): string {
 @Entry
 @Component
 struct HostSettingsPage {
+  @State showDrawer: boolean = false;
   @State rows: SettingRow[] = [];
   @State writable: boolean = false;
   @State loading: boolean = true;
@@ -355,8 +357,10 @@ struct HostSettingsPage {
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹')
           .fontSize(28)
           .fontColor($r('app.color.text_primary'))
@@ -451,5 +455,9 @@ struct HostSettingsPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/HostSettingsPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

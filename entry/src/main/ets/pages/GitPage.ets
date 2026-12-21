@@ -8,6 +8,11 @@
  *  - 仓库定位：workspaceId + 可选 repo（仓库根绝对路径，必须是宿主为该项目识别出的仓库之一）。
  * 契约明确不提供 pull / fetch / merge / rebase / 丢弃改动 / 强推 / 删分支，页面不做这些按钮。
  * 提交、推送、切换 / 新建分支、全部暂存都先二次确认。
+ *
+ * PR（1.0.9 补齐，对齐安卓 GitScreen 的 GitPrs；安卓无创建 PR，页面也不做）：
+ *  - 读：GET /git/prs（state=open/closed/merged/all）、/git/pr/checks、/git/pr/comments（number）
+ *  - 写：POST /git/pr/ready（草稿标可评审）、/git/pr/merge（method=squash/merge），都先二次确认
+ *  - 远端非 GitHub 时回包 notGithub，页面明示不可用；老宿主无端点同样明示不可用，不报错。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
@@ -21,6 +26,7 @@ import {
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { DiffView } from '../components/DiffView';
 import { GitOverviewView, OverviewLang, parseGitOverview } from '../common/Extras';
+import { openLinkOrCopy } from '../common/Util';
 import { T, TF } from '../common/I18n';
 
 interface GitRouteParams {
@@ -32,11 +38,59 @@ const TAB_CHANGES: number = 0;
 const TAB_BRANCHES: number = 1;
 const TAB_HISTORY: number = 2;
 const TAB_OVERVIEW: number = 3;
+const TAB_PRS: number = 4;
 const LOG_PAGE: number = 30;
 
 const VIEW_MAIN: string = '';
 const VIEW_DIFF: string = 'diff';
 const VIEW_COMMIT: string = 'commit';
+const VIEW_PR: string = 'pr';
+
+/** 一条 PR（/git/prs 的 prs[]，字段与安卓 GitPrs 读的一致）。mergeable：-1 计算中 / 0 否 / 1 是。 */
+interface GitPr {
+  number: number;
+  title: string;
+  headBranch: string;
+  baseBranch: string;
+  author: string;
+  draft: boolean;
+  state: string;
+  url: string;
+  mergeable: number;
+}
+
+interface GitPrCheck {
+  name: string;
+  conclusion: string;
+}
+
+interface GitPrComment {
+  author: string;
+  createdAt: string;
+  body: string;
+}
+
+function prStr(o: Record<string, Object>, k: string): string {
+  const v: Object | undefined = o[k];
+  return typeof v === 'string' ? v : '';
+}
+
+function parsePr(o: Record<string, Object>): GitPr {
+  const num: Object | undefined = o['number'];
+  const mg: Object | undefined = o['mergeable'];
+  const pr: GitPr = {
+    number: typeof num === 'number' ? num : 0,
+    title: prStr(o, 'title'),
+    headBranch: prStr(o, 'headBranch'),
+    baseBranch: prStr(o, 'baseBranch'),
+    author: prStr(o, 'author'),
+    draft: o['draft'] === true,
+    state: prStr(o, 'state'),
+    url: prStr(o, 'url'),
+    mergeable: mg === true ? 1 : (mg === false ? 0 : -1)
+  };
+  return pr;
+}
 
 function hunksToUnified(hunks: GitDiffHunk[]): string {
   const out: string[] = [];
@@ -118,6 +172,18 @@ struct GitPage {
   @State overview: GitOverviewView | null = null;
   @State overviewLoading: boolean = false;
   @State overviewError: string = '';
+  // 1.0.9：PR（GET /git/prs 等）
+  @State prFilter: string = 'open';
+  @State prs: GitPr[] = [];
+  @State prNotGithub: boolean = false;
+  @State prLoading: boolean = false;
+  @State prLoaded: boolean = false;
+  @State prUnavailable: string = '';
+  @State prDetail: GitPr | null = null;
+  @State prChecks: GitPrCheck[] = [];
+  @State prComments: GitPrComment[] = [];
+  @State prDetailLoading: boolean = false;
+  @State prDetailNote: string = '';
   private client: ApiClient | null = null;
   private workspaceId: string = '';
 
@@ -160,6 +226,8 @@ struct GitPage {
         await this.loadLog(true);
       } else if (this.tab === TAB_OVERVIEW) {
         await this.loadOverview(false);
+      } else if (this.tab === TAB_PRS) {
+        await this.loadPrs();
       }
       this.errorText = '';
     } catch (e) {
@@ -214,6 +282,8 @@ struct GitPage {
         await this.loadLog(true);
       } else if (t === TAB_OVERVIEW && this.overview === null) {
         await this.loadOverview(false);
+      } else if (t === TAB_PRS && !this.prLoaded) {
+        await this.loadPrs();
       }
     } catch (e) {
       this.errorText = this.errText(e as Object);
@@ -419,6 +489,167 @@ struct GitPage {
     }
   }
 
+
+  /* ── PR（1.0.9） ─────────────────────────────────────────────────── */
+
+  async loadPrs(): Promise<void> {
+    if (!this.client || this.prLoading) {
+      return;
+    }
+    const forRepo: string = this.repo;
+    const forFilter: string = this.prFilter;
+    this.prLoading = true;
+    try {
+      const r: Record<string, Object> = await this.client.gitPrs(this.workspaceId, forRepo, forFilter);
+      if (forRepo !== this.repo || forFilter !== this.prFilter) {
+        return;
+      }
+      this.prNotGithub = r['notGithub'] === true;
+      const list: GitPr[] = [];
+      const raw: Object | undefined = r['prs'];
+      if (Array.isArray(raw)) {
+        for (const it of raw as Object[]) {
+          if (it !== null && typeof it === 'object') {
+            list.push(parsePr(it as Record<string, Object>));
+          }
+        }
+      }
+      this.prs = list;
+      this.prUnavailable = '';
+      this.prLoaded = true;
+    } catch (e) {
+      // 老宿主无 /git/prs 或宿主不支持：明示不可用，不当错误刷红字
+      if (forRepo === this.repo && forFilter === this.prFilter) {
+        this.prs = [];
+        this.prNotGithub = false;
+        this.prUnavailable = TF('gitpr_unavailable', this.errText(e as Object));
+        this.prLoaded = true;
+      }
+    } finally {
+      if (forRepo === this.repo && forFilter === this.prFilter) {
+        this.prLoading = false;
+      }
+    }
+  }
+
+  async setPrFilter(f: string): Promise<void> {
+    if (f === this.prFilter) {
+      return;
+    }
+    this.prFilter = f;
+    this.prLoaded = false;
+    await this.loadPrs();
+  }
+
+  private prStateLabel(state: string): string {
+    if (state === 'open') {
+      return T('gitpr_open');
+    }
+    if (state === 'merged') {
+      return T('gitpr_merged');
+    }
+    return T('gitpr_closed');
+  }
+
+  async openPr(pr: GitPr): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    this.prDetail = pr;
+    this.prChecks = [];
+    this.prComments = [];
+    this.prDetailNote = '';
+    this.view = VIEW_PR;
+    this.prDetailLoading = true;
+    try {
+      const r: Record<string, Object> = await this.client.gitPrChecks(this.workspaceId, this.repo, pr.number);
+      const list: GitPrCheck[] = [];
+      const raw: Object | undefined = r['checks'];
+      if (Array.isArray(raw)) {
+        for (const it of raw as Object[]) {
+          if (it !== null && typeof it === 'object') {
+            const o: Record<string, Object> = it as Record<string, Object>;
+            const c: GitPrCheck = { name: prStr(o, 'name'), conclusion: prStr(o, 'conclusion') };
+            list.push(c);
+          }
+        }
+      }
+      this.prChecks = list;
+    } catch (e) {
+      this.prDetailNote = TF('gitpr_checks_unavailable', this.errText(e as Object));
+    }
+    try {
+      const r: Record<string, Object> = await this.client.gitPrComments(this.workspaceId, this.repo, pr.number);
+      const list: GitPrComment[] = [];
+      const raw: Object | undefined = r['comments'];
+      if (Array.isArray(raw)) {
+        for (const it of raw as Object[]) {
+          if (it !== null && typeof it === 'object') {
+            const o: Record<string, Object> = it as Record<string, Object>;
+            const c: GitPrComment = {
+              author: prStr(o, 'author'), createdAt: prStr(o, 'createdAt'), body: prStr(o, 'body')
+            };
+            list.push(c);
+          }
+        }
+      }
+      this.prComments = list;
+    } catch (e) {
+      const note: string = TF('gitpr_comments_unavailable', this.errText(e as Object));
+      this.prDetailNote = this.prDetailNote ? this.prDetailNote + '\n' + note : note;
+    } finally {
+      this.prDetailLoading = false;
+    }
+  }
+
+  async markPrReady(): Promise<void> {
+    const pr: GitPr | null = this.prDetail;
+    if (!this.client || this.busy || pr === null) {
+      return;
+    }
+    const ok: boolean = await this.confirm(T('gitpr_mark_ready'),
+      TF('gitpr_mark_ready_msg', pr.number, pr.title), T('gitpr_mark_ready'), false);
+    if (!ok) {
+      return;
+    }
+    this.busy = true;
+    try {
+      await this.client.gitPrReady(this.workspaceId, this.repo, pr.number);
+      promptAction.showToast({ message: T('gitpr_mark_ready_done') });
+      this.view = VIEW_MAIN;
+      this.prDetail = null;
+      await this.loadPrs();
+    } catch (e) {
+      promptAction.showToast({ message: this.errText(e as Object) });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async mergePr(method: string): Promise<void> {
+    const pr: GitPr | null = this.prDetail;
+    if (!this.client || this.busy || pr === null) {
+      return;
+    }
+    const methodLabel: string = method === 'squash' ? T('gitpr_merge_squash') : T('gitpr_merge_commit');
+    const ok: boolean = await this.confirm(T('gitpr_merge'),
+      TF('gitpr_merge_msg', pr.number, pr.title, methodLabel, pr.baseBranch), T('gitpr_merge'), true);
+    if (!ok) {
+      return;
+    }
+    this.busy = true;
+    try {
+      await this.client.gitPrMerge(this.workspaceId, this.repo, pr.number, method);
+      promptAction.showToast({ message: TF('gitpr_merged_done', pr.number) });
+      this.view = VIEW_MAIN;
+      this.prDetail = null;
+      await this.refresh();
+    } catch (e) {
+      promptAction.showToast({ message: this.errText(e as Object) });
+    } finally {
+      this.busy = false;
+    }
+  }
 
   private ghErrorText(code: string): string {
     if (code === 'not-github') {
@@ -852,6 +1083,276 @@ struct GitPage {
   }
 
   @Builder
+  prFilterChip(label: string, value: string) {
+    Text(label)
+      .fontSize(FontSize.COMPACT)
+      .fontColor(this.prFilter === value ? $r('app.color.text_on_accent') : $r('app.color.text_primary'))
+      .backgroundColor(this.prFilter === value ? $r('app.color.accent') : $r('app.color.field'))
+      .borderRadius(Radius.CHIP)
+      .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+      .margin({ right: Space.S })
+      .onClick(() => {
+        void this.setPrFilter(value);
+      })
+  }
+
+  @Builder
+  prsTab() {
+    Column() {
+      Row() {
+        this.prFilterChip(T('gitpr_open'), 'open')
+        this.prFilterChip(T('gitpr_closed'), 'closed')
+        this.prFilterChip(T('gitpr_merged'), 'merged')
+        this.prFilterChip(T('gitpr_all'), 'all')
+      }
+      .width('100%')
+      .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
+      if (this.prLoading && this.prs.length === 0) {
+        LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
+      } else if (this.prUnavailable) {
+        Text(this.prUnavailable)
+          .fontSize(FontSize.ROW)
+          .fontColor($r('app.color.text_secondary'))
+          .textAlign(TextAlign.Center)
+          .padding({ left: Space.XXL, right: Space.XXL })
+          .margin({ top: 48 })
+      } else if (this.prNotGithub) {
+        Text(T('gitpr_not_github'))
+          .fontSize(FontSize.ROW)
+          .fontColor($r('app.color.text_secondary'))
+          .textAlign(TextAlign.Center)
+          .padding({ left: Space.XXL, right: Space.XXL })
+          .margin({ top: 48 })
+      } else if (this.prs.length === 0) {
+        Text(T('gitpr_empty'))
+          .fontSize(FontSize.ROW)
+          .fontColor($r('app.color.text_secondary'))
+          .margin({ top: 48 })
+      } else {
+        List() {
+          ForEach(this.prs, (pr: GitPr) => {
+            ListItem() {
+              Row() {
+                Column() {
+                  Text(`#${pr.number} ${pr.title}`)
+                    .fontSize(FontSize.ROW)
+                    .fontColor($r('app.color.text_primary'))
+                    .maxLines(2)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  Text(`${pr.headBranch} → ${pr.baseBranch} · ${pr.author}` +
+                    `${pr.draft ? ' · ' + T('gitpr_draft') : ''}`)
+                    .fontSize(FontSize.CAPTION)
+                    .fontColor($r('app.color.text_tertiary'))
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .margin({ top: 2 })
+                }
+                .layoutWeight(1)
+                .alignItems(HorizontalAlign.Start)
+                Text(this.prStateLabel(pr.state))
+                  .fontSize(FontSize.MICRO)
+                  .fontColor($r('app.color.text_secondary'))
+                  .backgroundColor($r('app.color.field'))
+                  .borderRadius(Radius.BADGE)
+                  .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+                  .margin({ left: Space.S })
+              }
+              .width('100%')
+              .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S, bottom: Space.S })
+              .onClick(() => {
+                void this.openPr(pr);
+              })
+            }
+          }, (pr: GitPr) => `${pr.number}:${pr.state}:${pr.draft}`)
+        }
+        .layoutWeight(1)
+        .width('100%')
+        .divider({ strokeWidth: 0.5, color: $r('app.color.divider'), startMargin: Space.PAGE, endMargin: Space.PAGE })
+      }
+    }
+    .layoutWeight(1)
+    .width('100%')
+  }
+
+  @Builder
+  prPanel() {
+    Scroll() {
+      Column() {
+        if (this.prDetail !== null) {
+          Text(`#${this.prDetail.number} ${this.prDetail.title}`)
+            .fontSize(FontSize.TITLE)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+          Text(`${this.prDetail.headBranch} → ${this.prDetail.baseBranch} · ${this.prDetail.author} · ` +
+            `${this.prStateLabel(this.prDetail.state)}${this.prDetail.draft ? ' · ' + T('gitpr_draft') : ''}`)
+            .fontSize(FontSize.CAPTION)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .margin({ top: Space.XS })
+          Text(TF('gitpr_mergeable', this.prDetail.mergeable === 1 ? T('gitpr_mergeable_yes') :
+            (this.prDetail.mergeable === 0 ? T('gitpr_mergeable_no') : T('gitpr_mergeable_unknown'))))
+            .fontSize(FontSize.CAPTION)
+            .fontColor($r('app.color.text_tertiary'))
+            .width('100%')
+            .margin({ top: 2 })
+          Row() {
+            if (this.prDetail.url) {
+              Text(T('gitpr_open_browser'))
+                .fontSize(FontSize.COMPACT)
+                .fontColor($r('app.color.accent'))
+                .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+                .backgroundColor($r('app.color.field'))
+                .borderRadius(Radius.CHIP)
+                .margin({ right: Space.S })
+                .onClick(() => {
+                  if (this.prDetail !== null) {
+                    openLinkOrCopy(this.ctx(), this.prDetail.url);
+                  }
+                })
+            }
+            if (this.prDetail.draft && this.prDetail.state === 'open') {
+              Text(T('gitpr_mark_ready'))
+                .fontSize(FontSize.COMPACT)
+                .fontColor($r('app.color.accent'))
+                .padding({ left: Space.M, right: Space.M, top: 6, bottom: 6 })
+                .backgroundColor($r('app.color.field'))
+                .borderRadius(Radius.CHIP)
+                .opacity(this.busy ? 0.4 : 1)
+                .onClick(() => {
+                  void this.markPrReady();
+                })
+            }
+          }
+          .width('100%')
+          .margin({ top: Space.M })
+          if (this.prDetail.state === 'open') {
+            Text(T('gitpr_merge_method'))
+              .fontSize(FontSize.SECTION)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+              .width('100%')
+              .margin({ top: Space.L })
+            Row() {
+              Button(T('gitpr_merge_squash'), { type: ButtonType.Normal })
+                .layoutWeight(1)
+                .height(Size.INLINE)
+                .fontSize(FontSize.ROW)
+                .backgroundColor($r('app.color.accent'))
+                .fontColor($r('app.color.text_on_accent'))
+                .borderRadius(Radius.CONTROL)
+                .enabled(!this.busy)
+                .onClick(() => {
+                  void this.mergePr('squash');
+                })
+              Button(T('gitpr_merge_commit'), { type: ButtonType.Normal })
+                .layoutWeight(1)
+                .height(Size.INLINE)
+                .fontSize(FontSize.ROW)
+                .backgroundColor($r('app.color.field'))
+                .fontColor($r('app.color.text_primary'))
+                .borderRadius(Radius.CONTROL)
+                .margin({ left: Space.S })
+                .enabled(!this.busy)
+                .onClick(() => {
+                  void this.mergePr('merge');
+                })
+            }
+            .width('100%')
+            .margin({ top: Space.S })
+          }
+          if (this.prDetailLoading) {
+            LoadingProgress().width(24).height(24).color($r('app.color.text_tertiary')).margin({ top: Space.L })
+          }
+          if (this.prDetailNote) {
+            Text(this.prDetailNote)
+              .fontSize(FontSize.COMPACT)
+              .fontColor($r('app.color.text_secondary'))
+              .width('100%')
+              .margin({ top: Space.M })
+          }
+          Text(T('gitpr_checks'))
+            .fontSize(FontSize.SECTION)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+            .margin({ top: Space.L })
+          if (!this.prDetailLoading && this.prChecks.length === 0) {
+            Text(T('gitpr_checks_none'))
+              .fontSize(FontSize.COMPACT)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+              .margin({ top: Space.XS })
+          }
+          ForEach(this.prChecks, (c: GitPrCheck, i: number) => {
+            Row() {
+              Text(c.conclusion === 'success' ? '✓' :
+                (c.conclusion === 'failure' ? '✕' : (c.conclusion === 'pending' ? '…' : '○')))
+                .fontSize(FontSize.COMPACT)
+                .fontColor(c.conclusion === 'success' ? $r('app.color.accent') :
+                  (c.conclusion === 'failure' ? $r('app.color.danger') : $r('app.color.text_tertiary')))
+                .width(20)
+                .textAlign(TextAlign.Center)
+              Text(c.name)
+                .fontSize(FontSize.COMPACT)
+                .fontColor($r('app.color.text_primary'))
+                .layoutWeight(1)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+              if (c.conclusion) {
+                Text(c.conclusion)
+                  .fontSize(FontSize.CAPTION)
+                  .fontColor($r('app.color.text_tertiary'))
+              }
+            }
+            .width('100%')
+            .margin({ top: Space.XS })
+          }, (c: GitPrCheck, i: number) => `${i}:${c.name}:${c.conclusion}`)
+          Text(T('gitpr_comments'))
+            .fontSize(FontSize.SECTION)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.text_primary'))
+            .width('100%')
+            .margin({ top: Space.L })
+          if (!this.prDetailLoading && this.prComments.length === 0) {
+            Text(T('gitpr_comments_none'))
+              .fontSize(FontSize.COMPACT)
+              .fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+              .margin({ top: Space.XS })
+          }
+          ForEach(this.prComments, (c: GitPrComment, i: number) => {
+            Column() {
+              Text(`${c.author}${c.createdAt ? ' · ' + shortTime(c.createdAt) : ''}`)
+                .fontSize(FontSize.CAPTION)
+                .fontColor($r('app.color.accent'))
+                .width('100%')
+              Text(c.body)
+                .fontSize(FontSize.COMPACT)
+                .fontColor($r('app.color.text_primary'))
+                .copyOption(CopyOptions.LocalDevice)
+                .width('100%')
+                .margin({ top: 2 })
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .padding(Space.M)
+            .backgroundColor($r('app.color.bg_subtle'))
+            .borderRadius(Radius.ROW)
+            .margin({ top: Space.S })
+          }, (c: GitPrComment, i: number) => `${i}:${c.author}:${c.createdAt}`)
+        }
+      }
+      .width('100%')
+      .alignItems(HorizontalAlign.Start)
+      .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.XXL })
+    }
+    .layoutWeight(1)
+    .align(Alignment.Top)
+    .scrollBar(BarState.Off)
+  }
+
+  @Builder
   diffPanel() {
     Scroll() {
       Column() {
@@ -925,7 +1426,9 @@ struct GitPage {
             }
           })
         Column() {
-          Text(this.view === VIEW_DIFF ? this.diffTitle : (this.view === VIEW_COMMIT ? T('commit_details') : this.title))
+          Text(this.view === VIEW_DIFF ? this.diffTitle :
+            (this.view === VIEW_COMMIT ? T('commit_details') :
+              (this.view === VIEW_PR ? T('gitpr_detail') : this.title)))
             .fontSize(FontSize.TITLE)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
@@ -966,6 +1469,8 @@ struct GitPage {
         this.diffPanel()
       } else if (this.view === VIEW_COMMIT) {
         this.commitPanel()
+      } else if (this.view === VIEW_PR) {
+        this.prPanel()
       } else {
         if (this.repos.length > 1) {
           Scroll() {
@@ -987,6 +1492,11 @@ struct GitPage {
                     this.repo = next;
                     this.commits = [];
                     this.branches = [];
+                    this.prs = [];
+                    this.prLoaded = false;
+                    this.prUnavailable = '';
+                    this.prNotGithub = false;
+                    this.prDetail = null;
                     this.overview = null;
                     this.overviewError = '';
                     this.overviewLoading = false;
@@ -1000,12 +1510,17 @@ struct GitPage {
           .width('100%')
           .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
         }
-        Row() {
-          this.tabButton(T('changes'), TAB_CHANGES)
-          this.tabButton(T('branches'), TAB_BRANCHES)
-          this.tabButton(T('history'), TAB_HISTORY)
-          this.tabButton(T('overview'), TAB_OVERVIEW)
+        Scroll() {
+          Row() {
+            this.tabButton(T('changes'), TAB_CHANGES)
+            this.tabButton(T('branches'), TAB_BRANCHES)
+            this.tabButton(T('history'), TAB_HISTORY)
+            this.tabButton(T('overview'), TAB_OVERVIEW)
+            this.tabButton(T('gitpr_tab'), TAB_PRS)
+          }
         }
+        .scrollable(ScrollDirection.Horizontal)
+        .scrollBar(BarState.Off)
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, bottom: Space.S })
         if (this.errorText) {
@@ -1024,6 +1539,8 @@ struct GitPage {
           this.branchesTab()
         } else if (this.tab === TAB_OVERVIEW) {
           this.overviewTab()
+        } else if (this.tab === TAB_PRS) {
+          this.prsTab()
         } else {
           this.historyTab()
         }

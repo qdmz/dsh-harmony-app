@@ -21,6 +21,7 @@ import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '..
 import { FontSize, Radius, Size, Space } from '../common/Design';
 import { LocalPipeProxy } from '../common/PreviewPipe';
 import { T, TF } from '../common/I18n';
+import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 interface HostWebParams {
   mode?: string; // 'host'（默认，打开网页版）| 'browser'（空白浏览器）
@@ -29,6 +30,7 @@ interface HostWebParams {
 @Entry
 @Component
 struct HostWebPage {
+  @State showDrawer: boolean = false;
   @State address: string = '';
   @State currentUrl: string = '';
   @State statusText: string = '';
@@ -189,8 +191,10 @@ struct HostWebPage {
   }
 
   build() {
+    Stack() {
     Column() {
       Row() {
+        NavMenuButton({ onTap: () => { this.showDrawer = true; } })
         Text('‹')
           .fontSize(28)
           .fontColor($r('app.color.text_primary'))
@@ -291,5 +295,9 @@ struct HostWebPage {
       direction: GradientDirection.Bottom,
       colors: [[$r('app.color.bg'), 0.0], [$r('app.color.bg_end'), 1.0]]
     })
+      NavDrawerOverlay({ current: 'pages/HostWebPage', show: this.showDrawer, onClose: () => { this.showDrawer = false; } })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

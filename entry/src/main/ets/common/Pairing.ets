@@ -55,6 +55,43 @@ export function parseInvite(raw: string): PairInvite {
 }
 
 /**
+ * 解析换机同步券文本（{type:'dsh-sync-ticket',host,ticket,ticketId}）→ PairInvite。
+ * 不是同步券返回 null（调用方再按配对码解析）；是同步券但字段不全抛 Error。
+ */
+export function parseSyncTicket(raw: string): PairInvite | null {
+  let o: Record<string, Object>;
+  try {
+    o = JSON.parse(raw.trim()) as Record<string, Object>;
+  } catch (e) {
+    return null;
+  }
+  if (!o || o['type'] !== 'dsh-sync-ticket') {
+    return null;
+  }
+  const host: Record<string, Object> =
+    (o['host'] && typeof o['host'] === 'object') ? o['host'] as Record<string, Object> : {};
+  const strOf = (v: Object | undefined): string => typeof v === 'string' ? v : '';
+  const strArrOf = (v: Object | undefined): string[] =>
+    Array.isArray(v) ? (v as Object[]).filter((x: Object) => typeof x === 'string') as string[] : [];
+  const invite: PairInvite = {
+    type: 'dsh-pair',
+    version: 1,
+    name: strOf(host['name']),
+    instanceId: strOf(host['instanceId']),
+    proto: 2,
+    ticket: strOf(o['ticket']),
+    relayUrl: strOf(host['relayUrl']),
+    lanUrls: strArrOf(host['lanUrls']),
+    ipv6Candidates: strArrOf(host['ipv6Candidates']),
+    ticketId: strOf(o['ticketId'])
+  };
+  if (!invite.instanceId || !/^[A-Za-z0-9_-]{43}$/.test(invite.ticket) || !invite.ticketId) {
+    throw new Error(T('dsync_ticket_incomplete'));
+  }
+  return invite;
+}
+
+/**
  * 从邀请里排连接候选：局域网/直连在前（同 Wi-Fi 时最快），中转在后，
  * 服务商 http 线路（routes）插在中转之前。IPv6 候选只做配对后的数据通道
  * （宿主拒公网 IPv6 来源的配对，见 pairing-payload.cjs 注释），不进配对候选。
@@ -156,6 +193,9 @@ export async function pairWithInvite(invite: PairInvite, deviceKey: string, keyI
     'instanceId': invite.instanceId,
     'sealed': b64Encode(sealedBytes)
   };
+  if (invite.ticketId) {
+    payload['ticketId'] = invite.ticketId;
+  }
 
   let lastNetworkError: string = '';
   let lastBadResponse: ApiError | null = null;
