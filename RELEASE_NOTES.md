@@ -1,5 +1,19 @@
 # Release notes / 版本说明
 
+## 1.0.9（versionCode 1000009，2026-12-21）
+
+**中文**
+
+- 导航与安卓版一致：会话列表左上角 ☰ 打开左侧抽屉菜单，分组（工作 / 宿主管理 / 其它）与条目对齐安卓版，全部功能一处可达，不再埋在设置里。
+- 修复 1.0.8 顶部一排功能 chip 把标题、宿主名与设置齿轮挤出屏幕的问题：撤掉 chip 行，顶部只留 ☰、标题/宿主、⚙。
+- 未改：`E2ee.ets`、配对与对话协议。无新权限。沙箱无 hvigor，未本地编译，构建与真机冒烟走华为实践中心 + 邀请测试。
+
+**English**
+
+- Navigation now matches Android: ☰ at the top-left of the session list opens a left drawer with the same groups (Work / Host / More) and entries; everything is reachable from one place instead of buried in Settings.
+- Fixes 1.0.8's top chip row pushing the title, host name and settings gear off-screen: the chip row is gone; the top bar keeps only ☰, title/host and ⚙.
+- Unchanged: `E2ee.ets`, pairing and chat protocol. No new permissions. No hvigor in the sandbox; build and on-device smoke test via Huawei DevStation + invite testing.
+
 ## 1.0.8（versionCode 1000008，2026-12-21）
 
 **中文**

@@ -53,6 +53,8 @@ struct SessionListPage {
   @State showMoveSheet: boolean = false;
   /** 1.0.7：拉一个群底部弹层。 */
   @State showGroupSheet: boolean = false;
+  /** 1.0.9：左侧抽屉菜单（与安卓版一致的导航，原顶部一排功能 chip 撤掉）。 */
+  @State showDrawer: boolean = false;
   @State moveWorkspaces: WorkspaceItem[] = [];
   @State moveLoading: boolean = false;
   @State moveError: string = '';
@@ -637,10 +639,136 @@ struct SessionListPage {
       })
   }
 
+  @Builder
+  drawerGroup(title: string) {
+    Text(title)
+      .fontSize(FontSize.SECTION)
+      .fontColor($r('app.color.text_tertiary'))
+      .width('100%')
+      .padding({ left: Space.XL, right: Space.L, top: Space.L, bottom: Space.XS })
+  }
+
+  /** 抽屉菜单一行；url 为空表示当前页（只关抽屉），'group' 表示打开拉群弹层。 */
+  @Builder
+  drawerItem(icon: string, label: string, url: string) {
+    Row() {
+      Text(icon)
+        .fontSize(17)
+        .width(32)
+        .textAlign(TextAlign.Center)
+      Text(label)
+        .fontSize(FontSize.BODY)
+        .fontWeight(url === '' ? FontWeight.Medium : FontWeight.Normal)
+        .fontColor($r('app.color.text_primary'))
+        .layoutWeight(1)
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+    }
+    .width('100%')
+    .height(Size.ROW_STD)
+    .padding({ left: Space.L, right: Space.L })
+    .backgroundColor(url === '' ? $r('app.color.selection') : Color.Transparent)
+    .borderRadius(Radius.ROW)
+    .onClick(() => {
+      this.showDrawer = false;
+      if (url === 'group') {
+        this.showGroupSheet = true;
+      } else if (url !== '') {
+        router.pushUrl({ url: url });
+      }
+    })
+  }
+
+  /** 左侧抽屉菜单：分组与条目对齐安卓版（工作 / 宿主管理 / 其它）。 */
+  @Builder
+  drawer() {
+    Row() {
+      Column() {
+        Column() {
+          Text(T('dsh_mobile'))
+            .fontSize(FontSize.HEADER)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+          Text(this.hostName)
+            .fontSize(FontSize.CAPTION)
+            .fontColor($r('app.color.text_tertiary'))
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .margin({ top: Space.XS })
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: Space.XL, right: Space.L, top: Space.XXL, bottom: Space.S })
+
+        Scroll() {
+          Column() {
+            this.drawerGroup(T('nav_work'))
+            this.drawerItem('💬', T('session'), '')
+            this.drawerItem('👥', T('nav_groups'), 'group')
+            this.drawerItem('📁', T('workspace'), 'pages/WorkspacesPage')
+            this.drawerItem('🗂', T('files_2'), 'pages/FilesPage')
+            this.drawerItem('🧩', T('sync_extensions'), 'pages/ExtensionsPage')
+            this.drawerItem('⭐', T('sync_favorites_short'), 'pages/FavoritesPage')
+            this.drawerItem('📦', T('nav_artifacts'), 'pages/ArtifactsPage')
+            this.drawerItem('🌐', T('web_ui'), 'pages/HostWebPage')
+            this.drawerItem('🖥', T('server_browser'), 'pages/ServerBrowserPage')
+            this.drawerItem('⌨', T('terminal'), 'pages/TerminalPage')
+            this.drawerItem('🔑', T('credentials'), 'pages/CredentialsPage')
+            this.drawerItem('🔗', T('connectors'), 'pages/ConnectorsPage')
+            this.drawerItem('⏰', T('schedules'), 'pages/AutomationPage')
+            this.drawerGroup(T('nav_host'))
+            this.drawerItem('🤖', T('ag_agent_management'), 'pages/AgentsPage')
+            this.drawerItem('🔌', T('plugins'), 'pages/PluginsPage')
+            this.drawerItem('🧠', T('model_channels'), 'pages/ChannelsPage')
+            this.drawerItem('✉', T('message_channels'), 'pages/MsgChannelsPage')
+            this.drawerItem('🐧', T('nav_qq_bot'), 'pages/QqBotPage')
+            this.drawerItem('🔌', T('sync_mcp_servers'), 'pages/McpPage')
+            this.drawerItem('📚', T('sync_skills_presets'), 'pages/SkillsPage')
+            this.drawerItem('🎛', T('host_settings'), 'pages/HostSettingsPage')
+            this.drawerGroup(T('nav_more'))
+            this.drawerItem('🧪', T('api_console'), 'pages/ApiConsolePage')
+            this.drawerItem('🔄', T('sync_device_sync'), 'pages/DeviceSyncPage')
+            this.drawerItem('⚙', T('settings_2'), 'pages/SettingsPage')
+            this.drawerItem('ℹ', T('about'), 'pages/AboutPage')
+            Blank().height(Space.XL)
+          }
+          .width('100%')
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
+      }
+      .width(288)
+      .height('100%')
+      .backgroundColor($r('app.color.surface'))
+      .shadow({ radius: 24, color: $r('app.color.card_shadow'), offsetX: 4 })
+
+      Blank()
+        .layoutWeight(1)
+        .height('100%')
+        .backgroundColor($r('app.color.scrim'))
+        .onClick(() => {
+          this.showDrawer = false;
+        })
+    }
+    .width('100%')
+    .height('100%')
+  }
+
   build() {
     Stack({ alignContent: Alignment.BottomEnd }) {
       Column() {
         Row() {
+          Text('☰')
+            .fontSize(22)
+            .fontColor($r('app.color.text_primary'))
+            .width(Size.ICON_HIT)
+            .height(Size.ICON_HIT)
+            .textAlign(TextAlign.Center)
+            .margin({ right: Space.XS })
+            .onClick(() => {
+              this.showDrawer = true;
+            })
           Column() {
             Text(T('session'))
               .fontSize(FontSize.PAGE_TITLE)
@@ -665,65 +793,6 @@ struct SessionListPage {
           }
           .layoutWeight(1)
           .alignItems(HorizontalAlign.Start)
-          Text(T('workspace'))
-            .fontSize(FontSize.COMPACT)
-            .fontColor($r('app.color.text_primary'))
-            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
-            .backgroundColor($r('app.color.field'))
-            .borderRadius(Radius.CHIP)
-            .margin({ right: Space.XS })
-            .onClick(() => {
-              router.pushUrl({ url: 'pages/WorkspacesPage' });
-            })
-          Text(T('files_2'))
-            .fontSize(FontSize.COMPACT)
-            .fontColor($r('app.color.text_primary'))
-            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
-            .backgroundColor($r('app.color.field'))
-            .borderRadius(Radius.CHIP)
-            .onClick(() => {
-              router.pushUrl({ url: 'pages/FilesPage' });
-            })
-          Text(T('channels'))
-            .fontSize(FontSize.COMPACT)
-            .fontColor($r('app.color.text_primary'))
-            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
-            .backgroundColor($r('app.color.field'))
-            .borderRadius(Radius.CHIP)
-            .margin({ left: Space.XS })
-            .onClick(() => {
-              router.pushUrl({ url: 'pages/MsgChannelsPage' });
-            })
-          Text(T('web_ui'))
-            .fontSize(FontSize.COMPACT)
-            .fontColor($r('app.color.text_primary'))
-            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
-            .backgroundColor($r('app.color.field'))
-            .borderRadius(Radius.CHIP)
-            .margin({ left: Space.XS })
-            .onClick(() => {
-              router.pushUrl({ url: 'pages/HostWebPage' });
-            })
-          Text(T('sync_skills_short'))
-            .fontSize(FontSize.COMPACT)
-            .fontColor($r('app.color.text_primary'))
-            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
-            .backgroundColor($r('app.color.field'))
-            .borderRadius(Radius.CHIP)
-            .margin({ left: Space.XS })
-            .onClick(() => {
-              router.pushUrl({ url: 'pages/SkillsPage' });
-            })
-          Text(T('sync_favorites_short'))
-            .fontSize(FontSize.COMPACT)
-            .fontColor($r('app.color.text_primary'))
-            .padding({ left: Space.M, right: Space.M, top: Space.S, bottom: Space.S })
-            .backgroundColor($r('app.color.field'))
-            .borderRadius(Radius.CHIP)
-            .margin({ left: Space.XS })
-            .onClick(() => {
-              router.pushUrl({ url: 'pages/FavoritesPage' });
-            })
           Text('⚙')
             .fontSize(20)
             .fontColor($r('app.color.text_primary'))
@@ -900,6 +969,10 @@ struct SessionListPage {
             this.showGroupSheet = false;
           }
         })
+      }
+
+      if (this.showDrawer) {
+        this.drawer()
       }
     }
     .width('100%')

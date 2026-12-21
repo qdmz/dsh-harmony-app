@@ -5992,5 +5992,34 @@
       "name": "sync_favorites_short",
       "value": "Favorites"
     }
+ ,
+    {
+      "name": "nav_menu",
+      "value": "Menu"
+    },
+    {
+      "name": "nav_work",
+      "value": "Work"
+    },
+    {
+      "name": "nav_host",
+      "value": "Host"
+    },
+    {
+      "name": "nav_more",
+      "value": "More"
+    },
+    {
+      "name": "nav_groups",
+      "value": "Agent groups"
+    },
+    {
+      "name": "nav_artifacts",
+      "value": "Artifacts"
+    },
+    {
+      "name": "nav_qq_bot",
+      "value": "QQ bot"
+    }
   ]
 }

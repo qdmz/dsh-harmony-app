@@ -5992,5 +5992,34 @@
       "name": "sync_favorites_short",
       "value": "收藏"
     }
+ ,
+    {
+      "name": "nav_menu",
+      "value": "菜单"
+    },
+    {
+      "name": "nav_work",
+      "value": "工作"
+    },
+    {
+      "name": "nav_host",
+      "value": "宿主管理"
+    },
+    {
+      "name": "nav_more",
+      "value": "其它"
+    },
+    {
+      "name": "nav_groups",
+      "value": "协作群"
+    },
+    {
+      "name": "nav_artifacts",
+      "value": "产物文件"
+    },
+    {
+      "name": "nav_qq_bot",
+      "value": "QQ 机器人"
+    }
   ]
 }

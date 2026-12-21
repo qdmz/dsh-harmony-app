@@ -2,12 +2,18 @@
 
 Control the DSH (DeepSeek Harness) running on your computer or server from a HarmonyOS phone. Pair by scanning or pasting an invite: direct on the LAN, through a relay otherwise — the relay only ever sees end-to-end encrypted ciphertext.
 
-- Version: **1.0.8** (versionCode 1000008, 2026-12-21, source on main, **to be built in Huawei DevStation and submitted to invite testing**; 1.0.6 is packaged in [release/1.0.6](release/1.0.6) and was submitted to AppGallery invite testing on 2026-12-18). Bundle `com.qdmz.dshclient`
+- Version: **1.0.9** (versionCode 1000009, 2026-12-21, source on main, to be built in Huawei DevStation and submitted to invite testing; 1.0.8 was submitted to invite testing on 2026-12-21 and is under review). Bundle `com.qdmz.dshclient`
 - Platform: HarmonyOS 6.1.0 (API 23), ArkTS + ArkUI
 - 中文说明：[README.md](README.md) · Release notes: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - Like it? Star it on GitHub ⭐ https://github.com/qdmz/dsh-harmony-app
 
-## What's new in 1.0.8 (2026-12-21, the two 1.0.7 lines merged)
+## What's new in 1.0.9 (2026-12-21, navigation matches Android)
+
+- **Left drawer menu**: the ☰ at the top-left of the session list opens a drawer with the same groups and entries as Android (Work / Host / More): sessions, agent groups, workspaces, files, extension pages, favorites, artifacts, web UI, server browser, terminal, credentials, connectors, schedules, agent management, plugins, model channels, message channels, QQ bot, MCP servers, skills & agent presets, host settings, API console, device sync, settings, about.
+- **Top chip row removed**: in 1.0.8 the six top chips pushed the title, host name and settings gear off-screen (confirmed on a real device); 1.0.9 keeps only ☰, title/host and ⚙ up top, like Android.
+- Version 1.0.9 / 1000009. `E2ee.ets` unchanged. No hvigor in the sandbox; builds run in Huawei DevStation.
+
+## What's new in 1.0.8 (2026-12-21, the two 1.0.7 lines merged, submitted to invite testing, under review)
 
 - **Merge note**: 1.0.7 existed on two parallel lines — the main line (new look, agent management, groups; see below, never released on its own) and an Android-parity line (six new pages). 1.0.8 merges the parity pages into the main line for a single build.
 - **Skills & agent presets** (Settings → Tools, or "Skills" atop the session list): list / preview / create / edit / disable / restore skills; read, set-default, copy and delete presets.
