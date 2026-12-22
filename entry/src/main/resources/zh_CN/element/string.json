@@ -7706,7 +7706,7 @@
     },
     {
       "name": "wg_install_sub",
-      "value": "一键脚本会装 Node.js 22（如缺）、DSH 本体和移动端插件，并生成启动脚本。重复运行是安全的，不会动已有配对。"
+      "value": "一键脚本会装 Node.js 22（如缺）、DSH 本体和移动端插件 dsh-mobile-plugin，并生成启动脚本。重复运行是安全的，不会动已有配对。"
     },
     {
       "name": "wg_install_unix_hint",
@@ -7762,7 +7762,7 @@
     },
     {
       "name": "wg_pair_s2_d",
-      "value": "在终端运行下面的命令，打印二维码和 dshpair:// 邀请文本："
+      "value": "在终端运行下面的命令（插件在 profile 里，用完整路径），打印二维码和 dshpair:// 邀请文本："
     },
     {
       "name": "wg_pair_s3",
@@ -7887,6 +7887,38 @@
     {
       "name": "wg_ready",
       "value": "准备好了？点下面「开始配对」。之后可在 设置 → 关于 →「新手引导」重看本页。"
+    },
+    {
+      "name": "wg_plugin_required",
+      "value": "手机要连上，电脑上的 DSH 必须装 DSH 官方移动端插件 dsh-mobile-plugin（作者 WNLUO）。没装它，手机扫码也连不上。下面的一键脚本会自动装好，不用另外操作。"
+    },
+    {
+      "name": "wg_plugin_only",
+      "value": "已经装好 DSH？只需装插件"
+    },
+    {
+      "name": "wg_po_s1",
+      "value": "把插件装进 web profile"
+    },
+    {
+      "name": "wg_po_s1_d",
+      "value": "用的是别的 profile，就把 web 换成它的名字。"
+    },
+    {
+      "name": "wg_po_s2",
+      "value": "用 profile 方式重启 DSH"
+    },
+    {
+      "name": "wg_po_s2_d",
+      "value": "先停掉正在运行的 DSH，再运行下面的命令；插件会随 profile 自动加载。不要用 node host.js 启动。"
+    },
+    {
+      "name": "wg_po_s3",
+      "value": "没有图形界面的服务器：打印配对二维码"
+    },
+    {
+      "name": "wg_po_s3_d",
+      "value": "先在插件面板或配置接口里打开远程控制。插件装在 profile 里，命令不一定在 PATH 中，用完整路径："
     }
   ]
 }

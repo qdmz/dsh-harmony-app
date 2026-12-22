@@ -1,7 +1,8 @@
 /**
- * 新用户欢迎引导（与安卓 1.1.4 对齐）：4 屏，可跳过，底部圆点 + 下一步，最后一屏「开始配对」进配对页。
+ * 新用户欢迎引导（与安卓 1.1.5 对齐）：4 屏，可跳过，底部圆点 + 下一步，最后一屏「开始配对」进配对页。
  *  1 DSH 是什么 / 手机端能做什么
- *  2 在电脑或服务器安装 DSH 与移动端插件（Linux/macOS、Windows 一键命令，jsDelivr / GitHub 备用；profile 方式运行）
+ *  2 在电脑或服务器安装 DSH 与移动端插件（写明必须装 WNLUO 的 dsh-mobile-plugin；Linux/macOS、Windows 一键命令，
+ *    jsDelivr / GitHub 备用；已装 DSH 只需装插件 + dsh web 重启；profile 方式运行）
  *  3 连接配对（电脑打开二维码 → 扫码或在扫码界面从相册选截图；局域网 / 中转；常见报错）
  *  4 可选：服务器扩展包 DSH Mobile Companion 与消息通道插件（安装命令折叠）
  * 入口：首次启动（未配对且没看过）由 Index 分发进来；设置 → 关于、关于页、配对页可重看。
@@ -13,8 +14,9 @@ import { FontSize, Radius, Space, Size } from '../common/Design';
 import { T, TF, isEnglish } from '../common/I18n';
 import { openLinkOrCopy } from '../common/Util';
 import {
-  GUIDE_DOC_EN, GUIDE_DOC_ZH, GUIDE_PAGE_COUNT, GUIDE_PAIR_CLI, SETTING_GUIDE_SEEN, guideChannelsInstall,
-  guideCompanionInstall, guideStartCommand, guideUnixInstall, guideWindowsInstall
+  GUIDE_DOC_EN, GUIDE_DOC_ZH, GUIDE_PAGE_COUNT, GUIDE_PLUGIN_REPO, SETTING_GUIDE_SEEN, guideChannelsInstall,
+  guideCompanionInstall, guidePairCommand, guidePluginAdd, guideRestartCommand, guideStartCommand, guideUnixInstall,
+  guideWindowsInstall
 } from '../common/Onboarding';
 import { CmdBox, InfoBanner, SectionTitle } from '../components/Ui';
 import { PrimaryButton } from '../components/Kit';
@@ -222,6 +224,15 @@ struct WelcomeGuidePage {
     Scroll() {
       Column() {
         this.hero('⌨', T('wg_install_title'), T('wg_install_sub'))
+        InfoBanner({ text: T('wg_plugin_required'), tone: 'warn' })
+        Text('github.com/WNLUO/dsh-mobile-plugin ↗')
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.accent'))
+          .width('100%')
+          .padding({ left: Space.PAGE + Space.XS, top: Space.S, bottom: Space.XS })
+          .onClick(() => {
+            openLinkOrCopy(this.ctx(), GUIDE_PLUGIN_REPO);
+          })
         Row() {
           this.osChip('unix', 'Linux / macOS')
           this.osChip('win', 'Windows')
@@ -249,6 +260,15 @@ struct WelcomeGuidePage {
           CmdBox({ cmd: guideStartCommand('web', 3080) })
           this.label(T('wg_install_manual_d'))
         }
+        SectionTitle({ text: T('wg_plugin_only') })
+        this.card([new GuideItem('1', T('wg_po_s1'), T('wg_po_s1_d'))])
+        CmdBox({ cmd: guidePluginAdd('web') })
+        Row().height(Space.S)
+        this.card([new GuideItem('2', T('wg_po_s2'), T('wg_po_s2_d'))])
+        CmdBox({ cmd: guideRestartCommand('web') })
+        Row().height(Space.S)
+        this.card([new GuideItem('3', T('wg_po_s3'), T('wg_po_s3_d'))])
+        CmdBox({ cmd: guidePairCommand('web') })
         Text(T('wg_full_guide'))
           .fontSize(FontSize.ROW)
           .fontColor($r('app.color.accent'))
@@ -279,7 +299,7 @@ struct WelcomeGuidePage {
           new GuideItem('2', T('wg_pair_s2'), T('wg_pair_s2_d'))
         ])
         Row().height(Space.S)
-        CmdBox({ cmd: GUIDE_PAIR_CLI })
+        CmdBox({ cmd: guidePairCommand('web') })
         this.card([
           new GuideItem('3', T('wg_pair_s3'), T('wg_pair_s3_d'))
         ])
