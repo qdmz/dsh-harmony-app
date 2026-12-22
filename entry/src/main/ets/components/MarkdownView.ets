@@ -1,13 +1,14 @@
 /**
  * Markdown 正文渲染：标题、段落、列表（含任务项与缩进）、引用、代码块（高亮）、表格、分隔线；
  * 行内粗体/斜体/删除线/行内代码/链接。http(s) 链接交给系统打开，其他链接复制。
- * 正文可长按选择复制（CopyOptions.LocalDevice）。
+ * 正文可长按选择复制（CopyOptions.LocalDevice）。aiMark=true（AI 回复 / 摘要 / 结论）时，选择复制完成后
+ * 把剪贴板改写为带「（内容由 AI 生成）」标识的文本（1.1.1 合规）；代码块的「复制」不加，免得粘进终端多一行。
  */
 import common from '@ohos.app.ability.common';
 import { BLOCK_CODE, BLOCK_HEADING, BLOCK_LIST_ITEM, BLOCK_QUOTE, BLOCK_RULE, BLOCK_TABLE, InlineSpan, MdBlock,
   parseMarkdown, SPAN_BOLD, SPAN_BOLD_ITALIC, SPAN_CODE, SPAN_ITALIC, SPAN_LINK, SPAN_STRIKE } from '../common/Markdown';
 import { FontSize, MONO_FONT, SANS_FONT, Space } from '../common/Design';
-import { openLinkOrCopy } from '../common/Util';
+import { openLinkOrCopy, remarkCopiedAiText } from '../common/Util';
 import { CodeBlock } from './CodeBlock';
 import { MdTable } from './MdTable';
 
@@ -16,6 +17,8 @@ export struct MarkdownView {
   @Prop text: string = '';
   /** 正文字号（用户气泡与助手正文相同；工具详情里可以小一号）。 */
   @Prop baseSize: number = FontSize.BODY;
+  /** 这段正文是 AI 生成的：选择复制时附标识。 */
+  @Prop aiMark: boolean = false;
 
   private blocks(): MdBlock[] {
     return parseMarkdown(this.text);
@@ -91,6 +94,11 @@ export struct MarkdownView {
     .lineHeight(Math.round(size * 1.55))
     .fontColor(muted ? $r('app.color.text_secondary') : $r('app.color.text_primary'))
     .copyOption(CopyOptions.LocalDevice)
+    .onCopy((value: string) => {
+      if (this.aiMark) {
+        remarkCopiedAiText(value);
+      }
+    })
     .width('100%')
   }
 

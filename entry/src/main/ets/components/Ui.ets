@@ -204,6 +204,24 @@ export struct Tag {
   }
 }
 
+/**
+ * 「AI 生成」显式标识（1.1.1 合规：《人工智能生成合成内容标识办法》/ GB 45438—2025）。
+ * 紧挨在 AI 回复、AI 摘要、AI 结论等内容上方持续显示，文字含「AI」与「生成」两要素；不提供关闭开关。
+ */
+@Component
+export struct AiTag {
+  build() {
+    Text(T('ai_tag'))
+      .fontSize(FontSize.CAPTION)
+      .fontColor($r('app.color.text_secondary'))
+      .padding({ left: 6, right: 6, top: 1, bottom: 1 })
+      .borderRadius(Radius.BADGE)
+      .border({ width: 1, color: $r('app.color.card_border') })
+      .backgroundColor($r('app.color.field'))
+      .accessibilityText(T('ai_tag_a11y'))
+  }
+}
+
 /** 命令框：等宽可选中 + 明显的「复制命令」按钮。 */
 @Component
 export struct CmdBox {

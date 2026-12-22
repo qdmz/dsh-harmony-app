@@ -4,6 +4,8 @@
  * 检查更新；安装命令折叠。
  * 外链点按交给系统浏览器打开（打不开时复制链接）。
  *
+ * 1.1.1 合规：「投诉举报」（邮箱 / GitHub Issues，点按复制或打开）与「AI 内容标识说明」。
+ *
  * 检查更新（1.0.9）：鸿蒙走华为应用市场，不接安卓的 GitHub Release 口径。
  * 官方方式是 AppGallery Kit 的 updateManager.checkAppUpdate（API 12+）查市场
  * 在架版本，有新版再 showUpdateDialog 弹系统升级框（点升级跳市场详情页）；
@@ -19,13 +21,16 @@ import { APP_VERSION, APP_VERSION_CODE } from '../common/ApiClient';
 import { COMPANION_DOCS, COMPANION_INSTALL_ALL } from '../common/Companion';
 import { MC_INSTALL_COMMAND, MC_REPO_URL } from '../common/MobileChannels';
 import { FontSize, Radius, Space } from '../common/Design';
-import { openLinkOrCopy } from '../common/Util';
-import { CmdBox, PageHeader, SectionTitle } from '../components/Ui';
+import { copyText, openLinkOrCopy } from '../common/Util';
+import { AiTag, CmdBox, PageHeader, SectionTitle } from '../components/Ui';
 import { T, TF } from '../common/I18n';
 import { NavDrawerOverlay } from '../components/NavDrawer';
 
 const PROJECT_URL: string = 'https://github.com/qdmz/dsh-harmony-app';
 const ANDROID_URL: string = 'https://github.com/qdmz/dsh-android-app';
+/** 投诉举报渠道（与 AI 安全评估报告 2.7 一致）。 */
+const REPORT_EMAIL: string = 'qdmzhost@gmail.com';
+const REPORT_ISSUES_URL: string = 'https://github.com/qdmz/dsh-harmony-app/issues';
 
 interface LinkItem {
   glyph: string;
@@ -257,6 +262,65 @@ struct AboutPage {
             SectionTitle({ text: T('install_server_extension_all_modules') })
             CmdBox({ cmd: COMPANION_INSTALL_ALL })
           }
+
+          // 1.1.1 合规：投诉举报（邮箱 / Issues）与 AI 内容标识说明
+          SectionTitle({ text: T('about_report_title') })
+          Column() {
+            Row() {
+              Text('✉').fontSize(18).fontColor($r('app.color.accent')).width(36).height(36)
+                .textAlign(TextAlign.Center).borderRadius(10).backgroundColor($r('app.color.accent_surface'))
+              Column() {
+                Text(T('about_report_email')).fontSize(FontSize.ROW).fontColor($r('app.color.text_primary'))
+                Text(REPORT_EMAIL).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+                  .copyOption(CopyOptions.LocalDevice)
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+              .margin({ left: Space.M })
+              Text(T('copy')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+            }
+            .width('100%')
+            .padding(Space.M)
+            .onClick(() => {
+              copyText(REPORT_EMAIL, T('about_report_email_copied'));
+            })
+            Divider().color($r('app.color.divider')).margin({ left: 56 })
+            Row() {
+              Text('!').fontSize(18).fontColor($r('app.color.accent')).width(36).height(36)
+                .textAlign(TextAlign.Center).borderRadius(10).backgroundColor($r('app.color.accent_surface'))
+              Column() {
+                Text(T('about_report_issues')).fontSize(FontSize.ROW).fontColor($r('app.color.text_primary'))
+                Text(REPORT_ISSUES_URL).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+                  .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+              .margin({ left: Space.M })
+              Text('›').fontSize(18).fontColor($r('app.color.text_tertiary'))
+            }
+            .width('100%')
+            .padding(Space.M)
+            .onClick(() => {
+              openLinkOrCopy(this.ctx(), REPORT_ISSUES_URL);
+            })
+            Text(T('about_report_note')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+              .width('100%')
+              .padding({ left: Space.M, right: Space.M, bottom: Space.M })
+          }
+          .backgroundColor($r('app.color.surface_raised'))
+          .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
+          .margin({ left: Space.PAGE, right: Space.PAGE })
+
+          SectionTitle({ text: T('about_ai_label_title') })
+          Row({ space: Space.S }) {
+            AiTag()
+            Text(T('about_ai_label_desc')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary'))
+              .layoutWeight(1)
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Top)
+          .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE })
 
           // 1.1.1：长声明精简为一行提示（两端一致）
           Text(T('about_notice_short'))

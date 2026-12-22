@@ -152,6 +152,11 @@ struct PairPage {
           T('open_mobile_pairing_on_the_dsh_2'))
           .fontSize(14)
           .fontColor($r('app.color.text_secondary'))
+          .margin({ bottom: 8 })
+        // 1.1.1 合规：首次连接处提示使用已备案大模型
+        Text(T('model_filed_hint'))
+          .fontSize(12)
+          .fontColor($r('app.color.text_tertiary'))
           .margin({ bottom: 20 })
 
         Button(this.busy ? T('working') : T('scan_to_pair'))

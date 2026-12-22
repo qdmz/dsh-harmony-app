@@ -3,12 +3,14 @@
  *  - 用户消息：靠右气泡（纯文本，可选择复制）+ 图片；开启本轮的那条下面挂本轮「过程」清单。
  *  - 助手消息：铺满宽度的 Markdown 正文 + 图片 + 交付文件 + 特殊工具卡（计划、任务进度、定时任务）。
  *  - 系统行（kind）：命令回执、本轮出错、上下文压缩、重试、定时唤醒、已停止、问答回执等。
+ * 1.1.1：每条助手消息正文上方持续显示「AI 生成」标签（AiTag）；「复制」与长按选择复制都附「（内容由 AI 生成）」。
  * 普通工具调用不在正文里重复画：它们已经在「过程」清单里，点开看详情。
  */
 import { ChatMessage, ContentBlock, MessageImage, PresentedFile, QuestionAnswer, QuestionReply, QuestionReplyItem,
   TodoPhase, TurnStep } from '../common/Models';
 import { FontSize, Radius, Space } from '../common/Design';
-import { baseName, copyText } from '../common/Util';
+import { baseName, copyAiText } from '../common/Util';
+import { AiTag } from './Ui';
 import { MarkdownView } from './MarkdownView';
 import { MessageImageView } from './MessageImageView';
 import { ProcessView } from './ProcessView';
@@ -134,6 +136,12 @@ export struct MessageView {
     return out;
   }
 
+  /** 助手消息里有用户看得见的内容（正文 / 特殊工具卡 / 图片 / 交付文件）才挂「AI 生成」标签。 */
+  private hasAiContent(): boolean {
+    return messageText(this.message).length > 0 || this.cards().length > 0 || this.images().length > 0 ||
+      this.files().length > 0;
+  }
+
   private qaLines(): QaLine[] {
     const out: QaLine[] = [];
     const qr: QuestionReply | undefined = this.message.questionReply;
@@ -229,7 +237,7 @@ export struct MessageView {
           .fontSize(FontSize.SECTION)
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.accent'))
-        MarkdownView({ text: planOf(b.argsRaw ? b.argsRaw : ''), baseSize: FontSize.ROW })
+        MarkdownView({ text: planOf(b.argsRaw ? b.argsRaw : ''), baseSize: FontSize.ROW, aiMark: true })
       } else if (b.name === 'todo_write') {
         Row() {
           Text(TF('task', this.phaseOf(b).index, this.phaseOf(b).total))
@@ -375,8 +383,15 @@ export struct MessageView {
         .constraintSize({ maxWidth: '85%' })
       } else {
         Column() {
+          if (this.hasAiContent()) {
+            Row() {
+              AiTag()
+            }
+            .width('100%')
+            .margin({ bottom: Space.XS })
+          }
           if (messageText(this.message)) {
-            MarkdownView({ text: messageText(this.message), baseSize: FontSize.BODY })
+            MarkdownView({ text: messageText(this.message), baseSize: FontSize.BODY, aiMark: true })
           }
           ForEach(this.cards(), (k: KeyedCard) => {
             this.toolCard(k.block)
@@ -390,7 +405,7 @@ export struct MessageView {
                 .fontColor($r('app.color.text_tertiary'))
                 .padding({ top: Space.XS, bottom: Space.XS, right: Space.M })
                 .onClick(() => {
-                  copyText(messageText(this.message), T('copied'));
+                  copyAiText(messageText(this.message), T('copied'));
                 })
             }
             .width('100%')

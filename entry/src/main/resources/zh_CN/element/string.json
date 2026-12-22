@@ -8003,6 +8003,58 @@
     {
       "name": "pair_open_device_sync",
       "value": "从旧手机导入偏好（换机同步）"
+    },
+    {
+      "name": "ai_tag",
+      "value": "AI 生成"
+    },
+    {
+      "name": "ai_tag_a11y",
+      "value": "以下内容由人工智能生成"
+    },
+    {
+      "name": "art_ai_notice_title",
+      "value": "AI 生成内容"
+    },
+    {
+      "name": "art_ai_notice_msg",
+      "value": "「{0}」由 AI 生成。这种文件格式（如图片、JSON、表格等）无法在文件里写入 AI 生成声明。保存后请勿删除或隐匿其 AI 生成属性；对外提供或传播时请注明「AI 生成」。"
+    },
+    {
+      "name": "art_ai_notice_ok",
+      "value": "我知道了，保存"
+    },
+    {
+      "name": "model_filed_hint",
+      "value": "建议在宿主上使用已通过国家生成式人工智能服务备案的大模型（如 DeepSeek 官方 API）。"
+    },
+    {
+      "name": "about_report_title",
+      "value": "投诉举报"
+    },
+    {
+      "name": "about_report_email",
+      "value": "举报邮箱"
+    },
+    {
+      "name": "about_report_email_copied",
+      "value": "举报邮箱已复制"
+    },
+    {
+      "name": "about_report_issues",
+      "value": "GitHub Issues 反馈"
+    },
+    {
+      "name": "about_report_note",
+      "value": "发现违法有害信息、AI 生成内容问题或其它投诉，请通过以上方式联系，1 个工作日内响应，15 个工作日内处理完毕。"
+    },
+    {
+      "name": "about_ai_label_title",
+      "value": "AI 内容标识说明"
+    },
+    {
+      "name": "about_ai_label_desc",
+      "value": "AI 回复、摘要等内容旁持续显示「AI 生成」标签；复制时末尾自动附「（内容由 AI 生成）」，保存的文本文件开头加 AI 生成声明。请勿删除或篡改标识。"
     }
   ]
 }

@@ -15,12 +15,12 @@ import {
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { HostSession } from '../common/Models';
 import { loadHostSession } from '../common/Store';
-import { baseName, copyText } from '../common/Util';
+import { baseName, copyAiText, remarkCopiedAiText } from '../common/Util';
 import { T, TF } from '../common/I18n';
 import { CompanionGate, companionDeviceName } from '../components/CompanionGate';
 import { AgentIcon, FootNote, PrimaryButton } from '../components/Kit';
 import { MarkdownView } from '../components/MarkdownView';
-import { EmptyState, InfoBanner, PageHeader, SectionTitle, StatusChip } from '../components/Ui';
+import { AiTag, EmptyState, InfoBanner, PageHeader, SectionTitle, StatusChip } from '../components/Ui';
 
 interface GroupRouteParams {
   groupId?: string;
@@ -347,10 +347,18 @@ struct GroupPage {
           .margin({ top: Space.S })
       }
       if (m.output) {
+        Row() {
+          AiTag()
+        }
+        .width('100%')
+        .margin({ top: Space.S })
         Text(this.shownOutput(m))
           .fontSize(FontSize.COMPACT)
           .fontColor($r('app.color.text_primary'))
           .copyOption(CopyOptions.LocalDevice)
+          .onCopy((value: string) => {
+            remarkCopiedAiText(value);
+          })
           .width('100%')
           .margin({ top: Space.S })
         Row({ space: Space.L }) {
@@ -366,7 +374,7 @@ struct GroupPage {
             .fontSize(FontSize.COMPACT)
             .fontColor($r('app.color.accent'))
             .onClick(() => {
-              copyText(m.output, T('copied'));
+              copyAiText(m.output, T('copied'));
             })
         }
         .width('100%')
@@ -494,14 +502,19 @@ struct GroupPage {
             SectionTitle({ text: T('ag_conclusion') })
             Column() {
               if (this.group.conclusion) {
-                MarkdownView({ text: this.group.conclusion })
+                Row() {
+                  AiTag()
+                }
+                .width('100%')
+                .margin({ bottom: Space.XS })
+                MarkdownView({ text: this.group.conclusion, aiMark: true })
                 Row() {
                   Blank()
                   Text(T('copy'))
                     .fontSize(FontSize.COMPACT)
                     .fontColor($r('app.color.accent'))
                     .onClick(() => {
-                      copyText(this.group !== null ? this.group.conclusion : '', T('copied'));
+                      copyAiText(this.group !== null ? this.group.conclusion : '', T('copied'));
                     })
                 }
                 .width('100%')

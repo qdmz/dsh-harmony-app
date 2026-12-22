@@ -5,6 +5,7 @@ import common from '@ohos.app.ability.common';
 import pasteboard from '@ohos.pasteboard';
 import promptAction from '@ohos.promptAction';
 import { T } from './I18n';
+import { withAiMarkUi } from './AiLabel';
 
 /** 复制纯文本到系统剪贴板，并给一句轻提示。 */
 export function copyText(text: string, toast: string): void {
@@ -19,6 +20,28 @@ export function copyText(text: string, toast: string): void {
     });
   } catch (e) {
     promptAction.showToast({ message: T('copy_failed') });
+  }
+}
+
+/** 复制 AI 生成内容（回复、整段对话、摘要、结论）：末尾自动附「（内容由 AI 生成）」/「(AI-generated)」。 */
+export function copyAiText(text: string, toast: string): void {
+  copyText(withAiMarkUi(text), toast);
+}
+
+/**
+ * 长按选择复制 AI 正文后（Text.onCopy，复制已完成、不可拦截）把剪贴板改写成带标识的文本。
+ * 选中的只是片段时同样附标识；不弹提示（系统已有「已复制」反馈）。
+ */
+export function remarkCopiedAiText(value: string): void {
+  if (!value || !value.trim()) {
+    return;
+  }
+  try {
+    const data: pasteboard.PasteData = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, withAiMarkUi(value));
+    void pasteboard.getSystemPasteboard().setData(data).catch(() => {
+    });
+  } catch (e) {
+    // 改写失败不影响用户已完成的复制
   }
 }
 

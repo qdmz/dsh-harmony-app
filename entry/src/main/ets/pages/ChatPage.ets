@@ -48,13 +48,15 @@ import { setAttachmentFetcher } from '../common/ImageLoader';
 import { loadImageForSend, pickImageUris } from '../common/MediaPick';
 import { FontSize, Radius, Size, Space } from '../common/Design';
 import { addFavorite } from '../common/Favorites';
-import { baseName, copyText, formatSize, prettyJson } from '../common/Util';
+import { baseName, copyAiText, copyText, formatSize, prettyJson } from '../common/Util';
+import { withAiMarkUi } from '../common/AiLabel';
 import { MessageView, messageText } from '../components/MessageView';
 import { ProcessView } from '../components/ProcessView';
 import { StepDetailView } from '../components/StepDetailView';
 import { ApprovalCard } from '../components/ApprovalCard';
 import { QuestionCard } from '../components/QuestionCard';
 import { MarkdownView } from '../components/MarkdownView';
+import { AiTag } from '../components/Ui';
 import { T, TF } from '../common/I18n';
 
 interface ChatRouteParams {
@@ -1765,7 +1767,12 @@ struct ChatPage {
       }
       if (this.streamingText) {
         Column() {
-          MarkdownView({ text: this.streamingText + ' ▍', baseSize: FontSize.BODY })
+          Row() {
+            AiTag()
+          }
+          .width('100%')
+          .margin({ bottom: Space.XS })
+          MarkdownView({ text: this.streamingText + ' ▍', baseSize: FontSize.BODY, aiMark: true })
         }
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
@@ -1795,10 +1802,13 @@ struct ChatPage {
           .fontColor($r('app.color.accent'))
           .margin({ right: Space.S })
         Column() {
-          Text(TF('turn_summary_turn', this.summary !== null ? this.summary.turn : 0))
-            .fontSize(FontSize.ROW)
-            .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.text_primary'))
+          Row({ space: Space.S }) {
+            Text(TF('turn_summary_turn', this.summary !== null ? this.summary.turn : 0))
+              .fontSize(FontSize.ROW)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+            AiTag()
+          }
           Text(this.summaryLine())
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
@@ -2143,7 +2153,19 @@ struct ChatPage {
             })
           if (this.sideAnswer) {
             Column() {
-              MarkdownView({ text: this.sideAnswer, baseSize: FontSize.BODY })
+              Row() {
+                AiTag()
+                Blank()
+                Text(T('copy'))
+                  .fontSize(FontSize.CAPTION)
+                  .fontColor($r('app.color.text_tertiary'))
+                  .onClick(() => {
+                    copyAiText(this.sideAnswer, T('copied'));
+                  })
+              }
+              .width('100%')
+              .margin({ bottom: Space.XS })
+              MarkdownView({ text: this.sideAnswer, baseSize: FontSize.BODY, aiMark: true })
             }
             .width('100%')
             .margin({ top: Space.M })
@@ -2565,7 +2587,7 @@ struct ChatPage {
             copyText(this.sessionId, T('session_id_copied'));
           })
           this.moreRow(T('copy_loaded_conversation_markdown'), () => {
-            copyText(this.conversationText(), T('conversation_copied'));
+            copyAiText(this.conversationText(), T('conversation_copied'));
           })
           this.moreRow(T('sync_session_artifacts'), () => {
             this.showMoreSheet = false;
@@ -2653,7 +2675,7 @@ struct ChatPage {
     await addFavorite(this.ctx(), {
       id: 'fav-' + Date.now().toString(),
       title: this.title ? this.title : '会话收藏',
-      body: text,
+      body: withAiMarkUi(text),
       tags: '会话',
       note: '',
       sessionId: this.sessionId,

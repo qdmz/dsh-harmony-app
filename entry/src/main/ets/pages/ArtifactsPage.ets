@@ -6,6 +6,8 @@
  * picker（DocumentViewPicker.save，官方保存用户文件指南），失败回落缓存+复制路径。
  * 入口：ChatPage「⋯」→ 会话产物；路由参数 sessionId。
  * 1.1.0：抽屉 / 概览快捷入口不带 sessionId 时是全局「产物文件」页（对齐安卓 ArtifactsHomeScreen）：
+ * 1.1.1 合规：每行产物标「AI 生成」；「保存到文件」对能写注释/声明行的文本文件在开头加 AI 生成声明行
+ * （common/AiLabel stampTextFile），JSON/CSV/图片等写不进的在保存前弹提示，用户确认后才保存原文件。
  * 聚合最近 12 个会话（各取最近 60 条消息）交付的产物，按路径去重，每行记住来源会话；不再显示「缺少会话 ID」。
  */
 import router from '@ohos.router';
@@ -23,7 +25,10 @@ import { FontSize, Radius, Size, Space } from '../common/Design';
 import { ArtifactRef, artifactKind, artifactName, detectArtifacts } from '../common/ArtifactDetect';
 import { addFavorite } from '../common/Favorites';
 import { copyText } from '../common/Util';
-import { T, TF } from '../common/I18n';
+import { aiHeaderLine, stampTextFile } from '../common/AiLabel';
+import { utf8Decode, utf8Encode } from '../common/Bytes';
+import { AiTag } from '../components/Ui';
+import { isEnglish, T, TF } from '../common/I18n';
 import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 /** 本机设备显示名（与 PairPage 同口径，配对时报给宿主，不是界面文案）。 */
@@ -297,6 +302,41 @@ struct ArtifactsPage {
    * 无需存储权限，返回的 uri 有读写授权），再把字节写进去。用户取消静默返回；
    * picker/写入失败回落到 App 缓存 + 复制路径，不让文件丢在半路。
    */
+  /**
+   * 保存前的 AI 标识处理：能写声明行的文本返回加好声明的字节；写不进的（二进制、JSON/CSV 等）弹提示，
+   * 用户点「仍然保存」返回原字节，取消返回 null。
+   */
+  private async aiStampForSave(name: string, bytes: Uint8Array): Promise<Uint8Array | null> {
+    const en: boolean = isEnglish();
+    if (aiHeaderLine(name, en) !== null) {
+      let text: string | null = null;
+      try {
+        text = utf8Decode(bytes);
+      } catch (e) {
+        text = null;
+      }
+      if (text !== null) {
+        const stamped: string | null = stampTextFile(name, text, en);
+        if (stamped !== null) {
+          return utf8Encode(stamped);
+        }
+      }
+    }
+    try {
+      const res: promptAction.ShowDialogSuccessResponse = await promptAction.showDialog({
+        title: T('art_ai_notice_title'),
+        message: TF('art_ai_notice_msg', name),
+        buttons: [
+          { text: T('cancel'), color: '#7A7D83' },
+          { text: T('art_ai_notice_ok'), color: '#4F5BD5' }
+        ]
+      });
+      return res.index === 1 ? bytes : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   async saveRow(row: ArtifactRow): Promise<void> {
     if (!this.client || this.busyPath || row.path.startsWith('http')) {
       return;
@@ -305,7 +345,12 @@ struct ArtifactsPage {
     let bytes: Uint8Array | null = null;
     try {
       const fb: FileBytes = await this.client.readFile(row.path, row.sid, 128 * 1024 * 1024);
-      bytes = fb.bytes;
+      const marked: Uint8Array | null = await this.aiStampForSave(row.name, fb.bytes);
+      if (marked === null) {
+        promptAction.showToast({ message: T('cancelled') });
+        return;
+      }
+      bytes = marked;
       const options: picker.DocumentSaveOptions = new picker.DocumentSaveOptions();
       options.newFileNames = [row.name];
       const documentPicker: picker.DocumentViewPicker = new picker.DocumentViewPicker(this.ctx());
@@ -410,6 +455,7 @@ struct ArtifactsPage {
                   Text(row.name).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium)
                     .fontColor($r('app.color.text_primary')).layoutWeight(1)
                     .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+                  AiTag().margin({ left: Space.XS, right: Space.XS })
                   Text(row.missing ? T('art_missing') : (row.sizeText ? row.sizeText : row.kind))
                     .fontSize(FontSize.MICRO)
                     .fontColor(row.missing ? $r('app.color.danger') : $r('app.color.text_secondary'))

@@ -6,6 +6,9 @@
  *  - 代码与纯文本：高亮显示，可复制；只取前 TEXT_MAX_BYTES，超出提示「只显示了前一部分」。
  *  - 二进制：给出大小与类型，不尝试显示。
  *
+ * 1.1.1：从会话打开（带 sessionId：对话交付文件、产物、子代理）的文件视为 AI 生成内容——标题下显示「AI 生成」，
+ * 「复制」与 Markdown 选择复制附「（内容由 AI 生成）」；从文件浏览器打开的工作区文件不加。
+ *
  * 宿主只放行「已登记工作区 ∪ 当前会话项目目录」里的文件（403 outside-allowed），
  * 主目录下工作区之外的文件会被拒，页面如实显示宿主给的原因。
  */
@@ -17,7 +20,8 @@ import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '..
 import { b64Encode, utf8Decode } from '../common/Bytes';
 import { langOfPath } from '../common/Highlight';
 import { FontSize, Radius, Size, Space } from '../common/Design';
-import { baseName, copyText, formatSize } from '../common/Util';
+import { baseName, copyAiText, copyText, formatSize } from '../common/Util';
+import { AiTag } from '../components/Ui';
 import { CodeBlock } from '../components/CodeBlock';
 import { MarkdownView } from '../components/MarkdownView';
 import { T, TF } from '../common/I18n';
@@ -190,9 +194,14 @@ struct FilePreviewPage {
             .fontColor($r('app.color.text_primary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
-          Text(this.fileSize >= 0 ? formatSize(this.fileSize) : '')
-            .fontSize(FontSize.CAPTION)
-            .fontColor($r('app.color.text_tertiary'))
+          Row({ space: Space.S }) {
+            Text(this.fileSize >= 0 ? formatSize(this.fileSize) : '')
+              .fontSize(FontSize.CAPTION)
+              .fontColor($r('app.color.text_tertiary'))
+            if (this.sessionId) {
+              AiTag()
+            }
+          }
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
@@ -211,7 +220,11 @@ struct FilePreviewPage {
             .fontColor($r('app.color.accent'))
             .padding(Space.S)
             .onClick(() => {
-              copyText(this.text, T('content_copied'));
+              if (this.sessionId) {
+                copyAiText(this.text, T('content_copied'));
+              } else {
+                copyText(this.text, T('content_copied'));
+              }
             })
         }
       }
@@ -311,7 +324,7 @@ struct FilePreviewPage {
                 .margin({ bottom: Space.S })
             }
             if (this.kind === KIND_MARKDOWN && !this.showSource) {
-              MarkdownView({ text: this.text, baseSize: FontSize.BODY })
+              MarkdownView({ text: this.text, baseSize: FontSize.BODY, aiMark: this.sessionId.length > 0 })
             } else {
               CodeBlock({ code: this.text, lang: this.kind === KIND_MARKDOWN ? 'md' : langOfPath(this.path), collapsible: false })
             }

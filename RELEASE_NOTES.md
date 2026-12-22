@@ -9,6 +9,9 @@
 - **关于页**：版本一行（`v1.1.1 (1000011) · 鸿蒙版`），协议另起一行小字，均居中并加水平内边距；底部长声明精简为一行提示。
 - **换机同步**：配对页扫到旧手机导出的换机同步码时不再报「不是配对二维码」，直接转到「换机同步」并预填；未配对的新手机也能打开换机同步（原来会被跳回配对页；配对页新增「从旧手机导入偏好」入口）；页面写清「新手机：换机同步 → 扫码导入，只迁移偏好，不迁移配对和凭据」。导出文本去掉与 prefs 重复的顶层字段（v2），导入兼容旧格式。
 - **一台电脑可配对多部手机**：引导配对屏写明，并说明可在电脑端设备列表单独解绑。
+- **AI 生成内容标识（上架合规，《人工智能生成合成内容标识办法》/ GB 45438—2025）**：对话页每条 AI 回复、正在生成的回复、本轮摘要卡、旁问答案、协作群成员输出与结论、子代理消息、产物文件行、从会话打开的文件预览，旁边都持续显示「AI 生成」小标签；点「复制」、复制整段对话、长按选择复制 AI 正文后，剪贴板末尾自动附「（内容由 AI 生成）」（英文界面「(AI-generated)」），收藏的会话同样带标识；代码块的「复制」不加（避免粘进终端多一行）。产物「保存到文件」：Markdown / 纯文本 / 代码 / HTML / SVG 等能写注释的文本文件，在开头加一行 AI 生成声明（保留 BOM、#!、<?xml、<!DOCTYPE 在最前，重复保存不叠加）；图片、JSON、CSV 等写不进的，保存前弹窗提示「勿删除或隐匿 AI 生成属性，传播时注明」，确认后才保存。
+- **已备案模型提示**：配对页与「模型、渠道与默认模型」页提示「建议在宿主上使用已通过国家生成式人工智能服务备案的大模型（如 DeepSeek 官方 API）」。
+- **关于页「投诉举报」**：举报邮箱 qdmzhost@gmail.com（点按复制）、GitHub Issues（点按打开），受理时限；新增「AI 内容标识说明」一行。
 - 未改：`E2ee.ets`、配对与对话协议。无新权限。
 
 **English**
@@ -18,6 +21,9 @@
 - **About**: version on one line (`v1.1.1 (1000011) · HarmonyOS`), protocol on a smaller second line, centered with horizontal padding; the long notice at the bottom is now one short line.
 - **Device sync**: scanning a device-sync code on the pairing page opens Device sync with the text prefilled instead of "not a pairing QR code"; unpaired phones can open Device sync; the page explains it only moves preferences. Export JSON v2 drops fields duplicated from prefs; import still accepts older formats.
 - **One computer can pair several phones** — stated on the guide's pairing screen.
+- **AI-generated content labels (store compliance)**: every AI reply in chat, the streaming reply, the turn summary card, side-question answers, group member outputs and conclusion, subagent messages, artifact rows and file previews opened from a session now show a persistent "AI-generated" tag. Copy, copy-conversation, and long-press copy of AI text append "(AI-generated)" ("（内容由 AI 生成）" in Chinese); favorited conversations carry it too. Code-block copy is left unmarked. "Save to file" adds an AI-generated notice line at the top of text files that allow comments (keeps BOM, #!, <?xml, <!DOCTYPE first; not duplicated); images, JSON, CSV and similar get a confirmation dialog before saving.
+- **Filed-model hint** on the pairing page and the model/channel page: use a model that has completed China's generative AI filing (e.g. the official DeepSeek API).
+- **About → Complaints & reports**: email qdmzhost@gmail.com (tap to copy), GitHub Issues (tap to open), response times; plus an "AI content labels" note.
 - Unchanged: `E2ee.ets`, pairing and chat protocol. No new permissions.
 
 ## 1.1.0（versionCode 1000010，2026-12-22）

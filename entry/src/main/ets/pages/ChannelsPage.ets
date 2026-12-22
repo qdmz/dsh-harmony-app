@@ -796,6 +796,11 @@ struct ChannelsPage {
             .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
             .margin({ top: Space.XXS })
+          // 1.1.1 合规：建议在宿主上使用已通过国家生成式 AI 服务备案的大模型
+          Text(T('model_filed_hint'))
+            .fontSize(FontSize.CAPTION)
+            .fontColor($r('app.color.text_secondary'))
+            .margin({ top: Space.XXS })
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
