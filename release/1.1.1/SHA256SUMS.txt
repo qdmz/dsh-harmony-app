@@ -1,0 +1,2 @@
+c677b25c9db3dfaf2de2c67bb5ee37bf24d773e1fe5a2f13b68a463213456cf8  dsh-harmony-1.1.1.app
+0afec7e415f08e8581eea07bd4c9ac37c30cfbffd076ca5297db62cfd6ae6596  entry-default.hap
