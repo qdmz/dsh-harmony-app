@@ -7999,6 +7999,10 @@
     {
       "name": "pair_got_device_sync",
       "value": "这是旧手机导出的换机同步码，已转到「换机同步」导入。配对仍需扫电脑上的配对码。"
+    },
+    {
+      "name": "pair_open_device_sync",
+      "value": "从旧手机导入偏好（换机同步）"
     }
   ]
 }

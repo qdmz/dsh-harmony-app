@@ -7999,6 +7999,10 @@
     {
       "name": "pair_got_device_sync",
       "value": "That's a device-sync code from your old phone — opened Device sync to import it. Pairing still needs the computer's pairing code."
+    },
+    {
+      "name": "pair_open_device_sync",
+      "value": "Import preferences from the old phone (Device sync)"
     }
   ]
 }
