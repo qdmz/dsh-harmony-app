@@ -10,6 +10,7 @@ import {
 import { FontSize, Space } from '../common/Design';
 import { copyText, openLinkOrCopy } from '../common/Util';
 import { CmdBox, InfoBanner, SectionTitle } from './Ui';
+import { handshakeHint, isPipeFault } from '../common/PreviewPipe';
 import { T, TF } from '../common/I18n';
 
 /** 认领扩展包时上报的设备名（只用 ASCII，避免中文头 / 名称在链路上出问题）。 */
@@ -24,38 +25,99 @@ export function companionDeviceName(): string {
   return 'HarmonyOS ' + (ascii ? ascii : 'phone');
 }
 
+/** 错误文字形如「preview-eof: …」时取出码（connectCompanion 的约定）。 */
+export function gateErrorCode(error: string): string {
+  const at: number = error.indexOf(':');
+  const head: string = at > 0 ? error.substring(0, at).trim() : '';
+  return /^[a-z0-9-]+$/.test(head) ? head : '';
+}
+
+/**
+ * 安装命令：默认只显示一条主命令，其余（GitHub 源 / 无 root / 全部模块 / 插件形态）折叠在「更多安装方式」里，
+ * 不再每页铺满（1.1.0，用户反馈）。
+ */
 @Component
 export struct CompanionInstallGuide {
   @Prop modules: string[] = [];
+  @State expanded: boolean = false;
 
   build() {
     Column() {
       SectionTitle({ text: T('run_on_the_server_where_dsh_runs') })
       CmdBox({ cmd: companionInstallCommand(this.modules, false, true) })
-      Text(T('if_jsdelivr_is_unreachable_use')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
-        .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
-      CmdBox({ cmd: companionInstallCommand(this.modules, true, true) })
-      Text(T('without_root_pure_node_modules_only')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
-        .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
-      CmdBox({ cmd: companionInstallCommand(this.modules.filter((m: string) => m !== 'browser'), false, false) })
-      Text(T('all_modules_credentials_connectors')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
-        .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
-      CmdBox({ cmd: companionInstallCommand(['all'], false, true) })
-      InfoBanner({
-        text: T('you_can_also_install_the_plugin_form') +
-          COMPANION_PLUGIN_SPEC,
-        tone: 'info'
+      Row() {
+        Text(this.expanded ? T('cg_less_install_options') : T('cg_more_install_options'))
+          .fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.accent'))
+        Blank()
+        Text(this.expanded ? '▴' : '▾').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+      }
+      .width('100%')
+      .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE + Space.XS, top: Space.S, bottom: Space.S })
+      .onClick(() => {
+        this.expanded = !this.expanded;
       })
-      Text(T('full_guide_github'))
-        .fontSize(FontSize.ROW)
-        .fontColor($r('app.color.accent'))
-        .padding({ left: Space.PAGE + Space.XS, top: Space.S, bottom: Space.S })
-        .width('100%')
-        .onClick(() => {
-          openLinkOrCopy(getContext(this) as common.UIAbilityContext, COMPANION_DOCS);
+      if (this.expanded) {
+        Text(T('if_jsdelivr_is_unreachable_use')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+          .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
+        CmdBox({ cmd: companionInstallCommand(this.modules, true, true) })
+        Text(T('without_root_pure_node_modules_only')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+          .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
+        CmdBox({ cmd: companionInstallCommand(this.modules.filter((m: string) => m !== 'browser'), false, false) })
+        Text(T('all_modules_credentials_connectors')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+          .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
+        CmdBox({ cmd: companionInstallCommand(['all'], false, true) })
+        InfoBanner({
+          text: T('you_can_also_install_the_plugin_form') +
+            COMPANION_PLUGIN_SPEC,
+          tone: 'info'
         })
+        Text(T('full_guide_github'))
+          .fontSize(FontSize.ROW)
+          .fontColor($r('app.color.accent'))
+          .padding({ left: Space.PAGE + Space.XS, top: Space.S, bottom: Space.S })
+          .width('100%')
+          .onClick(() => {
+            openLinkOrCopy(getContext(this) as common.UIAbilityContext, COMPANION_DOCS);
+          })
+      }
     }
     .width('100%')
+  }
+}
+
+/** 中性提示卡：图标 + 标题 + 说明（「未安装」用它，不用红色错误条）。 */
+@Component
+export struct NeutralCard {
+  @Prop glyph: string = '⊕';
+  @Prop title: string = '';
+  @Prop text: string = '';
+
+  build() {
+    Column() {
+      Text(this.glyph)
+        .fontSize(26)
+        .fontColor($r('app.color.accent'))
+        .width(56)
+        .height(56)
+        .textAlign(TextAlign.Center)
+        .borderRadius(28)
+        .backgroundColor($r('app.color.accent_surface'))
+      Text(this.title)
+        .fontSize(FontSize.ROW)
+        .fontWeight(FontWeight.Medium)
+        .fontColor($r('app.color.text_primary'))
+        .margin({ top: Space.M })
+        .textAlign(TextAlign.Center)
+      Text(this.text)
+        .fontSize(FontSize.COMPACT)
+        .fontColor($r('app.color.text_secondary'))
+        .margin({ top: Space.S })
+        .textAlign(TextAlign.Center)
+    }
+    .width('100%')
+    .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.XL, bottom: Space.M })
+    .alignItems(HorizontalAlign.Center)
   }
 }
 
@@ -65,8 +127,33 @@ export struct CompanionGate {
   @Prop error: string = '';
   @Prop feature: string = '';
   @Prop modules: string[] = [];
+  @State showInstall: boolean = false;
   onRetry: () => void = () => {
   };
+
+  @Builder
+  actionRow(primary: string) {
+    Row({ space: Space.S }) {
+      Button(primary)
+        .fontSize(FontSize.ROW)
+        .backgroundColor($r('app.color.accent'))
+        .fontColor($r('app.color.text_on_accent'))
+        .onClick(() => {
+          this.onRetry();
+        })
+      if (this.error) {
+        Button(T('copy_diagnostics'))
+          .fontSize(FontSize.ROW)
+          .backgroundColor($r('app.color.accent_surface'))
+          .fontColor($r('app.color.accent'))
+          .onClick(() => {
+            copyText(`companion ${HUB_PORT} · ${this.phase}: ${this.error}`, T('diagnostics_copied'));
+          })
+      }
+    }
+    .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
+    .width('100%')
+  }
 
   build() {
     Scroll() {
@@ -82,24 +169,17 @@ export struct CompanionGate {
           .width('100%')
           .padding({ top: 120 })
         } else if (this.phase === 'not-installed') {
-          InfoBanner({
-            text: TF('needs_the_dsh_mobile_companion', this.feature) +
-              T('sessions_files_plugins_models'),
-            tone: 'info'
+          NeutralCard({
+            glyph: '⊕',
+            title: TF('cg_needs_companion_title', this.feature),
+            text: T('sessions_files_plugins_models')
           })
           CompanionInstallGuide({ modules: this.modules })
+          this.actionRow(T('installed_check_again'))
           if (this.error) {
             Text(T('probe_result') + this.error).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
-              .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
+              .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.S }).width('100%')
           }
-          Button(T('installed_check_again'))
-            .fontSize(FontSize.ROW)
-            .backgroundColor($r('app.color.accent'))
-            .fontColor($r('app.color.text_on_accent'))
-            .margin({ top: Space.M, bottom: Space.XXL })
-            .onClick(() => {
-              this.onRetry();
-            })
         } else if (this.phase === 'needs-pairing') {
           InfoBanner({
             text: T('this_servers_extension_is_already'),
@@ -108,39 +188,34 @@ export struct CompanionGate {
           CmdBox({ cmd: 'sudo dsh-companion reset-pairing' })
           Text(T('plugin_form_non_root_install_dsh')).fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary')).padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
-          Button(T('cleared_reconnecting'))
-            .fontSize(FontSize.ROW)
-            .backgroundColor($r('app.color.accent'))
-            .fontColor($r('app.color.text_on_accent'))
-            .margin({ top: Space.M })
-            .onClick(() => {
-              this.onRetry();
-            })
+          this.actionRow(T('cleared_reconnecting'))
         } else if (this.phase === 'failed') {
-          InfoBanner({ text: T('can_t_reach_the_hosts_extension') + this.error, tone: 'error' })
-          Text(T('the_extension_goes_through_the'))
-            .fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
-            .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
-          Row({ space: Space.S }) {
-            Button(T('retry'))
-              .fontSize(FontSize.ROW)
-              .backgroundColor($r('app.color.accent'))
-              .fontColor($r('app.color.text_on_accent'))
-              .onClick(() => {
-                this.onRetry();
-              })
-            Button(T('copy_diagnostics'))
-              .fontSize(FontSize.ROW)
-              .backgroundColor($r('app.color.accent_surface'))
-              .fontColor($r('app.color.accent'))
-              .onClick(() => {
-                copyText(`companion ${HUB_PORT}: ${this.error}`, T('diagnostics_copied'));
-              })
+          if (isPipeFault(gateErrorCode(this.error))) {
+            // 管道 / 中转故障：不是「没装」，也不满屏红——黄色说明 + 原因 + 修法
+            NeutralCard({ glyph: '⇄', title: T('cg_pipe_down_title'), text: T('cg_pipe_down_text') })
+            InfoBanner({ text: this.error, tone: 'warn' })
+            if (handshakeHint(0, gateErrorCode(this.error))) {
+              Text(handshakeHint(0, gateErrorCode(this.error)))
+                .fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+                .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
+            }
+          } else {
+            InfoBanner({ text: T('can_t_reach_the_hosts_extension') + this.error, tone: 'error' })
           }
-          .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.S })
+          this.actionRow(T('retry'))
+          Row() {
+            Text(T('not_installed_yet')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+            Blank()
+            Text(this.showInstall ? '▴' : '▾').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+          }
           .width('100%')
-          SectionTitle({ text: T('not_installed_yet') })
-          CompanionInstallGuide({ modules: this.modules })
+          .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE + Space.XS, top: Space.L, bottom: Space.S })
+          .onClick(() => {
+            this.showInstall = !this.showInstall;
+          })
+          if (this.showInstall) {
+            CompanionInstallGuide({ modules: this.modules })
+          }
         }
       }
       .width('100%')

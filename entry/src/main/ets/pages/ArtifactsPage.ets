@@ -5,6 +5,8 @@
  * 直接网络播放）；图片/文本走 FilePreviewPage；其它文件可「保存到文件」走系统文档
  * picker（DocumentViewPicker.save，官方保存用户文件指南），失败回落缓存+复制路径。
  * 入口：ChatPage「⋯」→ 会话产物；路由参数 sessionId。
+ * 1.1.0：抽屉 / 概览快捷入口不带 sessionId 时是全局「产物文件」页（对齐安卓 ArtifactsHomeScreen）：
+ * 聚合最近 12 个会话（各取最近 60 条消息）交付的产物，按路径去重，每行记住来源会话；不再显示「缺少会话 ID」。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
@@ -14,7 +16,7 @@ import { webview } from '@kit.ArkWeb';
 import { picker } from '@kit.CoreFileKit';
 import { API_PREFIX, ApiClient } from '../common/ApiClient';
 import {
-  ApiError, ChatMessage, DeviceIdentity, FileBytes, HostSession, MessagesResult
+  ApiError, ChatMessage, DeviceIdentity, FileBytes, HostSession, MessagesResult, SessionSummary
 } from '../common/Models';
 import { loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { FontSize, Radius, Size, Space } from '../common/Design';
@@ -37,7 +39,15 @@ interface ArtifactRow {
   kind: string;
   sizeText: string;
   missing: boolean;
+  /** 来源会话（读文件 / 收藏时用）。 */
+  sid: string;
+  /** 来源会话标题（全局页显示）。 */
+  from: string;
 }
+
+/** 全局页聚合的会话数 / 每会话消息数（对齐安卓）。 */
+const GLOBAL_SESSIONS: number = 12;
+const GLOBAL_MESSAGES: number = 60;
 
 function sizeTextOf(bytes: number): string {
   if (bytes <= 0) {
@@ -87,10 +97,66 @@ struct ArtifactsPage {
     await this.load();
   }
 
-  async load(): Promise<void> {
-    if (!this.client || !this.sessionId) {
+  /** 全局「产物文件」：最近会话里交付的产物。 */
+  async loadGlobal(): Promise<void> {
+    if (!this.client) {
+      return;
+    }
+    const client: ApiClient = this.client;
+    this.loading = true;
+    try {
+      const all: SessionSummary[] = (await client.getSessions()).items;
+      const withId: SessionSummary[] = all.filter((x: SessionSummary) => !!x.sessionId);
+      withId.sort((a: SessionSummary, b: SessionSummary) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const list: SessionSummary[] = withId.slice(0, GLOBAL_SESSIONS);
+      const out: ArtifactRow[] = [];
+      const seen: Record<string, boolean> = {};
+      for (const sess of list) {
+        let msgs: MessagesResult;
+        try {
+          msgs = await client.getMessages(sess.sessionId, { limit: GLOBAL_MESSAGES });
+        } catch (e) {
+          continue;
+        }
+        const push = (p: string): void => {
+          if (p && !seen[p]) {
+            seen[p] = true;
+            out.push({
+              path: p, name: artifactName(p), kind: artifactKind(p), sizeText: '', missing: false,
+              sid: sess.sessionId, from: sess.title ? sess.title : sess.sessionId
+            });
+          }
+        };
+        for (const m of msgs.items as ChatMessage[]) {
+          if (m.presentedFiles) {
+            for (const f of m.presentedFiles) {
+              push(f.path);
+            }
+          }
+          if (m.text) {
+            for (const r of detectArtifacts(m.text)) {
+              push(r.path);
+            }
+          }
+        }
+        this.rows = out.slice();
+      }
+      this.rows = out;
+      this.errorText = '';
+    } catch (e) {
+      this.errorText = e instanceof ApiError ? e.userText() : TF('art_load_failed', (e as Error).message);
+    } finally {
       this.loading = false;
-      this.errorText = T('art_missing_session');
+    }
+  }
+
+  async load(): Promise<void> {
+    if (!this.client) {
+      this.loading = false;
+      return;
+    }
+    if (!this.sessionId) {
+      await this.loadGlobal();
       return;
     }
     this.loading = true;
@@ -150,7 +216,9 @@ struct ArtifactsPage {
           missing = o['exists'] === false || o['missing'] === true ||
             (typeof status === 'string' && status !== 'ok');
         }
-        return { path: r.path, name: r.name, kind: r.kind, sizeText: sizeText, missing: missing };
+        return {
+          path: r.path, name: r.name, kind: r.kind, sizeText: sizeText, missing: missing, sid: this.sessionId, from: ''
+        };
       });
       this.errorText = '';
     } catch (e) {
@@ -195,7 +263,7 @@ struct ArtifactsPage {
     if (row.kind === 'image' || row.kind === 'text') {
       router.pushUrl({
         url: 'pages/FilePreviewPage',
-        params: { 'path': row.path, 'sessionId': this.sessionId }
+        params: { 'path': row.path, 'sessionId': row.sid }
       });
       return;
     }
@@ -204,7 +272,7 @@ struct ArtifactsPage {
     }
     this.busyPath = row.path;
     try {
-      const fb: FileBytes = await this.client.readFile(row.path, this.sessionId, 128 * 1024 * 1024);
+      const fb: FileBytes = await this.client.readFile(row.path, row.sid, 128 * 1024 * 1024);
       const local: string = this.writeCache(row.name, fb.bytes);
       this.previewTitle = row.name;
       this.previewKind = row.kind;
@@ -236,7 +304,7 @@ struct ArtifactsPage {
     this.busyPath = row.path;
     let bytes: Uint8Array | null = null;
     try {
-      const fb: FileBytes = await this.client.readFile(row.path, this.sessionId, 128 * 1024 * 1024);
+      const fb: FileBytes = await this.client.readFile(row.path, row.sid, 128 * 1024 * 1024);
       bytes = fb.bytes;
       const options: picker.DocumentSaveOptions = new picker.DocumentSaveOptions();
       options.newFileNames = [row.name];
@@ -275,7 +343,7 @@ struct ArtifactsPage {
       body: row.path,
       tags: T('art_tag'),
       note: '',
-      sessionId: this.sessionId,
+      sessionId: row.sid,
       path: row.path,
       createdAt: Date.now()
     });
@@ -297,7 +365,7 @@ struct ArtifactsPage {
               router.back();
             }
           })
-        Text(this.previewTitle ? this.previewTitle : T('art_title'))
+        Text(this.previewTitle ? this.previewTitle : (this.sessionId ? T('art_title') : T('nav_artifacts')))
           .fontSize(FontSize.HEADER).fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.text_primary')).layoutWeight(1)
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -330,7 +398,7 @@ struct ArtifactsPage {
       } else if (this.loading && this.rows.length === 0) {
         LoadingProgress().width(28).height(28).color($r('app.color.text_tertiary')).margin({ top: 48 })
       } else if (this.rows.length === 0 && !this.errorText) {
-        Text(T('art_empty'))
+        Text(this.sessionId ? T('art_empty') : T('art_empty_global'))
           .fontSize(FontSize.ROW).fontColor($r('app.color.text_secondary')).textAlign(TextAlign.Center)
           .padding({ left: Space.XXL, right: Space.XXL }).margin({ top: 48 })
       } else {
@@ -349,8 +417,9 @@ struct ArtifactsPage {
                     .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                 }
                 .width('100%')
-                Text(row.path).fontSize(FontSize.SECTION).fontColor($r('app.color.text_tertiary'))
-                  .width('100%').maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+                Text(row.from ? row.from + ' · ' + row.path : row.path)
+                  .fontSize(FontSize.SECTION).fontColor($r('app.color.text_tertiary'))
+                  .width('100%').maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
                   .margin({ top: Space.XS })
                 Flex({ wrap: FlexWrap.Wrap }) {
                   Text(this.busyPath === row.path ? T('art_fetching') : T('open'))

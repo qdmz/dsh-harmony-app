@@ -1462,7 +1462,7 @@
     },
     {
       "name": "dsh_harmonyos_client",
-      "value": "DSH 鸿蒙客户端 {0}"
+      "value": "DSH 移动端 v{0} · 鸿蒙版"
     },
     {
       "name": "dsh_mobile",
@@ -1482,7 +1482,7 @@
     },
     {
       "name": "dsh_mobile_harmonyos",
-      "value": "DSH 移动端（鸿蒙）"
+      "value": "DSH 移动端"
     },
     {
       "name": "dsh_mobile_v2_end_to_end_encrypted",
@@ -2478,7 +2478,7 @@
     },
     {
       "name": "message_channels_plugin_dsh_mobile",
-      "value": "消息通道插件 dsh-mobile-channels"
+      "value": "渠道插件 dsh-mobile-channels（飞书 / 企业微信等）"
     },
     {
       "name": "message_channels_plugin_failed_to",
@@ -4090,7 +4090,7 @@
     },
     {
       "name": "server_extension_dsh_mobile",
-      "value": "服务器扩展包 DSH Mobile Companion"
+      "value": "服务器扩展包说明（凭据 / 连接器 / 终端 / Agent 协作群 / 服务器浏览器）"
     },
     {
       "name": "server_only_until_another_phone_adds",
@@ -5278,7 +5278,7 @@
     },
     {
       "name": "version_protocol_dsh_mobile_v2_end",
-      "value": "版本 {0} · 协议 dsh-mobile v2（端到端加密信封）"
+      "value": "v{0} · 鸿蒙版 · 协议 dsh-mobile v2（端到端加密信封）"
     },
     {
       "name": "version_resolution",
@@ -5991,8 +5991,7 @@
     {
       "name": "sync_favorites_short",
       "value": "收藏"
-    }
- ,
+    },
     {
       "name": "nav_menu",
       "value": "菜单"
@@ -6020,8 +6019,7 @@
     {
       "name": "nav_qq_bot",
       "value": "QQ 机器人"
-    }
- ,
+    },
     {
       "name": "nav_overview",
       "value": "概览"
@@ -7481,6 +7479,142 @@
     {
       "name": "ext_open",
       "value": "打开扩展"
+    },
+    {
+      "name": "pp_hint_401",
+      "value": "宿主认为这台手机的凭据无效：请在「设备」里重新配对。"
+    },
+    {
+      "name": "pp_hint_403",
+      "value": "宿主拒绝了预览：这台设备可能没有「查看 / 管理」权限，或这个端口属于 DSH 自身（打开网页版请用「电脑网页版」）。"
+    },
+    {
+      "name": "pp_hint_404",
+      "value": "宿主或中转不认识 /preview：电脑上的 dsh-mobile-plugin 太旧，或中转不转发 WebSocket 升级。请把插件升级到最新版。"
+    },
+    {
+      "name": "pp_hint_503",
+      "value": "宿主预览服务不可用或连接数已满，稍后重试。"
+    },
+    {
+      "name": "pp_hint_5xx",
+      "value": "中转或宿主内部错误，稍后重试；持续出现请看电脑端日志。"
+    },
+    {
+      "name": "pp_hint_ws_upgrade",
+      "value": "当前线路（中转或反向代理）可能不支持预览通道需要的 WebSocket 升级。自建中转 / nginx 需在 location 里加 proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection \"upgrade\"; proxy_read_timeout 3600s;，CDN 需开启 WebSocket。可先在「设备」里切到局域网 / 直连线路判断是不是中转的问题。"
+    },
+    {
+      "name": "pp_handshake_http",
+      "value": "预览管道被拒绝（线路 {0}，HTTP {1}）。"
+    },
+    {
+      "name": "pp_handshake_no_response",
+      "value": "预览管道没有握手成功，线路 {0} 没有回 HTTP 响应"
+    },
+    {
+      "name": "pp_empty",
+      "value": "预览管道建立了，但宿主 localhost:{0} 一个字节都没回就关闭了（线路 {1}）：中转可能截断了 WebSocket 数据，或宿主插件异常"
+    },
+    {
+      "name": "pp_bytes_suffix",
+      "value": "（已收到 {0} 字节）"
+    },
+    {
+      "name": "pp_page_title",
+      "value": "预览通道没有建立"
+    },
+    {
+      "name": "cg_more_install_options",
+      "value": "更多安装方式（GitHub 源 / 无 root / 全部模块 / 插件形态）"
+    },
+    {
+      "name": "cg_less_install_options",
+      "value": "收起安装方式"
+    },
+    {
+      "name": "cg_needs_companion_title",
+      "value": "「{0}」需要服务器扩展包"
+    },
+    {
+      "name": "cg_pipe_down_title",
+      "value": "加密预览通道暂时不通"
+    },
+    {
+      "name": "cg_pipe_down_text",
+      "value": "扩展包经加密预览通道（宿主插件 /preview）访问。这不是「没安装」，而是手机到宿主的这条通道没打通，下方是具体原因和修法。"
+    },
+    {
+      "name": "sb_pipe_down_text",
+      "value": "服务器浏览器经加密预览通道（宿主插件 /preview）访问宿主 localhost:6080。这不是「没安装」，而是这条通道没打通，下方是原因和修法。"
+    },
+    {
+      "name": "hw_step_host_web",
+      "value": "正在向电脑查询 DSH 网页版地址（/host-web）…"
+    },
+    {
+      "name": "hw_host_web_timeout",
+      "value": "15 秒内没有收到电脑对 /host-web 的回复：电脑可能离线，或当前线路很慢 / 不通。"
+    },
+    {
+      "name": "hw_no_reply",
+      "value": "电脑没有回复"
+    },
+    {
+      "name": "hw_cant_open",
+      "value": "打不开 DSH 网页版"
+    },
+    {
+      "name": "hw_reason_no_port",
+      "value": "宿主没有开 web 端口"
+    },
+    {
+      "name": "hw_reason_no_token",
+      "value": "宿主没有提供网页版登录令牌（老版本宿主或网页版认证未启用）"
+    },
+    {
+      "name": "hw_step_port",
+      "value": "网页版在电脑端口 {0}"
+    },
+    {
+      "name": "hw_step_probe",
+      "value": "正在建立加密预览通道 → localhost:{0}（网页版）…"
+    },
+    {
+      "name": "hw_probe_timeout",
+      "value": "预览通道 15 秒内没有建立"
+    },
+    {
+      "name": "hw_step_probe_ok",
+      "value": "预览通道已建立（试握 {0} ms），正在加载…"
+    },
+    {
+      "name": "hw_blank_step",
+      "value": "页面加载完成但内容为空（{0}）"
+    },
+    {
+      "name": "hw_blank_warn",
+      "value": "页面已打开，但内容没渲染出来。常见原因：页面脚本 / 样式 / WebSocket 经通道加载失败，或中转线路不支持预览通道升级。可「刷新」或复制诊断。"
+    },
+    {
+      "name": "art_empty_global",
+      "value": "最近会话还没有识别到产物文件。对话里交付的 mp4 / html / 图片 / 文档会出现在这里，也可以进会话用菜单「会话产物」看。"
+    },
+    {
+      "name": "about_desc",
+      "value": "DeepSeek Harness 的鸿蒙原生客户端（{0}），对接 dsh-mobile-plugin 协议 v2（端到端加密信封）。更新经华为应用市场发布。AI 生成的内容均带「AI 生成」标识，请自行甄别。"
+    },
+    {
+      "name": "about_android_app",
+      "value": "安卓版 DSH 移动端"
+    },
+    {
+      "name": "about_install_cmds",
+      "value": "安装命令（消息通道插件 / 服务器扩展包）"
+    },
+    {
+      "name": "br_preview_not_paired",
+      "value": "打开电脑上的 localhost 端口需要先配对一台电脑。"
     }
   ]
 }

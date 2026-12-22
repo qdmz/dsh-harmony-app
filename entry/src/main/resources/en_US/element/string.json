@@ -1462,7 +1462,7 @@
     },
     {
       "name": "dsh_harmonyos_client",
-      "value": "DSH HarmonyOS client {0}"
+      "value": "DSH Mobile v{0} · HarmonyOS"
     },
     {
       "name": "dsh_mobile",
@@ -1482,7 +1482,7 @@
     },
     {
       "name": "dsh_mobile_harmonyos",
-      "value": "DSH Mobile (HarmonyOS)"
+      "value": "DSH Mobile"
     },
     {
       "name": "dsh_mobile_v2_end_to_end_encrypted",
@@ -2478,7 +2478,7 @@
     },
     {
       "name": "message_channels_plugin_dsh_mobile",
-      "value": "Message channels plugin dsh-mobile-channels"
+      "value": "Channels plugin dsh-mobile-channels (Feishu, WeCom, …)"
     },
     {
       "name": "message_channels_plugin_failed_to",
@@ -4090,7 +4090,7 @@
     },
     {
       "name": "server_extension_dsh_mobile",
-      "value": "Server extension DSH Mobile Companion"
+      "value": "Server companion guide (credentials, connectors, terminal, agent groups, server browser)"
     },
     {
       "name": "server_only_until_another_phone_adds",
@@ -5278,7 +5278,7 @@
     },
     {
       "name": "version_protocol_dsh_mobile_v2_end",
-      "value": "Version {0} · protocol dsh-mobile v2 (end-to-end encrypted envelope)"
+      "value": "v{0} · HarmonyOS · protocol dsh-mobile v2 (end-to-end encrypted envelope)"
     },
     {
       "name": "version_resolution",
@@ -5991,8 +5991,7 @@
     {
       "name": "sync_favorites_short",
       "value": "Favorites"
-    }
- ,
+    },
     {
       "name": "nav_menu",
       "value": "Menu"
@@ -6020,8 +6019,7 @@
     {
       "name": "nav_qq_bot",
       "value": "QQ bot"
-    }
- ,
+    },
     {
       "name": "nav_overview",
       "value": "Overview"
@@ -7481,6 +7479,142 @@
     {
       "name": "ext_open",
       "value": "Open extension"
+    },
+    {
+      "name": "pp_hint_401",
+      "value": "The host considers this phone's credential invalid: pair again under Devices."
+    },
+    {
+      "name": "pp_hint_403",
+      "value": "The host refused the preview: this device may lack View/Manage permission, or the port belongs to DSH itself (use \"Computer web UI\" for the web UI)."
+    },
+    {
+      "name": "pp_hint_404",
+      "value": "The host or relay doesn't know /preview: dsh-mobile-plugin on the computer is too old, or the relay doesn't forward WebSocket upgrades. Update the plugin."
+    },
+    {
+      "name": "pp_hint_503",
+      "value": "The host preview service is unavailable or at its connection limit; retry later."
+    },
+    {
+      "name": "pp_hint_5xx",
+      "value": "Relay or host internal error; retry later. If it persists, check the logs on the computer."
+    },
+    {
+      "name": "pp_hint_ws_upgrade",
+      "value": "The current route (relay or reverse proxy) may not support the WebSocket upgrade the preview channel needs. A self-hosted relay / nginx needs proxy_http_version 1.1; proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection \"upgrade\"; proxy_read_timeout 3600s; in its location block, and CDNs must enable WebSocket. Try a LAN / direct route under Devices to tell whether the relay is the problem."
+    },
+    {
+      "name": "pp_handshake_http",
+      "value": "Preview pipe refused (route {0}, HTTP {1})."
+    },
+    {
+      "name": "pp_handshake_no_response",
+      "value": "The preview pipe didn't complete its handshake; route {0} sent no HTTP response"
+    },
+    {
+      "name": "pp_empty",
+      "value": "The preview pipe opened, but localhost:{0} on the host closed it without sending a byte (route {1}): the relay may be cutting WebSocket data, or the host plugin misbehaved"
+    },
+    {
+      "name": "pp_bytes_suffix",
+      "value": " ({0} bytes received)"
+    },
+    {
+      "name": "pp_page_title",
+      "value": "The preview channel didn't open"
+    },
+    {
+      "name": "cg_more_install_options",
+      "value": "More install options (GitHub source / no root / all modules / plugin form)"
+    },
+    {
+      "name": "cg_less_install_options",
+      "value": "Hide install options"
+    },
+    {
+      "name": "cg_needs_companion_title",
+      "value": "\"{0}\" needs the server companion"
+    },
+    {
+      "name": "cg_pipe_down_title",
+      "value": "The encrypted preview channel isn't working"
+    },
+    {
+      "name": "cg_pipe_down_text",
+      "value": "The companion is reached through the encrypted preview channel (host plugin /preview). This isn't \"not installed\" — the channel from the phone to the host isn't getting through. The reason and fix are below."
+    },
+    {
+      "name": "sb_pipe_down_text",
+      "value": "The server browser is reached at localhost:6080 on the host through the encrypted preview channel (host plugin /preview). This isn't \"not installed\" — the channel isn't getting through. The reason and fix are below."
+    },
+    {
+      "name": "hw_step_host_web",
+      "value": "Asking the computer for the DSH web UI address (/host-web)…"
+    },
+    {
+      "name": "hw_host_web_timeout",
+      "value": "No reply to /host-web from the computer within 15 s: it may be offline, or the current route is slow / down."
+    },
+    {
+      "name": "hw_no_reply",
+      "value": "The computer didn't reply"
+    },
+    {
+      "name": "hw_cant_open",
+      "value": "Can't open the DSH web UI"
+    },
+    {
+      "name": "hw_reason_no_port",
+      "value": "The host has no web port open"
+    },
+    {
+      "name": "hw_reason_no_token",
+      "value": "The host did not provide a web login token (old host, or web auth not enabled)"
+    },
+    {
+      "name": "hw_step_port",
+      "value": "Web UI is on computer port {0}"
+    },
+    {
+      "name": "hw_step_probe",
+      "value": "Opening the encrypted preview channel → localhost:{0} (web UI)…"
+    },
+    {
+      "name": "hw_probe_timeout",
+      "value": "The preview channel didn't open within 15 s"
+    },
+    {
+      "name": "hw_step_probe_ok",
+      "value": "Preview channel up (probe {0} ms), loading…"
+    },
+    {
+      "name": "hw_blank_step",
+      "value": "Page finished but rendered empty ({0})"
+    },
+    {
+      "name": "hw_blank_warn",
+      "value": "The page opened, but its content didn't render. Common causes: scripts / styles / WebSocket failed through the channel, or the relay route doesn't support the preview upgrade. Try Refresh or copy diagnostics."
+    },
+    {
+      "name": "art_empty_global",
+      "value": "No artifacts in recent chats yet. Delivered mp4 / html / images / docs will show up here; you can also open a chat and use \"Session artifacts\" from its menu."
+    },
+    {
+      "name": "about_desc",
+      "value": "Native HarmonyOS client for DeepSeek Harness ({0}), dsh-mobile-plugin protocol v2 (end-to-end encrypted envelopes). Updates ship via Huawei AppGallery. AI-generated content is labelled."
+    },
+    {
+      "name": "about_android_app",
+      "value": "DSH Mobile for Android"
+    },
+    {
+      "name": "about_install_cmds",
+      "value": "Install commands (channels plugin / server companion)"
+    },
+    {
+      "name": "br_preview_not_paired",
+      "value": "Opening a localhost port on the computer needs a paired computer first."
     }
   ]
 }

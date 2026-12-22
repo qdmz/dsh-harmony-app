@@ -95,7 +95,9 @@ struct PairPage {
       });
       await client.getStatus();
       promptAction.showToast({ message: T('paired') });
-      router.replaceUrl({ url: 'pages/SessionListPage' });
+      // 配对完成默认进「概览」（1.1.0，对齐安卓）；清栈，避免返回又回到配对页 / 旧宿主页面
+      router.clear();
+      router.replaceUrl({ url: 'pages/HomePage' });
     } catch (e) {
       if (e instanceof ApiError) {
         this.statusText = e.userText();

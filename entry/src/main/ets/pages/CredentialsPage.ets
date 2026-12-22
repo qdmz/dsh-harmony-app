@@ -461,8 +461,8 @@ struct CredentialsPage {
         }
       } else if (this.phase === 'connecting') {
         InfoBanner({ text: T('connecting_to_the_extension_through'), tone: 'info' })
-      } else {
-        InfoBanner({ text: T('the_server_has_no_extension'), tone: 'warn' })
+      } else if (this.phase === 'not-installed') {
+        InfoBanner({ text: T('the_server_has_no_extension'), tone: 'info' })
       }
       if (this.rows().length === 0 && this.serverOnly().length === 0) {
         EmptyState({ glyph: '⚿', title: T('no_credentials_yet'), text: T('tap_add_at_the_top_right_and_choose_2') })
@@ -485,7 +485,7 @@ struct CredentialsPage {
             }
           })
         }
-        .height(900)
+        .height(640)
       }
     }
     .width('100%')

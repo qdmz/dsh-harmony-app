@@ -1,5 +1,5 @@
 /**
- * 启动分发页：本机存有当前宿主会话（已配对至少一台，含旧版单宿主迁移）→ 会话列表；没有 → 配对页。
+ * 启动分发页：本机存有当前宿主会话（已配对至少一台，含旧版单宿主迁移）→ 概览（1.1.0 起，对齐安卓）；没有 → 配对页。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
@@ -16,7 +16,7 @@ struct Index {
     const ctx = getContext(this) as common.UIAbilityContext;
     const session: HostSession | null = await loadHostSession(ctx);
     if (session && session.credential) {
-      router.replaceUrl({ url: 'pages/SessionListPage' });
+      router.replaceUrl({ url: 'pages/HomePage' });
     } else {
       router.replaceUrl({ url: 'pages/PairPage' });
     }

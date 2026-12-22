@@ -21,7 +21,7 @@ import { listHostSessions, setCurrentHost } from '../common/Store';
 import { FontSize, Radius, Space } from '../common/Design';
 import { CmdBox, InfoBanner, PageHeader, SectionTitle, StatusChip } from '../components/Ui';
 import { T, TF } from '../common/I18n';
-import { NAV_DRAWER_WIDTH, NAV_WIDE_BREAKPOINT, NavDrawerOverlay } from '../components/NavDrawer';
+import { NAV_DRAWER_WIDTH, NAV_WIDE_BREAKPOINT, NavDrawerOverlay, consumeNavRelay } from '../components/NavDrawer';
 
 interface LinkItem {
   glyph: string;
@@ -137,6 +137,11 @@ struct HomePage {
   }
 
   onPageShow(): void {
+    // 抽屉从深层页切页时先回到概览，由这里接力打开目标（见 NavDrawer.navigateTop）
+    if (consumeNavRelay()) {
+      this.shown = true;
+      return;
+    }
     // 从子页回来时当前宿主可能已切换（设备页 / 设置页）：重读并刷新。
     if (this.shown) {
       void this.load();

@@ -367,7 +367,7 @@ struct SettingsPage {
     await saveLanguage(this.ctx(), lang);
     try {
       router.clear();
-      await router.replaceUrl({ url: 'pages/SessionListPage' });
+      await router.replaceUrl({ url: 'pages/HomePage' });
       await router.pushUrl({ url: 'pages/SettingsPage' });
     } catch (e) {
       promptAction.showToast({ message: T('language_switched_some_pages_update') });

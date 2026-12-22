@@ -1,5 +1,7 @@
 /**
- * 关于（1.0.6，对齐安卓 1.0.9）：版本、项目地址（Star）、消息通道插件、服务器扩展包说明与安装命令、协议与设计声明。
+ * 关于（1.0.6，对齐安卓 1.0.9；1.1.0 对齐安卓 1.1.x 设置页「关于」组）：名称与版本（versionName + versionCode，
+ * 与桌面图标名一致）、说明（含 AI 生成标识）、项目地址（Star）、扩展包说明、渠道插件、安卓版、纯 DSH 与扩展包差异、
+ * 检查更新；安装命令折叠。
  * 外链点按交给系统浏览器打开（打不开时复制链接）。
  *
  * 检查更新（1.0.9）：鸿蒙走华为应用市场，不接安卓的 GitHub Release 口径。
@@ -13,7 +15,7 @@ import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
 import Want from '@ohos.app.ability.Want';
 import { updateManager } from '@kit.AppGalleryKit';
-import { APP_VERSION } from '../common/ApiClient';
+import { APP_VERSION, APP_VERSION_CODE } from '../common/ApiClient';
 import { COMPANION_DOCS, COMPANION_INSTALL_ALL } from '../common/Companion';
 import { MC_INSTALL_COMMAND, MC_REPO_URL } from '../common/MobileChannels';
 import { FontSize, Radius, Space } from '../common/Design';
@@ -23,6 +25,7 @@ import { T, TF } from '../common/I18n';
 import { NavDrawerOverlay } from '../components/NavDrawer';
 
 const PROJECT_URL: string = 'https://github.com/qdmz/dsh-harmony-app';
+const ANDROID_URL: string = 'https://github.com/qdmz/dsh-android-app';
 
 interface LinkItem {
   glyph: string;
@@ -38,6 +41,11 @@ struct AboutPage {
   @State showDrawer: boolean = false;
   @State updBusy: boolean = false;
   @State updStatus: string = '';
+  @State showCmds: boolean = false;
+
+  private versionText(): string {
+    return `${APP_VERSION}（${APP_VERSION_CODE}）`;
+  }
 
   private ctx(): common.UIAbilityContext {
     return getContext(this) as common.UIAbilityContext;
@@ -91,7 +99,10 @@ struct AboutPage {
     const c: LinkItem = {
       glyph: '⚙', title: T('server_extension_dsh_mobile'), sub: COMPANION_DOCS, url: COMPANION_DOCS, highlight: false
     };
-    return [a, b, c];
+    const d: LinkItem = {
+      glyph: '▣', title: T('about_android_app'), sub: ANDROID_URL, url: ANDROID_URL, highlight: false
+    };
+    return [a, c, b, d];
   }
 
   build() {
@@ -110,8 +121,12 @@ struct AboutPage {
             Image($r('app.media.app_icon')).width(72).height(72).borderRadius(18)
             Text(T('dsh_mobile_harmonyos')).fontSize(FontSize.H2).fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary')).margin({ top: Space.M })
-            Text(TF('version_protocol_dsh_mobile_v2_end', APP_VERSION)).fontSize(FontSize.SECTION)
+            Text(TF('version_protocol_dsh_mobile_v2_end', this.versionText())).fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary')).margin({ top: Space.XS })
+            Text(TF('about_desc', this.ctx().abilityInfo.bundleName)).fontSize(FontSize.CAPTION)
+              .fontColor($r('app.color.text_tertiary')).margin({ top: Space.S })
+              .textAlign(TextAlign.Center)
+              .padding({ left: Space.PAGE, right: Space.PAGE })
           }
           .width('100%')
           .padding({ top: Space.XL, bottom: Space.L })
@@ -120,7 +135,7 @@ struct AboutPage {
           Column() {
             Row() {
               Column() {
-                Text(TF('upd_current_version', APP_VERSION)).fontSize(FontSize.ROW)
+                Text(TF('upd_current_version', this.versionText())).fontSize(FontSize.ROW)
                   .fontColor($r('app.color.text_primary'))
                 Text(this.updStatus ? this.updStatus : T('upd_note')).fontSize(FontSize.CAPTION)
                   .fontColor($r('app.color.text_tertiary')).margin({ top: 2 })
@@ -199,10 +214,22 @@ struct AboutPage {
             .fontSize(FontSize.SECTION)
             .fontColor($r('app.color.text_secondary'))
             .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE })
-          SectionTitle({ text: T('install_the_message_channels_plugin') })
-          CmdBox({ cmd: MC_INSTALL_COMMAND })
-          SectionTitle({ text: T('install_server_extension_all_modules') })
-          CmdBox({ cmd: COMPANION_INSTALL_ALL })
+          Row() {
+            Text(T('about_install_cmds')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+            Blank()
+            Text(this.showCmds ? '▴' : '▾').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+          }
+          .width('100%')
+          .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE + Space.XS, top: Space.L, bottom: Space.S })
+          .onClick(() => {
+            this.showCmds = !this.showCmds;
+          })
+          if (this.showCmds) {
+            SectionTitle({ text: T('install_the_message_channels_plugin') })
+            CmdBox({ cmd: MC_INSTALL_COMMAND })
+            SectionTitle({ text: T('install_server_extension_all_modules') })
+            CmdBox({ cmd: COMPANION_INSTALL_ALL })
+          }
 
           SectionTitle({ text: T('notice') })
           Text(T('the_backend_follows_the_mobile_api_2') +

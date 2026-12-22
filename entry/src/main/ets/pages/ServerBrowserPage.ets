@@ -16,17 +16,20 @@ import {
   companionInstallCommand, fetchBrowserStatus, mcpAdded
 } from '../common/Companion';
 import { ApiError } from '../common/Models';
-import { LocalPipeProxy } from '../common/PreviewPipe';
+import { LocalPipeProxy, handshakeHint, isPipeFault } from '../common/PreviewPipe';
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { copyText, openLinkOrCopy } from '../common/Util';
 import { CmdBox, EmptyState, InfoBanner, PageHeader, SectionTitle, StatusChip } from '../components/Ui';
 import { T, TF } from '../common/I18n';
 import { NavDrawerOverlay } from '../components/NavDrawer';
+import { NeutralCard, gateErrorCode } from '../components/CompanionGate';
 
 @Entry
 @Component
 struct ServerBrowserPage {
   @State showDrawer: boolean = false;
+  @State moreInstall: boolean = false;
+  @State showInstall: boolean = false;
   @State stage: string = 'connecting'; // connecting | pipe-failed | not-installed | degraded | ready
   @State step: string = '';
   @State err: string = '';
@@ -182,10 +185,42 @@ struct ServerBrowserPage {
     ];
   }
 
+  /** 折叠开关；which = 'more'（更多安装方式）| 'install'（还没安装？）。直接读 @State，保证刷新。 */
   @Builder
-  installGuide() {
+  moreToggle(which: string) {
+    Row() {
+      Text(which === 'more' ? (this.moreInstall ? T('cg_less_install_options') : T('cg_more_install_options')) :
+        T('not_installed_yet')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+      Blank()
+      Text((which === 'more' ? this.moreInstall : this.showInstall) ? '▴' : '▾')
+        .fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+    }
+    .width('100%')
+    .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE + Space.XS, top: Space.S, bottom: Space.S })
+    .onClick(() => {
+      if (which === 'more') {
+        this.moreInstall = !this.moreInstall;
+      } else {
+        this.showInstall = !this.showInstall;
+      }
+    })
+  }
+
+  /** 安装说明：full=false 时只给主命令，其余折叠（1.1.0）。 */
+  @Builder
+  installGuide(full: boolean) {
     SectionTitle({ text: T('run_on_the_host_server_root') })
     CmdBox({ cmd: browserInstallCommand(false, false) })
+    if (!full) {
+      this.moreToggle('more')
+    }
+    if (full || this.moreInstall) {
+      this.installRest()
+    }
+  }
+
+  @Builder
+  installRest() {
     Text(T('if_jsdelivr_is_unreachable_from')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
       .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
     CmdBox({ cmd: browserInstallCommand(true, false) })
@@ -257,7 +292,7 @@ struct ServerBrowserPage {
                   .margin({ top: Space.XS })
               }, (l: string) => l)
             } else if (this.panel === 'install') {
-              this.installGuide()
+              this.installGuide(true)
             } else {
               this.usage()
             }
@@ -377,19 +412,31 @@ struct ServerBrowserPage {
           Scroll() {
             Column() {
               if (this.stage === 'pipe-failed') {
-                InfoBanner({ text: T('couldn_t_reach_the_host_through_the') + this.err, tone: 'error', actionText: T('retry'), onAction: () => {
-                  void this.connect();
-                } })
-                Text(T('the_server_browser_goes_through_the'))
-                  .fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
-                  .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
-                this.installGuide()
+                if (isPipeFault(gateErrorCode(this.err))) {
+                  NeutralCard({ glyph: '⇄', title: T('cg_pipe_down_title'), text: T('sb_pipe_down_text') })
+                  InfoBanner({ text: this.err, tone: 'warn', actionText: T('retry'), onAction: () => {
+                    void this.connect();
+                  } })
+                  if (handshakeHint(0, gateErrorCode(this.err))) {
+                    Text(handshakeHint(0, gateErrorCode(this.err)))
+                      .fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+                      .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
+                  }
+                } else {
+                  InfoBanner({ text: T('couldn_t_reach_the_host_through_the') + this.err, tone: 'error', actionText: T('retry'), onAction: () => {
+                    void this.connect();
+                  } })
+                }
+                this.moreToggle('install')
+                if (this.showInstall) {
+                  this.installGuide(false)
+                }
               } else if (this.stage === 'not-installed') {
                 EmptyState({
                   glyph: '◉', title: T('server_browser_not_installed'),
                   text: TF('the_server_browser_isn_t_running_on', BROWSER_WEB_PORT)
                 })
-                this.installGuide()
+                this.installGuide(false)
                 Button(T('installed_check_again'))
                   .fontSize(FontSize.ROW)
                   .backgroundColor($r('app.color.accent'))

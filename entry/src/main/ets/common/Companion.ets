@@ -10,7 +10,7 @@
  */
 import { ApiClient } from './ApiClient';
 import { ApiError, HostSettingsInfo } from './Models';
-import { PipeResponse, isPortDownPage, pipeHttp } from './PreviewPipe';
+import { PipeResponse, isPortDownPage, pipeHttp, pipeHttpRetry } from './PreviewPipe';
 import { companionToken, setCompanionToken } from './Vault';
 import { T, TF } from './I18n';
 
@@ -242,7 +242,7 @@ export class CompanionClient {
       headers['Content-Type'] = 'application/json; charset=utf-8';
       payload = JSON.stringify(body !== null ? body : {});
     }
-    const r: PipeResponse = await pipeHttp(this.api, HUB_PORT, method, path, headers, payload, 40000);
+    const r: PipeResponse = await pipeHttpRetry(this.api, HUB_PORT, method, path, headers, payload, 40000);
     if (isPortDownPage(r)) {
       throw new CompanionHttpError(502, null, TF('nothing_is_listening_on_port_on_the', HUB_PORT));
     }
@@ -494,7 +494,7 @@ export function parseBrowserStatus(j: Record<string, Object> | null): BrowserSta
 
 /** 经管道读服务器浏览器状态。管道本身失败抛 ApiError；端口没服务返回 reachable=false。 */
 export async function fetchBrowserStatus(api: ApiClient): Promise<BrowserStatus> {
-  const r: PipeResponse = await pipeHttp(api, BROWSER_WEB_PORT, 'GET', '/api/status', {}, null, 20000);
+  const r: PipeResponse = await pipeHttpRetry(api, BROWSER_WEB_PORT, 'GET', '/api/status', {}, null, 20000);
   if (isPortDownPage(r)) {
     return browserDown(TF('nothing_is_listening_on_port_on_the_2', BROWSER_WEB_PORT));
   }

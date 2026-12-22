@@ -1,5 +1,31 @@
 # Release notes / 版本说明
 
+## 1.1.0（versionCode 1000010，2026-12-22）
+
+**中文**
+
+- **扩展包页面不再满屏报错（根因修复）**：终端、凭据、连接器、服务器浏览器、Agent 管理、拉一个群等页面在 1.0.9 真机上普遍报「preview-eof：宿主没有回完整的 HTTP 响应就关闭了管道」。根因是鸿蒙 `@ohos.net.webSocket` 的 open / message / close / error 事件由系统网络栈各自投递到界面线程，**相互之间不保证顺序**；宿主在端口没服务时「写完 502 页立即关管道」、正常响应也常是「写完即关」，close 先于最后一段数据到达，旧实现见 close 就定案，把随后到的数据丢了（close 先于 open 到达时则误报「管道没有建立就被关闭」）。现在 close / error 只记下，静置 0.7 秒（期间来数据顺延）再定案，收到数据即视为已打开；回环代理同样先排空再关浏览器连接（网页版 / 终端 / 服务器浏览器白屏同源）。
+- **区分「没装」与「通道不通」**：端口没服务（宿主 502 页）→ 中性提示卡「需要服务器扩展包」+ 一条主安装命令，其余安装方式折叠；通道故障按失败码分类（`preview-http-<码>` / `preview-eof` / `preview-network` / `preview-timeout` / `preview-empty` / `preview-incomplete`），黄色说明 + 原因 + 修法（中转 / nginx 需放行 WebSocket 升级等），「还没安装？」折叠。幂等请求遇管道抖动自动重试一次。
+- **网页版 / 浏览器**（对齐安卓 1.0.5）：每步状态（查 /host-web → 试握预览通道 → 开本机代理 → 加载），/host-web 与通道试握各 15 秒超时，失败给错误卡（码、原因、修法、重试、复制诊断）；不再悄悄回落到必然白屏的中转拼址；本机端口与电脑 web 端口同号并尽量同时监听 ::1（Origin 校验）；只对主文档错误报错，子资源错误记入诊断；加载后 3 / 8 秒空白检测与警告条；工具栏常驻「复制诊断」（令牌已脱敏）。内置浏览器输入纯端口号或 localhost / 127.0.0.1 网址时经加密预览通道打开电脑上的端口。
+- **产物文件**：抽屉 / 概览进入不再显示「缺少会话 ID」，改为全局「产物文件」页（聚合最近 12 个会话交付的产物，标注来源会话）；从会话进入仍是该会话产物。
+- **默认首页改为概览**：启动与配对完成后进入「概览」（对齐安卓），配对完成清空页面栈。
+- **抽屉切页不再叠影**：切页改为替换，页面栈始终保持「概览 + 当前顶层页」，旧页（含网页 / 视频等独立渲染层与回环代理）随之销毁；顶层页按返回回到概览；更深层级切页时先回概览再接力打开目标。
+- **图标与关于页对齐安卓**：用安卓启动图标（靛蓝底 + 白色对话气泡「D=」）生成鸿蒙分层图标（AppScope 与 entry 的 `layered_image` 前景 / 背景）与启动页图标 `startIcon`；关于页名称与桌面图标名一致（「DSH 移动端」），版本显示 versionName + versionCode，加 AI 生成标识说明、安卓版链接，安装命令折叠。
+- 未改：`E2ee.ets`、配对与对话协议。无新权限。
+- 验证：沙箱无 hvigor，未本地编译。tscheck / apicheck / membercheck 零新增；harmony-test106 全部用例（含新增 test110 乱序事件 19 项）通过；预览管道拷成 TS 对真实 dsh-mobile-plugin 0.5.197 预览服务 + 真实扩展包 hub 跑通（含模拟乱序投递：旧实现复现真机报错，新实现全部通过）。构建与真机冒烟走实践中心 + 邀请测试。
+
+**English**
+
+- **Companion pages no longer drown in errors (root-cause fix)**: on 1.0.9 devices Terminal, Credentials, Connectors, Server browser, Agent management and Start-a-group showed "preview-eof: host closed the pipe without a complete HTTP response". HarmonyOS `@ohos.net.webSocket` delivers open / message / close / error through separate queued work items with **no ordering guarantee**; the host writes its 502 page (or a Connection: close response) and closes right away, so close often arrives before the last data and the old code settled on close and dropped it (or, with close before open, reported "pipe closed before it was established"). close / error are now recorded and settled after a 0.7 s quiet period (extended by late data), any data counts as open, and the loopback proxy drains before closing the browser socket (same root cause as the web UI / terminal / server browser blank pages).
+- **"Not installed" vs "channel broken"**: a port with no service (host 502 page) shows a neutral card with one main install command, other options collapsed; channel failures are classified (`preview-http-<code>` / `preview-eof` / `preview-network` / `preview-timeout` / `preview-empty` / `preview-incomplete`) with a yellow explanation, cause and fix (relay / nginx must pass WebSocket upgrades, etc.) and a collapsed "Not installed yet?". Idempotent requests retry once on pipe hiccups.
+- **Web UI / browser** (Android 1.0.5 parity): step-by-step status (/host-web → probe the preview channel → local proxy → load), 15 s timeouts for /host-web and the probe, an error card with code, cause, fix, retry and copy-diagnostics; no silent fallback to the relay URL that always rendered blank; local port equals the computer's web port and also listens on ::1 when possible (Origin check); only main-document errors fail the page, sub-resource errors go to diagnostics; blank-page check at 3 / 8 s with a warning; always-on "Copy diagnostics" (token redacted). The built-in browser opens a bare port or localhost / 127.0.0.1 URL on the computer through the encrypted preview channel.
+- **Artifacts**: opening from the drawer / Overview shows a global Artifacts page (recent 12 chats, source chat labelled) instead of "missing session ID"; from a chat it still shows that chat's artifacts.
+- **Overview is the default home** after launch and pairing (Android parity); pairing clears the page stack.
+- **No more ghosting when switching pages from the drawer**: switching replaces the page, the stack stays "Overview + current top-level page" so the old page (with its web/video surfaces and loopback proxies) is destroyed; Back on a top-level page returns to Overview; deeper stacks return to Overview first and then open the target.
+- **Icon and About aligned with Android**: HarmonyOS layered icon (AppScope and entry `layered_image` foreground/background) and `startIcon` generated from the Android launcher icon (indigo with a white "D=" chat bubble); About shows the same name as the launcher ("DSH Mobile"), versionName + versionCode, the AI-generated label note and an Android link; install commands collapsed.
+- Unchanged: `E2ee.ets`, pairing and chat protocol. No new permissions.
+- Verified: no hvigor in the sandbox, not compiled locally. tscheck / apicheck / membercheck show no new findings; all harmony-test106 suites pass (new test110: 19 out-of-order event cases); the preview pipe compiled to TS ran against the real dsh-mobile-plugin 0.5.197 preview service and a real companion hub, including simulated out-of-order delivery (the old code reproduces the device error, the new code passes). Build and device smoke test via DevStation + invite testing.
+
 ## 1.0.9（versionCode 1000009，2026-12-21）
 
 **中文**

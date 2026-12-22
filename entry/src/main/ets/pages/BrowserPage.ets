@@ -6,11 +6,13 @@
  * 电脑网页版快捷入口（跳 HostWebPage 现取一次性令牌，不在本页复制令牌逻辑）、
  * 系统浏览器打开（openLink）。
  *
- * 与安卓版的差异（如实写明，不假装等价）：本页一律手机直连。安卓版的
- * 「经 DSH 宿主 HTTP 代理」公网线路（WebView ProxyOverride）与「输入电脑
- * 端口/localhost 经加密预览通道打开」在本页没有；鸿蒙侧电脑网页请走
- * HostWebPage（网页版/输网址，经预览管道），宿主 Chromium 走服务器浏览器页。
- * 安卓版的桌面 UA 切换、空白页/资源失败诊断、复制诊断信息也未移植。
+ * 1.1.0：对齐安卓 BrowserUrl.classify 的一部分——地址栏输入纯数字（端口）或 localhost / 127.0.0.1 的网址时，
+ * 经加密预览管道打开电脑上的这个端口（先试握 15 秒，失败给原因与修法，不再白屏）；本机端口尽量与电脑端口同号，
+ * dev server 生成的绝对地址才能闭环。只对主文档错误报错（子资源失败不当整页失败）。
+ *
+ * 与安卓版的差异（如实写明，不假装等价）：私网地址仍是手机直连；安卓版的「经 DSH 宿主 HTTP 代理」公网线路
+ * （WebView ProxyOverride）没有；DSH 网页版请走 HostWebPage（网页版，经预览管道），宿主 Chromium 走服务器浏览器页。
+ * 安卓版的桌面 UA 切换未移植。
  */
 import router from '@ohos.router';
 import common from '@ohos.app.ability.common';
@@ -21,6 +23,10 @@ import { FontSize, Radius, Size, Space } from '../common/Design';
 import { PageHeader } from '../components/Ui';
 import { T, TF } from '../common/I18n';
 import { NavDrawerOverlay } from '../components/NavDrawer';
+import { ApiClient } from '../common/ApiClient';
+import { openClient } from '../common/ClientFactory';
+import { ApiError } from '../common/Models';
+import { HANDSHAKE_MS, LocalPipeProxy, handshakeHint, probePipe } from '../common/PreviewPipe';
 
 interface BrowserParams {
   url?: string;
@@ -56,6 +62,82 @@ struct BrowserPage {
   private controller: webview.WebviewController = new webview.WebviewController();
   private attached: boolean = false;
   private pendingUrl: string = '';
+  /** 1.1.0：localhost:<端口> 经加密预览管道。 */
+  private client: ApiClient | null = null;
+  private preview: LocalPipeProxy | null = null;
+
+  aboutToDisappear(): void {
+    const p: LocalPipeProxy | null = this.preview;
+    this.preview = null;
+    if (p) {
+      void p.stop();
+    }
+  }
+
+  /** localhost / 127.0.0.1 的网址 → 端口；不是返回 0。 */
+  private previewPort(url: string): number {
+    const m: RegExpMatchArray | null = url.match(new RegExp('^http://(localhost|127\\.0\\.0\\.1)(:(\\d{1,5}))?(/|$|\\?|#)'));
+    if (!m) {
+      return 0;
+    }
+    const port: number = m[3] ? Number(m[3]) : 80;
+    return port > 0 && port <= 65535 ? port : 0;
+  }
+
+  /** 经预览管道打开电脑上的 localhost:<port>：试握 → 开本机代理（尽量同号）→ 加载。 */
+  private async openPreview(url: string, port: number): Promise<void> {
+    if (this.preview && this.preview.localPort === port && this.preview.targetPort !== port) {
+      // 地址栏里是本机代理自己的地址（同号端口被占用时的回落端口）：直接加载
+      this.controller.loadUrl(url);
+      return;
+    }
+    if (!this.client) {
+      this.client = await openClient(this.ctx());
+    }
+    if (!this.client) {
+      this.errorText = T('br_preview_not_paired');
+      this.loading = false;
+      return;
+    }
+    const client: ApiClient = this.client;
+    this.errorText = '';
+    this.loading = true;
+    try {
+      if (!this.preview || this.preview.targetPort !== port) {
+        const err: ApiError | null = await probePipe(client, port, false, HANDSHAKE_MS);
+        if (err) {
+          const hint: string = handshakeHint(err.httpStatus, err.code);
+          this.errorText = T('pp_page_title') + '：' + err.message + (hint ? '\n' + hint : '');
+          this.loading = false;
+          return;
+        }
+        if (this.preview) {
+          await this.preview.stop();
+          this.preview = null;
+        }
+        let p: LocalPipeProxy = new LocalPipeProxy(client, port, false, port);
+        try {
+          await p.start();
+        } catch (e) {
+          // 同号端口被占用：退到任意端口（绝对地址可能不闭环）
+          p = new LocalPipeProxy(client, port, false);
+          await p.start();
+        }
+        this.preview = p;
+      }
+      const local: LocalPipeProxy = this.preview as LocalPipeProxy;
+      const rest: string = url.replace(new RegExp('^http://[^/?#]+'), '');
+      const target: string = `http://localhost:${local.localPort}${rest ? rest : '/'}`;
+      if (this.attached) {
+        this.controller.loadUrl(target);
+      } else {
+        this.pendingUrl = target;
+      }
+    } catch (e) {
+      this.errorText = e instanceof ApiError ? (e as ApiError).userText() : (e as Error).message;
+      this.loading = false;
+    }
+  }
 
   private ctx(): common.UIAbilityContext {
     return getContext(this) as common.UIAbilityContext;
@@ -116,6 +198,9 @@ struct BrowserPage {
     if (text.startsWith('http://') || text.startsWith('https://')) {
       return text;
     }
+    if (new RegExp('^\\d{1,5}$').test(text)) {
+      return `http://localhost:${text}/`;
+    }
     const host: string = text.split('/')[0].split(':')[0].toLowerCase();
     const local: boolean = host === 'localhost' || host.startsWith('127.') || host.startsWith('192.168.') ||
       host.startsWith('10.') || host.endsWith('.local');
@@ -142,6 +227,11 @@ struct BrowserPage {
     this.loading = true;
     this.progress = 0;
     this.refreshNavState();
+    const port: number = this.previewPort(url);
+    if (port > 0) {
+      void this.openPreview(url, port);
+      return;
+    }
     if (this.attached) {
       this.controller.loadUrl(url);
     } else {
@@ -574,10 +664,14 @@ struct BrowserPage {
             }
             this.refreshNavState();
           })
-          .onErrorReceive(() => {
+          .onErrorReceive((event: OnErrorReceiveEvent) => {
+            if (event && event.request && !event.request.isMainFrame()) {
+              return; // 子资源失败不当整页失败
+            }
             this.loading = false;
             this.progress = 0;
-            this.errorText = T('the_page_failed_to_open_check_the');
+            this.errorText = T('the_page_failed_to_open_check_the') +
+              (event && event.error ? ` (${event.error.getErrorInfo()})` : '');
             this.refreshNavState();
           })
 

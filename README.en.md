@@ -2,10 +2,21 @@
 
 Control the DSH (DeepSeek Harness) running on your computer or server from a HarmonyOS phone. Pair by scanning or pasting an invite: direct on the LAN, through a relay otherwise — the relay only ever sees end-to-end encrypted ciphertext.
 
-- Version: **1.0.9** (versionCode 1000009, 2026-12-21, source on main, brought to Android parity, to be built in Huawei DevStation and submitted to invite testing; 1.0.8 invite testing passed). Bundle `com.qdmz.dshclient`
+- Version: **1.1.0** (versionCode 1000010, 2026-12-22, source on main, to be built in Huawei DevStation and submitted to invite testing; 1.0.8 invite testing passed). Bundle `com.qdmz.dshclient`
 - Platform: HarmonyOS 6.1.0 (API 23), ArkTS + ArkUI
 - 中文说明：[README.md](README.md) · Release notes: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - Like it? Star it on GitHub ⭐ https://github.com/qdmz/dsh-harmony-app
+
+## What's new in 1.1.0 (2026-12-22, companion / web UI fixes and UX)
+
+- **Companion pages no longer drown in errors (root-cause fix)**: on 1.0.9 devices Terminal, Credentials, Connectors, Server browser, Agent management and Start-a-group showed "preview-eof: host closed the pipe without a complete HTTP response". HarmonyOS `@ohos.net.webSocket` delivers open / message / close / error through separate queued work items with **no ordering guarantee**; the host writes its 502 page (or a Connection: close response) and closes right away, so close often arrives before the last data and the old code settled on close and dropped it (or, with close before open, reported "pipe closed before it was established"). close / error are now recorded and settled after a 0.7 s quiet period (extended by late data), any data counts as open, and the loopback proxy drains before closing the browser socket (same root cause as the web UI / terminal / server browser blank pages).
+- **"Not installed" vs "channel broken"**: a port with no service (host 502 page) shows a neutral card with one main install command, other options collapsed; channel failures are classified (`preview-http-<code>` / `preview-eof` / `preview-network` / `preview-timeout` / `preview-empty` / `preview-incomplete`) with a yellow explanation, cause and fix (relay / nginx must pass WebSocket upgrades, etc.) and a collapsed "Not installed yet?". Idempotent requests retry once on pipe hiccups.
+- **Web UI / browser** (Android 1.0.5 parity): step-by-step status (/host-web → probe the preview channel → local proxy → load), 15 s timeouts for /host-web and the probe, an error card with code, cause, fix, retry and copy-diagnostics; no silent fallback to the relay URL that always rendered blank; local port equals the computer's web port and also listens on ::1 when possible (Origin check); only main-document errors fail the page, sub-resource errors go to diagnostics; blank-page check at 3 / 8 s with a warning; always-on "Copy diagnostics" (token redacted). The built-in browser opens a bare port or localhost / 127.0.0.1 URL on the computer through the encrypted preview channel.
+- **Artifacts**: opening from the drawer / Overview shows a global Artifacts page (recent 12 chats, source chat labelled) instead of "missing session ID"; from a chat it still shows that chat's artifacts.
+- **Overview is the default home** after launch and pairing (Android parity); pairing clears the page stack.
+- **No more ghosting when switching pages from the drawer**: switching replaces the page, the stack stays "Overview + current top-level page" so the old page (with its web/video surfaces and loopback proxies) is destroyed; Back on a top-level page returns to Overview; deeper stacks return to Overview first and then open the target.
+- **Icon and About aligned with Android**: HarmonyOS layered icon (AppScope and entry `layered_image` foreground/background) and `startIcon` generated from the Android launcher icon (indigo with a white "D=" chat bubble); About shows the same name as the launcher ("DSH Mobile"), versionName + versionCode, the AI-generated label note and an Android link; install commands collapsed.
+- Unchanged: `E2ee.ets`, pairing and chat protocol. No new permissions.
 
 ## What's new in 1.0.9 (2026-12-21, UI and features brought to Android parity)
 
