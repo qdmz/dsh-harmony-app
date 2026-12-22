@@ -10,7 +10,7 @@
  */
 import { ApiClient } from './ApiClient';
 import { ApiError, HostSettingsInfo } from './Models';
-import { PipeResponse, isPortDownPage, pipeHttp, pipeHttpRetry } from './PreviewPipe';
+import { PipeResponse, SilentVerdict, diagnoseSilentClose, isPortDownPage, pipeHttp, pipeHttpRetry } from './PreviewPipe';
 import { companionToken, setCompanionToken } from './Vault';
 import { T, TF } from './I18n';
 
@@ -392,8 +392,27 @@ export async function connectCompanion(api: ApiClient, instanceId: string, devic
   } catch (e) {
     const err: Error = e as Error;
     const text: string = e instanceof ApiError ? `${(e as ApiError).code}: ${err.message}` : err.message;
+    if (e instanceof ApiError && (e as ApiError).code === 'preview-empty') {
+      // 零字节关闭：先对照判断是不是「没装 / 没运行」，再考虑线路（1.1.1）
+      return conn('failed', null, null, silentErrorText(await diagnoseSilentClose(api), text));
+    }
     return conn('failed', null, null, text);
   }
+}
+
+/** 零字节关闭的判定码：可能未安装或未运行 / 有进程但不回应。 */
+export const SILENT_ABSENT_CODE: string = 'companion-silent';
+export const SILENT_NOANSWER_CODE: string = 'companion-noanswer';
+
+/** 按对照判定改写错误文字（保留原始错误供复制诊断）。pipe 时原样返回。 */
+export function silentErrorText(verdict: SilentVerdict, original: string): string {
+  if (verdict === 'absent') {
+    return `${SILENT_ABSENT_CODE}: ${original}`;
+  }
+  if (verdict === 'noanswer') {
+    return `${SILENT_NOANSWER_CODE}: ${original}`;
+  }
+  return original;
 }
 
 /* ── MCP 一键加到 DSH（写 mcp-manager servers.<name>，即时生效） ── */

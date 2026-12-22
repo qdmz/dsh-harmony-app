@@ -13,10 +13,10 @@ import { ApiClient } from '../common/ApiClient';
 import { openClient } from '../common/ClientFactory';
 import {
   BROWSER_DOCS, BROWSER_WEB_PORT, BrowserStatus, addMcpToDsh, browserInstallCommand, browserMcpUrl,
-  companionInstallCommand, fetchBrowserStatus, mcpAdded
+  SILENT_ABSENT_CODE, SILENT_NOANSWER_CODE, companionInstallCommand, fetchBrowserStatus, mcpAdded, silentErrorText
 } from '../common/Companion';
 import { ApiError } from '../common/Models';
-import { LocalPipeProxy, handshakeHint, isPipeFault } from '../common/PreviewPipe';
+import { LocalPipeProxy, diagnoseSilentClose, handshakeHint, isPipeFault } from '../common/PreviewPipe';
 import { FontSize, MONO_FONT, Radius, Space } from '../common/Design';
 import { copyText, openLinkOrCopy } from '../common/Util';
 import { CmdBox, EmptyState, InfoBanner, PageHeader, SectionTitle, StatusChip } from '../components/Ui';
@@ -87,6 +87,11 @@ struct ServerBrowserPage {
       }
     } catch (e) {
       this.err = e instanceof ApiError ? `${(e as ApiError).code}: ${(e as Error).message}` : (e as Error).message;
+      if (e instanceof ApiError && (e as ApiError).code === 'preview-empty') {
+        // 零字节关闭：先对照判断是不是「没装 / 没运行」（1.1.1）
+        this.step = T('sb_checking_installed');
+        this.err = silentErrorText(await diagnoseSilentClose(this.api), this.err);
+      }
       this.stage = 'pipe-failed';
     }
   }
@@ -154,6 +159,9 @@ struct ServerBrowserPage {
     }
     if (this.stage === 'degraded') {
       return T('some_services_not_running');
+    }
+    if (this.stage === 'pipe-failed' && gateErrorCode(this.err) === SILENT_ABSENT_CODE) {
+      return T('not_installed');
     }
     if (this.stage === 'pipe-failed') {
       return T('channel_not_established');
@@ -411,7 +419,43 @@ struct ServerBrowserPage {
         } else {
           Scroll() {
             Column() {
-              if (this.stage === 'pipe-failed') {
+              if (this.stage === 'pipe-failed' && gateErrorCode(this.err) === SILENT_ABSENT_CODE) {
+                EmptyState({
+                  glyph: '◉', title: T('sb_silent_title'),
+                  text: TF('sb_silent_text', BROWSER_WEB_PORT)
+                })
+                SectionTitle({ text: T('run_on_the_host_server_root') })
+                CmdBox({ cmd: companionInstallCommand(['browser'], false, true) })
+                Button(T('installed_check_again'))
+                  .fontSize(FontSize.ROW)
+                  .backgroundColor($r('app.color.accent'))
+                  .fontColor($r('app.color.text_on_accent'))
+                  .margin({ top: Space.M })
+                  .onClick(() => {
+                    void this.connect();
+                  })
+                Text(T('sb_silent_installed')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+                  .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.L }).width('100%')
+                CmdBox({ cmd: 'systemctl status dsh-browser.target' })
+                Text(T('cg_silent_relay')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+                  .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.S }).width('100%')
+                this.moreToggle('more')
+                if (this.moreInstall) {
+                  this.installRest()
+                }
+              } else if (this.stage === 'pipe-failed' && gateErrorCode(this.err) === SILENT_NOANSWER_CODE) {
+                NeutralCard({ glyph: '!', title: T('sb_noanswer_title'), text: TF('cg_noanswer_text', BROWSER_WEB_PORT) })
+                CmdBox({ cmd: 'systemctl status dsh-browser.target' })
+                CmdBox({ cmd: 'sudo dsh-browser restart' })
+                Button(T('retry'))
+                  .fontSize(FontSize.ROW)
+                  .backgroundColor($r('app.color.accent'))
+                  .fontColor($r('app.color.text_on_accent'))
+                  .margin({ top: Space.M })
+                  .onClick(() => {
+                    void this.connect();
+                  })
+              } else if (this.stage === 'pipe-failed') {
                 if (isPipeFault(gateErrorCode(this.err))) {
                   NeutralCard({ glyph: '⇄', title: T('cg_pipe_down_title'), text: T('sb_pipe_down_text') })
                   InfoBanner({ text: this.err, tone: 'warn', actionText: T('retry'), onAction: () => {

@@ -25,6 +25,7 @@ import { applyThemeMode, saveLanguage, SETTING_THEME } from '../common/Theme';
 import { LANG_EN, LANG_SYSTEM, LANG_ZH, SETTING_LANG, T, TF } from '../common/I18n';
 import { candidatesOf, pairWithInvite } from '../common/Pairing';
 import { copyText } from '../common/Util';
+import { SyncHost, SyncPrefs, buildDeviceSync, parseDeviceSync, syncHostLabels } from '../common/DeviceSync';
 import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 /** 本机设备显示名（与 PairPage 同口径，配对时报给宿主，不是界面文案）。 */
@@ -33,6 +34,11 @@ const DEVICE_DISPLAY_NAME: string = 'HarmonyOS 手机';
 /** 同步券组装出的配对邀请：比面板邀请多带 ticketId，宿主靠它从一次性券表取票据。 */
 interface SyncTicketInvite extends PairInvite {
   ticketId: string;
+}
+
+/** 配对页扫到换机同步码时带过来的预填文本（1.1.1）。 */
+interface DeviceSyncParams {
+  importText?: string;
 }
 
 function strOf(v: Object | undefined): string {
@@ -63,6 +69,10 @@ struct DeviceSyncPage {
   @State exportQr: image.PixelMap | null = null;
   @State ticketQr: image.PixelMap | null = null;
   @State qrFailed: boolean = false;
+  /** 本机已配对宿主（未配对的新手机也能进本页导入偏好，1.1.1）。 */
+  @State paired: boolean = false;
+  /** 从配对页扫码跳来、已预填导入文本。 */
+  @State prefilled: boolean = false;
   private client: ApiClient | null = null;
   private hostName: string = '';
   private instanceId: string = '';
@@ -73,17 +83,27 @@ struct DeviceSyncPage {
 
   async aboutToAppear(): Promise<void> {
     const ctx = this.ctx();
-    const session: HostSession | null = await loadHostSession(ctx);
-    if (!session) {
-      router.replaceUrl({ url: 'pages/PairPage' });
-      return;
+    let params: DeviceSyncParams | null = null;
+    try {
+      params = router.getParams() as DeviceSyncParams;
+    } catch (e) {
+      params = null;
     }
-    this.hostName = session.hostName;
-    this.instanceId = session.instanceId;
-    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, DEVICE_DISPLAY_NAME);
-    this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
-      void saveHostSession(ctx, s);
-    });
+    if (params && typeof params.importText === 'string' && params.importText) {
+      this.importText = params.importText;
+      this.prefilled = true;
+    }
+    // 1.1.1：未配对的新手机也留在本页（原来直接跳配对页，新机只能用配对扫码器扫同步码 →「不是配对二维码」）
+    const session: HostSession | null = await loadHostSession(ctx);
+    if (session) {
+      this.paired = true;
+      this.hostName = session.hostName;
+      this.instanceId = session.instanceId;
+      const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, DEVICE_DISPLAY_NAME);
+      this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
+        void saveHostSession(ctx, s);
+      });
+    }
     await this.buildExport();
   }
 
@@ -123,29 +143,13 @@ struct DeviceSyncPage {
     const notify: string = await getSetting(ctx, 'notify', '1');
     const lang: string = await getSetting(ctx, SETTING_LANG, LANG_SYSTEM);
     const favs = await loadFavorites(ctx);
-    // 安卓版形状（prefs 嵌套 + hosts 数组）为主，扁平字段保留给鸿蒙旧版导入。
-    const prefs: Record<string, Object> = {
-      'theme': theme,
-      'notify': notify === '1',
-      'lang': lang
-    };
-    const hostRow: Record<string, Object> = {
-      'name': this.hostName,
-      'instanceId': this.instanceId
-    };
-    const payload: Record<string, Object> = {
-      'type': 'dsh-device-sync',
-      'v': 1,
-      'version': 1,
-      'prefs': prefs,
-      'hosts': [hostRow],
-      'favorites': favs.length,
-      'theme': theme,
-      'notify': notify,
-      'hostName': this.hostName,
-      'instanceId': this.instanceId,
-      'favoritesCount': favs.length
-    };
+    // v2：只保留 prefs + hosts + favorites（去掉 1.1.0 与 prefs 重复的顶层字段；导入仍兼容旧格式）
+    const hosts: SyncHost[] = [];
+    if (this.instanceId) {
+      const h: SyncHost = { name: this.hostName, instanceId: this.instanceId };
+      hosts.push(h);
+    }
+    const payload: Record<string, Object> = buildDeviceSync(theme, notify === '1', lang, hosts, favs.length);
     this.exportText = JSON.stringify(payload);
     const qr: image.PixelMap | null = await this.makeQr(this.exportText);
     const old: image.PixelMap | null = this.exportQr;
@@ -159,47 +163,30 @@ struct DeviceSyncPage {
   /** 导入偏好（安卓嵌套 prefs 与鸿蒙扁平两种形状都认）。 */
   async applyImport(o: Record<string, Object>): Promise<void> {
     const ctx = this.ctx();
-    const prefs: Record<string, Object> =
-      (o['prefs'] && typeof o['prefs'] === 'object') ? o['prefs'] as Record<string, Object> : {};
-    const theme: string = strOf(prefs['theme']) ? strOf(prefs['theme']) : strOf(o['theme']);
-    if (theme === 'system' || theme === 'light' || theme === 'dark') {
-      await putSetting(ctx, SETTING_THEME, theme);
-      applyThemeMode(ctx, theme);
+    const p: SyncPrefs = parseDeviceSync(o);
+    if (p.theme) {
+      await putSetting(ctx, SETTING_THEME, p.theme);
+      applyThemeMode(ctx, p.theme);
     }
-    const notifyRaw: Object | undefined = prefs['notify'] !== undefined ? prefs['notify'] : o['notify'];
-    if (typeof notifyRaw === 'boolean') {
-      await putSetting(ctx, 'notify', notifyRaw ? '1' : '0');
-    } else if (typeof notifyRaw === 'string' && (notifyRaw === '1' || notifyRaw === '0')) {
-      await putSetting(ctx, 'notify', notifyRaw);
+    if (p.notify) {
+      await putSetting(ctx, 'notify', p.notify);
     }
-    const langRaw: string = strOf(prefs['lang']);
     let lang: string = '';
-    if (langRaw === LANG_ZH || langRaw.startsWith('zh')) {
+    if (p.lang === LANG_ZH || p.lang.startsWith('zh')) {
       lang = LANG_ZH;
-    } else if (langRaw === LANG_EN || langRaw.startsWith('en')) {
+    } else if (p.lang === LANG_EN || p.lang.startsWith('en')) {
       lang = LANG_EN;
-    } else if (langRaw === LANG_SYSTEM) {
+    } else if (p.lang === LANG_SYSTEM) {
       lang = LANG_SYSTEM;
     }
     if (lang) {
       await saveLanguage(ctx, lang);
     }
-    const names: string[] = [];
-    if (Array.isArray(o['hosts'])) {
-      for (const h of o['hosts'] as Object[]) {
-        const row: Record<string, Object> = h as Record<string, Object>;
-        const name: string = strOf(row['name']) ? strOf(row['name']) : strOf(row['instanceId']).substring(0, 12);
-        if (name) {
-          names.push(name);
-        }
-      }
-    }
-    if (names.length === 0 && strOf(o['hostName'])) {
-      names.push(strOf(o['hostName']));
-    }
+    const names: string[] = syncHostLabels(p);
     promptAction.showToast({
       message: names.length > 0 ? TF('dsync_imported_hosts', names.join('、')) : T('dsync_imported')
     });
+    this.prefilled = false;
     await this.buildExport();
   }
 
@@ -305,7 +292,11 @@ struct DeviceSyncPage {
   }
 
   async claimTicket(): Promise<void> {
-    if (!this.client || this.busy) {
+    if (!this.client) {
+      promptAction.showToast({ message: T('dsync_ticket_need_pair') });
+      return;
+    }
+    if (this.busy) {
       return;
     }
     this.busy = true;
@@ -360,6 +351,14 @@ struct DeviceSyncPage {
 
       Scroll() {
         Column() {
+          Text(T('dsync_how')).fontSize(FontSize.SECTION).fontColor($r('app.color.text_secondary'))
+            .width('100%').padding(Space.M).margin({ bottom: Space.M })
+            .backgroundColor($r('app.color.accent_surface')).borderRadius(Radius.GROUP)
+          if (this.prefilled) {
+            Text(T('dsync_prefilled')).fontSize(FontSize.SECTION).fontColor($r('app.color.accent'))
+              .width('100%').padding(Space.M).margin({ bottom: Space.M })
+              .backgroundColor($r('app.color.accent_surface')).borderRadius(Radius.GROUP)
+          }
           Text(T('dsync_export_title')).fontSize(FontSize.TITLE).fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary')).width('100%')
           Text(T('dsync_export_hint'))

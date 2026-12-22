@@ -23,6 +23,7 @@ import { scanBarcode, scanCore } from '@kit.ScanKit';
 import { ApiClient } from '../common/ApiClient';
 import { ApiError, DeviceIdentity, HostSession, PairInvite } from '../common/Models';
 import { candidatesOf, pairWithInvite, parseInvite, parseSyncTicket } from '../common/Pairing';
+import { isDeviceSyncText } from '../common/DeviceSync';
 import { listHostSessions, loadOrCreateDeviceIdentity, saveHostSession } from '../common/Store';
 import { runE2eeSelfTest, SelfTestStep } from '../common/E2eeSelfTest';
 import { T, TF } from '../common/I18n';
@@ -74,6 +75,12 @@ struct PairPage {
 
   async doPair(raw: string): Promise<void> {
     if (this.busy) {
+      return;
+    }
+    // 1.1.1：扫到的是旧手机导出的换机同步码 → 不报「不是配对二维码」，转到换机同步并预填
+    if (isDeviceSyncText(raw)) {
+      this.statusText = T('pair_got_device_sync');
+      router.pushUrl({ url: 'pages/DeviceSyncPage', params: { 'importText': raw.trim() } });
       return;
     }
     this.busy = true;

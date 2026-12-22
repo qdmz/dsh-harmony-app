@@ -301,7 +301,8 @@ struct WelcomeGuidePage {
         Row().height(Space.S)
         CmdBox({ cmd: guidePairCommand('web') })
         this.card([
-          new GuideItem('3', T('wg_pair_s3'), T('wg_pair_s3_d'))
+          new GuideItem('3', T('wg_pair_s3'), T('wg_pair_s3_d')),
+          new GuideItem('⧉', T('wg_pair_multi'), T('wg_pair_multi_d'))
         ])
         SectionTitle({ text: T('wg_lan_relay') })
         this.card([

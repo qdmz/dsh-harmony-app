@@ -6386,7 +6386,7 @@
     },
     {
       "name": "dsync_export_hint",
-      "value": "Theme, notifications, language, host name and favorites count. Scan the QR code on the new phone, or copy the text and paste it there. Host pairing still uses its own QR code; no credentials are in this text."
+      "value": "Theme, notifications, language, host names and the favorites count. On the new phone open Device sync → Scan to import and scan this code, or copy the text and paste it there. No pairings or credentials."
     },
     {
       "name": "dsync_copy_export",
@@ -6422,11 +6422,11 @@
     },
     {
       "name": "dsync_imported",
-      "value": "Preferences imported (theme/notifications/language). Host pairing still needs its QR code; no credentials included."
+      "value": "Preferences imported (theme/notifications/language). Pairings and credentials don't transfer — scan the computer's pairing code."
     },
     {
       "name": "dsync_imported_hosts",
-      "value": "Preferences imported. Re-pair host(s) ({0}) on this phone; import favorites from the Favorites page."
+      "value": "Preferences imported. Re-pair host(s) ({0}) on this phone by scanning the computer's pairing code; import favorites from the Favorites page."
     },
     {
       "name": "dsync_import_failed",
@@ -7514,7 +7514,7 @@
     },
     {
       "name": "pp_empty",
-      "value": "The preview pipe opened, but localhost:{0} on the host closed it without sending a byte (route {1}): the relay may be cutting WebSocket data, or the host plugin misbehaved"
+      "value": "The preview pipe opened, but host localhost:{0} closed it without sending a single byte (route {1}): most likely nothing is running on that port (not installed or not running); less often the relay truncated the data"
     },
     {
       "name": "pp_bytes_suffix",
@@ -7542,11 +7542,11 @@
     },
     {
       "name": "cg_pipe_down_text",
-      "value": "The companion is reached through the encrypted preview channel (host plugin /preview). This isn't \"not installed\" — the channel from the phone to the host isn't getting through. The reason and fix are below."
+      "value": "The extension is reached through the encrypted preview pipe (host plugin /preview). That pipe from the phone to the host couldn't be set up; the cause and fix are below."
     },
     {
       "name": "sb_pipe_down_text",
-      "value": "The server browser is reached at localhost:6080 on the host through the encrypted preview channel (host plugin /preview). This isn't \"not installed\" — the channel isn't getting through. The reason and fix are below."
+      "value": "The server browser is reached at host localhost:6080 through the encrypted preview pipe (host plugin /preview). That pipe couldn't be set up; the cause and fix are below."
     },
     {
       "name": "hw_step_host_web",
@@ -7919,6 +7919,86 @@
     {
       "name": "wg_po_s3_d",
       "value": "Turn on remote control first. The plugin lives inside the profile, so the command may not be on PATH; use the full path:"
+    },
+    {
+      "name": "cg_silent_title",
+      "value": "The server extension may not be installed or running"
+    },
+    {
+      "name": "cg_silent_text",
+      "value": "The host got no response at all from localhost:{0} on the computer. Most often the extension (dsh-mobile-companion) isn't installed on this server yet, or its service isn't running. Sessions, files, plugins, models and other core features keep working."
+    },
+    {
+      "name": "cg_silent_installed",
+      "value": "Already installed? Check the service on the server (if it isn't running: sudo systemctl restart dsh-companion):"
+    },
+    {
+      "name": "cg_silent_relay",
+      "value": "Only if the service is definitely running and this persists might the relay be truncating data in the encrypted pipe — tap Copy diagnostics and send us the text."
+    },
+    {
+      "name": "cg_noanswer_title",
+      "value": "The extension is running but not answering"
+    },
+    {
+      "name": "cg_noanswer_text",
+      "value": "A control check shows the line is fine: localhost:{0} on the computer accepted the connection but sent back nothing. Check the service on the server and restart it."
+    },
+    {
+      "name": "sb_silent_title",
+      "value": "The server browser may not be installed or running"
+    },
+    {
+      "name": "sb_silent_text",
+      "value": "The host got no response at all from localhost:{0}; most often the server browser isn't installed or isn't running."
+    },
+    {
+      "name": "sb_silent_installed",
+      "value": "Already installed? Check the services on the server (if not running: sudo dsh-browser restart):"
+    },
+    {
+      "name": "sb_noanswer_title",
+      "value": "The server browser is running but not answering"
+    },
+    {
+      "name": "sb_checking_installed",
+      "value": "Checking whether the server browser is installed…"
+    },
+    {
+      "name": "about_version_line",
+      "value": "v{0} · HarmonyOS"
+    },
+    {
+      "name": "about_protocol_line",
+      "value": "Protocol dsh-mobile v2 (end-to-end encrypted envelope)"
+    },
+    {
+      "name": "about_notice_short",
+      "value": "AI-generated content is labeled; please judge it yourself. This is an independent open-source client, not affiliated with DeepSeek."
+    },
+    {
+      "name": "wg_pair_multi",
+      "value": "One computer can pair several phones"
+    },
+    {
+      "name": "wg_pair_multi_d",
+      "value": "Each phone scans the computer's pairing code once (the code refreshes after use); unpair any single phone from the device list in the computer's plugin panel."
+    },
+    {
+      "name": "dsync_how",
+      "value": "On the new phone: Device sync → Scan to import (or paste the text). It only moves preferences such as theme, notifications, language and host names — not pairings or credentials. The new phone still needs to scan the computer's pairing code (one computer can pair several phones)."
+    },
+    {
+      "name": "dsync_prefilled",
+      "value": "Recognized a device-sync code from your old phone and filled it in below — tap Apply text above to import the preferences."
+    },
+    {
+      "name": "dsync_ticket_need_pair",
+      "value": "Minting a sync ticket needs this phone to be paired; on a new phone, mint it on the old phone and scan it here."
+    },
+    {
+      "name": "pair_got_device_sync",
+      "value": "That's a device-sync code from your old phone — opened Device sync to import it. Pairing still needs the computer's pairing code."
     }
   ]
 }

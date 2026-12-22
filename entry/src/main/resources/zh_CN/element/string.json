@@ -6386,7 +6386,7 @@
     },
     {
       "name": "dsync_export_hint",
-      "value": "主题、通知开关、语言、宿主名与收藏计数。让新机扫下面的二维码，或复制文本粘贴导入；宿主配对仍走扫码，凭据不进同步文本。"
+      "value": "主题、通知开关、语言、宿主名称与收藏条数。让新手机在「换机同步 → 扫码导入」扫下面的二维码，或复制文本粘贴导入。不含配对与凭据。"
     },
     {
       "name": "dsync_copy_export",
@@ -6422,11 +6422,11 @@
     },
     {
       "name": "dsync_imported",
-      "value": "偏好已导入（主题/通知/语言）。宿主配对仍需扫码，不带凭据。"
+      "value": "偏好已导入（主题/通知/语言）。配对与凭据不随同步迁移，请扫电脑上的配对码。"
     },
     {
       "name": "dsync_imported_hosts",
-      "value": "偏好已导入。宿主（{0}）需在本机重新配对，收藏请用收藏页导入备份。"
+      "value": "偏好已导入。宿主（{0}）需在本机扫电脑上的配对码重新配对；收藏请用收藏页导入备份。"
     },
     {
       "name": "dsync_import_failed",
@@ -7514,7 +7514,7 @@
     },
     {
       "name": "pp_empty",
-      "value": "预览管道建立了，但宿主 localhost:{0} 一个字节都没回就关闭了（线路 {1}）：中转可能截断了 WebSocket 数据，或宿主插件异常"
+      "value": "预览管道建立了，但宿主 localhost:{0} 一个字节都没回就关闭了（线路 {1}）：多半是电脑上这个端口没有服务（未安装或未运行）；少数情况是中转截断了数据"
     },
     {
       "name": "pp_bytes_suffix",
@@ -7542,11 +7542,11 @@
     },
     {
       "name": "cg_pipe_down_text",
-      "value": "扩展包经加密预览通道（宿主插件 /preview）访问。这不是「没安装」，而是手机到宿主的这条通道没打通，下方是具体原因和修法。"
+      "value": "扩展包经加密预览通道（宿主插件 /preview）访问，手机到宿主的这条通道没打通，下方是具体原因和修法。"
     },
     {
       "name": "sb_pipe_down_text",
-      "value": "服务器浏览器经加密预览通道（宿主插件 /preview）访问宿主 localhost:6080。这不是「没安装」，而是这条通道没打通，下方是原因和修法。"
+      "value": "服务器浏览器经加密预览通道（宿主插件 /preview）访问宿主 localhost:6080，这条通道没打通，下方是原因和修法。"
     },
     {
       "name": "hw_step_host_web",
@@ -7919,6 +7919,86 @@
     {
       "name": "wg_po_s3_d",
       "value": "先在插件面板或配置接口里打开远程控制。插件装在 profile 里，命令不一定在 PATH 中，用完整路径："
+    },
+    {
+      "name": "cg_silent_title",
+      "value": "服务器扩展包可能未安装或未运行"
+    },
+    {
+      "name": "cg_silent_text",
+      "value": "宿主去连电脑上的 localhost:{0} 时没有拿到任何回应。最常见的原因是这台服务器还没装扩展包（dsh-mobile-companion），或它的服务没在运行。会话、文件、插件、模型等核心功能照常可用。"
+    },
+    {
+      "name": "cg_silent_installed",
+      "value": "已经安装？在服务器上看服务状态（没在运行就 sudo systemctl restart dsh-companion）："
+    },
+    {
+      "name": "cg_silent_relay",
+      "value": "服务确认在运行却仍然这样，才可能是中转截断了加密通道里的数据——点「复制诊断」把原文发给我们。"
+    },
+    {
+      "name": "cg_noanswer_title",
+      "value": "扩展包在运行，但没有回应"
+    },
+    {
+      "name": "cg_noanswer_text",
+      "value": "对照检测显示线路正常：电脑上 localhost:{0} 接受了连接，却一个字节都没回。请在服务器上查看服务状态并重启。"
+    },
+    {
+      "name": "sb_silent_title",
+      "value": "服务器浏览器可能未安装或未运行"
+    },
+    {
+      "name": "sb_silent_text",
+      "value": "宿主去连电脑上的 localhost:{0} 时没有拿到任何回应，最常见的原因是服务器浏览器还没装或没在运行。"
+    },
+    {
+      "name": "sb_silent_installed",
+      "value": "已经安装？在服务器上看服务状态（没在运行就 sudo dsh-browser restart）："
+    },
+    {
+      "name": "sb_noanswer_title",
+      "value": "服务器浏览器在运行，但没有回应"
+    },
+    {
+      "name": "sb_checking_installed",
+      "value": "正在确认服务器浏览器是否已安装…"
+    },
+    {
+      "name": "about_version_line",
+      "value": "v{0} · 鸿蒙版"
+    },
+    {
+      "name": "about_protocol_line",
+      "value": "协议 dsh-mobile v2（端到端加密信封）"
+    },
+    {
+      "name": "about_notice_short",
+      "value": "AI 生成内容已标注，请自行甄别；本应用为第三方开源客户端，与深度求索无隶属关系。"
+    },
+    {
+      "name": "wg_pair_multi",
+      "value": "一台电脑可以配对多部手机"
+    },
+    {
+      "name": "wg_pair_multi_d",
+      "value": "每部手机各扫一次电脑上的配对码（码用过会自动换新）；在电脑端插件面板的设备列表里可以单独解绑某一部。"
+    },
+    {
+      "name": "dsync_how",
+      "value": "在新手机：换机同步 → 扫码导入（或粘贴文本）。它只迁移主题、通知、语言、宿主名称等偏好，不迁移配对和凭据——新手机仍需扫电脑上的配对码（一台电脑可配对多部手机）。"
+    },
+    {
+      "name": "dsync_prefilled",
+      "value": "已识别旧手机的换机同步码并填入下方，点「应用上方文本」导入偏好。"
+    },
+    {
+      "name": "dsync_ticket_need_pair",
+      "value": "申领同步券需要本机已配对一台电脑；新手机请在旧手机上申领后扫码。"
+    },
+    {
+      "name": "pair_got_device_sync",
+      "value": "这是旧手机导出的换机同步码，已转到「换机同步」导入。配对仍需扫电脑上的配对码。"
     }
   ]
 }

@@ -18,7 +18,7 @@ import { HostSession, WorkspaceItem, WorkspaceRef } from '../common/Models';
 import { getCurrentWorkspace, loadHostSession } from '../common/Store';
 import { baseName } from '../common/Util';
 import { T, TF } from '../common/I18n';
-import { companionDeviceName, gateErrorCode } from './CompanionGate';
+import { companionDeviceName, gateErrorCode, isSilentAbsent } from './CompanionGate';
 import { isPipeFault } from '../common/PreviewPipe';
 import { AgentIcon, FootNote, MemberChip, OptionCard, PillSelect, PrimaryButton, SheetTitle } from './Kit';
 import { CmdBox, InfoBanner } from './Ui';
@@ -209,14 +209,16 @@ export struct GroupCreateSheet {
       } else {
         InfoBanner({
           text: this.phase === 'not-installed' ? T('ag_needs_companion') :
+            this.phase === 'failed' && isSilentAbsent(this.errText) ? T('cg_silent_title') + '。' + T('ag_needs_companion') :
             (this.phase === 'needs-pairing' ? T('this_servers_extension_is_already') :
               (isPipeFault(gateErrorCode(this.errText)) ? T('cg_pipe_down_title') + '：' + this.errText :
                 T('can_t_reach_the_hosts_extension') + this.errText)),
-          tone: this.phase === 'failed' ? (isPipeFault(gateErrorCode(this.errText)) ? 'warn' : 'error') : 'info'
+          tone: this.phase === 'failed' && !isSilentAbsent(this.errText) ?
+            (isPipeFault(gateErrorCode(this.errText)) ? 'warn' : 'error') : 'info'
         })
         if (this.phase === 'needs-pairing') {
           CmdBox({ cmd: 'sudo dsh-companion reset-pairing' })
-        } else if (this.phase === 'not-installed') {
+        } else if (this.phase === 'not-installed' || (this.phase === 'failed' && isSilentAbsent(this.errText))) {
           CmdBox({ cmd: companionInstallCommand(AGENTS_INSTALL_MODULES, false, true) })
         }
         PrimaryButton({

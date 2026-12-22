@@ -21,7 +21,8 @@
  *  - preview-eof：握手没拿到任何 HTTP 响应就断了（中转不放行 WebSocket 升级的典型表现）；
  *  - preview-network：连接都发不出去；preview-timeout：握手 / 响应超时；
  *  - preview-empty：管道建立了但一个字节都没回就关了；preview-incomplete：回了半截。
- * 这些都属于「管道 / 中转故障」（isPipeFault），与「端口没服务 = 扩展包未安装」严格区分。
+ * 其中 preview-empty 例外（1.1.1）：目标是宿主本机端口时，零字节关闭多半是「端口没服务」而失败页被中转吞了，
+ * 调用方应先用 diagnoseSilentClose 做对照，再决定显示「可能未安装或未运行」还是线路故障。
  */
 import webSocket from '@ohos.net.webSocket';
 import socket from '@ohos.net.socket';
@@ -456,6 +457,49 @@ export async function pipeHttpRetry(client: ApiClient, port: number, method: str
     }
     throw e as Error;
   }
+}
+
+/**
+ * 「零字节关闭」的判定（1.1.1，用户真机：凭据/连接器/终端/Agent/服务器浏览器各页同时 preview-empty）。
+ *
+ * 宿主插件在目标端口拒绝连接时，本应借管道发一张 502「电脑上这个端口没有服务」再关；但有的中转
+ * （新的 Rust relay 等）会在 close 前丢掉这最后一帧，于是「端口没服务」在手机上就成了「管道建立、零字节就关」。
+ * 所以目标是宿主本机端口时，零字节关闭应首先理解为「那个服务没装 / 没在运行」，而不是通道故障。
+ *
+ * 低成本区分：同一线路再开一条到宿主 localhost:1（几乎不可能有服务）的对照管道——
+ *  - 对照收到宿主的 502 失败页 → 这条线路能把失败页送回来 → 目标端口上「有进程接了连接却没回数据」→ noanswer；
+ *  - 对照同样零字节 / 半截 / 超时 → 线路会吞掉失败页，无法再区分 → absent（按「可能未安装或未运行」展示）；
+ *  - 对照握手失败（无 101 / HTTP 码 / 网络）→ 线路此刻确实不通 → pipe。
+ */
+export type SilentVerdict = 'absent' | 'noanswer' | 'pipe';
+
+/** 对照端口：宿主上几乎不可能有服务。 */
+export const SILENT_CONTROL_PORT: number = 1;
+
+/** 把对照管道的结果分类（纯函数，单测覆盖）。control 为 null 表示没做对照。 */
+export function classifySilentClose(control: PipeResponse | ApiError | null): SilentVerdict {
+  if (control === null) {
+    return 'absent';
+  }
+  if (control instanceof ApiError) {
+    const c: string = (control as ApiError).code;
+    if (c === 'preview-eof' || c === 'preview-network' || c === 'preview-no-route' || c.startsWith('preview-http-')) {
+      return 'pipe';
+    }
+    return 'absent';
+  }
+  return isPortDownPage(control as PipeResponse) ? 'noanswer' : 'absent';
+}
+
+/** 目标端口零字节关闭后做一次对照（8 秒），返回判定。 */
+export async function diagnoseSilentClose(client: ApiClient): Promise<SilentVerdict> {
+  let control: PipeResponse | ApiError | null = null;
+  try {
+    control = await pipeHttp(client, SILENT_CONTROL_PORT, 'GET', '/', {}, null, 8000);
+  } catch (e) {
+    control = e instanceof ApiError ? e as ApiError : null;
+  }
+  return classifySilentClose(control);
 }
 
 /**

@@ -1,5 +1,25 @@
 # Release notes / 版本说明
 
+## 1.1.1（versionCode 1000011，2026-12-22）
+
+**中文**
+
+- **新用户欢迎引导**（对齐安卓 1.1.4 / 1.1.5）：首次未配对时 4 屏引导（是什么 / 安装 DSH 与必需的 WNLUO dsh-mobile-plugin 移动端插件 / 配对与常见报错 / 可选扩展包），可跳过；设置、关于、配对页可重看。
+- **扩展包各页「零字节关闭」不再误判为通道故障**：凭据、连接器、终端、Agent 管理、拉群、服务器浏览器在一些中转线路上会同时显示 `preview-empty`。宿主插件在目标端口没服务时会先发一张 502 页再关管道，但部分中转会在关闭前丢掉这最后一帧，于是「没装 / 没运行」在手机上表现为零字节关闭。现在遇到零字节关闭会再开一条到宿主 localhost:1 的对照管道：对照也收不到失败页 → 显示「服务器扩展包可能未安装或未运行」+ 安装命令（`--all`，服务器浏览器页用 `--browser`）+「已安装？systemctl status dsh-companion」+ 最后才提中转截断；对照能收到失败页 → 「扩展包在运行但没有回应」+ status / restart 命令；对照握手失败 → 仍按线路故障。文案不再说「这不是没安装」；复制诊断保留原始错误。
+- **关于页**：版本一行（`v1.1.1 (1000011) · 鸿蒙版`），协议另起一行小字，均居中并加水平内边距；底部长声明精简为一行提示。
+- **换机同步**：配对页扫到旧手机导出的换机同步码时不再报「不是配对二维码」，直接转到「换机同步」并预填；未配对的新手机也能打开换机同步（原来会被跳回配对页）；页面写清「新手机：换机同步 → 扫码导入，只迁移偏好，不迁移配对和凭据」。导出文本去掉与 prefs 重复的顶层字段（v2），导入兼容旧格式。
+- **一台电脑可配对多部手机**：引导配对屏写明，并说明可在电脑端设备列表单独解绑。
+- 未改：`E2ee.ets`、配对与对话协议。无新权限。
+
+**English**
+
+- **Welcome guide** for new users (Android 1.1.4 / 1.1.5 parity): 4 screens on first launch when nothing is paired (what it is / installing DSH and the required WNLUO dsh-mobile-plugin / pairing and common errors / optional extension); skippable, reopen from Settings, About or the pairing page.
+- **Zero-byte closes on extension pages are no longer reported as a channel fault**: when a pipe opens and closes with no bytes, the app opens a control pipe to the host's localhost:1. If that also returns nothing, it shows "The server extension may not be installed or running" with the install command (`--all`; `--browser` on the server browser page), then "Already installed? systemctl status dsh-companion", and only then a relay-truncation note. If the control gets the host's failure page, it shows "running but not answering" with status/restart commands; if the control handshake fails it stays a channel fault. Copy diagnostics keeps the raw error.
+- **About**: version on one line (`v1.1.1 (1000011) · HarmonyOS`), protocol on a smaller second line, centered with horizontal padding; the long notice at the bottom is now one short line.
+- **Device sync**: scanning a device-sync code on the pairing page opens Device sync with the text prefilled instead of "not a pairing QR code"; unpaired phones can open Device sync; the page explains it only moves preferences. Export JSON v2 drops fields duplicated from prefs; import still accepts older formats.
+- **One computer can pair several phones** — stated on the guide's pairing screen.
+- Unchanged: `E2ee.ets`, pairing and chat protocol. No new permissions.
+
 ## 1.1.0（versionCode 1000010，2026-12-22）
 
 **中文**

@@ -44,7 +44,7 @@ struct AboutPage {
   @State showCmds: boolean = false;
 
   private versionText(): string {
-    return `${APP_VERSION}（${APP_VERSION_CODE}）`;
+    return `${APP_VERSION} (${APP_VERSION_CODE})`;
   }
 
   private ctx(): common.UIAbilityContext {
@@ -121,8 +121,15 @@ struct AboutPage {
             Image($r('app.media.app_icon')).width(72).height(72).borderRadius(18)
             Text(T('dsh_mobile_harmonyos')).fontSize(FontSize.H2).fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.text_primary')).margin({ top: Space.M })
-            Text(TF('version_protocol_dsh_mobile_v2_end', this.versionText())).fontSize(FontSize.SECTION)
+            // 1.1.1：版本一行、协议另起一行小字，均居中并与下方同样的水平内边距（原来一整行贴边换行）
+            Text(TF('about_version_line', this.versionText())).fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_secondary')).margin({ top: Space.XS })
+              .textAlign(TextAlign.Center).width('100%')
+              .padding({ left: Space.PAGE, right: Space.PAGE })
+            Text(T('about_protocol_line')).fontSize(FontSize.CAPTION)
+              .fontColor($r('app.color.text_tertiary')).margin({ top: 2 })
+              .textAlign(TextAlign.Center).width('100%')
+              .padding({ left: Space.PAGE, right: Space.PAGE })
             Text(TF('about_desc', this.ctx().abilityInfo.bundleName)).fontSize(FontSize.CAPTION)
               .fontColor($r('app.color.text_tertiary')).margin({ top: Space.S })
               .textAlign(TextAlign.Center)
@@ -251,12 +258,13 @@ struct AboutPage {
             CmdBox({ cmd: COMPANION_INSTALL_ALL })
           }
 
-          SectionTitle({ text: T('notice') })
-          Text(T('the_backend_follows_the_mobile_api_2') +
-            T('s_public_design_notes_and_the'))
-            .fontSize(FontSize.SECTION)
+          // 1.1.1：长声明精简为一行提示（两端一致）
+          Text(T('about_notice_short'))
+            .fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary'))
-            .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, bottom: Space.XXL })
+            .textAlign(TextAlign.Center)
+            .width('100%')
+            .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.L, bottom: Space.XXL })
         }
         .width('100%')
       }

@@ -5,7 +5,8 @@
 import common from '@ohos.app.ability.common';
 import deviceInfo from '@ohos.deviceInfo';
 import {
-  COMPANION_DOCS, COMPANION_PLUGIN_SPEC, CompanionPhase, HUB_PORT, companionInstallCommand
+  COMPANION_DOCS, COMPANION_PLUGIN_SPEC, CompanionPhase, HUB_PORT, SILENT_ABSENT_CODE, SILENT_NOANSWER_CODE,
+  companionInstallCommand
 } from '../common/Companion';
 import { FontSize, Space } from '../common/Design';
 import { copyText, openLinkOrCopy } from '../common/Util';
@@ -189,6 +190,35 @@ export struct CompanionGate {
           Text(T('plugin_form_non_root_install_dsh')).fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary')).padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
           this.actionRow(T('cleared_reconnecting'))
+        } else if (this.phase === 'failed' && gateErrorCode(this.error) === SILENT_ABSENT_CODE) {
+          // 零字节关闭且对照无法证明线路有问题：最可能是扩展包没装 / 没运行（1.1.1）
+          NeutralCard({ glyph: '⊕', title: T('cg_silent_title'), text: TF('cg_silent_text', HUB_PORT) })
+          SectionTitle({ text: T('run_on_the_server_where_dsh_runs') })
+          CmdBox({ cmd: companionInstallCommand(['all'], false, true) })
+          this.actionRow(T('installed_check_again'))
+          Text(T('cg_silent_installed')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+            .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.L }).width('100%')
+          CmdBox({ cmd: 'systemctl status dsh-companion' })
+          Text(T('cg_silent_relay')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+            .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.S }).width('100%')
+          Row() {
+            Text(T('cg_more_install_options')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+            Blank()
+            Text(this.showInstall ? '▴' : '▾').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+          }
+          .width('100%')
+          .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE + Space.XS, top: Space.L, bottom: Space.S })
+          .onClick(() => {
+            this.showInstall = !this.showInstall;
+          })
+          if (this.showInstall) {
+            CompanionInstallGuide({ modules: this.modules })
+          }
+        } else if (this.phase === 'failed' && gateErrorCode(this.error) === SILENT_NOANSWER_CODE) {
+          NeutralCard({ glyph: '!', title: T('cg_noanswer_title'), text: TF('cg_noanswer_text', HUB_PORT) })
+          CmdBox({ cmd: 'systemctl status dsh-companion' })
+          CmdBox({ cmd: 'sudo systemctl restart dsh-companion' })
+          this.actionRow(T('retry'))
         } else if (this.phase === 'failed') {
           if (isPipeFault(gateErrorCode(this.error))) {
             // 管道 / 中转故障：不是「没装」，也不满屏红——黄色说明 + 原因 + 修法
@@ -226,6 +256,11 @@ export struct CompanionGate {
     .align(Alignment.Top)
     .scrollBar(BarState.Off)
   }
+}
+
+/** 错误文字是不是「零字节关闭 → 可能未安装或未运行」（拉群弹层等用）。 */
+export function isSilentAbsent(error: string): boolean {
+  return gateErrorCode(error) === SILENT_ABSENT_CODE;
 }
 
 /** 页面判断是否需要显示 CompanionGate（非 ready 都显示）。 */
