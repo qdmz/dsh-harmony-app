@@ -7615,6 +7615,278 @@
     {
       "name": "br_preview_not_paired",
       "value": "Opening a localhost port on the computer needs a paired computer first."
+    },
+    {
+      "name": "wg_progress",
+      "value": "Getting started  {0}/{1}"
+    },
+    {
+      "name": "wg_skip",
+      "value": "Skip"
+    },
+    {
+      "name": "wg_close",
+      "value": "Close"
+    },
+    {
+      "name": "wg_prev",
+      "value": "Back"
+    },
+    {
+      "name": "wg_next",
+      "value": "Next"
+    },
+    {
+      "name": "wg_start_pairing",
+      "value": "Start pairing"
+    },
+    {
+      "name": "wg_entry",
+      "value": "Getting started"
+    },
+    {
+      "name": "wg_entry_pair",
+      "value": "Getting started: no DSH yet?"
+    },
+    {
+      "name": "wg_entry_sub",
+      "value": "Replay: install DSH, pairing, optional add-ons"
+    },
+    {
+      "name": "wg_intro_title",
+      "value": "Welcome to DSH Mobile"
+    },
+    {
+      "name": "wg_intro_sub",
+      "value": "DSH (DeepSeek Harness) is an AI coding agent that runs on your own computer or server. The phone never talks to the model directly — it connects to your DSH over an encrypted channel, and chats, approvals, files and Git all run on your machine."
+    },
+    {
+      "name": "wg_intro_can",
+      "value": "On your phone you can"
+    },
+    {
+      "name": "wg_f_chat",
+      "value": "Chat and approve anywhere"
+    },
+    {
+      "name": "wg_f_chat_d",
+      "value": "Send tasks, watch progress, approve tool calls, voice input"
+    },
+    {
+      "name": "wg_f_files",
+      "value": "Files, Git and artifacts"
+    },
+    {
+      "name": "wg_f_files_d",
+      "value": "Browse workspaces, preview and download artifacts, review commits and diffs"
+    },
+    {
+      "name": "wg_f_manage",
+      "value": "Manage DSH on the computer"
+    },
+    {
+      "name": "wg_f_manage_d",
+      "value": "Plugins, model channels, MCP, skills, schedules, host settings"
+    },
+    {
+      "name": "wg_f_e2ee",
+      "value": "End-to-end encrypted"
+    },
+    {
+      "name": "wg_f_e2ee_d",
+      "value": "Pairing and every request are encrypted and signed; relays can't read them"
+    },
+    {
+      "name": "wg_intro_next",
+      "value": "Next: install DSH on the computer → open the pairing QR code → scan it with your phone. About 5 minutes."
+    },
+    {
+      "name": "wg_install_title",
+      "value": "Install DSH on your computer or server"
+    },
+    {
+      "name": "wg_install_sub",
+      "value": "The one-line script installs Node.js 22 (if missing), DSH and the mobile plugin, and writes a start script. Safe to re-run; existing pairings are kept."
+    },
+    {
+      "name": "wg_install_unix_hint",
+      "value": "Run in a terminal as a normal user (don't sudo the whole script):"
+    },
+    {
+      "name": "wg_install_unix_opts",
+      "value": "Options: -s -- --systemd (Linux, keep running), --port 3080"
+    },
+    {
+      "name": "wg_install_win_hint",
+      "value": "Run in a normal PowerShell (no admin needed):"
+    },
+    {
+      "name": "wg_install_profile",
+      "value": "DSH must run with a profile (dsh web …, which is what the generated start-dsh-mobile script does). Started headless (node host.js), host settings, model channels and plugin management won't work from the phone."
+    },
+    {
+      "name": "wg_install_manual",
+      "value": "Manual start command"
+    },
+    {
+      "name": "wg_install_manual_d",
+      "value": "Then open http://127.0.0.1:3080 in the computer's browser to check. Model API keys go in ~/.dsh/.env on the computer (OFM_<CHANNEL_ID>_KEY=…), never through the phone."
+    },
+    {
+      "name": "wg_full_guide",
+      "value": "Full beginner guide (GitHub) ›"
+    },
+    {
+      "name": "wg_pair_title",
+      "value": "Pair your phone"
+    },
+    {
+      "name": "wg_pair_sub",
+      "value": "Open the pairing QR code on the computer and scan it with the phone."
+    },
+    {
+      "name": "wg_steps",
+      "value": "Steps"
+    },
+    {
+      "name": "wg_pair_s1",
+      "value": "Open the QR code on the computer"
+    },
+    {
+      "name": "wg_pair_s1_d",
+      "value": "Open DSH in a browser (http://127.0.0.1:3080) → Mobile plugin panel → turn on remote control, set a relay or LAN direct; the panel shows a QR code."
+    },
+    {
+      "name": "wg_pair_s2",
+      "value": "Headless server"
+    },
+    {
+      "name": "wg_pair_s2_d",
+      "value": "Run this in a terminal to print the QR code and the dshpair:// invite text:"
+    },
+    {
+      "name": "wg_pair_s3",
+      "value": "Scan, or import a screenshot"
+    },
+    {
+      "name": "wg_pair_s3_d",
+      "value": "Tap \"Scan to pair\"; if the QR screenshot is in your gallery, tap the gallery button in the scanner; or paste the invite text."
+    },
+    {
+      "name": "wg_lan_relay",
+      "value": "LAN and relay"
+    },
+    {
+      "name": "wg_lan",
+      "value": "LAN direct"
+    },
+    {
+      "name": "wg_lan_d",
+      "value": "Fastest when phone and computer share Wi-Fi; if it fails, check the router's AP/client isolation."
+    },
+    {
+      "name": "wg_relay",
+      "value": "Relay"
+    },
+    {
+      "name": "wg_relay_d",
+      "value": "Used when you're on different networks; end-to-end encrypted so the relay can't read it. The QR code carries both; the app prefers direct."
+    },
+    {
+      "name": "wg_errors",
+      "value": "Common errors"
+    },
+    {
+      "name": "wg_err_expired",
+      "value": "Invalid or expired code"
+    },
+    {
+      "name": "wg_err_expired_d",
+      "value": "Each code works once; if it expired or was used, refresh the QR code in the panel and scan again."
+    },
+    {
+      "name": "wg_err_scan",
+      "value": "Won't scan"
+    },
+    {
+      "name": "wg_err_scan_d",
+      "value": "Enlarge the QR code, or screenshot it to the phone and pick it from the gallery in the scanner."
+    },
+    {
+      "name": "wg_err_conn",
+      "value": "Paired but can't connect"
+    },
+    {
+      "name": "wg_err_conn_d",
+      "value": "Make sure DSH is still running; later you can probe each route in Devices & links."
+    },
+    {
+      "name": "wg_extras_title",
+      "value": "Optional: server add-ons"
+    },
+    {
+      "name": "wg_extras_sub",
+      "value": "The core only needs DSH + the mobile plugin. These two are optional; the app detects them and shows install steps when they're missing."
+    },
+    {
+      "name": "wg_companion",
+      "value": "DSH Mobile Companion (Linux)"
+    },
+    {
+      "name": "wg_c_vault",
+      "value": "Credential vault"
+    },
+    {
+      "name": "wg_c_vault_d",
+      "value": "Encrypted site logins; the agent can fill them but never read them"
+    },
+    {
+      "name": "wg_c_term",
+      "value": "Terminal and server browser"
+    },
+    {
+      "name": "wg_c_term_d",
+      "value": "Open a server terminal and drive the server's Chromium from the phone"
+    },
+    {
+      "name": "wg_c_conn",
+      "value": "Connectors"
+    },
+    {
+      "name": "wg_c_conn_d",
+      "value": "GitHub, Gmail, Google Drive and Aliyun Drive for the agent"
+    },
+    {
+      "name": "wg_c_agents",
+      "value": "Agents and agent groups"
+    },
+    {
+      "name": "wg_c_agents_d",
+      "value": "Have Claude Code, Codex, Gemini and others split work or answer side by side"
+    },
+    {
+      "name": "wg_install_cmd",
+      "value": "Install command"
+    },
+    {
+      "name": "wg_channels",
+      "value": "Message channels plugin"
+    },
+    {
+      "name": "wg_ch_im",
+      "value": "Use DSH from chat apps"
+    },
+    {
+      "name": "wg_ch_im_d",
+      "value": "Send tasks to DSH from WeChat, QQ, Feishu, DingTalk or Telegram; set up in Message channels"
+    },
+    {
+      "name": "wg_ch_restart",
+      "value": "Restart DSH afterwards."
+    },
+    {
+      "name": "wg_ready",
+      "value": "Ready? Tap \"Start pairing\" below. You can reopen this guide from Settings → About → Getting started."
     }
   ]
 }

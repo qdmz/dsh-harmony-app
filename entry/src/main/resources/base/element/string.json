@@ -7615,6 +7615,278 @@
     {
       "name": "br_preview_not_paired",
       "value": "打开电脑上的 localhost 端口需要先配对一台电脑。"
+    },
+    {
+      "name": "wg_progress",
+      "value": "新手引导  {0}/{1}"
+    },
+    {
+      "name": "wg_skip",
+      "value": "跳过"
+    },
+    {
+      "name": "wg_close",
+      "value": "关闭"
+    },
+    {
+      "name": "wg_prev",
+      "value": "上一步"
+    },
+    {
+      "name": "wg_next",
+      "value": "下一步"
+    },
+    {
+      "name": "wg_start_pairing",
+      "value": "开始配对"
+    },
+    {
+      "name": "wg_entry",
+      "value": "新手引导"
+    },
+    {
+      "name": "wg_entry_pair",
+      "value": "新手引导：还没装 DSH？"
+    },
+    {
+      "name": "wg_entry_sub",
+      "value": "重看：安装 DSH、配对、可选扩展"
+    },
+    {
+      "name": "wg_intro_title",
+      "value": "欢迎使用 DSH 移动端"
+    },
+    {
+      "name": "wg_intro_sub",
+      "value": "DSH（DeepSeek Harness）是跑在你自己电脑或服务器上的 AI 编程助手。手机不直连大模型，而是加密连到你的 DSH：对话、审批、文件和 Git 都在你的机器上执行。"
+    },
+    {
+      "name": "wg_intro_can",
+      "value": "手机上可以做"
+    },
+    {
+      "name": "wg_f_chat",
+      "value": "随时对话与审批"
+    },
+    {
+      "name": "wg_f_chat_d",
+      "value": "发任务、看进度、批准工具调用、语音输入"
+    },
+    {
+      "name": "wg_f_files",
+      "value": "文件、Git 与产物"
+    },
+    {
+      "name": "wg_f_files_d",
+      "value": "浏览工作区、预览与下载产物、查看提交和改动"
+    },
+    {
+      "name": "wg_f_manage",
+      "value": "管理电脑上的 DSH"
+    },
+    {
+      "name": "wg_f_manage_d",
+      "value": "插件、模型渠道、MCP、技能、定时任务、宿主设置"
+    },
+    {
+      "name": "wg_f_e2ee",
+      "value": "端到端加密"
+    },
+    {
+      "name": "wg_f_e2ee_d",
+      "value": "配对与每条请求都加密签名，中转服务器看不到内容"
+    },
+    {
+      "name": "wg_intro_next",
+      "value": "接下来三步：在电脑装好 DSH → 打开配对二维码 → 用手机扫码。大约 5 分钟。"
+    },
+    {
+      "name": "wg_install_title",
+      "value": "在电脑 / 服务器上安装 DSH"
+    },
+    {
+      "name": "wg_install_sub",
+      "value": "一键脚本会装 Node.js 22（如缺）、DSH 本体和移动端插件，并生成启动脚本。重复运行是安全的，不会动已有配对。"
+    },
+    {
+      "name": "wg_install_unix_hint",
+      "value": "终端里以普通用户运行（不要 sudo 整个脚本）："
+    },
+    {
+      "name": "wg_install_unix_opts",
+      "value": "可选参数：-s -- --systemd（Linux 常驻）、--port 3080"
+    },
+    {
+      "name": "wg_install_win_hint",
+      "value": "普通 PowerShell 运行（不需要管理员）："
+    },
+    {
+      "name": "wg_install_profile",
+      "value": "必须用 profile 方式启动（dsh web …，一键脚本生成的 start-dsh-mobile 脚本就是）。用无头 node host.js 启动时，宿主设置、模型渠道、插件管理在手机上都用不了。"
+    },
+    {
+      "name": "wg_install_manual",
+      "value": "手动启动命令"
+    },
+    {
+      "name": "wg_install_manual_d",
+      "value": "启动后电脑浏览器打开 http://127.0.0.1:3080 能看到 DSH 界面即成功。模型渠道的 API Key 写在电脑的 ~/.dsh/.env（OFM_<渠道ID>_KEY=…），不经过手机。"
+    },
+    {
+      "name": "wg_full_guide",
+      "value": "完整新手指南（GitHub）›"
+    },
+    {
+      "name": "wg_pair_title",
+      "value": "连接配对"
+    },
+    {
+      "name": "wg_pair_sub",
+      "value": "电脑上打开配对二维码，手机扫一下就连上了。"
+    },
+    {
+      "name": "wg_steps",
+      "value": "步骤"
+    },
+    {
+      "name": "wg_pair_s1",
+      "value": "电脑打开配对二维码"
+    },
+    {
+      "name": "wg_pair_s1_d",
+      "value": "浏览器打开 DSH（http://127.0.0.1:3080）→「移动端」插件面板 → 打开远程控制，配好中转地址或局域网直连，面板会显示二维码。"
+    },
+    {
+      "name": "wg_pair_s2",
+      "value": "没有图形界面的服务器"
+    },
+    {
+      "name": "wg_pair_s2_d",
+      "value": "在终端运行下面的命令，打印二维码和 dshpair:// 邀请文本："
+    },
+    {
+      "name": "wg_pair_s3",
+      "value": "手机扫码，或从相册导入截图"
+    },
+    {
+      "name": "wg_pair_s3_d",
+      "value": "配对页点「扫码配对」；二维码截图已在相册里时，在扫码界面点相册选图；也可以粘贴邀请文本。"
+    },
+    {
+      "name": "wg_lan_relay",
+      "value": "局域网与中转"
+    },
+    {
+      "name": "wg_lan",
+      "value": "局域网直连"
+    },
+    {
+      "name": "wg_lan_d",
+      "value": "手机与电脑在同一 Wi-Fi 时最快；连不上先查路由器的 AP 隔离。"
+    },
+    {
+      "name": "wg_relay",
+      "value": "中转"
+    },
+    {
+      "name": "wg_relay_d",
+      "value": "不在同一网络时经中转连接，内容端到端加密，中转看不到。二维码里两种地址都有，App 自动优先直连。"
+    },
+    {
+      "name": "wg_errors",
+      "value": "常见报错"
+    },
+    {
+      "name": "wg_err_expired",
+      "value": "配对码错误 / 已过期"
+    },
+    {
+      "name": "wg_err_expired_d",
+      "value": "一张码只能用一次，过期或用过就回面板刷新二维码再扫。"
+    },
+    {
+      "name": "wg_err_scan",
+      "value": "扫不出来"
+    },
+    {
+      "name": "wg_err_scan_d",
+      "value": "放大电脑上的二维码，或截图发到手机后在扫码界面从相册选图。"
+    },
+    {
+      "name": "wg_err_conn",
+      "value": "配对成功但连不上"
+    },
+    {
+      "name": "wg_err_conn_d",
+      "value": "确认电脑上 DSH 还在运行；之后可在「设备与连接」里对每条线路探活。"
+    },
+    {
+      "name": "wg_extras_title",
+      "value": "可选：服务器扩展"
+    },
+    {
+      "name": "wg_extras_sub",
+      "value": "核心功能只需要 DSH + 移动端插件。下面两个按需再装，App 会自动探测，没装时相关页面只显示安装说明。"
+    },
+    {
+      "name": "wg_companion",
+      "value": "DSH Mobile Companion 扩展包（Linux）"
+    },
+    {
+      "name": "wg_c_vault",
+      "value": "凭据库"
+    },
+    {
+      "name": "wg_c_vault_d",
+      "value": "加密保存网站登录，agent 只能代填、读不到密码"
+    },
+    {
+      "name": "wg_c_term",
+      "value": "终端与服务器浏览器"
+    },
+    {
+      "name": "wg_c_term_d",
+      "value": "手机上开服务器终端、操作服务器上的 Chromium"
+    },
+    {
+      "name": "wg_c_conn",
+      "value": "连接器"
+    },
+    {
+      "name": "wg_c_conn_d",
+      "value": "GitHub、Gmail、Google Drive、阿里云盘接给 agent"
+    },
+    {
+      "name": "wg_c_agents",
+      "value": "Agent 管理与协作群"
+    },
+    {
+      "name": "wg_c_agents_d",
+      "value": "让 Claude Code、Codex、Gemini 等一起分工或各自作答"
+    },
+    {
+      "name": "wg_install_cmd",
+      "value": "安装命令"
+    },
+    {
+      "name": "wg_channels",
+      "value": "消息通道插件 dsh-mobile-channels"
+    },
+    {
+      "name": "wg_ch_im",
+      "value": "在 IM 里用 DSH"
+    },
+    {
+      "name": "wg_ch_im_d",
+      "value": "微信、QQ、飞书、钉钉、Telegram 里直接给 DSH 发任务；在 App「消息通道」里配置"
+    },
+    {
+      "name": "wg_ch_restart",
+      "value": "装完重启 DSH。"
+    },
+    {
+      "name": "wg_ready",
+      "value": "准备好了？点下面「开始配对」。之后可在 设置 → 关于 →「新手引导」重看本页。"
     }
   ]
 }

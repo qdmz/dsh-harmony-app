@@ -868,6 +868,10 @@ struct SettingsPage {
               router.pushUrl({ url: 'pages/AboutPage' });
             })
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
+            this.actionRow(T('wg_entry'), false, () => {
+              router.pushUrl({ url: 'pages/WelcomeGuidePage' });
+            })
+            Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.infoRow(T('version'), this.versionText, false)
             Divider().color($r('app.color.divider')).margin({ left: Space.M })
             this.infoRow(T('protocol'), T('dsh_mobile_v2_end_to_end_encrypted'), false)

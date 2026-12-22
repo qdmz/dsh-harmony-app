@@ -166,6 +166,26 @@ struct AboutPage {
           .alignItems(HorizontalAlign.Start)
           .padding({ left: Space.PAGE, right: Space.PAGE })
 
+          SectionTitle({ text: T('wg_entry') })
+          Row() {
+            Column() {
+              Text(T('wg_entry')).fontSize(FontSize.ROW).fontColor($r('app.color.text_primary'))
+              Text(T('wg_entry_sub')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary')).margin({ top: 2 })
+            }
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
+            Text('›').fontSize(18).fontColor($r('app.color.text_tertiary'))
+          }
+          .width('100%')
+          .padding(Space.M)
+          .backgroundColor($r('app.color.surface_raised'))
+          .borderRadius(Radius.GROUP)
+          .border({ width: 1, color: $r('app.color.card_border') })
+          .margin({ left: Space.PAGE, right: Space.PAGE })
+          .onClick(() => {
+            router.pushUrl({ url: 'pages/WelcomeGuidePage' });
+          })
+
           SectionTitle({ text: T('projects') })
           Column() {
             ForEach(this.links(), (l: LinkItem, i: number) => {

@@ -181,7 +181,17 @@ struct PairPage {
             .margin({ top: 18 })
         }
 
-        Divider().margin({ top: 28, bottom: 12 })
+        Text(T('wg_entry_pair'))
+          .fontSize(14)
+          .fontColor($r('app.color.accent'))
+          .width('100%')
+          .textAlign(TextAlign.Center)
+          .margin({ top: 20 })
+          .onClick(() => {
+            router.pushUrl({ url: 'pages/WelcomeGuidePage' });
+          })
+
+        Divider().margin({ top: 20, bottom: 12 })
         Button(T('protocol_self_test_run_before'))
           .width('100%')
           .height(40)
