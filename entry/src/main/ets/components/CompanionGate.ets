@@ -5,8 +5,10 @@
 import common from '@ohos.app.ability.common';
 import deviceInfo from '@ohos.deviceInfo';
 import {
-  COMPANION_DOCS, COMPANION_PLUGIN_SPEC, CompanionPhase, HUB_PORT, SILENT_ABSENT_CODE, SILENT_NOANSWER_CODE,
-  companionInstallCommand
+  COMPANION_DOCS, COMPANION_DOCTOR_COMMAND, COMPANION_PLUGIN_SPEC, COMPANION_SYSTEMD_START, COMPANION_UP_COMMAND,
+  CompanionPhase, HUB_PORT, KEY_WAKE_DIAG,
+  NOT_RUNNING_CODE, SILENT_ABSENT_CODE, SILENT_NOANSWER_CODE, companionInstallCommand, companionUpgradeCommand,
+  requestForceWake, requestWakeSkip
 } from '../common/Companion';
 import { FontSize, Space } from '../common/Design';
 import { copyText, openLinkOrCopy } from '../common/Util';
@@ -87,6 +89,28 @@ export struct CompanionInstallGuide {
   }
 }
 
+/** 服务器上拉起扩展包的命令（1.1.2，对齐安卓 1.1.8 CompanionStartCommands）。 */
+@Component
+export struct CompanionStartCommands {
+  build() {
+    Column() {
+      Text(T('cw_start_hint')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+        .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.M }).width('100%')
+      CmdBox({ cmd: COMPANION_UP_COMMAND })
+      Text(T('cw_start_systemd')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+        .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.XS }).width('100%')
+      CmdBox({ cmd: COMPANION_SYSTEMD_START })
+      Text(T('cw_start_doctor')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+        .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.XS }).width('100%')
+      CmdBox({ cmd: COMPANION_DOCTOR_COMMAND })
+      Text(T('cw_start_upgrade')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+        .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.XS }).width('100%')
+      CmdBox({ cmd: companionUpgradeCommand() })
+    }
+    .width('100%')
+  }
+}
+
 /** 中性提示卡：图标 + 标题 + 说明（「未安装」用它，不用红色错误条）。 */
 @Component
 export struct NeutralCard {
@@ -129,8 +153,65 @@ export struct CompanionGate {
   @Prop feature: string = '';
   @Prop modules: string[] = [];
   @State showInstall: boolean = false;
+  /** 唤醒进度（connectCompanion 经 AppStorage 写，1.1.2）。 */
+  @StorageProp('companion_wake_step') wakeStep: string = '';
+  @StorageProp('companion_wake_waking') waking: boolean = false;
+  @StorageProp('companion_wake_skip') skipWait: boolean = false;
+  @StorageProp('companion_wake_retries') wakeRetries: number = 0;
   onRetry: () => void = () => {
   };
+
+  /** 「尝试拉起」：下一次连接强制唤醒 + 退避重试。 */
+  private tryWake(): void {
+    requestForceWake();
+    this.onRetry();
+  }
+
+  private diagText(): string {
+    const d: string | undefined = AppStorage.get<string>(KEY_WAKE_DIAG);
+    return `companion ${HUB_PORT} · ${this.phase}: ${this.error}` + (d ? '\n' + d : '');
+  }
+
+  private waitedPrefix(): string {
+    return this.wakeRetries > 0 ? TF('cw_waited_prefix', this.wakeRetries) : '';
+  }
+
+  /** 「尝试拉起」+「复制诊断」。 */
+  @Builder
+  wakeRow() {
+    Row({ space: Space.S }) {
+      Button(T('cw_try_start'))
+        .fontSize(FontSize.ROW)
+        .backgroundColor($r('app.color.accent'))
+        .fontColor($r('app.color.text_on_accent'))
+        .onClick(() => {
+          this.tryWake();
+        })
+      Button(T('copy_diagnostics'))
+        .fontSize(FontSize.ROW)
+        .backgroundColor($r('app.color.accent_surface'))
+        .fontColor($r('app.color.accent'))
+        .onClick(() => {
+          copyText(this.diagText(), T('diagnostics_copied'));
+        })
+    }
+    .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
+    .width('100%')
+  }
+
+  @Builder
+  moreInstallToggle() {
+    Row() {
+      Text(T('cg_more_install_options')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+      Blank()
+      Text(this.showInstall ? '▴' : '▾').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+    }
+    .width('100%')
+    .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE + Space.XS, top: Space.L, bottom: Space.S })
+    .onClick(() => {
+      this.showInstall = !this.showInstall;
+    })
+  }
 
   @Builder
   actionRow(primary: string) {
@@ -148,7 +229,7 @@ export struct CompanionGate {
           .backgroundColor($r('app.color.accent_surface'))
           .fontColor($r('app.color.accent'))
           .onClick(() => {
-            copyText(`companion ${HUB_PORT} · ${this.phase}: ${this.error}`, T('diagnostics_copied'));
+            copyText(this.diagText(), T('diagnostics_copied'));
           })
       }
     }
@@ -162,10 +243,23 @@ export struct CompanionGate {
         if (this.phase === 'connecting') {
           Column() {
             LoadingProgress().width(36).height(36)
-            Text(TF('connecting_to_host_localhost_through', HUB_PORT))
+            Text(this.wakeStep ? this.wakeStep : TF('connecting_to_host_localhost_through', HUB_PORT))
               .fontSize(FontSize.SECTION)
               .fontColor($r('app.color.text_tertiary'))
+              .textAlign(TextAlign.Center)
+              .padding({ left: Space.PAGE, right: Space.PAGE })
               .margin({ top: Space.M })
+            if (this.waking) {
+              Button(T('cw_stop_waiting'))
+                .fontSize(FontSize.ROW)
+                .enabled(!this.skipWait)
+                .backgroundColor($r('app.color.accent_surface'))
+                .fontColor($r('app.color.accent'))
+                .margin({ top: Space.M })
+                .onClick(() => {
+                  requestWakeSkip();
+                })
+            }
           }
           .width('100%')
           .padding({ top: 120 })
@@ -190,27 +284,29 @@ export struct CompanionGate {
           Text(T('plugin_form_non_root_install_dsh')).fontSize(FontSize.CAPTION)
             .fontColor($r('app.color.text_tertiary')).padding({ left: Space.PAGE + Space.XS, right: Space.PAGE }).width('100%')
           this.actionRow(T('cleared_reconnecting'))
-        } else if (this.phase === 'failed' && gateErrorCode(this.error) === SILENT_ABSENT_CODE) {
-          // 零字节关闭且对照无法证明线路有问题：最可能是扩展包没装 / 没运行（1.1.1）
-          NeutralCard({ glyph: '⊕', title: T('cg_silent_title'), text: TF('cg_silent_text', HUB_PORT) })
-          SectionTitle({ text: T('run_on_the_server_where_dsh_runs') })
-          CmdBox({ cmd: companionInstallCommand(['all'], false, true) })
-          this.actionRow(T('installed_check_again'))
-          Text(T('cg_silent_installed')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
-            .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.L }).width('100%')
-          CmdBox({ cmd: 'systemctl status dsh-companion' })
+        } else if (this.phase === 'failed' && gateErrorCode(this.error) === NOT_RUNNING_CODE) {
+          // 装过（手机认领过 / 唤醒器看到安装配置），唤醒 + 重试后仍不回应（1.1.2）
+          NeutralCard({ glyph: '↻', title: T('cw_notrunning_title'), text: this.waitedPrefix() + T('cw_notrunning_text') })
+          this.wakeRow()
+          CompanionStartCommands()
           Text(T('cg_silent_relay')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
             .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.S }).width('100%')
-          Row() {
-            Text(T('cg_more_install_options')).fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
-            Blank()
-            Text(this.showInstall ? '▴' : '▾').fontSize(FontSize.COMPACT).fontColor($r('app.color.accent'))
+          this.moreInstallToggle()
+          if (this.showInstall) {
+            CompanionInstallGuide({ modules: this.modules })
           }
-          .width('100%')
-          .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE + Space.XS, top: Space.L, bottom: Space.S })
-          .onClick(() => {
-            this.showInstall = !this.showInstall;
-          })
+        } else if (this.phase === 'failed' && gateErrorCode(this.error) === SILENT_ABSENT_CODE) {
+          // 判断不了装没装：可能未安装或未运行（1.1.1；1.1.2 起先唤醒重试，再给「尝试拉起」与拉起命令）
+          NeutralCard({ glyph: '⊕', title: T('cg_silent_title'), text: this.waitedPrefix() + TF('cw_silent_text', HUB_PORT) })
+          this.wakeRow()
+          CompanionStartCommands()
+          Text(T('cw_not_installed_yet')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+            .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.L }).width('100%')
+          CmdBox({ cmd: companionInstallCommand(['all'], false, true) })
+          this.actionRow(T('installed_check_again'))
+          Text(T('cg_silent_relay')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+            .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.S }).width('100%')
+          this.moreInstallToggle()
           if (this.showInstall) {
             CompanionInstallGuide({ modules: this.modules })
           }
@@ -218,6 +314,8 @@ export struct CompanionGate {
           NeutralCard({ glyph: '!', title: T('cg_noanswer_title'), text: TF('cg_noanswer_text', HUB_PORT) })
           CmdBox({ cmd: 'systemctl status dsh-companion' })
           CmdBox({ cmd: 'sudo systemctl restart dsh-companion' })
+          CmdBox({ cmd: COMPANION_DOCTOR_COMMAND })
+          this.wakeRow()
           this.actionRow(T('retry'))
         } else if (this.phase === 'failed') {
           if (isPipeFault(gateErrorCode(this.error))) {
@@ -261,6 +359,11 @@ export struct CompanionGate {
 /** 错误文字是不是「零字节关闭 → 可能未安装或未运行」（拉群弹层等用）。 */
 export function isSilentAbsent(error: string): boolean {
   return gateErrorCode(error) === SILENT_ABSENT_CODE;
+}
+
+/** 错误文字是不是「装过但没在运行」（1.1.2）。 */
+export function isNotRunning(error: string): boolean {
+  return gateErrorCode(error) === NOT_RUNNING_CODE;
 }
 
 /** 页面判断是否需要显示 CompanionGate（非 ready 都显示）。 */

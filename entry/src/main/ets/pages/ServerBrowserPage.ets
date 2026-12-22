@@ -12,8 +12,10 @@ import { webview } from '@kit.ArkWeb';
 import { ApiClient } from '../common/ApiClient';
 import { openClient } from '../common/ClientFactory';
 import {
-  BROWSER_DOCS, BROWSER_WEB_PORT, BrowserStatus, addMcpToDsh, browserInstallCommand, browserMcpUrl,
-  SILENT_ABSENT_CODE, SILENT_NOANSWER_CODE, companionInstallCommand, fetchBrowserStatus, mcpAdded, silentErrorText
+  BROWSER_DOCS, BROWSER_SYSTEMD_START, BROWSER_WEB_PORT, BrowserStatus, WAKE_BACKOFF_MS, WAKE_RETRY_CODES, WakeBox,
+  addMcpToDsh, browserInstallCommand, browserMcpUrl, SILENT_ABSENT_CODE, SILENT_NOANSWER_CODE, companionInstallCommand,
+  fetchBrowserStatus, mcpAdded, silentErrorText, startWake, wakeBudgetSeconds,
+  wakeConfirmsBrowserNotInstalled, wakeRetry, wakeSummary
 } from '../common/Companion';
 import { ApiError } from '../common/Models';
 import { LocalPipeProxy, diagnoseSilentClose, handshakeHint, isPipeFault } from '../common/PreviewPipe';
@@ -23,6 +25,36 @@ import { CmdBox, EmptyState, InfoBanner, PageHeader, SectionTitle, StatusChip } 
 import { T, TF } from '../common/I18n';
 import { NavDrawerOverlay } from '../components/NavDrawer';
 import { NeutralCard, gateErrorCode } from '../components/CompanionGate';
+
+interface BrowserProbe {
+  st: BrowserStatus | null;
+  err: ApiError | null;
+}
+
+function probeReachable(p: BrowserProbe): boolean {
+  return p.st !== null && p.st.reachable;
+}
+
+/** 值得唤醒重试：端口没服务、零字节 / 半截关闭（1.1.2）。 */
+function browserRetryable(p: BrowserProbe): boolean {
+  if (p.st !== null) {
+    return !p.st.reachable && p.st.portDown;
+  }
+  return p.err !== null && WAKE_RETRY_CODES.indexOf(p.err.code) >= 0;
+}
+
+/** 等后台唤醒结束（最多 12 秒），「不等了」立即返回。 */
+async function waitWakeOrSkip(box: WakeBox, skipped: () => boolean): Promise<void> {
+  let waited: number = 0;
+  while (!box.done && waited < 12000 && !skipped()) {
+    await new Promise<void>((resolve: () => void) => {
+      setTimeout(() => {
+        resolve();
+      }, 250);
+    });
+    waited += 250;
+  }
+}
 
 @Entry
 @Component
@@ -39,6 +71,11 @@ struct ServerBrowserPage {
   @State panel: string = ''; // status | install | usage
   @State loadError: string = '';
   @State viewUrl: string = '';
+  /** 唤醒 + 退避重试中（1.1.2）：显示「不等了」。 */
+  @State waking: boolean = false;
+  @State skipWait: boolean = false;
+  @State retries: number = 0;
+  private wakeDiag: string = '';
   private api: ApiClient | null = null;
   private proxy: LocalPipeProxy | null = null;
   private controller: webview.WebviewController = new webview.WebviewController();
@@ -64,20 +101,80 @@ struct ServerBrowserPage {
     }
   }
 
-  async connect(): Promise<void> {
+  /**
+   * 连接：读 6080 /api/status。没回应（端口没服务 / 零字节或半截关闭）时先唤醒（扩展包唤醒器会顺带拉起服务器浏览器）
+   * 并按 WAKE_BACKOFF_MS 退避重试约 13 秒（1.1.2，对齐安卓 1.1.8）；force =「尝试拉起」，不论原因都唤醒。
+   * 「未安装」只在唤醒器确认没有 /etc/dsh-browser 时才说，其它一律「可能未安装或未运行」。
+   */
+  async connect(force: boolean = false): Promise<void> {
     if (!this.api) {
       return;
     }
+    const api: ApiClient = this.api;
     this.stage = 'connecting';
     this.err = '';
+    this.retries = 0;
+    this.wakeDiag = '';
     this.step = TF('setting_up_the_encrypted_preview', BROWSER_WEB_PORT);
     try {
       this.step = T('reading_server_browser_status');
-      const st: BrowserStatus = await fetchBrowserStatus(this.api);
+      let probe: BrowserProbe = await this.probe(api);
+      let box: WakeBox | null = null;
+      if (!probeReachable(probe) && (force || browserRetryable(probe))) {
+        this.waking = true;
+        this.skipWait = false;
+        this.step = T('cw_waking_browser');
+        box = startWake(api);
+        let last: BrowserProbe = probe;
+        try {
+          const ok: BrowserProbe | null = await wakeRetry<BrowserProbe>(async (i: number): Promise<BrowserProbe | null> => {
+            if (i === 0) {
+              return null;
+            }
+            const q: BrowserProbe = await this.probe(api);
+            if (probeReachable(q)) {
+              return q;
+            }
+            last = q;
+            return null;
+          }, () => this.skipWait, (n: number, ms: number) => {
+            this.retries = n;
+            this.step = TF('cw_retrying_browser', n, wakeBudgetSeconds());
+          }, WAKE_BACKOFF_MS);
+          if (ok !== null) {
+            probe = ok;
+          } else {
+            if (!this.skipWait) {
+              this.step = T('cw_waiting_waker');
+              await waitWakeOrSkip(box, () => this.skipWait);
+            }
+            if (box.result !== null && box.result.available && !this.skipWait) {
+              this.step = T('cw_wake_done_checking');
+              const q: BrowserProbe = await this.probe(api);
+              probe = probeReachable(q) ? q : last;
+            } else {
+              probe = last;
+            }
+          }
+        } finally {
+          this.waking = false;
+        }
+        this.wakeDiag = `retries=${this.retries} ` + wakeSummary(box.result);
+      }
+      if (probe.err !== null) {
+        throw probe.err;
+      }
+      const st: BrowserStatus = probe.st as BrowserStatus;
       this.status = st;
       await this.refreshMcp();
       if (!st.reachable) {
         this.err = st.error;
+        // 端口没服务：唤醒器确认没装才说「未安装」，否则「可能未安装或未运行」
+        if (st.portDown && !wakeConfirmsBrowserNotInstalled(box !== null ? box.result : null)) {
+          this.err = `${SILENT_ABSENT_CODE}: ${st.error}`;
+          this.stage = 'pipe-failed';
+          return;
+        }
         this.stage = 'not-installed';
         return;
       }
@@ -86,14 +183,55 @@ struct ServerBrowserPage {
         await this.openView();
       }
     } catch (e) {
+      this.waking = false;
       this.err = e instanceof ApiError ? `${(e as ApiError).code}: ${(e as Error).message}` : (e as Error).message;
       if (e instanceof ApiError && (e as ApiError).code === 'preview-empty') {
         // 零字节关闭：先对照判断是不是「没装 / 没运行」（1.1.1）
         this.step = T('sb_checking_installed');
-        this.err = silentErrorText(await diagnoseSilentClose(this.api), this.err);
+        this.err = silentErrorText(await diagnoseSilentClose(api), this.err);
       }
       this.stage = 'pipe-failed';
     }
+  }
+
+  private async probe(api: ApiClient): Promise<BrowserProbe> {
+    try {
+      const p: BrowserProbe = { st: await fetchBrowserStatus(api), err: null };
+      return p;
+    } catch (e) {
+      if (e instanceof ApiError) {
+        const p: BrowserProbe = { st: null, err: e as ApiError };
+        return p;
+      }
+      throw e as Error;
+    }
+  }
+
+  private diagText(): string {
+    return `server-browser ${BROWSER_WEB_PORT} · ${this.stage}: ${this.err}` + (this.wakeDiag ? '\n' + this.wakeDiag : '');
+  }
+
+  /** 「尝试拉起」+「复制诊断」。 */
+  @Builder
+  wakeRow() {
+    Row({ space: Space.S }) {
+      Button(T('cw_try_start'))
+        .fontSize(FontSize.ROW)
+        .backgroundColor($r('app.color.accent'))
+        .fontColor($r('app.color.text_on_accent'))
+        .onClick(() => {
+          void this.connect(true);
+        })
+      Button(T('copy_diagnostics'))
+        .fontSize(FontSize.ROW)
+        .backgroundColor($r('app.color.accent_surface'))
+        .fontColor($r('app.color.accent'))
+        .onClick(() => {
+          copyText(this.diagText(), T('diagnostics_copied'));
+        })
+    }
+    .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
+    .width('100%')
   }
 
   async refreshMcp(): Promise<void> {
@@ -161,7 +299,7 @@ struct ServerBrowserPage {
       return T('some_services_not_running');
     }
     if (this.stage === 'pipe-failed' && gateErrorCode(this.err) === SILENT_ABSENT_CODE) {
-      return T('not_installed');
+      return T('cw_chip_maybe_not_running');
     }
     if (this.stage === 'pipe-failed') {
       return T('channel_not_established');
@@ -396,6 +534,18 @@ struct ServerBrowserPage {
           Column() {
             LoadingProgress().width(36).height(36)
             Text(this.step).fontSize(FontSize.SECTION).fontColor($r('app.color.text_tertiary')).margin({ top: Space.S })
+              .textAlign(TextAlign.Center).padding({ left: Space.PAGE, right: Space.PAGE })
+            if (this.waking) {
+              Button(T('cw_stop_waiting'))
+                .fontSize(FontSize.ROW)
+                .enabled(!this.skipWait)
+                .backgroundColor($r('app.color.accent_surface'))
+                .fontColor($r('app.color.accent'))
+                .margin({ top: Space.M })
+                .onClick(() => {
+                  this.skipWait = true;
+                })
+            }
           }
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
@@ -422,21 +572,23 @@ struct ServerBrowserPage {
               if (this.stage === 'pipe-failed' && gateErrorCode(this.err) === SILENT_ABSENT_CODE) {
                 EmptyState({
                   glyph: '◉', title: T('sb_silent_title'),
-                  text: TF('sb_silent_text', BROWSER_WEB_PORT)
+                  text: (this.retries > 0 ? TF('cw_waited_prefix', this.retries) : '') + TF('cw_sb_silent_text', BROWSER_WEB_PORT)
                 })
-                SectionTitle({ text: T('run_on_the_host_server_root') })
+                this.wakeRow()
+                Text(T('cw_sb_start_hint')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
+                  .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.L }).width('100%')
+                CmdBox({ cmd: BROWSER_SYSTEMD_START })
+                CmdBox({ cmd: 'sudo dsh-browser status' })
+                SectionTitle({ text: T('cw_not_installed_yet') })
                 CmdBox({ cmd: companionInstallCommand(['browser'], false, true) })
                 Button(T('installed_check_again'))
                   .fontSize(FontSize.ROW)
-                  .backgroundColor($r('app.color.accent'))
-                  .fontColor($r('app.color.text_on_accent'))
+                  .backgroundColor($r('app.color.accent_surface'))
+                  .fontColor($r('app.color.accent'))
                   .margin({ top: Space.M })
                   .onClick(() => {
                     void this.connect();
                   })
-                Text(T('sb_silent_installed')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
-                  .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.L }).width('100%')
-                CmdBox({ cmd: 'systemctl status dsh-browser.target' })
                 Text(T('cg_silent_relay')).fontSize(FontSize.CAPTION).fontColor($r('app.color.text_tertiary'))
                   .padding({ left: Space.PAGE + Space.XS, right: Space.PAGE, top: Space.S }).width('100%')
                 this.moreToggle('more')
@@ -447,6 +599,7 @@ struct ServerBrowserPage {
                 NeutralCard({ glyph: '!', title: T('sb_noanswer_title'), text: TF('cg_noanswer_text', BROWSER_WEB_PORT) })
                 CmdBox({ cmd: 'systemctl status dsh-browser.target' })
                 CmdBox({ cmd: 'sudo dsh-browser restart' })
+                this.wakeRow()
                 Button(T('retry'))
                   .fontSize(FontSize.ROW)
                   .backgroundColor($r('app.color.accent'))

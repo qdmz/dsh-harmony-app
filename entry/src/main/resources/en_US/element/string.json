@@ -8055,6 +8055,90 @@
     {
       "name": "about_ai_label_desc",
       "value": "AI replies, summaries and similar content always show an \"AI-generated\" label; copied text ends with \"(AI-generated)\" and saved text files start with an AI-generated notice. Please don't remove or alter these labels."
+    },
+    {
+      "name": "cw_chip_maybe_not_running",
+      "value": "May not be installed or running"
+    },
+    {
+      "name": "cw_not_installed_yet",
+      "value": "Not installed yet? Run on the DSH server:"
+    },
+    {
+      "name": "cw_notrunning_short",
+      "value": "Run dsh-companion up on the server, or tap Try to start it."
+    },
+    {
+      "name": "cw_notrunning_text",
+      "value": "The extension (dsh-mobile-companion) has been installed on this server, but its service isn't answering now (not started, stopped or hung). Sessions, files, plugins, models and other core features keep working."
+    },
+    {
+      "name": "cw_notrunning_title",
+      "value": "The server extension isn't running"
+    },
+    {
+      "name": "cw_sb_start_hint",
+      "value": "Already installed? Start it on the server (server browser 1.0.7+ also starts automatically when the app connects):"
+    },
+    {
+      "name": "cw_start_doctor",
+      "value": "Find out why:"
+    },
+    {
+      "name": "cw_start_hint",
+      "value": "Start it on the server (no root needed; companion 1.0.9+ also starts automatically when the app connects):"
+    },
+    {
+      "name": "cw_start_systemd",
+      "value": "Or with systemd (root install):"
+    },
+    {
+      "name": "cw_start_upgrade",
+      "value": "Upgrade to companion 1.0.9+ which starts itself (re-run the installer; modules, data and phone pairing are kept):"
+    },
+    {
+      "name": "cw_stop_waiting",
+      "value": "Stop waiting"
+    },
+    {
+      "name": "cw_try_start",
+      "value": "Try to start it"
+    },
+    {
+      "name": "cw_waiting_waker",
+      "value": "Waiting for the wake-up on the server to finish…"
+    },
+    {
+      "name": "cw_wake_done_checking",
+      "value": "Wake-up done, checking…"
+    },
+    {
+      "name": "cw_waking_browser",
+      "value": "The server browser isn't answering — waking it up…"
+    },
+    {
+      "name": "cw_waking_companion",
+      "value": "The companion isn't answering — waking it up…"
+    },
+    {
+      "name": "cw_retrying_browser",
+      "value": "Waking the server browser… (retry {0}, up to ~{1}s)"
+    },
+    {
+      "name": "cw_retrying_companion",
+      "value": "Waking the service… (retry {0}, up to ~{1}s; socket activation / cold start takes a moment)"
+    },
+    {
+      "name": "cw_sb_silent_text",
+      "value": "The host got no response from localhost:{0}: the server browser may not be installed yet, or it's installed but not running. Everything else works without it."
+    },
+    {
+      "name": "cw_silent_text",
+      "value": "The host got no response from localhost:{0}: the extension (dsh-mobile-companion) may not be installed yet, or it's installed but its service isn't running. Sessions, files, plugins, models and other core features keep working."
+    },
+    {
+      "name": "cw_waited_prefix",
+      "value": "Tried to wake it and retried {0} times. "
     }
   ]
 }

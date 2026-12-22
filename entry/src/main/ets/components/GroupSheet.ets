@@ -12,13 +12,16 @@ import {
   AGENTS_INSTALL_MODULES, AgentInfo, AgentsConn, GroupInfo, GroupMemberSpec, MODE_PARALLEL, MODE_SPLIT, PERM_AUTO, PERM_READONLY,
   connectAgents, groupFootnote, permissionGlyph, permissionLabels, permissionValues
 } from '../common/Agents';
-import { companionInstallCommand } from '../common/Companion';
+import {
+  COMPANION_SYSTEMD_START, COMPANION_UP_COMMAND, SILENT_NOANSWER_CODE, companionInstallCommand, requestForceWake,
+  requestWakeSkip
+} from '../common/Companion';
 import { FontSize, Radius, Space } from '../common/Design';
 import { HostSession, WorkspaceItem, WorkspaceRef } from '../common/Models';
 import { getCurrentWorkspace, loadHostSession } from '../common/Store';
 import { baseName } from '../common/Util';
 import { T, TF } from '../common/I18n';
-import { companionDeviceName, gateErrorCode, isSilentAbsent } from './CompanionGate';
+import { companionDeviceName, gateErrorCode, isNotRunning, isSilentAbsent } from './CompanionGate';
 import { isPipeFault } from '../common/PreviewPipe';
 import { AgentIcon, FootNote, MemberChip, OptionCard, PillSelect, PrimaryButton, SheetTitle } from './Kit';
 import { CmdBox, InfoBanner } from './Ui';
@@ -27,6 +30,8 @@ import { CmdBox, InfoBanner } from './Ui';
 export struct GroupCreateSheet {
   @State phase: string = 'connecting';
   @State errText: string = '';
+  @StorageProp('companion_wake_step') wakeStep: string = '';
+  @StorageProp('companion_wake_waking') waking: boolean = false;
   @State hasGroups: boolean = false;
   @State agents: AgentInfo[] = [];
   @State goal: string = '';
@@ -195,8 +200,17 @@ export struct GroupCreateSheet {
     Column() {
       if (this.phase === 'connecting') {
         LoadingProgress().width(32).height(32).color($r('app.color.text_tertiary')).margin({ top: 60 })
-        Text(T('ag_connecting')).fontSize(FontSize.COMPACT).fontColor($r('app.color.text_tertiary'))
+        Text(this.wakeStep ? this.wakeStep : T('ag_connecting')).fontSize(FontSize.COMPACT)
+          .fontColor($r('app.color.text_tertiary')).textAlign(TextAlign.Center)
           .margin({ top: Space.M })
+        if (this.waking) {
+          PrimaryButton({
+            label: T('cw_stop_waiting'), tone: 'soft', onTap: () => {
+              requestWakeSkip();
+            }
+          })
+            .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
+        }
       } else if (this.phase === 'ready') {
         InfoBanner({ text: TF('ag_needs_upgrade', this.conn !== null ? this.conn.version : ''), tone: 'warn' })
         CmdBox({ cmd: companionInstallCommand(AGENTS_INSTALL_MODULES, false, true) })
@@ -210,16 +224,30 @@ export struct GroupCreateSheet {
         InfoBanner({
           text: this.phase === 'not-installed' ? T('ag_needs_companion') :
             this.phase === 'failed' && isSilentAbsent(this.errText) ? T('cg_silent_title') + '。' + T('ag_needs_companion') :
+            this.phase === 'failed' && isNotRunning(this.errText) ? T('cw_notrunning_title') + '。' + T('cw_notrunning_short') :
             (this.phase === 'needs-pairing' ? T('this_servers_extension_is_already') :
               (isPipeFault(gateErrorCode(this.errText)) ? T('cg_pipe_down_title') + '：' + this.errText :
                 T('can_t_reach_the_hosts_extension') + this.errText)),
-          tone: this.phase === 'failed' && !isSilentAbsent(this.errText) ?
+          tone: this.phase === 'failed' && !isSilentAbsent(this.errText) && !isNotRunning(this.errText) ?
             (isPipeFault(gateErrorCode(this.errText)) ? 'warn' : 'error') : 'info'
         })
         if (this.phase === 'needs-pairing') {
           CmdBox({ cmd: 'sudo dsh-companion reset-pairing' })
+        } else if (this.phase === 'failed' && isNotRunning(this.errText)) {
+          CmdBox({ cmd: COMPANION_UP_COMMAND })
+          CmdBox({ cmd: COMPANION_SYSTEMD_START })
         } else if (this.phase === 'not-installed' || (this.phase === 'failed' && isSilentAbsent(this.errText))) {
           CmdBox({ cmd: companionInstallCommand(AGENTS_INSTALL_MODULES, false, true) })
+        }
+        if (this.phase === 'failed' && (isNotRunning(this.errText) || isSilentAbsent(this.errText) ||
+          gateErrorCode(this.errText) === SILENT_NOANSWER_CODE)) {
+          PrimaryButton({
+            label: T('cw_try_start'), tone: 'soft', onTap: () => {
+              requestForceWake();
+              void this.connect();
+            }
+          })
+            .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
         }
         PrimaryButton({
           label: this.phase === 'failed' ? T('retry') : T('installed_check_again'), tone: 'soft', onTap: () => {

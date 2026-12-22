@@ -8055,6 +8055,90 @@
     {
       "name": "about_ai_label_desc",
       "value": "AI 回复、摘要等内容旁持续显示「AI 生成」标签；复制时末尾自动附「（内容由 AI 生成）」，保存的文本文件开头加 AI 生成声明。请勿删除或篡改标识。"
+    },
+    {
+      "name": "cw_chip_maybe_not_running",
+      "value": "可能未安装或未运行"
+    },
+    {
+      "name": "cw_not_installed_yet",
+      "value": "还没装？在 DSH 所在服务器上执行："
+    },
+    {
+      "name": "cw_notrunning_short",
+      "value": "在服务器上执行 dsh-companion up 拉起，或点「尝试拉起」。"
+    },
+    {
+      "name": "cw_notrunning_text",
+      "value": "这台服务器装过扩展包（dsh-mobile-companion），但它的服务现在没有回应（没启动、被停或挂起）。会话、文件、插件、模型等核心功能照常可用。"
+    },
+    {
+      "name": "cw_notrunning_title",
+      "value": "服务器扩展包没有在运行"
+    },
+    {
+      "name": "cw_sb_start_hint",
+      "value": "已经安装？在服务器上拉起（1.0.7+ 的服务器浏览器在 App 连接时也会自动拉起）："
+    },
+    {
+      "name": "cw_start_doctor",
+      "value": "查原因："
+    },
+    {
+      "name": "cw_start_hint",
+      "value": "在服务器上拉起（不用 root；1.0.9+ 的扩展包也会在 App 连接时自动拉起）："
+    },
+    {
+      "name": "cw_start_systemd",
+      "value": "或用 systemd（root 安装）："
+    },
+    {
+      "name": "cw_start_upgrade",
+      "value": "升级到会自动拉起的扩展包 1.0.9+（重新运行安装命令，保留已装模块、数据与手机配对）："
+    },
+    {
+      "name": "cw_stop_waiting",
+      "value": "不等了"
+    },
+    {
+      "name": "cw_try_start",
+      "value": "尝试拉起"
+    },
+    {
+      "name": "cw_waiting_waker",
+      "value": "正在等待服务器上的唤醒器完成…"
+    },
+    {
+      "name": "cw_wake_done_checking",
+      "value": "唤醒器已执行，正在确认…"
+    },
+    {
+      "name": "cw_waking_browser",
+      "value": "服务器浏览器没有回应，正在唤醒…"
+    },
+    {
+      "name": "cw_waking_companion",
+      "value": "扩展包没有回应，正在唤醒服务…"
+    },
+    {
+      "name": "cw_retrying_browser",
+      "value": "正在唤醒服务器浏览器…（第 {0} 次重试，最多约 {1} 秒）"
+    },
+    {
+      "name": "cw_retrying_companion",
+      "value": "正在唤醒服务…（第 {0} 次重试，最多约 {1} 秒；socket 激活 / 冷启动需要一点时间）"
+    },
+    {
+      "name": "cw_sb_silent_text",
+      "value": "宿主去连电脑上的 localhost:{0} 时没有拿到任何回应：服务器浏览器可能还没装，也可能装了但服务没在运行。没装不影响其它功能。"
+    },
+    {
+      "name": "cw_silent_text",
+      "value": "宿主去连电脑上的 localhost:{0} 时没有拿到任何回应：扩展包（dsh-mobile-companion）可能还没装，也可能装了但服务没在运行。会话、文件、插件、模型等核心功能照常可用。"
+    },
+    {
+      "name": "cw_waited_prefix",
+      "value": "已尝试唤醒并重试 {0} 次。"
     }
   ]
 }
