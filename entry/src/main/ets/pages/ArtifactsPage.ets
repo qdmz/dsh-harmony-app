@@ -25,7 +25,7 @@ import { T, TF } from '../common/I18n';
 import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 /** 本机设备显示名（与 PairPage 同口径，配对时报给宿主，不是界面文案）。 */
-const DEVICE_DISPLAY_NAME: string = 'HarmonyOS 手机';
+const DEVICE_DISPLAY_NAME: string = T('device_name_harmonyos_phone');
 
 interface ArtifactsParams {
   sessionId?: string;

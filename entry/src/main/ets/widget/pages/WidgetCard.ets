@@ -8,7 +8,7 @@ let storage: LocalStorage = new LocalStorage();
 @Component
 struct WidgetCard {
   @LocalStorageProp('host') host: string = 'DSH';
-  @LocalStorageProp('summary') summary: string = '打开 App 后显示会话';
+  @LocalStorageProp('summary') summary: string = '';
   @LocalStorageProp('line1') line1: string = '';
   @LocalStorageProp('line2') line2: string = '';
   @LocalStorageProp('line3') line3: string = '';
@@ -22,7 +22,7 @@ struct WidgetCard {
         .fontColor($r('app.color.text_primary'))
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
-      Text(this.summary)
+      Text(this.summary ? this.summary : $r('app.string.widget_open_app_summary'))
         .fontSize(11)
         .fontColor($r('app.color.accent'))
         .margin({ top: 2 })

@@ -111,7 +111,7 @@ async function gcmEncrypt(key: Uint8Array, nonce: Uint8Array, plain: Uint8Array,
   // 兼容：若 doFinal 还带了剩余密文，则 tag 取其末 16 字节。
   const all: Uint8Array = concatBytes(ct, fin);
   if (all.length !== plain.length + TAG_BYTES) {
-    throw new Error(`gcm: 输出长度 ${all.length}（update ${ct.length} + doFinal ${fin.length}），期望 ${plain.length + TAG_BYTES}`);
+    throw new Error(`gcm: output length ${all.length} (update ${ct.length} + doFinal ${fin.length}), expected ${plain.length + TAG_BYTES}`);
   }
   return concatBytes(nonce, all);
 }

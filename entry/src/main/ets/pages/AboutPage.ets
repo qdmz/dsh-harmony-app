@@ -18,6 +18,7 @@ import { COMPANION_DOCS, COMPANION_INSTALL_ALL } from '../common/Companion';
 import { MC_INSTALL_COMMAND, MC_REPO_URL } from '../common/MobileChannels';
 import { FontSize, Radius, Space } from '../common/Design';
 import { openLinkOrCopy } from '../common/Util';
+import { PRIVACY_POLICY_URL } from '../common/Privacy';
 import { CmdBox, PageHeader, SectionTitle } from '../components/Ui';
 import { T, TF } from '../common/I18n';
 import { NavDrawerOverlay } from '../components/NavDrawer';
@@ -91,7 +92,10 @@ struct AboutPage {
     const c: LinkItem = {
       glyph: '⚙', title: T('server_extension_dsh_mobile'), sub: COMPANION_DOCS, url: COMPANION_DOCS, highlight: false
     };
-    return [a, b, c];
+    const d: LinkItem = {
+      glyph: '§', title: T('privacy_title'), sub: T('privacy_about_sub'), url: PRIVACY_POLICY_URL, highlight: false
+    };
+    return [a, b, c, d];
   }
 
   build() {

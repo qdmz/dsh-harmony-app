@@ -2,10 +2,21 @@
 
 Control the DSH (DeepSeek Harness) running on your computer or server from a HarmonyOS phone. Pair by scanning or pasting an invite: direct on the LAN, through a relay otherwise — the relay only ever sees end-to-end encrypted ciphertext.
 
-- Version: **1.0.9** (versionCode 1000009, 2026-12-21, source on main, brought to Android parity, to be built in Huawei DevStation and submitted to invite testing; 1.0.8 invite testing passed). Bundle `com.qdmz.dshclient`
+- Version: **1.0.10** (versionCode 1000010, 2026-12-23, source on main, review-fix release; 1.0.9 submitted to invite testing). Bundle `com.qdmz.dshclient`
+- Privacy policy: [docs/privacy-policy.md](docs/privacy-policy.md) (zh/en; first-launch consent dialog, no sensitive permission requested before consent)
 - Platform: HarmonyOS 6.1.0 (API 23), ArkTS + ArkUI
 - 中文说明：[README.md](README.md) · Release notes: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - Like it? Star it on GitHub ⭐ https://github.com/qdmz/dsh-harmony-app
+
+## What's new in 1.0.10 (2026-12-23, review fixes)
+
+- **Privacy policy & first-launch consent**: new [docs/privacy-policy.md](docs/privacy-policy.md) (zh/en, same wording as Android: camera/microphone/biometrics/pairing/E2EE/no collection or sale). First launch shows the highlights plus a link to the full policy; before consent the app does not enter pairing, request sensitive permissions, or poll for approvals. Consent is persisted; About gains a privacy-policy entry.
+- **Release obfuscation**: the release build mode in `entry/build-profile.json5` enables ArkGuard obfuscation (locals/parameters + top-level/export names); see `entry/obfuscation-rules.txt` for the keep rules (protocol JSON property names and router file names are kept wholesale, with reasons documented there).
+- **Build config cleanup**: duplicate `products` section removed from the root `build-profile.json5`; signing is now a template, [build-profile.signing.example.json5](build-profile.signing.example.json5) — certificate paths point at a local `signing/` directory (never committed), passwords are injected from environment variables into a local file. See Build below.
+- **Extension page hardening**: ArkWeb explicitly sets `.fileAccess(false)` and the file protocol is restricted to the current extension's own cache directory; bridge `fetch` validates that `service` equals the open extension's slug, so an extension can only reach its own service.
+- **Localization tail**: remaining hard-coded Chinese (drawer glyphs, device name, chat favorite toasts, widget default text) now goes through the `T()` bilingual resources.
+- **Repository cleanup**: hap/app packages under `release/` removed from version control (local files kept, SHA256 records committed); personal-information comments cleaned from the current tree (git history untouched).
+- Version 1.0.10 / 1000010. No new permissions; pairing and chat protocol unchanged.
 
 ## What's new in 1.0.9 (2026-12-21, UI and features brought to Android parity)
 
@@ -82,6 +93,8 @@ Control the DSH (DeepSeek Harness) running on your computer or server from a Har
 ## Build
 
 DevEco Studio 6.x, or `hvigorw assembleHap --mode module -p product=default -p buildMode=release --no-daemon` (release mode is required for AppGallery). Release-signed packages can only be distributed through AppGallery.
+
+Signing: the committed `build-profile.json5` contains no certificate paths or passwords and builds unsigned by default. Either (1) fill `signingConfigs` into a local copy from the [build-profile.signing.example.json5](build-profile.signing.example.json5) template — paths point at a local `signing/` directory (gitignored), passwords are injected from the `DSH_SIGN_STORE_PASSWORD` / `DSH_SIGN_KEY_PASSWORD` environment variables into `signing/build-profile.signed.json5` (never committed), used to temporarily replace the root `build-profile.json5` for the build; or (2) build an unsigned `.app` (`hvigorw assembleApp -p buildMode=release`) and sign it whole with the SDK's `hap-sign-tool.jar sign-app`, passwords passed from environment variables. Never commit a filled-in signing config or passwords.
 
 ## Screenshots
 

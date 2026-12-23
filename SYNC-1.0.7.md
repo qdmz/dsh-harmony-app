@@ -23,7 +23,7 @@
 | 终端 | 已有 | 缺失 | 缺失 | 安卓 `TerminalScreen.kt`；鸿蒙无终端页 |
 | 接口控制台 | 已有 | 已有 | 已有 | 安卓 `ConsoleScreen.kt`；鸿蒙 `ApiConsolePage.ets` |
 | MCP 服务器 | 已有 | 缺失 | 本轮补 | 安卓 `McpScreen.kt`；新增鸿蒙 `McpPage.ets` |
-| 技能 skill 管理 | 已有 | 缺失 | 本轮补 | 安卓 `PresetsSkillsScreen.kt` + `Endpoints.kt` 的 `/skill/*`；新增鸿蒙 `SkillsPage.ets`。此前鸿蒙只有会话内可用命令/技能清单口径，没有管理面，所以 Wu 看不到 skill 功能 |
+| 技能 skill 管理 | 已有 | 缺失 | 本轮补 | 安卓 `PresetsSkillsScreen.kt` + `Endpoints.kt` 的 `/skill/*`；新增鸿蒙 `SkillsPage.ets`。此前鸿蒙只有会话内可用命令/技能清单口径，没有管理面，所以用户看不到 skill 功能 |
 | Agent 预设 | 已有（可从定时任务选预设） | 半成品 | 本轮补 | 鸿蒙 `ScheduleEditPage.ets` 能选预设，但无预设管理页；`SkillsPage.ets` 增加预设 tab |
 | 插件管理/市场/自更新 | 已有 | 已有 | 已有 | 安卓 `PluginsScreen.kt`；鸿蒙 `PluginsPage.ets`。细节深度仍可能不等价，需真机逐项验 |
 | 模型渠道/默认模型 | 已有 | 已有 | 已有 | 安卓 `ChannelsScreen.kt`；鸿蒙 `ChannelsPage.ets` |
@@ -103,7 +103,7 @@
 
 构建卡点与下一步：
 
-1. 主会话走华为实践中心（登录选主账号）上传本仓源码，或 Wu 本地 DevEco 打开工程。
+1. 走华为实践中心上传本仓源码，或本地 DevEco 打开工程。
 2. 实践中心需按 README 构建记录处理 `hvigor/hvigor-config.json5` 的 `@ohos/hvigor-ohos-plugin` 本地路径与 `.npmrc`；根 `build-profile.json5` 有重复 `products` 键且后一份引用未定义的 `signingConfig: default`，构建未签名包时要核对。
 3. 命令口径：`hvigorw assembleHap --mode module -p module=entry -p product=default -p buildMode=debug --no-daemon`，产出未签名 HAP 后复制到 `~/workspace/your_files/dsh-harmony-1.0.7-unsigned.hap` 并报字节+sha256。
 4. ArkTS 风险点优先看编译报错：`javaScriptProxy` 对象形状、`runJavaScript`、`Video`、`pasteboard.getData/getPrimaryText`、`fs.writeSync(ArrayBuffer)`、Record/Object 索引、ForEach key、Toggle onChange。
@@ -117,7 +117,7 @@
 - 完整内置浏览器：现有 HostWeb 只是网页版/地址打开，书签、历史、下载、预览管道未补。
 - 插件市场细节、Git 细节、文件保存/分享：已有主线但与安卓深度可能不等价，需真机逐项对照。
 
-## 6. Wu 真机验收步骤
+## 6. 真机验收步骤
 
 前置：先完成实践中心/DevEco 构建，拿到 1.0.7 未签名或调试签名包；用已配对宿主（插件为当前版）验收。每项记录：能打开、数据对、操作后宿主侧真变、失败时报错是否说人话。
 

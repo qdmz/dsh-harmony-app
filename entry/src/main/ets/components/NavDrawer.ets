@@ -19,14 +19,14 @@ export const NAV_DRAWER_WIDTH: number = 288;
 export const NAV_WIDE_BREAKPOINT: number = 840;
 
 class NavItem {
-  glyph: string = '';
+  glyphKey: string = '';
   labelKey: string = '';
   url: string = '';
   group: number = 0;
   tab: string = '';
 
-  constructor(glyph: string, labelKey: string, url: string, group: number, tab: string = '') {
-    this.glyph = glyph;
+  constructor(glyphKey: string, labelKey: string, url: string, group: number, tab: string = '') {
+    this.glyphKey = glyphKey;
     this.labelKey = labelKey;
     this.url = url;
     this.group = group;
@@ -37,39 +37,39 @@ class NavItem {
 /** 与安卓 drawerItems 同序；glyph 为单色字标。 */
 const NAV_ITEMS: NavItem[] = [
   // 工作（安卓 group 0）
-  new NavItem('概', 'nav_overview', 'pages/HomePage', 0), // Dashboard
-  new NavItem('会', 'session', 'pages/SessionListPage', 0), // Forum
-  new NavItem('群', 'nav_groups', 'pages/AgentsPage', 0), // Groups（鸿蒙协作群在 Agent 管理页）
-  new NavItem('区', 'nav_workspaces_files', 'pages/WorkspacesPage', 0), // Folder
-  new NavItem('文', 'files_2', 'pages/FilesPage', 0),
-  new NavItem('扩', 'sync_extensions', 'pages/ExtensionsPage', 0), // Widgets
-  new NavItem('藏', 'sync_favorites_short', 'pages/FavoritesPage', 0), // Star
-  new NavItem('产', 'nav_artifacts', 'pages/ArtifactsPage', 0), // FolderOpen
-  new NavItem('览', 'nav_browser', 'pages/BrowserPage', 0), // Language
-  new NavItem('网', 'web_ui', 'pages/HostWebPage', 0),
-  new NavItem('服', 'server_browser', 'pages/ServerBrowserPage', 0), // Computer
-  new NavItem('端', 'terminal', 'pages/TerminalPage', 0), // Terminal
-  new NavItem('凭', 'credentials', 'pages/CredentialsPage', 0), // Key
-  new NavItem('连', 'connectors', 'pages/ConnectorsPage', 0), // Link
-  new NavItem('时', 'schedules', 'pages/AutomationPage', 0), // Schedule
+  new NavItem('nav_glyph_nav_overview', 'nav_overview', 'pages/HomePage', 0), // Dashboard
+  new NavItem('nav_glyph_session', 'session', 'pages/SessionListPage', 0), // Forum
+  new NavItem('nav_glyph_nav_groups', 'nav_groups', 'pages/AgentsPage', 0), // Groups（鸿蒙协作群在 Agent 管理页）
+  new NavItem('nav_glyph_nav_workspaces_files', 'nav_workspaces_files', 'pages/WorkspacesPage', 0), // Folder
+  new NavItem('nav_glyph_files_2', 'files_2', 'pages/FilesPage', 0),
+  new NavItem('nav_glyph_sync_extensions', 'sync_extensions', 'pages/ExtensionsPage', 0), // Widgets
+  new NavItem('nav_glyph_sync_favorites_short', 'sync_favorites_short', 'pages/FavoritesPage', 0), // Star
+  new NavItem('nav_glyph_nav_artifacts', 'nav_artifacts', 'pages/ArtifactsPage', 0), // FolderOpen
+  new NavItem('nav_glyph_nav_browser', 'nav_browser', 'pages/BrowserPage', 0), // Language
+  new NavItem('nav_glyph_web_ui', 'web_ui', 'pages/HostWebPage', 0),
+  new NavItem('nav_glyph_server_browser', 'server_browser', 'pages/ServerBrowserPage', 0), // Computer
+  new NavItem('nav_glyph_terminal', 'terminal', 'pages/TerminalPage', 0), // Terminal
+  new NavItem('nav_glyph_credentials', 'credentials', 'pages/CredentialsPage', 0), // Key
+  new NavItem('nav_glyph_connectors', 'connectors', 'pages/ConnectorsPage', 0), // Link
+  new NavItem('nav_glyph_schedules', 'schedules', 'pages/AutomationPage', 0), // Schedule
   // 宿主管理（安卓 group 1）
   new NavItem('A', 'ag_agent_management', 'pages/AgentsPage', 1), // SmartToy
-  new NavItem('插', 'nav_plugins', 'pages/PluginsPage', 1), // Extension
-  new NavItem('模', 'nav_models_channels', 'pages/ChannelsPage', 1), // Hub
-  new NavItem('息', 'message_channels', 'pages/MsgChannelsPage', 1), // Sms
+  new NavItem('nav_glyph_nav_plugins', 'nav_plugins', 'pages/PluginsPage', 1), // Extension
+  new NavItem('nav_glyph_nav_models_channels', 'nav_models_channels', 'pages/ChannelsPage', 1), // Hub
+  new NavItem('nav_glyph_message_channels', 'message_channels', 'pages/MsgChannelsPage', 1), // Sms
   new NavItem('Q', 'nav_qq_bot', 'pages/QqBotPage', 1),
   new NavItem('M', 'sync_mcp_servers', 'pages/McpPage', 1), // Cable
-  new NavItem('技', 'sync_skills_short', 'pages/SkillsPage', 1, 'skills'), // AutoStories
-  new NavItem('预', 'nav_presets', 'pages/SkillsPage', 1, 'presets'), // Psychology
-  new NavItem('宿', 'host_settings', 'pages/HostSettingsPage', 1), // Tune
+  new NavItem('nav_glyph_sync_skills_short', 'sync_skills_short', 'pages/SkillsPage', 1, 'skills'), // AutoStories
+  new NavItem('nav_glyph_nav_presets', 'nav_presets', 'pages/SkillsPage', 1, 'presets'), // Psychology
+  new NavItem('nav_glyph_host_settings', 'host_settings', 'pages/HostSettingsPage', 1), // Tune
   // 其它（安卓 group 2）
-  new NavItem('设', 'nav_devices', 'pages/DevicesPage', 2), // Devices
-  new NavItem('量', 'nav_stats', 'pages/StatsPage', 2), // BarChart
-  new NavItem('接', 'api_console', 'pages/ApiConsolePage', 2), // DataObject
-  new NavItem('换', 'sync_device_sync', 'pages/DeviceSyncPage', 2), // QrCode2
-  new NavItem('划', 'nav_clip', 'pages/ClipHelpPage', 2), // ContentCut
-  new NavItem('置', 'nav_app_settings', 'pages/SettingsPage', 2), // Settings
-  new NavItem('关', 'about', 'pages/AboutPage', 2),
+  new NavItem('nav_glyph_nav_devices', 'nav_devices', 'pages/DevicesPage', 2), // Devices
+  new NavItem('nav_glyph_nav_stats', 'nav_stats', 'pages/StatsPage', 2), // BarChart
+  new NavItem('nav_glyph_api_console', 'api_console', 'pages/ApiConsolePage', 2), // DataObject
+  new NavItem('nav_glyph_sync_device_sync', 'sync_device_sync', 'pages/DeviceSyncPage', 2), // QrCode2
+  new NavItem('nav_glyph_nav_clip', 'nav_clip', 'pages/ClipHelpPage', 2), // ContentCut
+  new NavItem('nav_glyph_nav_app_settings', 'nav_app_settings', 'pages/SettingsPage', 2), // Settings
+  new NavItem('nav_glyph_about', 'about', 'pages/AboutPage', 2),
 ];
 
 const GROUP_KEYS: string[] = ['nav_work', 'nav_host', 'nav_more'];
@@ -102,7 +102,7 @@ export struct NavDrawerPanel {
   @Builder
   itemRow(item: NavItem) {
     Row() {
-      Text(item.glyph)
+      Text(item.glyphKey.startsWith('nav_glyph_') ? T(item.glyphKey) : item.glyphKey)
         .fontSize(FontSize.COMPACT)
         .fontWeight(FontWeight.Medium)
         .fontColor(item.url === this.current ? $r('app.color.text_on_accent') : $r('app.color.accent'))

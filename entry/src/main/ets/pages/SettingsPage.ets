@@ -83,7 +83,7 @@ struct SettingsPage {
     this.voiceMode = await getSetting(ctx, SETTING_VOICE_MODE, VOICE_AUTO);
     this.langMode = await loadAndApplyLanguage(ctx);
     this.globalApproval = (await getSetting(ctx, SETTING_GLOBAL_APPROVAL, '1')) === '1';
-    this.identity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+    this.identity = await loadOrCreateDeviceIdentity(ctx, T('device_name_harmonyos_phone'));
     await this.reloadHosts();
   }
 

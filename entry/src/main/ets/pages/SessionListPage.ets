@@ -116,7 +116,7 @@ struct SessionListPage {
     const cached: SessionSummary[] = loadSessions(ctx, session.instanceId);
     this.sessions = cached;
     this.loading = cached.length === 0;
-    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, T('device_name_harmonyos_phone'));
     this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
     });

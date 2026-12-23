@@ -6,6 +6,7 @@
  * 后台旧 client 的迟到回调不会把当前宿主切回去，也不会复活已删除的宿主。
  */
 import common from '@ohos.app.ability.common';
+import { T } from './I18n';
 import i18n from '@ohos.i18n';
 import { ApiClient } from './ApiClient';
 import { DeviceIdentity, HostSession } from './Models';
@@ -16,7 +17,7 @@ export async function openClient(ctx: common.UIAbilityContext): Promise<ApiClien
   if (!session) {
     return null;
   }
-  const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+  const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, T('device_name_harmonyos_phone'));
   return new ApiClient(ctx, session, identity, (s: HostSession) => {
     void saveHostSession(ctx, s);
   });

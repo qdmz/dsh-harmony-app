@@ -15,6 +15,7 @@ import { ApiClient } from './ApiClient';
 import { ApiError, ApprovalRequest, DeviceIdentity, HostSession, MonitorPending } from './Models';
 import { getSetting, loadHostSession, loadOrCreateDeviceIdentity, saveHostSession } from './Store';
 import { parseMonitorPending } from './Extras';
+import { hasPrivacyConsent } from './Privacy';
 import { T, TF } from './I18n';
 
 export const SETTING_GLOBAL_APPROVAL: string = 'global_approval';
@@ -62,7 +63,7 @@ export class ApprovalHub {
       return null;
     }
     if (this.client === null || this.clientHost !== session.instanceId) {
-      const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(this.ctx, 'HarmonyOS 手机');
+      const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(this.ctx, T('device_name_harmonyos_phone'));
       const ctx: common.UIAbilityContext = this.ctx;
       this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
         void saveHostSession(ctx, s);
@@ -79,6 +80,10 @@ export class ApprovalHub {
     }
     this.polling = true;
     try {
+      // 隐私同意前不联网、不生成设备身份（1.0.10 首次启动同意门）。
+      if (!(await hasPrivacyConsent(this.ctx))) {
+        return;
+      }
       const on: string = await getSetting(this.ctx, SETTING_GLOBAL_APPROVAL, '1');
       if (on !== '1') {
         return;
