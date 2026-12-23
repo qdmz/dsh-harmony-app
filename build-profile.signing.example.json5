@@ -1,0 +1,26 @@
+{
+  // 签名配置模板（1.0.10）：复制本文件的 signingConfigs 段进本地
+  // build-profile.json5 的 app 下（与 products 同级），把占位符换成本机
+  // signing/ 目录里的证书/Profile/keystore 路径与密码。
+  // 密码不要写进仓库：从环境变量生成本地文件，例如
+  //   DSH_SIGN_STORE_PASSWORD / DSH_SIGN_KEY_PASSWORD 环境变量 +
+  //   sed 替换占位符，生成 signing/build-profile.signed.json5（已 gitignore），
+  //   构建时临时用它覆盖根 build-profile.json5，构建后还原。
+  // 也可以构建未签名 .app 后用 SDK 的 hap-sign-tool.jar sign-app 整包签名，
+  // 密码同样走环境变量传参，不落文件。详见 README「从源码构建」。
+  "signingConfigs": [
+    {
+      "name": "default",
+      "type": "HarmonyOS",
+      "material": {
+        "storeFile": "./signing/<your-keystore>.p12",
+        "storePassword": "<from-env:DSH_SIGN_STORE_PASSWORD>",
+        "keyAlias": "<your-key-alias>",
+        "keyPassword": "<from-env:DSH_SIGN_KEY_PASSWORD>",
+        "certpath": "./signing/<your-cert>.cer",
+        "profile": "./signing/<your-profile>.p7b",
+        "signAlg": "SHA256withECDSA"
+      }
+    }
+  ]
+}

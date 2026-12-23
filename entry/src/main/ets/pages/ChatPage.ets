@@ -235,7 +235,7 @@ struct ChatPage {
       return;
     }
     this.hostId = session.instanceId;
-    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, T('device_name_harmonyos_phone'));
     const client: ApiClient = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
     });
@@ -2669,20 +2669,20 @@ struct ChatPage {
   async favoriteConversation(): Promise<void> {
     const text: string = this.conversationText();
     if (!text) {
-      promptAction.showToast({ message: '还没有可收藏的对话' });
+      promptAction.showToast({ message: T('chat_no_conversation_to_favorite') });
       return;
     }
     await addFavorite(this.ctx(), {
       id: 'fav-' + Date.now().toString(),
-      title: this.title ? this.title : '会话收藏',
+      title: this.title ? this.title : T('chat_favorite_title'),
       body: withAiMarkUi(text),
-      tags: '会话',
+      tags: T('chat_favorite_tag'),
       note: '',
       sessionId: this.sessionId,
       path: '',
       createdAt: Date.now()
     });
-    promptAction.showToast({ message: '已收藏到离线库' });
+    promptAction.showToast({ message: T('chat_favorited_offline') });
   }
 
   /* ── 扩展卡片（1.0.9，extension_present 声明 + /extension/cards 回写） ── */

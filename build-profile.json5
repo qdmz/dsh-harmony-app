@@ -1,20 +1,13 @@
 {
   "app": {
-    // 签名配置：先在 DevEco Studio 里用开发者帐号 hw001929974 登录并生成调试
-    // 证书 / Provision Profile 后，把这里的 signingConfig 名对上（见 README）。
-    "products": [
-      {
-        "name": "default",
-        "targetSdkVersion": "6.1.0(23)",
-        "compatibleSdkVersion": "6.1.0(23)",
-        "runtimeOS": "HarmonyOS"
-      }
-    ],
+    // 签名：本文件不含任何证书路径与密码，默认构建未签名包。
+    // 需要签名构建时，按 build-profile.signing.example.json5 模板把
+    // signingConfigs 填入本地副本（路径指向本地 signing/ 目录、密码从
+    // 环境变量注入生成，见 README「从源码构建」），切勿把填好的文件入库。
     "products": [
       {
         "name": "default",
         "signingConfig": "default",
-        // HarmonyOS 6.1.0 = API 23（云手机实例 sim_20261125091830 的系统版本）。
         "targetSdkVersion": "6.1.0(23)",
         "compatibleSdkVersion": "6.1.0(23)",
         "runtimeOS": "HarmonyOS"

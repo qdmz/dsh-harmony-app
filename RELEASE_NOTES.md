@@ -1,5 +1,21 @@
 # Release notes / 版本说明
 
+## 1.1.2（versionCode 1000012，2026-12-23）
+
+**中文**
+
+- 隐私政策（中英，docs/privacy-policy.md）与首次启动同意弹窗：要点 + 完整政策链接，同意前不申请相机/麦克风/生物识别等敏感权限、不进入配对；关于页可随时查看。
+- release 构建开启代码混淆；扩展页文件访问收紧（fileAccess 关闭、只放行自身目录、bridge 只能访问自己的 service）。
+- 残余硬编码中文文案全部双语化；构建/签名配置清理（签名模板 + 环境变量密码）；release 包移出版本库只留 SHA256。
+- 无新权限，配对与对话协议未改。
+
+**English**
+
+- Privacy policy (zh/en, docs/privacy-policy.md) and a first-launch consent dialog: highlights plus a link to the full policy; no camera/microphone/biometric permission is requested and pairing is not entered before consent. Available any time from About.
+- Release builds now obfuscate code; extension-page file access is tightened (fileAccess off, only its own directory allowed, bridge limited to its own service).
+- Remaining hard-coded Chinese UI text localized; build/signing config cleaned up (signing template + passwords from environment variables); release packages removed from version control, SHA256 records kept.
+- No new permissions; pairing and chat protocol unchanged.
+
 ## 1.1.1（versionCode 1000011，2026-12-22）
 
 **中文**

@@ -1,5 +1,15 @@
 # 更新记录
 
+## 1.1.2（2026-12-23，versionCode 1000012，审查修复）
+
+- 隐私政策 `docs/privacy-policy.md`（中英）+ 首次启动同意弹窗（要点 + 完整政策链接，同意前不进配对/不申请敏感权限/审批轮询不联网，同意持久化）；关于页隐私政策入口。
+- release 混淆开启（`entry/build-profile.json5` + `entry/obfuscation-rules.txt`：局部/顶层/导出名混淆，协议 JSON 属性名与 router 文件名保留并注明原因）。
+- 根 `build-profile.json5` 删重复 `products`；签名配置模板 `build-profile.signing.example.json5`（路径本地 `signing/`、密码环境变量注入，README 中英说明）。
+- 扩展页 ArkWeb 显式 `.fileAccess(false)` + file 协议只放行当前扩展目录；bridge fetch 校验 service == 当前扩展 slug。
+- 残余硬编码中文（抽屉字标/设备名/收藏提示/卡片默认文案等）改走 `T()` 双语，字符串键三份资源同步（每份 2059 键）。
+- `release/` 下 hap/app 移出版本库（本地保留、SHA256 留档入仓）；当前树个人信息注释清理（git 历史不动）。
+- 版本 1.1.2 / 1000012，无新权限，配对与对话协议未改。
+
 ## 1.1.1（2026-12-22，versionCode 1000011）
 
 - 新手引导、扩展包零字节关闭对照判定、关于页排版、换机同步扫码转导入（详见 RELEASE_NOTES.md）。

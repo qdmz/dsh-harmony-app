@@ -28,7 +28,7 @@ import { listHostSessions, loadOrCreateDeviceIdentity, saveHostSession } from '.
 import { runE2eeSelfTest, SelfTestStep } from '../common/E2eeSelfTest';
 import { T, TF } from '../common/I18n';
 
-const DEVICE_DISPLAY_NAME: string = 'HarmonyOS 手机';
+const DEVICE_DISPLAY_NAME: string = T('device_name_harmonyos_phone');
 
 @Entry
 @Component

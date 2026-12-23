@@ -30,7 +30,7 @@ import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 import { InfoBanner } from '../components/Ui';
 
 interface HostWebParams {
-  mode?: string; // 'host'（默认，打开网页版）| 'browser'（空白浏览器）
+  mode?: string; // 'host' (default, host web UI) | 'browser' (blank browser)
 }
 
 /** 页面是否渲染出内容（对齐安卓 BLANK_JS）：返回「文字数,元素数,媒体数,readyState」或 nobody。 */
@@ -157,7 +157,7 @@ struct HostWebPage {
       router.replaceUrl({ url: 'pages/PairPage' });
       return;
     }
-    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, T('device_name_harmonyos_phone'));
     this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
     });

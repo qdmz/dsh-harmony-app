@@ -63,6 +63,10 @@ struct ExtensionsPage {
   @State errorText: string = '';
   @State openTitle: string = '';
   @State openUri: string = '';
+  /** 当前打开的扩展 slug：bridge fetch 的 service 必须与之相同（只能访问自己的服务）。 */
+  private openSlug: string = '';
+  /** 当前扩展的缓存目录：file 协议只放行这一个目录。 */
+  private openDir: string = '';
   @State busySlug: string = '';
   private client: ApiClient | null = null;
   private webController: webview.WebviewController = new webview.WebviewController();
@@ -81,7 +85,7 @@ struct ExtensionsPage {
       router.replaceUrl({ url: 'pages/PairPage' });
       return;
     }
-    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, T('device_name_harmonyos_phone'));
     this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
     });
@@ -226,6 +230,8 @@ struct ExtensionsPage {
     if (kind === 'close') {
       this.openTitle = '';
       this.openUri = '';
+      this.openSlug = '';
+      this.openDir = '';
       return;
     }
     if (kind === 'fetch') {
@@ -233,6 +239,11 @@ struct ExtensionsPage {
       try {
         if (!this.client) {
           throw new Error(T('ext_not_connected'));
+        }
+        // 扩展只能访问自己的 service（与当前打开的 slug 相同），
+        // 不许借 bridge 代取其它扩展/宿主服务的数据。
+        if (!this.openSlug || strOf(msg, 'service') !== this.openSlug) {
+          throw new Error(T('ext_action_unavailable'));
         }
         const body: Record<string, Object> = {
           'service': strOf(msg, 'service'),
@@ -329,6 +340,8 @@ struct ExtensionsPage {
       if (!hasIndex) {
         throw new Error(T('ext_missing_index'));
       }
+      this.openSlug = row.slug;
+      this.openDir = dir;
       this.openTitle = row.name;
       this.openUri = 'file://' + dir + '/index.html';
     } catch (e) {
@@ -351,6 +364,8 @@ struct ExtensionsPage {
             if (this.openTitle) {
               this.openTitle = '';
               this.openUri = '';
+              this.openSlug = '';
+              this.openDir = '';
             } else {
               router.back();
             }
@@ -372,6 +387,20 @@ struct ExtensionsPage {
       if (this.openTitle) {
         Web({ src: this.openUri, controller: this.webController })
           .javaScriptAccess(true)
+          // 显式关 fileAccess（默认即关，写明防 SDK 默认变更）：扩展页不能
+          // 任意读沙箱文件。自身 index.html 与同目录资源靠下面的
+          // setPathAllowingUniversalAccess 只放行当前扩展目录（官方口径：
+          // 路径名单设定后 file 协议限于名单内，覆盖 fileAccess 行为）。
+          .fileAccess(false)
+          .onControllerAttached(() => {
+            try {
+              if (this.openDir) {
+                this.webController.setPathAllowingUniversalAccess([this.openDir]);
+              }
+            } catch (e) {
+              // 路径不合规时保持 fileAccess(false) 的全关状态，不放宽
+            }
+          })
           .domStorageAccess(true)
           .javaScriptProxy({
             object: this.bridge,

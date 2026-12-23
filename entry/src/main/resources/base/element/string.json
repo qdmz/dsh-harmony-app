@@ -8055,6 +8055,186 @@
     {
       "name": "about_ai_label_desc",
       "value": "AI 回复、摘要等内容旁持续显示「AI 生成」标签；复制时末尾自动附「（内容由 AI 生成）」，保存的文本文件开头加 AI 生成声明。请勿删除或篡改标识。"
+    },
+    {
+      "name": "privacy_title",
+      "value": "隐私政策"
+    },
+    {
+      "name": "privacy_intro",
+      "value": "开始使用前，请先了解 DSH 移动端如何处理你的数据："
+    },
+    {
+      "name": "privacy_point_permissions",
+      "value": "相机只用于扫码配对，麦克风只用于你主动发起的语音输入，生物识别只调用系统验证；同意前不申请这些权限。"
+    },
+    {
+      "name": "privacy_point_e2ee",
+      "value": "消息和文件只发往你自己配对的 DSH 宿主；经中转时端到端加密，中转只能看到密文。"
+    },
+    {
+      "name": "privacy_point_no_collect",
+      "value": "开发者不收集、不出售你的消息、文件、配对凭据或设备信息，应用无广告和行为分析。"
+    },
+    {
+      "name": "privacy_point_local",
+      "value": "配对凭据、偏好和缓存保存在本机应用沙箱，解除配对或清除应用数据即可删除。"
+    },
+    {
+      "name": "privacy_view_full",
+      "value": "查看完整隐私政策"
+    },
+    {
+      "name": "privacy_agree",
+      "value": "同意并继续"
+    },
+    {
+      "name": "privacy_decline",
+      "value": "暂不同意"
+    },
+    {
+      "name": "privacy_decline_note",
+      "value": "未同意前应用不会申请敏感权限，也不会进入配对。你可以先查看完整政策，或关闭应用。"
+    },
+    {
+      "name": "privacy_about_sub",
+      "value": "相机 / 麦克风 / 生物识别 / 配对与端到端加密说明"
+    },
+    {
+      "name": "device_name_harmonyos_phone",
+      "value": "HarmonyOS 手机"
+    },
+    {
+      "name": "chat_no_conversation_to_favorite",
+      "value": "还没有可收藏的对话"
+    },
+    {
+      "name": "chat_favorite_title",
+      "value": "会话收藏"
+    },
+    {
+      "name": "chat_favorite_tag",
+      "value": "会话"
+    },
+    {
+      "name": "chat_favorited_offline",
+      "value": "已收藏到离线库"
+    },
+    {
+      "name": "widget_open_app_summary",
+      "value": "打开 App 后显示会话"
+    },
+    {
+      "name": "nav_glyph_nav_overview",
+      "value": "概"
+    },
+    {
+      "name": "nav_glyph_session",
+      "value": "会"
+    },
+    {
+      "name": "nav_glyph_nav_groups",
+      "value": "群"
+    },
+    {
+      "name": "nav_glyph_nav_workspaces_files",
+      "value": "区"
+    },
+    {
+      "name": "nav_glyph_files_2",
+      "value": "文"
+    },
+    {
+      "name": "nav_glyph_sync_extensions",
+      "value": "扩"
+    },
+    {
+      "name": "nav_glyph_sync_favorites_short",
+      "value": "藏"
+    },
+    {
+      "name": "nav_glyph_nav_artifacts",
+      "value": "产"
+    },
+    {
+      "name": "nav_glyph_nav_browser",
+      "value": "览"
+    },
+    {
+      "name": "nav_glyph_web_ui",
+      "value": "网"
+    },
+    {
+      "name": "nav_glyph_server_browser",
+      "value": "服"
+    },
+    {
+      "name": "nav_glyph_terminal",
+      "value": "端"
+    },
+    {
+      "name": "nav_glyph_credentials",
+      "value": "凭"
+    },
+    {
+      "name": "nav_glyph_connectors",
+      "value": "连"
+    },
+    {
+      "name": "nav_glyph_schedules",
+      "value": "时"
+    },
+    {
+      "name": "nav_glyph_nav_plugins",
+      "value": "插"
+    },
+    {
+      "name": "nav_glyph_nav_models_channels",
+      "value": "模"
+    },
+    {
+      "name": "nav_glyph_message_channels",
+      "value": "息"
+    },
+    {
+      "name": "nav_glyph_sync_skills_short",
+      "value": "技"
+    },
+    {
+      "name": "nav_glyph_nav_presets",
+      "value": "预"
+    },
+    {
+      "name": "nav_glyph_host_settings",
+      "value": "宿"
+    },
+    {
+      "name": "nav_glyph_nav_devices",
+      "value": "设"
+    },
+    {
+      "name": "nav_glyph_nav_stats",
+      "value": "量"
+    },
+    {
+      "name": "nav_glyph_api_console",
+      "value": "接"
+    },
+    {
+      "name": "nav_glyph_sync_device_sync",
+      "value": "换"
+    },
+    {
+      "name": "nav_glyph_nav_clip",
+      "value": "划"
+    },
+    {
+      "name": "nav_glyph_nav_app_settings",
+      "value": "置"
+    },
+    {
+      "name": "nav_glyph_about",
+      "value": "关"
     }
   ]
 }

@@ -29,7 +29,7 @@ import { SyncHost, SyncPrefs, buildDeviceSync, parseDeviceSync, syncHostLabels }
 import { NavDrawerOverlay, NavMenuButton } from '../components/NavDrawer';
 
 /** 本机设备显示名（与 PairPage 同口径，配对时报给宿主，不是界面文案）。 */
-const DEVICE_DISPLAY_NAME: string = 'HarmonyOS 手机';
+const DEVICE_DISPLAY_NAME: string = T('device_name_harmonyos_phone');
 
 /** 同步券组装出的配对邀请：比面板邀请多带 ticketId，宿主靠它从一次性券表取票据。 */
 interface SyncTicketInvite extends PairInvite {

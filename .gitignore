@@ -8,6 +8,11 @@ signing/
 *.jks
 keystore-password.txt
 build-profile.release.json5
+build-profile.local.json5
+*.local.json5
+# 安装包不入库（1.0.10 起 release/ 只留 SHA256 留档，包走 GitHub Release / AGC）
 *.hap
 *.app
+release/**/*.hap
+release/**/*.app
 oh_modules/

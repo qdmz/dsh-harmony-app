@@ -49,7 +49,7 @@ struct AutomationPage {
     if (session.instanceId !== this.hostId) {
       this.hostId = session.instanceId;
       this.records = [];
-      const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+      const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, T('device_name_harmonyos_phone'));
       this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
         void saveHostSession(ctx, s);
       });
@@ -77,7 +77,7 @@ struct AutomationPage {
       return;
     }
     this.hostId = session.instanceId;
-    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, 'HarmonyOS 手机');
+    const identity: DeviceIdentity = await loadOrCreateDeviceIdentity(ctx, T('device_name_harmonyos_phone'));
     this.client = new ApiClient(ctx, session, identity, (s: HostSession) => {
       void saveHostSession(ctx, s);
     });

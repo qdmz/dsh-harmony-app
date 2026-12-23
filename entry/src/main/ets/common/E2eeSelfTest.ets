@@ -12,7 +12,7 @@
  *
  * 2026-11-30 真机自检定位：HKDF 全通，失败从 raw.createMac 起，实际值
  * "create C obj failed"——老模块 '@ohos.security.cryptoFramework' 在该机
- * 创建 Mac/Cipher 原生对象失败。本版按 Wu 批准把 createMac/createCipher
+ * 创建 Mac/Cipher 原生对象失败。本版把 createMac/createCipher
  * 两颗 raw 探针改走 Kit 引用 '@kit.CryptoArchitectureKit'，并加两步 Kit
  * 功能校验（HMAC 签名、GCM 封 pair，均比对宿主向量）。2026-12-14 合并
  * parity 后 E2ee.ets 本体已切 Kit，本自检全部探针与向量校验统一走 Kit，

@@ -1,0 +1,13 @@
+# Release 混淆规则（1.0.10 起，entry/build-profile.json5 的 release 档开启）。
+# 开关打开后默认混淆局部变量与参数名；以下再开顶层作用域与导入/导出名混淆。
+-enable-toplevel-obfuscation
+-enable-export-obfuscation
+# 不开 -enable-property-obfuscation：本应用大量用字符串键动态访问宿主协议
+# JSON（Record<string, Object> 的 o['字段']）并以对象字面量拼请求体，属性名
+# 改名会改掉线上字段名；逐个 keep 协议字段既漏又脆，故整类不开。
+# 不开 -enable-filename-obfuscation：router 以 'pages/XxxPage' 字符串跳页、
+# main_pages 清单按文件名登记，文件名改名风险大于收益。
+# module.json5 按名字引用的 Ability 类名必须保留。
+-keep-global-name
+EntryAbility
+EntryFormAbility

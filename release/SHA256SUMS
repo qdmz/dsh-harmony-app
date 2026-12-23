@@ -1,0 +1,8 @@
+# Release package SHA256 records. Packages themselves are not in version
+# control (1.0.10+); they are distributed via GitHub Releases / AppGallery.
+# Per-version records also live in each version directory.
+d87c81dce78060afa5f6623a1499c7958f7fc1b5ef1aa67faf3bef6826e0b24e  1.0.3/dsh-harmony-1.0.3-signed.hap
+321813f9e99f494c52dbd1b240e438c9021ac837b9ebe9c30a9c2c6806430e74  1.0.3/dsh-harmony-1.0.3.app
+088b0e21ba30e7a5922a13f593881ff95b5a0d4e1ac1bd938e1940b31c11438a  1.0.4/dsh-harmony-1.0.4.app
+95dced7434e0b01b349a510f37e3eb7fbe4814178429cbb586007b91267946d2  1.0.5/dsh-harmony-1.0.5.app
+d549d45aa54b9347345cbfaee8c7563d9bf114a7b4ce48f4073f73c37b91b0f0  1.0.6/dsh-harmony-1.0.6.app

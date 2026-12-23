@@ -8055,6 +8055,186 @@
     {
       "name": "about_ai_label_desc",
       "value": "AI replies, summaries and similar content always show an \"AI-generated\" label; copied text ends with \"(AI-generated)\" and saved text files start with an AI-generated notice. Please don't remove or alter these labels."
+    },
+    {
+      "name": "privacy_title",
+      "value": "Privacy Policy"
+    },
+    {
+      "name": "privacy_intro",
+      "value": "Before you start, here is how DSH Mobile handles your data:"
+    },
+    {
+      "name": "privacy_point_permissions",
+      "value": "Camera is only for scanning pairing codes, microphone only for voice input you start, and biometrics only via system authentication. None are requested before you agree."
+    },
+    {
+      "name": "privacy_point_e2ee",
+      "value": "Messages and files go only to the DSH host you paired with; via a relay they are end-to-end encrypted and the relay sees only ciphertext."
+    },
+    {
+      "name": "privacy_point_no_collect",
+      "value": "The developer does not collect or sell your messages, files, pairing credentials or device information. No ads or behavioural analytics."
+    },
+    {
+      "name": "privacy_point_local",
+      "value": "Pairing credentials, preferences and cache stay in the app sandbox on this phone; unpair or clear app data to delete them."
+    },
+    {
+      "name": "privacy_view_full",
+      "value": "Read the full privacy policy"
+    },
+    {
+      "name": "privacy_agree",
+      "value": "Agree and continue"
+    },
+    {
+      "name": "privacy_decline",
+      "value": "Not now"
+    },
+    {
+      "name": "privacy_decline_note",
+      "value": "Until you agree, the app requests no sensitive permissions and does not enter pairing. You can read the full policy first, or close the app."
+    },
+    {
+      "name": "privacy_about_sub",
+      "value": "Camera / microphone / biometrics / pairing and end-to-end encryption"
+    },
+    {
+      "name": "device_name_harmonyos_phone",
+      "value": "HarmonyOS phone"
+    },
+    {
+      "name": "chat_no_conversation_to_favorite",
+      "value": "No conversation to favorite yet"
+    },
+    {
+      "name": "chat_favorite_title",
+      "value": "Conversation favorite"
+    },
+    {
+      "name": "chat_favorite_tag",
+      "value": "Conversation"
+    },
+    {
+      "name": "chat_favorited_offline",
+      "value": "Saved to the offline library"
+    },
+    {
+      "name": "widget_open_app_summary",
+      "value": "Open the app to see sessions"
+    },
+    {
+      "name": "nav_glyph_nav_overview",
+      "value": "O"
+    },
+    {
+      "name": "nav_glyph_session",
+      "value": "S"
+    },
+    {
+      "name": "nav_glyph_nav_groups",
+      "value": "G"
+    },
+    {
+      "name": "nav_glyph_nav_workspaces_files",
+      "value": "W"
+    },
+    {
+      "name": "nav_glyph_files_2",
+      "value": "F"
+    },
+    {
+      "name": "nav_glyph_sync_extensions",
+      "value": "X"
+    },
+    {
+      "name": "nav_glyph_sync_favorites_short",
+      "value": "★"
+    },
+    {
+      "name": "nav_glyph_nav_artifacts",
+      "value": "A"
+    },
+    {
+      "name": "nav_glyph_nav_browser",
+      "value": "B"
+    },
+    {
+      "name": "nav_glyph_web_ui",
+      "value": "W"
+    },
+    {
+      "name": "nav_glyph_server_browser",
+      "value": "C"
+    },
+    {
+      "name": "nav_glyph_terminal",
+      "value": "T"
+    },
+    {
+      "name": "nav_glyph_credentials",
+      "value": "K"
+    },
+    {
+      "name": "nav_glyph_connectors",
+      "value": "L"
+    },
+    {
+      "name": "nav_glyph_schedules",
+      "value": "S"
+    },
+    {
+      "name": "nav_glyph_nav_plugins",
+      "value": "P"
+    },
+    {
+      "name": "nav_glyph_nav_models_channels",
+      "value": "M"
+    },
+    {
+      "name": "nav_glyph_message_channels",
+      "value": "✉"
+    },
+    {
+      "name": "nav_glyph_sync_skills_short",
+      "value": "S"
+    },
+    {
+      "name": "nav_glyph_nav_presets",
+      "value": "P"
+    },
+    {
+      "name": "nav_glyph_host_settings",
+      "value": "H"
+    },
+    {
+      "name": "nav_glyph_nav_devices",
+      "value": "D"
+    },
+    {
+      "name": "nav_glyph_nav_stats",
+      "value": "U"
+    },
+    {
+      "name": "nav_glyph_api_console",
+      "value": "A"
+    },
+    {
+      "name": "nav_glyph_sync_device_sync",
+      "value": "⇄"
+    },
+    {
+      "name": "nav_glyph_nav_clip",
+      "value": "✂"
+    },
+    {
+      "name": "nav_glyph_nav_app_settings",
+      "value": "⚙"
+    },
+    {
+      "name": "nav_glyph_about",
+      "value": "i"
     }
   ]
 }

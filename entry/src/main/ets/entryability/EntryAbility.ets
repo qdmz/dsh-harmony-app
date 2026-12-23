@@ -118,8 +118,9 @@ export default class EntryAbility extends UIAbility {
   }
 
   private loadIndex(windowStage: window.WindowStage): void {
-    // 分享拉起直接落划词页承接文字；普通启动落首页。
-    const startPage: string = this.shareLaunch ? 'pages/ClipHelpPage' : 'pages/Index';
+    // 一律先落首页过隐私同意门（1.1.2）：分享暂存文字由 Index 同意后
+    // 转划词页承接，未同意前不进任何功能页、不申请敏感权限。
+    const startPage: string = 'pages/Index';
     this.shareLaunch = false;
     windowStage.loadContent(startPage, (err) => {
       if (err.code) {

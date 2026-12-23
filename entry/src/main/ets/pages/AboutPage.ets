@@ -22,6 +22,7 @@ import { COMPANION_DOCS, COMPANION_INSTALL_ALL } from '../common/Companion';
 import { MC_INSTALL_COMMAND, MC_REPO_URL } from '../common/MobileChannels';
 import { FontSize, Radius, Space } from '../common/Design';
 import { copyText, openLinkOrCopy } from '../common/Util';
+import { PRIVACY_POLICY_URL } from '../common/Privacy';
 import { AiTag, CmdBox, PageHeader, SectionTitle } from '../components/Ui';
 import { T, TF } from '../common/I18n';
 import { NavDrawerOverlay } from '../components/NavDrawer';
@@ -107,7 +108,10 @@ struct AboutPage {
     const d: LinkItem = {
       glyph: '▣', title: T('about_android_app'), sub: ANDROID_URL, url: ANDROID_URL, highlight: false
     };
-    return [a, c, b, d];
+    const e: LinkItem = {
+      glyph: '§', title: T('privacy_title'), sub: T('privacy_about_sub'), url: PRIVACY_POLICY_URL, highlight: false
+    };
+    return [a, c, b, d, e];
   }
 
   build() {

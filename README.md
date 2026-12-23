@@ -2,12 +2,23 @@
 
 用手机连接并控制你电脑或服务器上的 DSH（DeepSeek Harness）。扫码或粘贴邀请即可与宿主配对：局域网直连，不在同一网络时自动走中转，中转只转发端到端加密的密文。
 
-- 当前版本：**1.1.0**（versionCode 1000010，2026-12-22，main 源码，待实践中心构建提交邀请测试；1.0.8 邀请测试已通过），包名 `com.qdmz.dshclient`
+- 当前版本：**1.1.2**（versionCode 1000012，2026-12-23，main 源码，审查修复版合并 1.1.1；1.1.1 邀请测试中），包名 `com.qdmz.dshclient`
 - 目标平台：HarmonyOS 6.1.0（API 23），ArkTS + ArkUI
-- 安装包：最新已打包的是 [release/1.0.5](release/1.0.5)（`.app` 为上架用发布签名包；发布签名的包只能经应用市场分发，不能直接装机），说明见 [v1.0.5 Release](https://github.com/qdmz/dsh-harmony-app/releases/tag/v1.0.5)。**1.0.4 加密层有回退，请勿使用**
+- 安装包：`release/` 目录只留各版本 SHA256 留档，安装包走 GitHub Release / 应用市场（`.app` 为上架用发布签名包，只能经应用市场分发，不能直接装机）。**1.0.4 加密层有回退，请勿使用**
+- 隐私政策：[docs/privacy-policy.md](docs/privacy-policy.md)（中英，首次启动弹窗展示要点、同意后才申请敏感权限）
 - 应用市场：1.0.5 已于 2026-12-16 提交**邀请测试**（测试期至 2027-03-16），1.0.3 邀请测试仍可用（至 2027-03-03）。公开测试/正式上架需先办 APP 备案（鸿蒙平台、包名 `com.qdmz.dshclient`）与 AI 生成合成服务安全评估，暂未开放
 - English: [README.en.md](README.en.md) · 版本说明：[RELEASE_NOTES.md](RELEASE_NOTES.md)
 - 觉得好用？去 GitHub 点个 Star ⭐ https://github.com/qdmz/dsh-harmony-app
+
+## 1.1.2 更新内容（2026-12-23，审查修复）
+
+- **隐私政策与首次启动同意**：新增 [docs/privacy-policy.md](docs/privacy-policy.md)（中英，与安卓共用口径：相机/麦克风/生物识别/配对/E2EE/不收集不出售）；首次启动弹窗展示要点 + 完整政策链接，同意前不进入配对、不申请敏感权限、审批轮询不联网，同意状态持久化；关于页加隐私政策入口。
+- **release 混淆**：`entry/build-profile.json5` release 档开启 ArkGuard 混淆（局部变量/参数 + 顶层/导出名），规则与 keep 说明见 `entry/obfuscation-rules.txt`（协议 JSON 属性名与 router 文件名整类保留，原因写在规则文件里）。
+- **构建配置清理**：根 `build-profile.json5` 删除重复 `products` 段；签名配置改为模板 [build-profile.signing.example.json5](build-profile.signing.example.json5)，证书路径指向本地 `signing/`（不入库）、密码走环境变量生成本地文件，见下方「从源码构建」。
+- **扩展页加固**：ArkWeb 显式 `.fileAccess(false)`，file 协议只放行当前扩展自己的缓存目录；bridge `fetch` 校验 `service` 必须等于当前扩展 slug，只能访问自己的服务。
+- **文案国际化收尾**：抽屉单字字标、设备名、聊天收藏提示、桌面卡片默认文案等残余硬编码中文全部改走 `T()` 双语资源（新增字符串键三份资源同步）。
+- **仓库清理**：`release/` 下 hap/app 移出版本库（本地文件保留，SHA256 留档入仓）；当前树个人信息注释清理（不改写 git 历史）。
+- 版本 1.1.2 / 1000012。无新权限，未改配对与对话协议。
 
 ## 1.1.0 更新内容（2026-12-22，扩展包 / 网页版修复与体验）
 
@@ -209,7 +220,10 @@ DevEco Studio 6.x 打开工程，或命令行：
 hvigorw assembleHap --no-daemon -p buildMode=release
 ```
 
-发布签名：`build-profile.json5` 的 signingConfigs 中密码需 ≥32 位（DevEco 加密形式）；也可构建未签名包后用 SDK 的 `hap-sign-tool.jar sign-app` 签名、`app_packing_tool.jar --mode app` 打包 `.app`。
+发布签名：仓库内 `build-profile.json5` 不含证书路径与密码，默认出未签名包。签名构建二选一：
+① 按 [build-profile.signing.example.json5](build-profile.signing.example.json5) 模板，把 `signingConfigs` 填入本地副本——证书/Profile/keystore 路径指向本地 `signing/` 目录（已 gitignore），密码从环境变量 `DSH_SIGN_STORE_PASSWORD` / `DSH_SIGN_KEY_PASSWORD` 注入生成 `signing/build-profile.signed.json5`（不入库），构建时临时覆盖根 `build-profile.json5`、构建后还原；
+② 构建未签名 `.app`（`hvigorw assembleApp -p buildMode=release`）后用 SDK 的 `hap-sign-tool.jar sign-app` 整包签名，密码同样走环境变量传参、不落文件。
+填好的签名配置与密码切勿提交入仓。
 
 ---
 
@@ -352,19 +366,20 @@ dsh-harmony-app/
 1. **打开工程**：DevEco Studio 打开本目录；SDK 选 HarmonyOS 6.1.0 (API 23)
    （`build-profile.json5` 里 `targetSdkVersion`/`compatibleSdkVersion`
    已写 `6.1.0(23)`，如本机 SDK 版本号写法不同按 DevEco 提示对齐）。
-2. **配置签名**（当前 `signingConfigs` 只有占位）：
-   `File > Project Structure > Signing Configs`，勾选自动生成签名，登录
-   开发者帐号 **hw001929974**，让 DevEco 生成调试证书与 Provision Profile
-   并回填 `build-profile.json5`。云手机是调试目标，必须用调试签名。
+2. **配置签名**：`File > Project Structure > Signing Configs`，登录自己的
+   开发者帐号生成调试证书与 Provision Profile，或按
+   `build-profile.signing.example.json5` 模板手填本地签名配置（密码走
+   环境变量、填好的文件不入库，见上方「从源码构建」）。云手机是调试目标，
+   必须用调试签名。
 3. **先跑协议自检**：构建并装到云手机（或模拟器），打开 App → 配对页 →
    点「协议自检」，五项全绿再继续。若某项红，先查 `E2ee.ets` 顶部注释列的
    SDK 细节（算法名字符串、GCM authTag 取法在 `gcmEncrypt` 里有 TODO，
    两种口径都兼容了，按自检结果删掉不走的那条）。
 4. **构建 hap**：`Build > Build Hap(s)/APP(s) > Build Hap(s)`。
-5. **装到云手机**（实例到期前有效，过期需重新申请实例并换地址）：
+5. **装到云手机 / 真机**（地址以自己的设备为准）：
 
    ```
-   hdc -t 172.16.1.31:51000 install entry/build/default/outputs/default/entry-default-signed.hap
+   hdc -t <设备地址:端口> install entry/build/default/outputs/default/entry-default-signed.hap
    ```
 
    （hap 实际输出路径以构建结果为准。）
