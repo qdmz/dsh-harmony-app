@@ -1403,8 +1403,9 @@ export class ApiClient {
 
   /**
    * 保存渠道：无 id 新建（id 由宿主按名称生成），有 id 编辑（不在自建清单回 404）。
-   * 不收 API Key：宿主把 profile 的 apiKeyEnv 写成 OFM_<ID>_KEY，Key 须在电脑上另设，
-   * 没设之前这条渠道对话会鉴权失败。返回宿主落盘后的渠道（含生成的 id）。
+   * 新建必须带 apiKey（缺失宿主恒 400「API Key 不能为空」）；编辑留空省略字段
+   * = 沿用已存 Key，绝不发空串。Key 经加密信封写入宿主凭据库，不落手机。
+   * 返回宿主落盘后的渠道（含生成的 id）。
    */
   async saveChannel(input: ChannelSaveInput): Promise<Channel> {
     const models: Object[] = [];
@@ -1429,6 +1430,10 @@ export class ApiClient {
     };
     if (input.id) {
       body['id'] = input.id;
+    }
+    const apiKey: string = (input.apiKey ?? '').trim();
+    if (apiKey) {
+      body['apiKey'] = apiKey;
     }
     const json: Record<string, Object> = await this.request<Record<string, Object>>(
       'POST', API_PREFIX + '/channels/save', { body: body });

@@ -914,6 +914,8 @@ export interface ChannelSaveInput {
   protocol: string;
   baseUrl: string;
   models: ChannelModel[];
+  /** 新建必填；编辑留空省略该字段 = 沿用宿主已存的 Key（绝不发空串）。 */
+  apiKey?: string;
 }
 
 /* ── LLM 目录（宿主 lib/mobile/host-settings.js 的 /llm/*） ──────────────── */

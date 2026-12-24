@@ -633,6 +633,26 @@
       "value": "渠道已保存，还差一步：在电脑上配 Key（见页面提示）"
     },
     {
+      "name": "channel_saved",
+      "value": "渠道已保存"
+    },
+    {
+      "name": "api_key_required_for_a_new_channel",
+      "value": "新建渠道必须填写 API Key"
+    },
+    {
+      "name": "api_key_required_placeholder",
+      "value": "sk-…（必填）"
+    },
+    {
+      "name": "api_key_leave_empty_to_keep",
+      "value": "留空沿用已保存的 Key，填了则更换"
+    },
+    {
+      "name": "api_key_written_to_host_vault",
+      "value": "API Key 经加密信封写入宿主凭据库，不保存在手机上。"
+    },
+    {
       "name": "channel_url_baseurl",
       "value": "渠道地址（baseUrl）"
     },

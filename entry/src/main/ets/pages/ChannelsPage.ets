@@ -6,10 +6,10 @@
  *        source='custom' 可编辑/删除，'external' 是别的插件提供的、只读。
  *  - 取  POST /channels/discover { id?, protocol, baseUrl } → { baseUrl, models }
  *        baseUrl 是问通的那个（OpenAI 系可能被补了 /v1），保存要写它。
- *  - 写  POST /channels/save { id?, name, protocol, baseUrl, models }（不带 id 新建）
+ *  - 写  POST /channels/save { id?, name, protocol, baseUrl, models, apiKey? }（不带 id 新建）
  *        POST /channels/delete { id }
- *        保存不收 API Key：宿主把 profile 的 apiKeyEnv 写成 OFM_<ID>_KEY，
- *        Key 须在电脑上按这个名字另设，没设之前这条渠道对话会鉴权失败——保存后明确提示并给复制。
+ *        新建必须带 apiKey（缺失宿主恒 400）；编辑留空省略字段 = 沿用已存 Key。
+ *        Key 经加密信封写入宿主凭据库（apiKeyEnv=OFM_<ID>_KEY），不保存在手机上。
  *  - 默认模型：当前值读 /session/models 的 defaultModel（新会话会用的那个），
  *        候选清单读 /llm/models。写入没有专用端点，只能走 /host-settings/mutate，
  *        而默认模型存在哪个命名空间由宿主决定、契约没写死：这里不猜——
@@ -168,6 +168,7 @@ struct ChannelsPage {
   @State formName: string = '';
   @State formProtocol: string = 'openai-completions';
   @State formBaseUrl: string = '';
+  @State formApiKey: string = '';
   @State draftModels: DraftModel[] = [];
   @State manualModelId: string = '';
   @State discovering: boolean = false;
@@ -375,6 +376,7 @@ struct ChannelsPage {
     this.formName = '';
     this.formProtocol = 'openai-completions';
     this.formBaseUrl = '';
+    this.formApiKey = '';
     this.draftModels = [];
     this.manualModelId = '';
     this.keyNoticeId = '';
@@ -385,6 +387,7 @@ struct ChannelsPage {
     this.formName = ch.name;
     this.formProtocol = ch.protocol ? ch.protocol : 'openai-completions';
     this.formBaseUrl = ch.baseUrl ? ch.baseUrl : '';
+    this.formApiKey = '';
     this.draftModels = ch.models.map((m: ChannelModel) => this.draftOf(m, true));
     this.manualModelId = '';
     this.keyNoticeId = '';
@@ -417,6 +420,9 @@ struct ChannelsPage {
     }
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       return T('channel_url_must_start_with_http_or');
+    }
+    if (this.formMode === 'new' && !this.formApiKey.trim()) {
+      return T('api_key_required_for_a_new_channel');
     }
     return '';
   }
@@ -504,6 +510,13 @@ struct ChannelsPage {
       promptAction.showToast({ message: problem });
       return;
     }
+    // 手输了模型 ID 还没点「添加」就直接保存时自动并入，避免保存成功却没带上新模型。
+    const manualId: string = this.manualModelId.trim();
+    if (manualId && !this.draftModels.some((d: DraftModel) => d.id === manualId)) {
+      this.draftModels.push(this.draftOf({ id: manualId, name: manualId }, true));
+      this.manualModelId = '';
+      this.touchDrafts();
+    }
     const checked: DraftModel[] = this.draftModels.filter((d: DraftModel) => d.checked);
     if (checked.length === 0) {
       promptAction.showToast({ message: T('tick_at_least_1_model_fetch_the') });
@@ -541,17 +554,23 @@ struct ChannelsPage {
     }
     this.saving = true;
     try {
+      const apiKey: string = this.formApiKey.trim();
       const saved: Channel = await this.client.saveChannel({
         id: this.formMode === 'new' ? undefined : this.formMode,
         name: this.formName.trim(),
         protocol: this.formProtocol,
         baseUrl: this.formBaseUrl.trim(),
-        models: models
+        models: models,
+        apiKey: apiKey ? apiKey : undefined
       });
       this.formMode = '';
-      this.keyNoticeId = saved.id;
+      this.formApiKey = '';
+      // 带了 Key 就已写入宿主凭据库，不再提示去电脑配；只有宿主回 keySet=false 才提示。
+      this.keyNoticeId = saved.keySet === false ? saved.id : '';
       await this.load();
-      promptAction.showToast({ message: T('channel_saved_one_more_step_set_the') });
+      promptAction.showToast({
+        message: this.keyNoticeId ? T('channel_saved_one_more_step_set_the') : T('channel_saved')
+      });
     } catch (e) {
       promptAction.showToast({ message: errText(e as Object) });
     } finally {
@@ -1078,6 +1097,30 @@ struct ChannelsPage {
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.XS })
 
+      Text('API Key')
+        .fontSize(FontSize.SECTION)
+        .fontColor($r('app.color.text_secondary'))
+        .width('100%')
+        .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
+      TextInput({
+        placeholder: this.formMode === 'new' ? T('api_key_required_placeholder') :
+          T('api_key_leave_empty_to_keep'),
+        text: this.formApiKey
+      })
+        .type(InputType.Password)
+        .height(Size.INLINE)
+        .backgroundColor($r('app.color.field'))
+        .borderRadius(Radius.CONTROL)
+        .margin({ left: Space.PAGE, right: Space.PAGE, top: Space.XS })
+        .onChange((v: string) => {
+          this.formApiKey = v;
+        })
+      Text(T('api_key_written_to_host_vault'))
+        .fontSize(FontSize.CAPTION)
+        .fontColor($r('app.color.text_tertiary'))
+        .width('100%')
+        .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.XS })
+
       Row() {
         Text(this.discovering ? T('fetching') : T('fetch_model_list'))
           .fontSize(FontSize.COMPACT)
@@ -1125,9 +1168,9 @@ struct ChannelsPage {
       .width('100%')
       .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
 
-      Text(T('saving_doesn_t_take_an_api_key_after'))
+      Text(T('api_key_written_to_host_vault'))
         .fontSize(FontSize.CAPTION)
-        .fontColor($r('app.color.warning'))
+        .fontColor($r('app.color.text_tertiary'))
         .width('100%')
         .padding({ left: Space.PAGE, right: Space.PAGE, top: Space.M })
 

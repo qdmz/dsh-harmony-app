@@ -633,6 +633,26 @@
       "value": "Channel saved, one more step: set the key on the computer (see the hint on the page)"
     },
     {
+      "name": "channel_saved",
+      "value": "Channel saved"
+    },
+    {
+      "name": "api_key_required_for_a_new_channel",
+      "value": "An API key is required for a new channel"
+    },
+    {
+      "name": "api_key_required_placeholder",
+      "value": "sk-… (required)"
+    },
+    {
+      "name": "api_key_leave_empty_to_keep",
+      "value": "Leave empty to keep the saved key; fill to replace it"
+    },
+    {
+      "name": "api_key_written_to_host_vault",
+      "value": "The API key is written to the host credential vault over the encrypted envelope and is not stored on the phone."
+    },
+    {
       "name": "channel_url_baseurl",
       "value": "Channel URL (baseUrl)"
     },

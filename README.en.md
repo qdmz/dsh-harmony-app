@@ -16,6 +16,7 @@ Control the DSH (DeepSeek Harness) running on your computer or server from a Har
 - **Extension page hardening**: ArkWeb explicitly sets `.fileAccess(false)` and the file protocol is restricted to the current extension's own cache directory; bridge `fetch` validates that `service` equals the open extension's slug, so an extension can only reach its own service.
 - **Localization tail**: remaining hard-coded Chinese (drawer glyphs, device name, chat favorite toasts, widget default text) now goes through the `T()` bilingual resources.
 - **Repository cleanup**: hap/app packages under `release/` removed from version control (local files kept, SHA256 records committed); personal-information comments cleaned from the current tree (git history untouched).
+- **Custom channel save fix**: creating a model channel now requires an API key and sends it (the host rejects keyless creates with 400); the key is written to the host credential vault over the encrypted envelope and is not stored on the phone. Editing with the field left empty keeps the saved key. Manually typed model IDs are auto-included on save even without tapping Add.
 - Version 1.1.2 / 1000012. No new permissions; pairing and chat protocol unchanged.
 
 ## What's new in 1.1.0 (2026-12-22, companion / web UI fixes and UX)
