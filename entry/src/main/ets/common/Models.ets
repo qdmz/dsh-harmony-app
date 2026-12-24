@@ -826,6 +826,59 @@ export interface GitPushResult {
   behind?: number;
 }
 
+/** POST /git/pull 回包（只做 fast-forward；before/after 为完整提交哈希）。 */
+export interface GitPullResult {
+  branch: string;
+  before: string;
+  after: string;
+  changedFiles: number;
+}
+
+/* ── 工作区快照（宿主 lib/mobile/snapshots.js，影子 git 仓库） ───────────── */
+
+/** 一个快照点（id 为影子库 commit 短哈希，createdAt 为 ISO 时间）。 */
+export interface SnapshotItem {
+  id: string;
+  createdAt: string;
+  label: string;
+  auto: boolean;
+  fileCount: number;
+}
+
+/** 快照配置：autoSnapshot 默认开、retention 默认 20（1–200，只删超限的 auto 快照）。 */
+export interface SnapshotConfig {
+  autoSnapshot: boolean;
+  retention: number;
+}
+
+/** GET /snapshots/list 回包（snapshots 新→旧）。 */
+export interface SnapshotList {
+  snapshots: SnapshotItem[];
+  config: SnapshotConfig;
+}
+
+/** GET /snapshots/diff 的一行：status = added / modified / deleted / renamed。 */
+export interface SnapshotDiffFile {
+  path: string;
+  status: string;
+  additions: number;
+  deletions: number;
+}
+
+/** GET /snapshots/diff 回包；带 path 时另含行级 diff 文本（上限 256KB 截断）。 */
+export interface SnapshotDiff {
+  files: SnapshotDiffFile[];
+  path: string;
+  diff: string;
+  truncated: boolean;
+}
+
+/** POST /snapshots/restore 回包：preRestore 是回滚前自动打的点。 */
+export interface SnapshotRestoreResult {
+  restored: SnapshotItem;
+  preRestore: SnapshotItem;
+}
+
 /** 本机记住的「当前工作区」（新建会话默认在这里开）。 */
 export interface WorkspaceRef {
   workspaceId: string;

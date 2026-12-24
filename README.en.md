@@ -2,11 +2,18 @@
 
 Control the DSH (DeepSeek Harness) running on your computer or server from a HarmonyOS phone. Pair by scanning or pasting an invite: direct on the LAN, through a relay otherwise — the relay only ever sees end-to-end encrypted ciphertext.
 
-- Version: **1.1.2** (versionCode 1000012, 2026-12-23, source on main, review fixes merged onto 1.1.1; 1.1.1 in invite testing). Bundle `com.qdmz.dshclient`
+- Version: **1.1.3** (versionCode 1000013, 2026-12-24, source on main, phase 1 part 1: snapshots + Git pull; not yet built or submitted to AGC, 1.1.1 in invite testing). Bundle `com.qdmz.dshclient`
 - Privacy policy: [docs/privacy-policy.md](docs/privacy-policy.md) (zh/en; first-launch consent dialog, no sensitive permission requested before consent)
 - Platform: HarmonyOS 6.1.0 (API 23), ArkTS + ArkUI
 - 中文说明：[README.md](README.md) · Release notes: [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - Like it? Star it on GitHub ⭐ https://github.com/qdmz/dsh-harmony-app
+
+## What's new in 1.1.3 (2026-12-24, phase 1 part 1: snapshots + Git pull)
+
+- **Workspace snapshots & restore**: new "Snapshots" entry in the drawer's Work group (after Files), with an in-page workspace picker (defaults to the current workspace). Snapshot list (newest first, auto/manual badge, time, file count), manual creation with an optional name, comparison against the current workspace (file list, tap a file for the line diff), and restore behind a confirmation (the host snapshots automatically first; files added after the snapshot are deleted, ignored bulk folders are unaffected). The auto-snapshot switch and retention (on by default, keep 20, range 1–200; only excess auto snapshots are deleted, manual ones never are) are settable in-page. The shadow git repo lives in the host data directory and never touches the workspace's own `.git`; non-git workspaces work too. Auto snapshots are taken before each message sent from mobile; turns started on the desktop are not covered.
+- **Git pull**: new "Pull" button in the Git page header (next to Push), fast-forward only, never auto-merging. Dirty tree / no upstream / diverged / authentication failure each get a plain-language explanation; pulling asks for confirmation first and reports up-to-date or the number of files updated.
+- **Old-host degradation**: when the host plugin has no snapshot/pull API yet (404), the app says the host is too old and disables those actions instead of crashing; a snapshot already cleaned up by retention is reported separately from the version problem.
+- 44 new string keys across all three resource sets (base/zh_CN/en_US), zh/en complete. Version 1.1.3 / 1000013. No new permissions; pairing and chat protocol unchanged. This is a source commit, not yet built in DevStation or submitted to AGC.
 
 ## What's new in 1.1.2 (2026-12-23, review fixes)
 

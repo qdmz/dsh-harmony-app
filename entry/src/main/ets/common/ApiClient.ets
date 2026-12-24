@@ -20,13 +20,14 @@ import common from '@ohos.app.ability.common';
 import {
   AgentPresetItem, ApiError, AttachmentData, Channel, ChannelModel, ChannelSaveInput, ChannelsInfo, ChatMessage,
   ConnectCandidate, ConnectionInfo, ContentBlock, DeviceIdentity, DirListing, DiscoverResult,
-  FileBytes, GitBranch, GitBranches, GitCommit, GitDiff, GitFileChange, GitLogPage, GitPushResult, GitRepoInfo,
-  GitStatus, HostSession, HostWebInfo, HostSettingsInfo, HostSettingsNamespace, LlmModelEntry, LlmModelGroup,
+  FileBytes, GitBranch, GitBranches, GitCommit, GitDiff, GitFileChange, GitLogPage, GitPullResult, GitPushResult,
+  GitRepoInfo, GitStatus, HostSession, HostWebInfo, HostSettingsInfo, HostSettingsNamespace, LlmModelEntry, LlmModelGroup,
   LlmProvider, MessagesResult, ModelEffort, ModelEntry,
   ModelGroup, ModelReasoning, ModelSelection, ModelsInfo, OutgoingImage, PluginBundle, PluginCatalogItem,
   PluginCatalogPage, PluginInspect, PluginItem, PluginLastApply, PluginOperation, PluginProgress,
   PluginSelfInfo, PluginUpdateCheckResult, PluginUpdateInfo, PluginUpdateStatus, QuestionAnswer, ScheduleRecord,
-  SessionListResult, SessionSummary, StepDetail, SubagentEntry, TurnStep, UploadResult, WorkspaceItem
+  SessionListResult, SessionSummary, SnapshotConfig, SnapshotDiff, SnapshotDiffFile, SnapshotItem, SnapshotList,
+  SnapshotRestoreResult, StepDetail, SubagentEntry, TurnStep, UploadResult, WorkspaceItem
 } from './Models';
 import { VoiceCaps } from './Models';
 import { parseVoiceCaps, queueAction } from './Extras';
@@ -42,9 +43,9 @@ import { T, TF } from './I18n';
 export const API_PREFIX: string = '/api/mobile/v1';
 /** 随请求头 X-Dsh-App-Version 上报的 App 版本（与 AppScope/app.json5 的 versionName 一致）。 */
 
-export const APP_VERSION: string = '1.1.2';
+export const APP_VERSION: string = '1.1.3';
 /** 与 AppScope/app.json5 versionCode 一致（关于页显示）。 */
-export const APP_VERSION_CODE: number = 1000012;
+export const APP_VERSION_CODE: number = 1000013;
 
 export interface ApiRequestOptions {
   /** 留在 URL 上的查询参数（有序，签名按此顺序）。 */
@@ -1246,6 +1247,110 @@ export class ApiClient {
     return json as Object as GitPushResult;
   }
 
+  /**
+   * 拉取当前分支的上游（只做 fast-forward，绝不自动合并）。
+   * 脏工作区 409 DIRTY、无上游 409 NO_UPSTREAM、分叉 409 DIVERGED、认证失败 AUTH_FAILED；
+   * 老宿主无此端点回 404（无业务 code），页面降级提示宿主版本过旧。
+   */
+  async gitPull(workspaceId: string, repo: string): Promise<GitPullResult> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/git/pull', { body: this.gitBody(workspaceId, repo) });
+    const r: GitPullResult = {
+      branch: strOf(json['branch']),
+      before: strOf(json['before']),
+      after: strOf(json['after']),
+      changedFiles: typeof json['changedFiles'] === 'number' ? json['changedFiles'] as number : 0
+    };
+    return r;
+  }
+
+  /* ── 工作区快照（/snapshots/*，影子 git 仓库，不碰工作区自己的 .git） ── */
+
+  /** 快照列表（新→旧）+ 配置。老宿主无此端点回 404，页面降级提示宿主版本过旧。 */
+  async snapshotList(workspaceId: string): Promise<SnapshotList> {
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/snapshots/list', { publicQuery: [['workspaceId', workspaceId]] });
+    const list: SnapshotList = {
+      snapshots: snapshotsOf(json['snapshots']),
+      config: snapshotConfigOf(json['config'])
+    };
+    return list;
+  }
+
+  /** 手动打一个快照点（label 可空，宿主给默认名）。 */
+  async snapshotCreate(workspaceId: string, label: string): Promise<SnapshotItem> {
+    const body: Record<string, Object> = { 'workspaceId': workspaceId };
+    if (label.trim()) {
+      body['label'] = label.trim();
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/snapshots/create', { body: body });
+    return snapshotOf(json['snapshot']);
+  }
+
+  /**
+   * 快照 → 当前工作区的差异：文件清单；path 非空时另含该文件行级 diff 文本。
+   * path 走 X-Dsh-Params（与 /git/diff 同口径，宿主合并回查询串后读）。
+   */
+  async snapshotDiff(workspaceId: string, id: string, path: string): Promise<SnapshotDiff> {
+    const opts: ApiRequestOptions = { publicQuery: [['workspaceId', workspaceId], ['id', id]] };
+    if (path) {
+      opts.privateParams = { 'path': path };
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'GET', API_PREFIX + '/snapshots/diff', opts);
+    const files: SnapshotDiffFile[] = [];
+    const raw: Object | undefined = json['files'];
+    if (Array.isArray(raw)) {
+      for (const it of raw as Object[]) {
+        if (it !== null && typeof it === 'object') {
+          const o: Record<string, Object> = it as Record<string, Object>;
+          const f: SnapshotDiffFile = {
+            path: strOf(o['path']),
+            status: strOf(o['status']),
+            additions: typeof o['additions'] === 'number' ? o['additions'] as number : 0,
+            deletions: typeof o['deletions'] === 'number' ? o['deletions'] as number : 0
+          };
+          files.push(f);
+        }
+      }
+    }
+    const d: SnapshotDiff = {
+      files: files,
+      path: strOf(json['path']),
+      diff: strOf(json['diff']),
+      truncated: json['truncated'] === true
+    };
+    return d;
+  }
+
+  /** 回滚到某个快照（宿主先自动打 preRestore 点；快照之后新增的文件会被删掉）。 */
+  async snapshotRestore(workspaceId: string, id: string): Promise<SnapshotRestoreResult> {
+    const body: Record<string, Object> = { 'workspaceId': workspaceId, 'id': id };
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/snapshots/restore', { body: body });
+    const r: SnapshotRestoreResult = {
+      restored: snapshotOf(json['restored']),
+      preRestore: snapshotOf(json['preRestore'])
+    };
+    return r;
+  }
+
+  /** 改快照配置（autoSnapshot / retention 任一可省；retention 1–200）。 */
+  async snapshotConfig(workspaceId: string, autoSnapshot: boolean | null,
+    retention: number | null): Promise<SnapshotConfig> {
+    const body: Record<string, Object> = { 'workspaceId': workspaceId };
+    if (autoSnapshot !== null) {
+      body['autoSnapshot'] = autoSnapshot;
+    }
+    if (retention !== null) {
+      body['retention'] = retention;
+    }
+    const json: Record<string, Object> = await this.request<Record<string, Object>>(
+      'POST', API_PREFIX + '/snapshots/config', { body: body });
+    return snapshotConfigOf(json['config']);
+  }
+
   /* ── Git PR（与安卓 Endpoints 同口径；宿主只对 GitHub 远端开放） ────── */
 
   /** PR 列表：state = open / closed / merged / all。回包 { notGithub?, prs:[...] }。 */
@@ -2028,6 +2133,43 @@ function toGitStatus(json: Record<string, Object>): GitStatus {
 
 function strOf(v: Object | undefined): string {
   return typeof v === 'string' ? v as string : '';
+}
+
+/** 快照对象解析（字段缺失给空值，不让页面崩）。 */
+function snapshotOf(v: Object | undefined): SnapshotItem {
+  const o: Record<string, Object> =
+    v !== undefined && v !== null && typeof v === 'object' ? v as Record<string, Object> : {};
+  const s: SnapshotItem = {
+    id: strOf(o['id']),
+    createdAt: strOf(o['createdAt']),
+    label: strOf(o['label']),
+    auto: o['auto'] === true,
+    fileCount: typeof o['fileCount'] === 'number' ? o['fileCount'] as number : 0
+  };
+  return s;
+}
+
+function snapshotsOf(v: Object | undefined): SnapshotItem[] {
+  const out: SnapshotItem[] = [];
+  if (Array.isArray(v)) {
+    for (const it of v as Object[]) {
+      if (it !== null && typeof it === 'object') {
+        out.push(snapshotOf(it));
+      }
+    }
+  }
+  return out;
+}
+
+/** 快照配置解析（缺失回宿主默认值：自动开、留 20）。 */
+function snapshotConfigOf(v: Object | undefined): SnapshotConfig {
+  const o: Record<string, Object> =
+    v !== undefined && v !== null && typeof v === 'object' ? v as Record<string, Object> : {};
+  const c: SnapshotConfig = {
+    autoSnapshot: typeof o['autoSnapshot'] === 'boolean' ? o['autoSnapshot'] as boolean : true,
+    retention: typeof o['retention'] === 'number' ? o['retention'] as number : 20
+  };
+  return c;
 }
 
 /**

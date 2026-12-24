@@ -48,6 +48,7 @@ const NAV_ITEMS: NavItem[] = [
   new NavItem('nav_glyph_nav_groups', 'nav_groups', 'pages/AgentsPage', 0), // Groups（鸿蒙协作群在 Agent 管理页）
   new NavItem('nav_glyph_nav_workspaces_files', 'nav_workspaces_files', 'pages/WorkspacesPage', 0), // Folder
   new NavItem('nav_glyph_files_2', 'files_2', 'pages/FilesPage', 0),
+  new NavItem('nav_glyph_nav_snapshots', 'nav_snapshots', 'pages/SnapshotPage', 0), // History（1.1.3 快照）
   new NavItem('nav_glyph_sync_extensions', 'sync_extensions', 'pages/ExtensionsPage', 0), // Widgets
   new NavItem('nav_glyph_sync_favorites_short', 'sync_favorites_short', 'pages/FavoritesPage', 0), // Star
   new NavItem('nav_glyph_nav_artifacts', 'nav_artifacts', 'pages/ArtifactsPage', 0), // FolderOpen

@@ -8255,6 +8255,182 @@
     {
       "name": "nav_glyph_about",
       "value": "i"
+    },
+    {
+      "name": "nav_snapshots",
+      "value": "Snapshots"
+    },
+    {
+      "name": "nav_glyph_nav_snapshots",
+      "value": "↺"
+    },
+    {
+      "name": "snap_subtitle",
+      "value": "Shadow snapshots live in the host data directory and never touch the workspace's own .git. Ignored bulk folders (such as node_modules) are not snapshotted and are unaffected by restore."
+    },
+    {
+      "name": "snap_no_workspace",
+      "value": "No workspaces yet. Add one under Workspaces & files first."
+    },
+    {
+      "name": "snap_create",
+      "value": "Create snapshot"
+    },
+    {
+      "name": "snap_label_placeholder",
+      "value": "Snapshot name (optional)"
+    },
+    {
+      "name": "snap_created",
+      "value": "Snapshot {0} created"
+    },
+    {
+      "name": "snap_empty",
+      "value": "No snapshots yet. Create the first one above, or wait for an automatic snapshot."
+    },
+    {
+      "name": "snap_auto",
+      "value": "Auto snapshot"
+    },
+    {
+      "name": "snap_manual",
+      "value": "Manual"
+    },
+    {
+      "name": "snap_auto_desc",
+      "value": "Taken automatically before each message you send (turns started on the desktop are not covered)"
+    },
+    {
+      "name": "snap_retention",
+      "value": "Auto snapshots to keep"
+    },
+    {
+      "name": "snap_retention_hint",
+      "value": "1–200; the oldest auto snapshots beyond this are deleted. Manual snapshots are never auto-deleted"
+    },
+    {
+      "name": "snap_retention_invalid",
+      "value": "Retention must be an integer from 1 to 200"
+    },
+    {
+      "name": "snap_config_saved",
+      "value": "Snapshot settings saved"
+    },
+    {
+      "name": "snap_files",
+      "value": "{0} files"
+    },
+    {
+      "name": "snap_diff",
+      "value": "Compare"
+    },
+    {
+      "name": "snap_diff_of",
+      "value": "Snapshot {0} vs current workspace"
+    },
+    {
+      "name": "snap_diff_hint",
+      "value": "Snapshot → current workspace; tap a file for the line diff"
+    },
+    {
+      "name": "snap_diff_empty",
+      "value": "No differences from the current workspace"
+    },
+    {
+      "name": "snap_diff_truncated",
+      "value": "Diff is large; only the first part is shown"
+    },
+    {
+      "name": "snap_status_added",
+      "value": "Added"
+    },
+    {
+      "name": "snap_status_modified",
+      "value": "Modified"
+    },
+    {
+      "name": "snap_status_deleted",
+      "value": "Deleted"
+    },
+    {
+      "name": "snap_status_renamed",
+      "value": "Renamed"
+    },
+    {
+      "name": "snap_restore",
+      "value": "Restore"
+    },
+    {
+      "name": "snap_restore_title",
+      "value": "Restore this snapshot?"
+    },
+    {
+      "name": "snap_restore_msg",
+      "value": "This restores \"{0}\" to snapshot {1} ({2}). A snapshot is taken automatically first; files added after the snapshot will be deleted, and ignored bulk folders (such as node_modules) are unaffected."
+    },
+    {
+      "name": "snap_restored",
+      "value": "Restored to {0}; pre-restore snapshot is {1}"
+    },
+    {
+      "name": "snap_not_found",
+      "value": "This snapshot no longer exists (it may have been cleaned up by retention). Refresh the list."
+    },
+    {
+      "name": "snap_host_too_old",
+      "value": "The host is too old and has no snapshot API yet. Update the DSH mobile plugin on the computer, then try again."
+    },
+    {
+      "name": "gitpull",
+      "value": "Pull"
+    },
+    {
+      "name": "gitpull_confirm_title",
+      "value": "Pull remote updates?"
+    },
+    {
+      "name": "gitpull_confirm_msg",
+      "value": "Pull upstream {1} of branch {0} into the local workspace, fast-forward only. It is refused when there are uncommitted changes, no upstream, or local and remote have diverged; nothing is auto-merged."
+    },
+    {
+      "name": "gitpull_done",
+      "value": "Pulled {0}: {1} files updated ({2} → {3})"
+    },
+    {
+      "name": "gitpull_up_to_date",
+      "value": "Already up to date ({0})"
+    },
+    {
+      "name": "gitpull_dirty",
+      "value": "Pull refused: there are uncommitted changes. Commit first, or handle them on the computer, then pull again."
+    },
+    {
+      "name": "gitpull_no_upstream",
+      "value": "Pull refused: this branch has no upstream yet. Push once on the computer to set up tracking."
+    },
+    {
+      "name": "gitpull_diverged",
+      "value": "Pull refused: local and remote have diverged. Nothing is auto-merged; handle it on the computer."
+    },
+    {
+      "name": "gitpull_auth",
+      "value": "Remote authentication failed: the computer has no usable remote credential. Handle it on the computer."
+    },
+    {
+      "name": "gitpull_detached",
+      "value": "Not on any branch right now (detached HEAD). Handle it on the computer."
+    },
+    {
+      "name": "gitpull_remote_unavailable",
+      "value": "Cannot reach the remote repository. Check the network or remote address, then retry."
+    },
+    {
+      "name": "gitpull_host_too_old",
+      "value": "The host is too old and has no pull API yet. Update the DSH mobile plugin on the computer, then try again."
+    },
+    {
+      "name": "gitpull_failed",
+      "value": "Pull failed: {0}"
     }
   ]
 }

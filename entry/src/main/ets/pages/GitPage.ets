@@ -4,10 +4,12 @@
  * 契约（宿主 lib/mobile/git.js，封闭动词、不暴露 shell）：
  *  - 读：GET /git/repo、/git/status、/git/diff（path 走 X-Dsh-Params；staged=1 / commit=）、/git/log、/git/show、/git/branches
  *  - 写：POST /git/stage、/git/unstage（paths 或 all）、/git/commit（只提交已暂存）、/git/checkout（branch, create?）、
- *        /git/push（当前分支推到已有上游，永不强制；没上游 / 落后远端都拒）
+ *        /git/push（当前分支推到已有上游，永不强制；没上游 / 落后远端都拒）、
+ *        /git/pull（1.1.3：只做 fast-forward，脏 DIRTY / 无上游 NO_UPSTREAM / 分叉 DIVERGED /
+ *        认证失败 AUTH_FAILED 分别友好提示，绝不自动合并；老宿主无端点 404 降级提示版本过旧）
  *  - 仓库定位：workspaceId + 可选 repo（仓库根绝对路径，必须是宿主为该项目识别出的仓库之一）。
- * 契约明确不提供 pull / fetch / merge / rebase / 丢弃改动 / 强推 / 删分支，页面不做这些按钮。
- * 提交、推送、切换 / 新建分支、全部暂存都先二次确认。
+ * 契约明确不提供 fetch / merge / rebase / 丢弃改动 / 强推 / 删分支，页面不做这些按钮。
+ * 提交、推送、拉取、切换 / 新建分支、全部暂存都先二次确认。
  *
  * PR（1.0.9 补齐，对齐安卓 GitScreen 的 GitPrs；安卓无创建 PR，页面也不做）：
  *  - 读：GET /git/prs（state=open/closed/merged/all）、/git/pr/checks、/git/pr/comments（number）
@@ -21,7 +23,7 @@ import { ApiClient } from '../common/ApiClient';
 import { openClient } from '../common/ClientFactory';
 import {
   ApiError, GitBranch, GitBranches, GitCommit, GitDiff, GitDiffHunk, GitDiffLine, GitFileChange, GitLogPage,
-  GitPushResult, GitRepoInfo, GitRepoRef, GitStatus
+  GitPullResult, GitPushResult, GitRepoInfo, GitRepoRef, GitStatus
 } from '../common/Models';
 import { FontSize, MONO_FONT, Radius, Size, Space } from '../common/Design';
 import { DiffView } from '../components/DiffView';
@@ -430,6 +432,71 @@ struct GitPage {
       await this.refresh();
     } catch (e) {
       promptAction.showToast({ message: this.errText(e as Object) });
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  /** pull 错误码 → 友好中文（脏 / 无上游 / 分叉 / 认证失败分别说明；老宿主 404 降级）。 */
+  private pullErrText(e: Object): string {
+    if (e instanceof ApiError) {
+      if (e.code === 'DIRTY') {
+        return T('gitpull_dirty');
+      }
+      if (e.code === 'NO_UPSTREAM') {
+        return T('gitpull_no_upstream');
+      }
+      if (e.code === 'DIVERGED') {
+        return T('gitpull_diverged');
+      }
+      if (e.code === 'AUTH_FAILED') {
+        return T('gitpull_auth');
+      }
+      if (e.code === 'DETACHED') {
+        return T('gitpull_detached');
+      }
+      if (e.code === 'REMOTE_UNAVAILABLE') {
+        return T('gitpull_remote_unavailable');
+      }
+      if (e.httpStatus === 404 && e.code !== 'NOT_A_REPO' && e.code !== 'NOT_FOUND') {
+        return T('gitpull_host_too_old');
+      }
+    }
+    return TF('gitpull_failed', this.errText(e));
+  }
+
+  async pull(): Promise<void> {
+    if (!this.client || this.busy) {
+      return;
+    }
+    if (this.detached) {
+      promptAction.showToast({ message: T('gitpull_detached') });
+      return;
+    }
+    if (!this.upstream) {
+      promptAction.showToast({ message: T('gitpull_no_upstream') });
+      return;
+    }
+    const ok: boolean = await this.confirm(T('gitpull_confirm_title'),
+      TF('gitpull_confirm_msg', this.branch, this.upstream), T('gitpull'), false);
+    if (!ok) {
+      return;
+    }
+    this.busy = true;
+    try {
+      const r: GitPullResult = await this.client.gitPull(this.workspaceId, this.repo);
+      if (r.before === r.after || r.changedFiles === 0) {
+        promptAction.showToast({ message: TF('gitpull_up_to_date', r.branch ? r.branch : this.branch) });
+      } else {
+        promptAction.showToast({
+          message: TF('gitpull_done', r.branch ? r.branch : this.branch, r.changedFiles,
+            r.before.substring(0, 7), r.after.substring(0, 7))
+        });
+      }
+      this.commits = [];
+      await this.refresh();
+    } catch (e) {
+      promptAction.showToast({ message: this.pullErrText(e as Object) });
     } finally {
       this.busy = false;
     }
@@ -1445,6 +1512,13 @@ struct GitPage {
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)
         if (this.view === VIEW_MAIN) {
+          Text(T('gitpull'))
+            .fontSize(FontSize.COMPACT)
+            .fontColor(this.upstream && !this.detached ? $r('app.color.accent') : $r('app.color.text_tertiary'))
+            .padding(Space.S)
+            .onClick(() => {
+              void this.pull();
+            })
           Text(T('push'))
             .fontSize(FontSize.COMPACT)
             .fontColor(this.upstream && !this.detached ? $r('app.color.accent') : $r('app.color.text_tertiary'))

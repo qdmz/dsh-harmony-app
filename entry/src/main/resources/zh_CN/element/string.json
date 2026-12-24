@@ -8255,6 +8255,182 @@
     {
       "name": "nav_glyph_about",
       "value": "关"
+    },
+    {
+      "name": "nav_snapshots",
+      "value": "快照"
+    },
+    {
+      "name": "nav_glyph_nav_snapshots",
+      "value": "快"
+    },
+    {
+      "name": "snap_subtitle",
+      "value": "影子快照存在宿主数据目录，不动工作区自己的 .git；被忽略的大目录（如 node_modules）不进快照、回滚也不受影响。"
+    },
+    {
+      "name": "snap_no_workspace",
+      "value": "还没有工作区，先在「工作区与文件」里添加一个。"
+    },
+    {
+      "name": "snap_create",
+      "value": "创建快照"
+    },
+    {
+      "name": "snap_label_placeholder",
+      "value": "快照名称（可选）"
+    },
+    {
+      "name": "snap_created",
+      "value": "已创建快照 {0}"
+    },
+    {
+      "name": "snap_empty",
+      "value": "还没有快照。点上方「创建快照」打第一个点，或等自动快照。"
+    },
+    {
+      "name": "snap_auto",
+      "value": "自动快照"
+    },
+    {
+      "name": "snap_manual",
+      "value": "手动"
+    },
+    {
+      "name": "snap_auto_desc",
+      "value": "每轮发送消息前自动打点（桌面端直接发起的轮次不覆盖）"
+    },
+    {
+      "name": "snap_retention",
+      "value": "保留自动快照数"
+    },
+    {
+      "name": "snap_retention_hint",
+      "value": "1–200，超限删最旧的自动快照；手动快照永不自动删"
+    },
+    {
+      "name": "snap_retention_invalid",
+      "value": "保留数要是 1 到 200 的整数"
+    },
+    {
+      "name": "snap_config_saved",
+      "value": "快照设置已保存"
+    },
+    {
+      "name": "snap_files",
+      "value": "{0} 个文件"
+    },
+    {
+      "name": "snap_diff",
+      "value": "对比"
+    },
+    {
+      "name": "snap_diff_of",
+      "value": "快照 {0} 与当前工作区对比"
+    },
+    {
+      "name": "snap_diff_hint",
+      "value": "快照 → 当前工作区，点文件看行级差异"
+    },
+    {
+      "name": "snap_diff_empty",
+      "value": "与当前工作区没有差异"
+    },
+    {
+      "name": "snap_diff_truncated",
+      "value": "差异太大，只显示前一部分"
+    },
+    {
+      "name": "snap_status_added",
+      "value": "新增"
+    },
+    {
+      "name": "snap_status_modified",
+      "value": "修改"
+    },
+    {
+      "name": "snap_status_deleted",
+      "value": "删除"
+    },
+    {
+      "name": "snap_status_renamed",
+      "value": "改名"
+    },
+    {
+      "name": "snap_restore",
+      "value": "回滚"
+    },
+    {
+      "name": "snap_restore_title",
+      "value": "回滚到这个快照？"
+    },
+    {
+      "name": "snap_restore_msg",
+      "value": "将把「{0}」恢复到快照 {1}（{2}）的样子。回滚前会自动打一个快照；快照之后新增的文件会被删掉，被忽略的大目录（如 node_modules）不受影响。"
+    },
+    {
+      "name": "snap_restored",
+      "value": "已回滚到 {0}，回滚前快照是 {1}"
+    },
+    {
+      "name": "snap_not_found",
+      "value": "这个快照不存在了（可能已被保留策略清理），刷新列表再看。"
+    },
+    {
+      "name": "snap_host_too_old",
+      "value": "宿主版本过旧，还没有快照接口。请在电脑上升级 DSH 移动端插件后再试。"
+    },
+    {
+      "name": "gitpull",
+      "value": "拉取"
+    },
+    {
+      "name": "gitpull_confirm_title",
+      "value": "拉取远端更新？"
+    },
+    {
+      "name": "gitpull_confirm_msg",
+      "value": "把分支 {0} 的上游 {1} 拉到本地，只做 fast-forward；有未提交改动、没有上游或本地与远端分叉时会被拒绝，不会自动合并。"
+    },
+    {
+      "name": "gitpull_done",
+      "value": "已拉取 {0}：{1} 个文件更新（{2} → {3}）"
+    },
+    {
+      "name": "gitpull_up_to_date",
+      "value": "已是最新（{0}）"
+    },
+    {
+      "name": "gitpull_dirty",
+      "value": "有未提交的改动，拉取被拒绝。先提交，或回电脑上处理后再拉取。"
+    },
+    {
+      "name": "gitpull_no_upstream",
+      "value": "这条分支还没有上游，拉取被拒绝。先在电脑上推送一次建立跟踪。"
+    },
+    {
+      "name": "gitpull_diverged",
+      "value": "本地与远端已经分叉，拉取被拒绝。不会自动合并，请回电脑上处理。"
+    },
+    {
+      "name": "gitpull_auth",
+      "value": "远端认证失败：电脑上没有可用的远端凭据，请回电脑上处理。"
+    },
+    {
+      "name": "gitpull_detached",
+      "value": "现在不在任何分支上（detached HEAD），请回电脑上处理。"
+    },
+    {
+      "name": "gitpull_remote_unavailable",
+      "value": "连不上远端仓库，检查网络或远端地址后再试。"
+    },
+    {
+      "name": "gitpull_host_too_old",
+      "value": "宿主版本过旧，还没有拉取接口。请在电脑上升级 DSH 移动端插件后再试。"
+    },
+    {
+      "name": "gitpull_failed",
+      "value": "拉取失败：{0}"
     }
   ]
 }

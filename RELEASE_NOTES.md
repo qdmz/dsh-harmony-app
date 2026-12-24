@@ -1,5 +1,21 @@
 # Release notes / 版本说明
 
+## 1.1.3（versionCode 1000013，2026-12-24）
+
+**中文**
+
+- 工作区快照与回滚：抽屉新增「快照」入口，列表/手动创建/与当前工作区对比（文件清单+行级 diff）/回滚（二次确认，回滚前自动打点）/自动快照开关与保留数设置。影子仓库不碰工作区自己的 `.git`，非 git 工作区也能用。
+- Git 页新增「拉取」：只做 fast-forward，脏/无上游/分叉/认证失败分别说明，不自动合并。
+- 旧宿主没有新接口时提示「宿主版本过旧」，不崩溃。
+- 无新权限，配对与对话协议未改。（源码版，尚未构建/提交 AGC）
+
+**English**
+
+- Workspace snapshots & restore: new "Snapshots" drawer entry with list, manual creation, comparison against the current workspace (file list + line diff), restore (confirmed, auto-snapshot first), and auto-snapshot/retention settings. The shadow repo never touches the workspace's own `.git`; non-git workspaces work too.
+- Git page gains "Pull": fast-forward only, with plain-language explanations for dirty tree / no upstream / diverged / authentication failure; never auto-merges.
+- Hosts without the new APIs show a "host too old" notice instead of crashing.
+- No new permissions; pairing and chat protocol unchanged. (Source only, not yet built or submitted to AGC.)
+
 ## 1.1.2（versionCode 1000012，2026-12-23）
 
 **中文**

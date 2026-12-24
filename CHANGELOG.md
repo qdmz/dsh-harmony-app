@@ -1,5 +1,13 @@
 # 更新记录
 
+## 1.1.3（2026-12-24，versionCode 1000013，一期第一版：快照 + Git pull）
+
+- 工作区快照页（抽屉「工作」组「文件」之后）：页内选工作区（默认本机当前工作区）；列表（新→旧、自动/手动、时间、文件数）、手动创建（可起名）、对比（文件清单 + 行级 diff，`path` 走 X-Dsh-Params）、回滚二次确认（回滚前自动打点、快照后新增文件会被删、忽略目录不受影响）、自动快照开关与保留数设置（默认开/20，1–200，只删超限 auto）。接口 `POST /snapshots/create`、`GET /snapshots/list`、`GET /snapshots/diff`、`POST /snapshots/restore`、`POST /snapshots/config`。
+- Git 页页眉加「拉取」：`POST /git/pull` 只做 fast-forward，二次确认；`DIRTY`/`NO_UPSTREAM`/`DIVERGED`/`AUTH_FAILED`（及 `DETACHED`/`REMOTE_UNAVAILABLE`）分别友好提示，已是最新/更新文件数回执。
+- 旧宿主无新接口（404 且无业务 code）降级提示「宿主版本过旧」并停用相关操作；`NOT_FOUND`（快照已被清理）单独提示，不误报版本。
+- 字符串键三份资源同步新增 44 键（每份 2108 键），中英齐全；`main_pages.json` 新增 `pages/SnapshotPage`（共 41 页）。
+- 版本 1.1.3 / 1000013，无新权限，配对与对话协议未改。源码提交，未经实践中心构建、未提交 AGC。
+
 ## 1.1.2（2026-12-23，versionCode 1000012，审查修复）
 
 - 隐私政策 `docs/privacy-policy.md`（中英）+ 首次启动同意弹窗（要点 + 完整政策链接，同意前不进配对/不申请敏感权限/审批轮询不联网，同意持久化）；关于页隐私政策入口。
