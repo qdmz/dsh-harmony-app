@@ -233,23 +233,27 @@ struct ArtifactsPage {
     }
   }
 
-  private writeCache(name: string, bytes: Uint8Array): string {
+  private async writeBytes(path: string, mode: number, bytes: Uint8Array): Promise<void> {
+    const file: fs.File = await fs.open(path, mode);
+    try {
+      await fs.write(file.fd, bytes.buffer as ArrayBuffer);
+    } finally {
+      await fs.close(file);
+    }
+  }
+
+  private async writeCache(name: string, bytes: Uint8Array): Promise<string> {
     const dir: string = this.ctx().cacheDir + '/artifacts';
     try {
-      if (!fs.accessSync(dir)) {
-        fs.mkdirSync(dir, true);
+      if (!(await fs.access(dir))) {
+        await fs.mkdir(dir, true);
       }
     } catch (e) {
       // 目录已存在等情况忽略
     }
     const safe: string = name.replace(/[^A-Za-z0-9._-]/g, '_');
     const path: string = dir + '/' + safe;
-    const file: fs.File = fs.openSync(path, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
-    try {
-      fs.writeSync(file.fd, bytes.buffer as ArrayBuffer);
-    } finally {
-      fs.closeSync(file);
-    }
+    await this.writeBytes(path, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC, bytes);
     return path;
   }
 
@@ -278,7 +282,7 @@ struct ArtifactsPage {
     this.busyPath = row.path;
     try {
       const fb: FileBytes = await this.client.readFile(row.path, row.sid, 128 * 1024 * 1024);
-      const local: string = this.writeCache(row.name, fb.bytes);
+      const local: string = await this.writeCache(row.name, fb.bytes);
       this.previewTitle = row.name;
       this.previewKind = row.kind;
       this.previewUri = 'file://' + local;
@@ -359,16 +363,11 @@ struct ArtifactsPage {
         promptAction.showToast({ message: T('cancelled') });
         return;
       }
-      const file: fs.File = fs.openSync(uris[0], fs.OpenMode.READ_WRITE);
-      try {
-        fs.writeSync(file.fd, bytes.buffer as ArrayBuffer);
-      } finally {
-        fs.closeSync(file);
-      }
+      await this.writeBytes(uris[0], fs.OpenMode.READ_WRITE, bytes);
       promptAction.showToast({ message: TF('art_saved_to_file', row.name) });
     } catch (e) {
       if (bytes !== null) {
-        const local: string = this.writeCache(row.name, bytes);
+        const local: string = await this.writeCache(row.name, bytes);
         copyText(local, '');
         promptAction.showToast({ message: TF('art_save_fallback', local) });
       } else {

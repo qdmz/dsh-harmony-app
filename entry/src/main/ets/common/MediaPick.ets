@@ -12,7 +12,7 @@ import { picker } from '@kit.CoreFileKit';
 import common from '@ohos.app.ability.common';
 import fs from '@ohos.file.fs';
 import image from '@ohos.multimedia.image';
-import { b64Encode } from './Bytes';
+import { util } from '@kit.ArkTS';
 import { OutgoingImage } from './Models';
 import { localId } from './Util';
 
@@ -41,7 +41,7 @@ function nameOf(uri: string): string {
 
 /** 读一张图并压缩为 JPEG base64。 */
 export async function loadImageForSend(uri: string): Promise<OutgoingImage> {
-  const file: fs.File = fs.openSync(uri, fs.OpenMode.READ_ONLY);
+  const file: fs.File = await fs.open(uri, fs.OpenMode.READ_ONLY);
   let source: image.ImageSource | null = null;
   let pixel: image.PixelMap | null = null;
   try {
@@ -54,18 +54,23 @@ export async function loadImageForSend(uri: string): Promise<OutgoingImage> {
     const decoding: image.DecodingOptions = { desiredSize: size };
     pixel = await source.createPixelMap(decoding);
     const packer: image.ImagePacker = image.createImagePacker();
-    let opts: image.PackingOption = { format: 'image/jpeg', quality: JPEG_QUALITY };
-    let data: ArrayBuffer = await packer.packing(pixel, opts);
-    if (data.byteLength > MAX_BYTES) {
-      opts = { format: 'image/jpeg', quality: 60 };
+    let data: ArrayBuffer;
+    try {
+      let opts: image.PackingOption = { format: 'image/jpeg', quality: JPEG_QUALITY };
       data = await packer.packing(pixel, opts);
+      if (data.byteLength > MAX_BYTES) {
+        opts = { format: 'image/jpeg', quality: 60 };
+        data = await packer.packing(pixel, opts);
+      }
+    } finally {
+      await packer.release();
     }
-    await packer.release();
     const bytes: Uint8Array = new Uint8Array(data);
+    const encoder: util.Base64Helper = new util.Base64Helper();
     const out: OutgoingImage = {
       id: localId(),
       mediaType: 'image/jpeg',
-      data: b64Encode(bytes),
+      data: await encoder.encodeToString(bytes, util.Type.BASIC),
       name: nameOf(uri),
       bytes: bytes.length
     };
@@ -77,7 +82,7 @@ export async function loadImageForSend(uri: string): Promise<OutgoingImage> {
     if (source !== null) {
       void source.release();
     }
-    fs.closeSync(file);
+    await fs.close(file);
   }
 }
 
